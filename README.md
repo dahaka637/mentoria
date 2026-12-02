@@ -9,12 +9,9 @@ O MentorIA é um app de estudo para concursos integrado ao Claude Code, ao Codex
 
 Para Linux e Windows. A versão mais recente está em [Releases](https://github.com/dahaka637/mentoria/releases/latest).
 
-<p align="center">
-  <a href="https://youtu.be/AsvlfsV4cDM">
-    <img src="docs/readme/video-capa.jpg" width="880" alt="Vídeo de apresentação do MentorIA, 1 minuto e 47 segundos: clique para assistir no YouTube">
-  </a>
-</p>
-<p align="center"><a href="https://youtu.be/AsvlfsV4cDM">Assista à apresentação no YouTube (1:47)</a></p>
+
+https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
+
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">

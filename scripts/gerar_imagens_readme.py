@@ -439,7 +439,8 @@ def fluxo(tema):
     tela.salvar(f"fluxo-{tema}.png")
 
 
-# As capturas do README: o nome em docs/readme/telas e o da captura em out/shots.
+# As capturas do README: o nome em docs/readme/telas e o da captura em out/shots (com o recorte,
+# quando a captura é a página inteira).
 TELAS = {
     "cronograma": "cronograma-escrita",
     "edital": "lingua-portuguesa",
@@ -447,7 +448,19 @@ TELAS = {
     "questao": "questoes-correcao",
     "evolucao": "evolucao-exemplo",
     "simulado": "simulados-resultado",
+    "discursiva": ("questoes-discursiva-corrigida", (0, 0, 1920, 1700)),
 }
+# Duas capturas do README não saem do ./build.sh shots e são feitas à mão com o mentoria-headless
+# (EDITAL=dados/editais/concordia-2026-analista-gestao-administrativa.json, --theme escuro e claro):
+#  - evolucao-graficos: a Evolução rolada uma página, com os gráficos de baixo:
+#    --importar "$EDITAL" --screen evolucao --evolucao-exemplo --tecla pgdn
+#  - materiais: Conhecimentos Específicos aberta, sem --rede (sem as miniaturas e os canais do
+#    YouTube) e com as descrições de tests/dados/materiais-exemplo.json sem nomes de canais e de
+#    professores, dois materiais estudados por um --roteiro com "estudar|ce-cf-art-37|…" e
+#    "estudar|ce-principios-video|…": --importar "$EDITAL" --screen materiais --importar
+#    MATERIAIS.json --roteiro ROTEIRO.txt --date 2026-11-19 --hora 15:00
+#    --abrir concordia-2026/analista-gestao-administrativa/conhecimentos-especificos
+# A capa do vídeo (video-capa.jpg) é um quadro da abertura do vídeo de apresentação, com o play.
 
 
 def capturas():
@@ -455,9 +468,14 @@ def capturas():
     destino = SAIDA / "telas"
     destino.mkdir(parents=True, exist_ok=True)
     for nome, captura in TELAS.items():
+        captura, recorte = captura if isinstance(captura, tuple) else (captura, None)
         for tema in TEMAS:
             origem = shots / f"{captura}-{tema}.png"
-            if origem.is_file():
+            if not origem.is_file():
+                continue
+            if recorte:
+                Image.open(origem).crop(recorte).save(destino / f"{nome}-{tema}.png", optimize=True)
+            else:
                 shutil.copyfile(origem, destino / f"{nome}-{tema}.png")
 
 

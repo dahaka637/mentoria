@@ -9,6 +9,13 @@ O MentorIA é um app de estudo para concursos integrado ao Claude Code, ao Codex
 
 Para Linux e Windows. A versão mais recente está em [Releases](https://github.com/dahaka637/mentoria/releases/latest).
 
+<p align="center">
+  <a href="https://youtu.be/AsvlfsV4cDM">
+    <img src="docs/readme/video-capa.jpg" width="880" alt="Vídeo de apresentação do MentorIA, 1 minuto e 47 segundos: clique para assistir no YouTube">
+  </a>
+</p>
+<p align="center"><a href="https://youtu.be/AsvlfsV4cDM">Assista à apresentação no YouTube (1:47)</a></p>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
   <img src="docs/readme/telas/cronograma-claro.png" alt="O Cronograma com um dia aberto: o simulado, a correção e o bloco de escrita com as discursivas">
@@ -89,7 +96,7 @@ As capturas abaixo usam dados de exemplo.
 <p align="center">A correção de uma questão, com o porquê de cada alternativa</p>
 
 <details>
-  <summary>Mais telas: Edital, Simulados e Evolução</summary>
+  <summary>Mais telas: Edital, Simulados, Evolução, discursiva corrigida e Materiais</summary>
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/edital-escuro.png">
@@ -106,6 +113,21 @@ As capturas abaixo usam dados de exemplo.
     <img src="docs/readme/telas/evolucao-claro.png" alt="A Evolução: horas, questões, etapas da preparação e o desempenho por disciplina">
   </picture>
   <p align="center">A Evolução da preparação</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/evolucao-graficos-escuro.png">
+    <img src="docs/readme/telas/evolucao-graficos-claro.png" alt="A Evolução mais abaixo: o mapa de consistência, a taxa de acerto de cada matéria por semana e a atividade de estudo">
+  </picture>
+  <p align="center">Mais abaixo na Evolução: a consistência, o acerto por semana e a atividade de estudo</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/discursiva-escuro.png">
+    <img src="docs/readme/telas/discursiva-claro.png" alt="Uma redação corrigida pelo agente: a nota, os critérios, o texto com os grifos e os apontamentos ao lado">
+  </picture>
+  <p align="center">Uma redação corrigida pelo agente, com a nota por critério e os apontamentos no texto</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/materiais-escuro.png">
+    <img src="docs/readme/telas/materiais-claro.png" alt="Materiais com Conhecimentos Específicos aberta: os materiais de cada assunto do edital, com o tipo, a duração e a caixa Estudado">
+  </picture>
+  <p align="center">Os materiais de uma matéria, ligados aos assuntos do edital</p>
 </details>
 
 <h2>

@@ -13,11 +13,6 @@ Para Linux e Windows. A versão mais recente está em [Releases](https://github.
 https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
 
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
-  <img src="docs/readme/telas/cronograma-claro.png" alt="O Cronograma com um dia aberto: o simulado, a correção e o bloco de escrita com as discursivas">
-</picture>
-
 <h2>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/titulo-proposta-escuro.png">
@@ -28,6 +23,11 @@ https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
 O app reúne num lugar só o cronograma, os materiais, as notas, as questões e o registro do desempenho, e o agente trabalha sobre isso: lê o edital, planeja, escreve o conteúdo, corrige o que você escreve e revisa o plano pelos resultados. O app mostra o plano e o conteúdo e registra o progresso, as respostas e uma estimativa do tempo estudado.
 
 Com o app vem o `brain/`, uma base escrita para o agente: o método de preparação, com as fontes de cada recomendação, o manual de operação do app e a memória das sessões. Ela orienta o agente a montar e revisar o plano conforme o edital, a sua rotina e os resultados registrados.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
+  <img src="docs/readme/telas/cronograma-claro.png" alt="O Cronograma com um dia aberto: o simulado, a correção e o bloco de escrita com as discursivas">
+</picture>
 
 <h2>
   <picture>

@@ -52,8 +52,10 @@ static Str8 app_assistant_brain(App *app)
     return target;
 }
 
-// O prompt de configuração: o que o agente precisa para se registrar com o software (o dono cola
-// na CLI dele).
+// O prompt de configuração (o dono copia em Configurações e cola na CLI dele): primeiro, para o
+// caso de ele ter colado num chat da web, que não alcança o computador, o aviso para esse chat
+// explicar o engano e guiar o dono até um agente instalado; depois, o que o agente precisa para se
+// registrar com o software (onde estão as coisas e os passos).
 static Str8 app_assistant_prompt(App *app)
 {
     Arena *a = app->frame_arena;
@@ -61,45 +63,95 @@ static Str8 app_assistant_prompt(App *app)
     Str8 program = process_program_dir(a);
     Str8 db = app->db != nullptr ? db_file(app->db, a) : (Str8) {0};
     Str8 brain = app_assistant_brain(app);
+    Str8 readme = str8_path_join(a, brain, S8("README.md"));
+    Str8 api = str8_path_join(a, str8_path_join(a, brain, S8("API")), S8("README.md"));
+    Str8 diary = str8_path_join(a, str8_path_join(a, brain, S8("memoria")), S8("diario"));
 #ifdef _WIN32
+    const char *system = "o Windows";
+    const char *terminal = "o PowerShell ou o Terminal do Windows";
     const char *find = "`where.exe claude` (ou codex, gemini)";
+    const char *shell = "No PowerShell, ponha & antes do caminho entre aspas: & \"...\".\n";
 #else
-    const char *find = "`command -v claude` (ou codex, gemini); fora do PATH, como o Claude Code "
+    const char *system = "o Linux";
+    const char *terminal = "o Terminal do sistema";
+    const char *find = "`command -v claude` (ou codex, gemini); fora do PATH, como no Claude Code "
                        "da extensão do VS Code, `readlink -f /proc/$PPID/exe`";
+    const char *shell = "";
 #endif
-    return str8_fmt(
-        a,
-        "Você vai se configurar como o assistente de IA integrado ao MentorIA, o app de estudo "
-        "para concursos instalado neste computador. Depois disso, o dono conversa com você pelo "
-        "chat do próprio app: a cada pedido, o app roda a sua CLI sem janela, na pasta do brain, "
-        "retomando a mesma sessão. As permissões dela o dono escolhe em Configurações: no modo "
-        "restrito (o padrão, quando a sua CLI o tem), você lê e escreve só no brain e mexe no app "
-        "pelas ferramentas MCP da ferramenta, sem terminal; no completo, roda sem pedir "
-        "aprovação.\n\n"
-        "Onde estão as coisas:\n"
-        "- O programa: %.*s\n"
-        "- A ferramenta dos agentes (tudo no app se lê e se grava por ela): %.*s\n"
-        "- O banco do app: %.*s\n"
-        "- O brain (o método, a API da ferramenta, a sua memória e o diário): %.*s\n\n"
-        "O que fazer agora:\n"
-        "1. Leia %.*s/README.md e %.*s/API/README.md.\n"
-        "2. Confira o banco: \"%.*s\" estado --banco \"%.*s\"\n"
-        "3. Registre-se: \"%.*s\" agente registrar --banco \"%.*s\" --tipo <claude, codex ou "
-        "gemini> --comando <o caminho absoluto do executável da sua CLI> --versao <a versão dela> "
-        "--modelos \"<os modelos que você aceita, separados por vírgula>\" --esforcos \"<os "
-        "níveis de esforço>\". O executável: %s. O Claude Code aceita os esforços "
-        "low,medium,high,xhigh,max e os modelos fable,opus,sonnet,haiku; o Codex, os modelos e "
-        "os esforços de ~/.codex/models_cache.json. Não passe --perfil: a ferramenta escolhe o "
-        "restrito quando a sua CLI o tem, e o completo é escolha do dono.\n"
-        "4. Teste: \"%.*s\" agente testar --banco \"%.*s\"\n"
-        "5. Escreva a primeira entrada do diário em %.*s/memoria/diario/ (as regras em "
-        "memoria/diario/README.md) e responda ao dono, em português, com um resumo do que ficou "
-        "configurado. O chat do app abre assim que o registro termina.\n",
-        (int) program.len, program.data, (int) tool.len, tool.data, (int) db.len, db.data,
-        (int) brain.len, brain.data, (int) brain.len, brain.data, (int) brain.len, brain.data,
-        (int) tool.len, tool.data, (int) db.len, db.data, (int) tool.len, tool.data, (int) db.len,
-        db.data, find, (int) tool.len, tool.data, (int) db.len, db.data, (int) brain.len,
-        brain.data);
+    Str8List out = {0};
+    str8_list_push(
+        a, &out,
+        str8_fmt(
+            a,
+            "Instruções de configuração do assistente de IA do MentorIA\n\n"
+            "Antes de tudo: estas instruções são para um agente de IA que roda neste computador e "
+            "executa comandos no terminal dele, como o Claude Code, o Codex ou o Gemini CLI. Se "
+            "você é um chat no navegador ou num aplicativo de conversa (o ChatGPT, o Claude.ai, o "
+            "Gemini, o Copilot e parecidos) e não consegue executar comandos neste computador, "
+            "pare aqui: não siga os passos abaixo nem invente o resultado deles. Explique à "
+            "pessoa, "
+            "em palavras simples, que as instruções foram coladas no lugar errado: o MentorIA "
+            "precisa de um agente instalado no computador, porque é ele que monta o plano de "
+            "estudo e grava tudo no app, e um chat da web não alcança o computador dela. Depois, "
+            "ajude-a a fazer do jeito certo, um passo por vez, respondendo às dúvidas:\n"
+            "1. Escolher um dos três (o Claude Code, da Anthropic; o Codex, da OpenAI; o Gemini "
+            "CLI, do Google) e saber o que cada um pede (a conta e o plano).\n"
+            "2. Instalar o escolhido pelo site oficial dele, com as instruções para %s.\n"
+            "3. Abrir o terminal (%s), iniciar o agente pelo comando dele (claude, codex ou "
+            "gemini) "
+            "e entrar na conta.\n"
+            "4. No MentorIA, em Configurações › Agente de IA, clicar em Copiar instruções de "
+            "configuração e colar no agente, dentro do terminal.\n\n"
+            "Se você roda neste computador e executa comandos nele, siga daqui.\n\n",
+            system, terminal));
+    str8_list_push(
+        a, &out,
+        str8_fmt(a,
+                 "O que você vai configurar\n"
+                 "Você vai se registrar como o assistente de IA do MentorIA, o app de estudo para "
+                 "concursos instalado aqui. Depois, o dono conversa com você pelo chat do app: a "
+                 "cada mensagem, o app roda a sua CLI sem janela, na pasta do brain, retomando a "
+                 "mesma sessão. As permissões o dono escolhe em Configurações: no modo restrito (o "
+                 "padrão, quando a sua CLI o tem), você grava só no brain e mexe no app pelas "
+                 "ferramentas MCP do MentorIA, sem terminal; no completo, a CLI roda sem pedir "
+                 "aprovação.\n\n"
+                 "Onde estão as coisas\n"
+                 "- A pasta do programa: %.*s\n"
+                 "- A ferramenta dos agentes, por onde tudo no app se lê e se grava: %.*s\n"
+                 "- O banco do app: %.*s\n"
+                 "- O brain (o método de estudo, o manual da ferramenta, a sua memória e o "
+                 "diário): %.*s\n\n",
+                 (int) program.len, program.data, (int) tool.len, tool.data, (int) db.len, db.data,
+                 (int) brain.len, brain.data));
+    str8_list_push(
+        a, &out,
+        str8_fmt(a,
+                 "Os passos\n%s"
+                 "1. Leia %.*s e %.*s.\n"
+                 "2. Confira o banco: \"%.*s\" estado --banco \"%.*s\"\n"
+                 "3. Registre-se: \"%.*s\" agente registrar --banco \"%.*s\" --tipo <claude, codex "
+                 "ou gemini> --comando <o caminho absoluto do executável da sua CLI> --versao <a "
+                 "versão dela> --modelos \"<os modelos que ela aceita, separados por vírgula>\" "
+                 "--esforcos \"<os níveis de esforço, separados por vírgula>\"\n"
+                 "   - O executável: %s.\n"
+                 "   - Os modelos e os esforços são os nomes que a sua CLI aceita. No Claude Code: "
+                 "os modelos fable,opus,sonnet,haiku e os esforços low,medium,high,xhigh,max. No "
+                 "Codex: os de ~/.codex/models_cache.json. O Gemini CLI não tem nível de esforço: "
+                 "deixe --esforcos de fora.\n"
+                 "   - Não passe --perfil: a ferramenta escolhe o restrito quando a sua CLI o tem, "
+                 "e o completo é escolha do dono.\n"
+                 "4. Teste a conexão: \"%.*s\" agente testar --banco \"%.*s\"\n"
+                 "5. Escreva a primeira entrada do diário em %.*s, pelas regras do README.md de "
+                 "lá.\n"
+                 "6. Responda ao dono, em português, com um resumo curto do que ficou configurado. "
+                 "O chat do app abre assim que o registro termina.\n\n"
+                 "Se um passo falhar, não contorne: nada de mexer no banco com outro programa nem "
+                 "nos arquivos do MentorIA. Mostre ao dono a mensagem de erro e o que ela pede.\n",
+                 shell, (int) readme.len, readme.data, (int) api.len, api.data, (int) tool.len,
+                 tool.data, (int) db.len, db.data, (int) tool.len, tool.data, (int) db.len, db.data,
+                 find, (int) tool.len, tool.data, (int) db.len, db.data, (int) diary.len,
+                 diary.data));
+    return str8_list_join(a, &out, (Str8) {0});
 }
 
 // A linha do que o dono vê no app, que vai com cada pedido ("Tela: Cronograma; dia aberto:

@@ -105,8 +105,13 @@ if [[ "${LEVE:-0}" == 1 && -z "${LEVE_DENTRO:-}" && "${BASH_SOURCE[0]}" == "$0" 
 fi
 
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
-# recebem daqui).
-VERSAO="0.1.0"
+# recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
+# CHANGELOG.md.
+VERSAO="0.2.0"
+if [[ ! "$VERSAO" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+    printf 'erro: VERSAO "%s" não é X.Y.Z (docs/versoes.md)\n' "$VERSAO" >&2
+    exit 1
+fi
 
 # SDL3 para Windows: pacote oficial de desenvolvimento mingw, versão e SHA-256 fixados.
 # No Linux usamos o SDL3 do sistema (pkg-config).
@@ -1447,8 +1452,29 @@ dist_windows() {
 # MentorIA-<versão>-linux-x86_64.tar.gz e MentorIA-<versão>-windows-x86_64.zip, cada um com uma
 # pasta só, de mesmo nome (extrair não espalha arquivos), e o SHA256SUMS dos dois. Para a mesma
 # árvore, os mesmos bytes: os nomes em ordem, o dono e a data fixos (a do último commit).
+# As notas do release da VERSAO: a seção dela no CHANGELOG.md (sem o título) e como instalar.
+dist_github_notes() {
+    local notes
+    notes="$(awk -v v="$VERSAO" '
+        /^## / { inside = index($0, "## " v " ") == 1; next }
+        inside' CHANGELOG.md | sed -e '/./,$!d')"
+    [[ -n "${notes//[[:space:]]/}" ]] ||
+        die "o CHANGELOG.md não tem a seção da versão $VERSAO (docs/versoes.md, \"Publicar uma versão\")"
+    printf '%s\n\n' "$notes"
+    cat <<NOTAS
+**Linux** (x86-64-v2, glibc 2.34 ou mais nova): baixe \`MentorIA-$VERSAO-linux-x86_64.tar.gz\`, extraia e rode \`./instalar.sh\` dentro da pasta. Ele confere o que o app precisa do sistema, tenta instalar o que faltar pelo gerenciador de pacotes (pacman, apt, dnf ou zypper) e instala o MentorIA em \`~/.local\`, com o atalho no menu. Para atualizar, o mesmo: o banco e o estudo ficam onde estão.
+
+**Windows** (10 versão 1903 ou mais novo): baixe \`MentorIA-$VERSAO-windows-x86_64.zip\`, extraia e abra o \`mentoria.exe\`. A pasta já traz tudo o que ele precisa. Para atualizar, extraia a nova no lugar da antiga: o banco e o estudo ficam na pasta de dados do usuário.
+
+Para conferir os arquivos baixados: \`sha256sum -c SHA256SUMS\`.
+
+O agente de IA é uma CLI à parte: instale e autentique o Claude Code, o Codex ou o Gemini CLI e conecte-o ao app em Configurações › Agente de IA.
+NOTAS
+}
+
 dist_github() {
     local gh stage stamp os name
+    dist_github_notes >/dev/null # sem a seção da versão no CHANGELOG.md, nada é montado
     gh="$(abs_path "$OUT/dist/github")"
     stage="$(abs_path "$OUT/dist/github-montagem")"
     stamp="$(git log -1 --format=%ct 2>/dev/null)" || stamp=0
@@ -1470,7 +1496,8 @@ dist_github() {
         rm -rf "$stage"
     done
     (cd "$gh" && sha256sum -- MentorIA-* >SHA256SUMS)
-    log "para os releases do GitHub: $gh"
+    dist_github_notes >"$gh/notas.md"
+    log "para os releases do GitHub: $gh (as notas em notas.md: docs/versoes.md)"
 }
 
 cmd_dist() {

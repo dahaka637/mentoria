@@ -2256,7 +2256,7 @@ static int platform_run_app(Arena *arena, const Platform_Options *options, u64 s
     Platform_State *p = &platform;
     // O app nasce sem banco: as fontes bastam para a abertura. O banco abre (e migra) numa thread;
     // sem thread, aqui mesmo. Sem banco, o app abre mesmo assim e mostra o motivo.
-    p->app = app_create(&(App_Config) {0});
+    p->app = app_create(&(App_Config) {.updates = true});
     if (p->app == nullptr) {
         base_fatal("falha ao iniciar o aplicativo (o motivo está no log)");
     }

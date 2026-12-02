@@ -98,6 +98,7 @@ typedef struct App_State {
     // Edital: as colunas das questões feitas e do acerto escondidas (a opção do rodapé).
     bool hide_questions;
     bool menu_collapsed; // o dono recolheu o menu no botão do canto (ou Ctrl+B): o trilho
+    bool skip_updates;   // "Procurar atualizações" desligado (o rodapé de Configurações)
 } App_State;
 
 // ---- Ações desfazíveis --------------------------------------------------------------------
@@ -291,6 +292,16 @@ typedef struct App_IO {
     i64 agent_kill;         // o processo de um pedido cancelado; 0 = nenhum
     u64 agent_failed;       // o pedido que não começou (App_FrameInput.agent_failed)
 } App_IO;
+
+// A busca de atualizações (app_atualizacao.c): a versão mais nova publicada no GitHub, consultada
+// pouco depois de abrir e uma vez por dia com o app aberto, enquanto a preferência deixar.
+typedef struct App_Update {
+    bool enabled;   // a plataforma consulta a rede de verdade (App_Config.updates)
+    bool available; // `latest` é mais nova que esta versão
+    u32 latest[3];  // a mais nova publicada (X.Y.Z), com `available`
+    u64 fetch;      // o pedido em andamento (0: nenhum)
+    u64 next_us;    // a próxima consulta (0: ainda por marcar, na primeira)
+} App_Update;
 
 #define APP_IMAGE_SLOTS  96u    // imagens no cache, no máximo
 #define APP_IMAGE_BUDGET MB(24) // pixels guardados antes de o cache soltar as mais antigas
@@ -596,6 +607,7 @@ struct App {
     } *showcase;
 
     App_IO io;         // pedidos ao sistema (rede, abrir, seletor de arquivo)
+    App_Update update; // a versão nova publicada (app_atualizacao.c)
     App_Images images; // imagens decodificadas no tamanho de tela (miniaturas)
 
     // Contexto do quadro: preenchido no começo de app_frame, vale só durante ele.

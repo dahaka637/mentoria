@@ -4137,6 +4137,156 @@ TEST(test_materiais_youtube)
 // novo: o oEmbed e a miniatura são pedidos uma vez cada, gravados como falha (adiados), o popup
 // não pede de novo a cada resposta (seria um laço na velocidade da rede) e diz que não conseguiu
 // consultar (não "sem conexão").
+// O prompt de configuração do agente (Configurações › Copiar instruções): o aviso para um chat da
+// web vem antes de tudo, e os passos levam os caminhos de verdade (a ferramenta, o banco, o brain).
+TEST(test_prompt_configuracao)
+{
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    test_frame(&t);
+    Str8 prompt = str8_copy(t.arena, app_assistant_prompt(t.app));
+    Str8 web = S8("Se você é um chat no navegador ou num aplicativo de conversa");
+    Str8 steps = S8("Os passos\n");
+    CHECK(
+        str8_starts_with(prompt, S8("Instruções de configuração do assistente de IA do MentorIA")));
+    CHECK(test_contains(prompt, web) && test_contains(prompt, steps));
+    CHECK(str8_find(prompt, web, 0) < str8_find(prompt, steps, 0));
+    CHECK(test_contains(prompt, S8("Configurações › Agente de IA, clicar em Copiar instruções")));
+    Str8 tool = app_assistant_tool(t.arena);
+    Str8 registrar =
+        str8_fmt(t.arena, "\"%.*s\" agente registrar --banco \"%.*s\"", (int) tool.len, tool.data,
+                 (int) db_file(t.db, t.arena).len, db_file(t.db, t.arena).data);
+    CHECK(test_contains(prompt, registrar));
+    CHECK(test_contains(prompt, S8("O Gemini CLI não tem nível de esforço")));
+    CHECK(test_contains(prompt, S8("Se um passo falhar, não contorne")));
+    CHECK(!test_contains(prompt, S8("%")) && !test_contains(prompt, S8("(null)")));
+    test_app_free(&t);
+}
+
+// A busca de atualizações (app_atualizacao.c): a versão "X.Y.Z", a etiqueta do release na resposta
+// da API do GitHub e a comparação.
+TEST(test_atualizacao_versoes)
+{
+    u32 v[3] = {0};
+    CHECK(app_version_parse(S8("0.2.0"), v) && v[0] == 0 && v[1] == 2 && v[2] == 0);
+    CHECK(app_version_parse(S8("10.20.300"), v) && v[0] == 10 && v[1] == 20 && v[2] == 300);
+    CHECK(app_version_parse(S8(MENTORIA_VERSAO), v)); // o build.sh só aceita X.Y.Z
+    const char *invalid[] = {"",       "1",          "1.2",           "1.2.",   "1.2.3.4",
+                             "v1.2.3", "1.2.3-rc.1", "1..3",          " 1.2.3", "1.2.x",
+                             "-1.2.3", "1.2.3 ",     "1234567890.0.0"};
+    for (u32 i = 0; i < ARRAY_COUNT(invalid); i++) {
+        CHECK(!app_version_parse(str8_cstr(invalid[i]), v));
+    }
+    const u32 a[3] = {0, 9, 9};
+    const u32 b[3] = {0, 10, 0};
+    const u32 c[3] = {1, 0, 0};
+    CHECK(app_version_compare(a, b) < 0 && app_version_compare(b, a) > 0);
+    CHECK(app_version_compare(b, c) < 0 && app_version_compare(a, a) == 0);
+    // A etiqueta: com ou sem espaços; a de um texto (as aspas escapadas) não conta.
+    CHECK(app_update_tag(S8("{\"url\":\"x\",\"tag_name\": \"v1.4.2\",\"name\":\"MentorIA\"}"), v) &&
+          v[0] == 1 && v[1] == 4 && v[2] == 2);
+    CHECK(app_update_tag(S8("{\"body\":\"o \\\"tag_name\\\":\\\"v9.9.9\\\"\",\n"
+                            "  \"tag_name\" :\n  \"v1.0.0\"}"),
+                         v) &&
+          v[0] == 1 && v[1] == 0);
+    const char *refused[] = {
+        "{\"tag_name\":\"1.0.0\"}",       // sem o v
+        "{\"tag_name\":\"v1.0.0-rc.1\"}", // pré-lançamento
+        "{\"tag_name\":\"v1.0\"}",
+        "{\"tag_name\":1}",
+        "{\"tag_name\":\"v1.0.0", // cortada
+        "{\"tag_name\":",
+        "{\"message\":\"Not Found\"}",
+        "",
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(refused); i++) {
+        CHECK(!app_update_tag(str8_cstr(refused[i]), v));
+    }
+}
+
+// Quantas notificações da versão nova estão na lista.
+static u32 test_update_notices(const App *app)
+{
+    u32 count = 0;
+    for (u32 i = 0; i < app->notifs.count; i++) {
+        count += app->notifs.items[i].update ? 1u : 0u;
+    }
+    return count;
+}
+
+// A busca de verdade: só com a plataforma de rede, depois da abertura e uma vez por dia; a versão
+// nova aparece no rodapé do menu e numa notificação; desligada em Configurações, nada sai.
+TEST(test_atualizacao_busca)
+{
+    static const char URL[] = "https://api.github.com/repos/dahaka637/mentoria/releases/latest";
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    t.semantics = true;
+    App *app = t.app;
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(!test_net_asked(&t, URL)); // sem App_Config.updates (as capturas, os testes), nunca
+    app->update.enabled = true;
+    test_frame(&t);
+    CHECK(!test_net_asked(&t, URL)); // não disputa a abertura
+    CHECK(t.output.wake_at_us != 0 && t.output.wake_at_us <= t.time_us + APP_UPDATE_FIRST_US);
+    t.time_us += APP_UPDATE_FIRST_US;
+    test_frame(&t);
+    CHECK(test_net_asked(&t, URL));
+    test_frame(&t);
+    CHECK(!test_net_asked(&t, URL)); // um pedido só, esperando a resposta
+    // Sem rede: tenta de novo dali a uma hora.
+    Test_NetRule offline[] = {{"api.github.com", APP_FETCH_OFFLINE, 0, {0}}};
+    CHECK_EQ_INT(test_net_answer(&t, offline, ARRAY_COUNT(offline)), 1);
+    test_frame(&t);
+    CHECK(!app->update.available && app->update.next_us > t.time_us + APP_UPDATE_FIRST_US &&
+          app->update.next_us <= t.time_us + APP_UPDATE_RETRY_US);
+    // A publicada é esta mesma: nada aparece, e a próxima é dali a um dia.
+    t.time_us = app->update.next_us;
+    test_frame(&t);
+    CHECK(test_net_asked(&t, URL));
+    Test_NetRule same[] = {
+        {"api.github.com", APP_FETCH_OK, 200, S8("{\"tag_name\":\"v" MENTORIA_VERSAO "\"}")}};
+    CHECK_EQ_INT(test_net_answer(&t, same, ARRAY_COUNT(same)), 1);
+    test_frame(&t);
+    CHECK(!app->update.available && app->update.next_us > t.time_us + APP_UPDATE_RETRY_US);
+    CHECK_EQ_INT(test_update_notices(app), 0);
+    // Uma mais nova: o link no rodapé do menu e a notificação, uma vez por versão.
+    t.time_us = app->update.next_us;
+    test_frame(&t);
+    Test_NetRule newer[] = {{"api.github.com", APP_FETCH_OK, 200,
+                             S8("{\"url\":\"x\",\"tag_name\":\"v999.0.0\",\"draft\":false}")}};
+    CHECK_EQ_INT(test_net_answer(&t, newer, ARRAY_COUNT(newer)), 1);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(app->update.available && app->update.latest[0] == 999);
+    CHECK_EQ_INT(test_update_notices(app), 1);
+    CHECK(test_semantic_find(&t, UI_ROLE_LINK, "Versão 999.0.0 disponível") != nullptr);
+    i64 pushed = app->notifs.next_system; // as do sistema descem a partir dele
+    t.time_us = app->update.next_us;
+    test_frame(&t);
+    CHECK_EQ_INT(test_net_answer(&t, newer, ARRAY_COUNT(newer)), 1);
+    test_frame(&t);
+    CHECK(app->notifs.next_system == pushed); // a mesma versão não avisa de novo
+    // Desligada em Configurações: o link some, nada sai e a escolha fica no banco.
+    app_set_screen(app, APP_SCREEN_CONFIGURACOES);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(test_semantic_find(&t, UI_ROLE_SWITCH, "Procurar atualizações") != nullptr);
+    app->state.skip_updates = true;
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(test_semantic_find(&t, UI_ROLE_LINK, "Versão 999.0.0 disponível") == nullptr);
+    t.time_us = app->update.next_us + APP_UPDATE_EVERY_US;
+    test_frame(&t);
+    CHECK(!test_net_asked(&t, URL));
+    Str8 value = {0};
+    Str8 error = {0};
+    CHECK(db_get_setting(t.db, t.arena, S8("procurar_atualizacoes"), &value, &error));
+    CHECK_STR8(value, S8("0"));
+    test_app_free(&t);
+}
+
 TEST(test_materiais_youtube_portal)
 {
     TestApp t;
@@ -6495,6 +6645,9 @@ int main(void)
     RUN_TEST(test_materiais_studied);
     RUN_TEST(test_materiais_popup);
     RUN_TEST(test_materiais_youtube);
+    RUN_TEST(test_atualizacao_versoes);
+    RUN_TEST(test_atualizacao_busca);
+    RUN_TEST(test_prompt_configuracao);
     RUN_TEST(test_materiais_miniatura_sob_demanda);
     RUN_TEST(test_materiais_youtube_portal);
     RUN_TEST(test_materiais_reload);

@@ -64,6 +64,7 @@ typedef struct App_Notif {
     App_SimuladoOpen what; // simulados: o cartão, o resultado ou a correção
     bool undo;             // a ação é o "Desfazer" da tela notice_undo_screen (o aviso do app)
     bool assistant;        // a ação abre o chat do assistente de IA (um pedido terminou longe)
+    bool update;           // a ação abre a página da versão nova (app_atualizacao.c)
     i64 conversation;      // a conversa da resposta (o chat aberto pode ser outro: diz)
     App_IconId icon;       // o ícone do aviso do app (APP_ICON_COUNT: o do tipo)
     u32 duration_ms;       // 0 = fixa (até fechar)

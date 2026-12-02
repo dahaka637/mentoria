@@ -3,8 +3,8 @@
 // que valem assim que clicados e ficam no banco); os editais (o "Adicionar edital", o edital em
 // estudo e os dados dele, a fila do agente: configuracoes_editais.c, com a escolha do tipo em
 // configuracoes_escolha.c e o popup de cada um em configuracoes_popup.c); e o agente de IA
-// (configuracoes_agente.c). Os créditos que as licenças pedem vão nos arquivos de licença do pacote
-// (docs/dependencias.md).
+// (configuracoes_agente.c); no pé, fora dos painéis, a busca de atualizações. Os créditos que as
+// licenças pedem vão nos arquivos de licença do pacote (docs/dependencias.md).
 
 static const App_ThemeChoice CONFIGURACOES_THEMES[] = {APP_THEME_SYSTEM, APP_THEME_LIGHT,
                                                        APP_THEME_DARK};
@@ -448,6 +448,28 @@ static void configuracoes_appearance(App *app, f32 width)
     }
 }
 
+// O pé da tela, fora dos painéis (um ajuste só não pede um painel): a busca de atualizações
+// (docs/versoes.md), alinhada ao conteúdo dos painéis. Ligada de novo, consulta na hora.
+static void configuracoes_updates(App *app, f32 width)
+{
+    Str8 label = S8("Procurar atualizações");
+    Str8 description = S8("Consulta o GitHub ao abrir o app e uma vez por dia");
+    constexpr f32 ROW = 60.0f;
+    constexpr f32 SWITCH = 36.0f;
+    f32 right = width - APP_PANEL_PAD_X;
+    UI_NODE(app->ui, 0, 0, &(UI_Style) {.width = ui_fixed(width), .height = ui_fixed(ROW)})
+    {
+        config_setting_text(app, APP_ICON_ARROWS_ROTATE, label, description, APP_PANEL_PAD_X, ROW,
+                            right - SWITCH - 20.0f);
+        bool on = !app->state.skip_updates;
+        if (app_switch(app, ui_id(app->ui, S8("procurar-atualizacoes")), label, right - SWITCH,
+                       (ROW - 20.0f) * 0.5f, on)) {
+            app->next.skip_updates = on;
+            app->update.next_us = app->time_us;
+        }
+    }
+}
+
 static void app_tour_panel(App *app, f32 width);
 
 #include "configuracoes_editais.c"
@@ -515,6 +537,8 @@ static void screen_configuracoes(App *app)
     configuracoes_agent(app, width);
     app_space_y(app, CONFIG_GAP);
     app_tour_panel(app, width); // os tutoriais (app_tutorial_desenho.c)
+    app_space_y(app, 12.0f);
+    configuracoes_updates(app, width);
     app_space_y(app, APP_SPACE_7);
     configuracoes_chooser(app);
     configuracoes_popup(app);

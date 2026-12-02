@@ -115,18 +115,23 @@ TEST(test_fetch_allowed)
     CHECK(platform_fetch_allowed(S8("https://i.ytimg.com/vi/5uMooAjtVis/mqdefault.jpg"), &host,
                                  &path));
     CHECK_STR8(path, S8("/vi/5uMooAjtVis/mqdefault.jpg"));
+    CHECK(platform_fetch_allowed(
+        S8("https://api.github.com/repos/dahaka637/mentoria/releases/latest"), &host, &path));
+    CHECK_STR8(host, S8("api.github.com"));
     const char *refused[] = {
-        "http://i.ytimg.com/vi/x/mqdefault.jpg",       // sem TLS
-        "https://i.ytimg.com:443/vi/x/mqdefault.jpg",  // porta
-        "https://user@i.ytimg.com/vi/x/mqdefault.jpg", // usuário
-        "https://I.YTIMG.COM/vi/x/mqdefault.jpg",      // o host é comparado exato
-        "https://i.ytimg.com.evil.com/vi/x.jpg",       // outro host
-        "https://evil.com/i.ytimg.com/vi/x.jpg",       // outro host
-        "https://www.youtube.com/watch?v=5uMooAjtVis", // caminho fora da lista
-        "https://i.ytimg.com/an/x.jpg",                // idem
-        "https://i.ytimg.com",                         // sem caminho
-        "https://i.ytimg.com/vi/a b/mqdefault.jpg",    // espaço
-        "https://i.ytimg.com/vi/é/mqdefault.jpg",      // fora do ASCII
+        "http://i.ytimg.com/vi/x/mqdefault.jpg",                       // sem TLS
+        "https://i.ytimg.com:443/vi/x/mqdefault.jpg",                  // porta
+        "https://user@i.ytimg.com/vi/x/mqdefault.jpg",                 // usuário
+        "https://I.YTIMG.COM/vi/x/mqdefault.jpg",                      // o host é comparado exato
+        "https://i.ytimg.com.evil.com/vi/x.jpg",                       // outro host
+        "https://evil.com/i.ytimg.com/vi/x.jpg",                       // outro host
+        "https://www.youtube.com/watch?v=5uMooAjtVis",                 // caminho fora da lista
+        "https://i.ytimg.com/an/x.jpg",                                // idem
+        "https://api.github.com/repos/outro/mentoria/releases/latest", // outro repositório
+        "https://api.github.com/user",                                 // o resto da API
+        "https://i.ytimg.com",                                         // sem caminho
+        "https://i.ytimg.com/vi/a b/mqdefault.jpg",                    // espaço
+        "https://i.ytimg.com/vi/é/mqdefault.jpg",                      // fora do ASCII
         "file:///etc/passwd",
         "",
     };

@@ -335,8 +335,8 @@ Str8 process_program_dir(Arena *arena)
 {
     char path[4096];
     ssize_t len = readlink("/proc/self/exe", path, sizeof(path) - 1u);
-    if (len <= 0) {
-        return (Str8) {};
+    if (len <= 0 || (size_t) len >= sizeof(path) - 1u) {
+        return (Str8) {}; // falhou, ou o caminho encheu o espaço e pode ter sido cortado
     }
     while (len > 0 && path[len - 1] != '/') {
         len--;

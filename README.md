@@ -137,6 +137,8 @@ Baixe o arquivo do seu sistema em [Releases](https://github.com/dahaka637/mentor
 
 Para o agente, instale e autentique uma das CLIs (Claude Code, Codex ou Gemini CLI). Depois, copie as instruções em Configurações › Agente de IA para conectá-la ao MentorIA.
 
+O app consulta o último release ao abrir e uma vez por dia e avisa quando sai uma versão nova, no rodapé do menu e numa notificação. Atualizar é instalar a nova do mesmo jeito: os dados ficam onde estão. A consulta desliga em Configurações › Procurar atualizações. O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md).
+
 <h2>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/titulo-compilar-escuro.png">
@@ -167,4 +169,5 @@ O `build.sh` baixa o SQLite e o SDL3 do Windows na primeira vez, com a versão e
 - [`docs/arquitetura.md`](docs/arquitetura.md): como o programa é feito e por quê.
 - [`docs/design-visual.md`](docs/design-visual.md): a identidade visual e o comportamento de cada tela.
 - [`docs/convencoes.md`](docs/convencoes.md), [`docs/mapa.md`](docs/mapa.md) e [`docs/dependencias.md`](docs/dependencias.md): as regras do código, onde fica cada coisa e o que vem de fora.
+- [`docs/versoes.md`](docs/versoes.md) e [`CHANGELOG.md`](CHANGELOG.md): o que o número da versão promete, como uma versão é publicada e o que mudou em cada uma.
 - [`brain/`](brain/README.md): o que o agente lê para conduzir o estudo, com o método, a operação do app e o banco de dados por dentro.

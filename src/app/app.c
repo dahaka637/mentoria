@@ -86,6 +86,7 @@
 #include "app/app_vazio.c"
 #include "app/app_notificacoes.c"
 #include "app/app_assistente.c"
+#include "app/app_atualizacao.c"
 #include "app/app_notificacoes_desenho.c"
 #include "app/app_assistente_desenho.c"
 #include "app/app_discursivas.c"
@@ -136,6 +137,7 @@ App *app_create(const App_Config *config)
     app->arena = arena;
     app->db = config->db;
     app->db_error = str8_copy(arena, config->db_error);
+    app->update.enabled = config->updates;
     if (!app_fonts_load_embedded(arena, &app->fonts) || !app_icons_load(app)) {
         arena_destroy(arena);
         return nullptr;
@@ -447,7 +449,7 @@ static bool app_state_equal(const App_State *a, const App_State *b)
     return a->screen == b->screen && a->note == b->note && a->from_note == b->from_note &&
            a->theme == b->theme && a->zoom == b->zoom && a->perf_panel == b->perf_panel &&
            a->reduce_motion == b->reduce_motion && a->hide_questions == b->hide_questions &&
-           a->menu_collapsed == b->menu_collapsed;
+           a->menu_collapsed == b->menu_collapsed && a->skip_updates == b->skip_updates;
 }
 
 // O mais próximo de dois despertares (0 = nenhum).
@@ -919,6 +921,7 @@ void app_frame(App *app, const App_FrameInput *input, Bitmap target, App_FrameOu
     }
     app_data_step(app, visible);
     app_io_dispatch(app);    // respostas da rede, com qualquer tela aberta
+    app_update_step(app);    // a busca de atualizações (a consulta e a resposta)
     app_assistant_tick(app); // os pedidos do assistente de IA (os cliques do quadro anterior)
     app_assistant_step(app); // e a conversa relida quando o banco mudou
 

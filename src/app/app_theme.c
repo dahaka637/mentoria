@@ -174,9 +174,11 @@ static constexpr f32 APP_RAIL_WIDTH = 64.0f;       // trilho
 static constexpr f32 APP_WIDE_MIN_WIDTH = 1000.0f; // abaixo disso, trilho
 static constexpr f32 APP_WIDE_MIN_HEIGHT = 580.0f; // abaixo disso, trilho
 // Altura do menu inteiro (largo / trilho): numa janela mais baixa, ele rola. O largo vai até a
-// Configurações (y = 409, 40 de altura), o trilho até a dele (y = 361), com 24 dp embaixo.
-static constexpr f32 APP_WIDE_MENU_HEIGHT = 473.0f;
-static constexpr f32 APP_RAIL_MENU_HEIGHT = 425.0f;
+// Configurações (y = 409, 40 de altura) e, 24 dp abaixo, o rodapé da versão (até 74 dp, com o link
+// da versão nova); o trilho até a Configurações dele (y = 361, 40 de altura) e, 24 dp abaixo, o
+// link da versão nova (40, com 16 embaixo).
+static constexpr f32 APP_WIDE_MENU_HEIGHT = 547.0f;
+static constexpr f32 APP_RAIL_MENU_HEIGHT = 481.0f;
 static constexpr f32 APP_MARGIN = 56.0f;         // margem da coluna com o menu largo
 static constexpr f32 APP_MARGIN_RAIL = 24.0f;    // com o trilho
 static constexpr f32 APP_COMPACT_BELOW = 920.0f; // coluna menor que isso: conteúdo compacto

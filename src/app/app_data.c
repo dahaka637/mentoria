@@ -27,6 +27,7 @@
 #define APP_SETTING_QUESTIONS "edital_questoes_feitas" // "0" esconde as colunas no Edital
 #define APP_SETTING_TURN      "dia_vira_as"    // virada do dia de estudo (db.h, "Dia de estudo")
 #define APP_SETTING_MENU      "menu_recolhido" // "1": o menu em trilho
+#define APP_SETTING_UPDATES   "procurar_atualizacoes" // "0": sem a busca de atualizações
 
 // ---- Aviso -----------------------------------------------------------------------------------
 
@@ -717,6 +718,9 @@ static void app_settings_load(App *app)
     if (db_get_setting(app->db, scratch.arena, S8(APP_SETTING_MENU), &value, &error)) {
         app->state.menu_collapsed = str8_equal(value, S8("1"));
     }
+    if (db_get_setting(app->db, scratch.arena, S8(APP_SETTING_UPDATES), &value, &error)) {
+        app->state.skip_updates = str8_equal(value, S8("0"));
+    }
     if (db_get_setting(app->db, scratch.arena, S8(APP_SETTING_TURN), &value, &error) &&
         !app_day_turn_parse(value, &app->day_turn)) {
         LOG_WARN("preferência %s inválida no banco; vale %02d:%02d", APP_SETTING_TURN,
@@ -751,6 +755,7 @@ static void app_settings_refresh(App *app)
     KEEP_FRESH(reduce_motion)
     KEEP_FRESH(hide_questions)
     KEEP_FRESH(menu_collapsed)
+    KEEP_FRESH(skip_updates)
 #undef KEEP_FRESH
     if (turn != app->day_turn) {
         app->gens[DB_DOMAIN_CRONOGRAMA]++;
@@ -804,11 +809,15 @@ static void app_settings_save(App *app)
     if (app->state.menu_collapsed != app->saved.menu_collapsed) {
         app_setting_write(app, APP_SETTING_MENU, app->state.menu_collapsed ? S8("1") : S8("0"));
     }
+    if (app->state.skip_updates != app->saved.skip_updates) {
+        app_setting_write(app, APP_SETTING_UPDATES, app->state.skip_updates ? S8("0") : S8("1"));
+    }
     app->saved.theme = app->state.theme;
     app->saved.zoom = app->state.zoom;
     app->saved.reduce_motion = app->state.reduce_motion;
     app->saved.hide_questions = app->state.hide_questions;
     app->saved.menu_collapsed = app->state.menu_collapsed;
+    app->saved.skip_updates = app->state.skip_updates;
 }
 
 // ---- Edital em memória ------------------------------------------------------------------------

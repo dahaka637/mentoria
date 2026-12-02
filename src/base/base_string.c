@@ -91,7 +91,10 @@ Str8 str8_copy(Arena *arena, Str8 s)
     if (s.len > 0) {
         memcpy(data, s.data, s.len);
     }
-    data[s.len] = 0;
+    // O último dos s.len + 1 bytes recém-pedidos: dentro por construção. O analisador não vê o
+    // tamanho da memória da arena e acusa quando s.len vem de fora (o readlink da pasta do
+    // programa).
+    data[s.len] = 0; // NOLINT(clang-analyzer-security.ArrayBound)
     return (Str8) {data, s.len};
 }
 

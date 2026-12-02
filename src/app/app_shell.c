@@ -290,7 +290,49 @@ static void app_menu_fold_button(App *app, f32 x, f32 y, f32 gap)
     }
 }
 
-static void app_sidebar_wide(App *app)
+// O rodapé do menu largo, num menu de `height` dp: a versão, discreta; com uma mais nova publicada
+// (a busca de atualizações, app_atualizacao.c), em cima dela o link para a página da nova.
+static void app_sidebar_version(App *app, f32 height)
+{
+    UI_State *ui = app->ui;
+    const App_Theme *theme = app->theme;
+    UI_TextStyle faint = app->text.context;
+    faint.color = theme->text_faint;
+    f32 baseline = height - 20.0f;
+    app_text_box(app, S8("Versão " MENTORIA_VERSAO), &faint, APP_BRAND_X, baseline, 192.0f,
+                 UI_ALIGN_START);
+    const App_Update *u = &app->update;
+    if (!u->available || app->state.skip_updates) {
+        return;
+    }
+    UI_Id id = ui_id(ui, S8("versao-nova"));
+    UI_Signal signal = ui_signal(ui, id);
+    bool lit = signal.hovered || signal.focus_visible;
+    f32 veil = signal.pressed && signal.hovered ? APP_ALPHA_PRESSED : lit ? APP_ALPHA_HOVER : 0.0f;
+    Str8 label = str8_fmt(app->frame_arena, "Versão %u.%u.%u disponível", u->latest[0],
+                          u->latest[1], u->latest[2]);
+    UI_TextStyle link = app->text.context;
+    link.color = ui_anim_color(ui, id, APP_PROP_TEXT, lit ? theme->text : theme->info,
+                               app_hover_motion(lit));
+    constexpr f32 ROW = 32.0f;
+    UI_Style box = app_place(APP_NAV_X, baseline - 16.0f - ROW, APP_NAV_ITEM_WIDTH, ROW);
+    box.radius = ui_corners_all(8.0f);
+    box.background = ui_anim_color(ui, id, APP_PROP_BACKGROUND, app_alpha(theme->overlay, veil),
+                                   app_press_motion(signal));
+    UI_NODE(ui, id, UI_NODE_ABSOLUTE | UI_NODE_CLICKABLE | UI_NODE_FOCUSABLE, &box)
+    {
+        ui_semantic(ui, &(UI_Semantic) {.role = UI_ROLE_LINK, .name = label});
+        f32 x = APP_BRAND_X - APP_NAV_X;
+        app_icon(app, app->icons[APP_ICON_EXTERNAL], 11.0f, link.color, x + 5.5f, ROW * 0.5f);
+        app_text_box(app, label, &link, x + 18.0f, app_baseline_center(app, 0.0f, ROW, &link),
+                     APP_NAV_ITEM_WIDTH - x - 18.0f, UI_ALIGN_START);
+    }
+    if (signal.clicked) {
+        app_update_open(app);
+    }
+}
+
+static void app_sidebar_wide(App *app, f32 height)
 {
     const App_Theme *theme = app->theme;
     // A marca: o "M" do MentorIA e, ao lado, o nome e o edital ativo; no canto, o botão de
@@ -321,6 +363,7 @@ static void app_sidebar_wide(App *app)
                     app_nav_item_y(APP_SCREEN_CONFIGURACOES) + APP_NAV_ITEM_HEIGHT - first);
     f32 separator = app_nav_item_y(APP_SCREEN_CONFIGURACOES) - APP_NAV_SEPARATOR_GAP - 1.0f;
     app_rect(app, 24.0f, separator, 192.0f, 1.0f, theme->hairline, 0.0f);
+    app_sidebar_version(app, height);
 }
 
 // ---- Trilho -------------------------------------------------------------------------------------
@@ -374,7 +417,41 @@ static void app_rail_item(App *app, App_Screen screen)
     }
 }
 
-static void app_sidebar_rail(App *app)
+// O link da versão nova no trilho, num menu de `height` dp: o ícone no pé, com o rótulo na dica (o
+// rodapé do menu largo não cabe; a versão instalada fica só no largo).
+static void app_rail_update(App *app, f32 height)
+{
+    const App_Update *u = &app->update;
+    if (!u->available || app->state.skip_updates) {
+        return;
+    }
+    UI_State *ui = app->ui;
+    const App_Theme *theme = app->theme;
+    UI_Id id = ui_id(ui, S8("versao-nova"));
+    UI_Signal signal = ui_signal(ui, id);
+    bool lit = signal.hovered || signal.focus_visible;
+    f32 veil = signal.pressed && signal.hovered ? APP_ALPHA_PRESSED : lit ? APP_ALPHA_HOVER : 0.0f;
+    Str8 label = str8_fmt(app->frame_arena, "Versão %u.%u.%u disponível", u->latest[0],
+                          u->latest[1], u->latest[2]);
+    UI_Style box = app_place(APP_NAV_X, height - 16.0f - 40.0f, 40.0f, 40.0f);
+    box.radius = ui_corners_all(APP_NAV_RADIUS);
+    box.background = ui_anim_color(ui, id, APP_PROP_BACKGROUND, app_alpha(theme->overlay, veil),
+                                   app_press_motion(signal));
+    UI_NODE(ui, id, UI_NODE_ABSOLUTE | UI_NODE_CLICKABLE | UI_NODE_FOCUSABLE, &box)
+    {
+        ui_semantic(ui, &(UI_Semantic) {.role = UI_ROLE_LINK, .name = label});
+        app_icon(app, app->icons[APP_ICON_EXTERNAL], 13.0f,
+                 ui_anim_color(ui, id, APP_PROP_ICON, lit ? theme->text : theme->info,
+                               app_hover_motion(lit)),
+                 APP_RAIL_ICON_X - APP_NAV_X, 20.0f);
+        app_tooltip(app, id, lit, 40.0f, 18.0f, label, S8("GitHub"));
+    }
+    if (signal.clicked) {
+        app_update_open(app);
+    }
+}
+
+static void app_sidebar_rail(App *app, f32 height)
 {
     const App_Theme *theme = app->theme;
     // Em cima, a marca; recolhido pelo dono (a janela comporta o menu largo), o botão de expandir
@@ -395,6 +472,7 @@ static void app_sidebar_rail(App *app)
                     app_rail_item_y(APP_SCREEN_CONFIGURACOES) + 40.0f - first);
     app_rect(app, 16.0f, app_rail_item_y(APP_SCREEN_CONFIGURACOES) - 7.0f, 32.0f, 1.0f,
              theme->hairline, 0.0f);
+    app_rail_update(app, height);
 }
 
 // Uma das duas faces do menu (`rail`: o trilho; senão, o largo) numa camada própria (os ids de
@@ -409,9 +487,9 @@ static void app_sidebar_face(App *app, Str8 key, bool rail, f32 height, f32 alph
     UI_NODE(app->ui, ui_id(app->ui, key), UI_NODE_ABSOLUTE, &face)
     {
         if (rail) {
-            app_sidebar_rail(app);
+            app_sidebar_rail(app, height);
         } else {
-            app_sidebar_wide(app);
+            app_sidebar_wide(app, height);
         }
     }
 }

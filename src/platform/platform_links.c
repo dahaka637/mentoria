@@ -178,13 +178,15 @@ static App_OpenStatus platform_open_target(Arena *arena, Str8 target, Str8 *uri)
 
 // ---- Rede -------------------------------------------------------------------------------------
 
-// Os únicos destinos da rede: host e começo do caminho (o oEmbed do YouTube e as miniaturas).
+// Os únicos destinos da rede: host e começo do caminho (o oEmbed do YouTube, as miniaturas e o
+// último release do MentorIA, a busca de atualizações).
 static const struct {
     const char *host;
     const char *path;
 } PLATFORM_FETCH_ALLOWED[] = {
     {"www.youtube.com", "/oembed?"},
     {"i.ytimg.com", "/vi/"},
+    {"api.github.com", "/repos/dahaka637/mentoria/releases/latest"},
 };
 
 // Confere `url` para um GET: "https://" + host permitido (exato, em minúsculas, sem usuário nem

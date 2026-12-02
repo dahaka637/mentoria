@@ -313,6 +313,8 @@ static void app_notif_act(App *app, App_Notif *n)
             app_notice(app, S8("Essa resposta é de outra conversa (de outro edital ou de antes de "
                                "uma conversa nova): ela continua guardada no histórico."));
         }
+    } else if (n->update) {
+        app_update_open(app);
     } else if (n->screen < APP_SCREEN_COUNT) {
         app->agent_show.pending = true;
         app->agent_show.screen = n->screen;

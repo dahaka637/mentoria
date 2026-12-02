@@ -260,6 +260,9 @@ typedef struct App_Config {
     // falhou; nesse caso `db_error` diz o motivo, que o app mostra na aba Edital.
     Db *db;
     Str8 db_error; // copiado pelo app; pode ser vazio
+    // A plataforma tem rede de verdade: o app consulta o GitHub pela versão mais nova (a busca de
+    // atualizações, docs/versoes.md). As capturas e os testes não ligam.
+    bool updates;
 } App_Config;
 
 // Carrega as fontes embutidas, as preferências (tema, escala, reduzir movimento) e o edital do

@@ -272,7 +272,7 @@ As fontes ficam em `assets/fonts/` e entram com `#embed` (`src/app/app_fonts.c`)
 
 ### Rede, abrir e escolher arquivo
 
-- A rede é da plataforma, nunca do app: o app pede um GET com um id no `App_FrameOutput` e recebe a resposta num quadro seguinte. Só a tela de Materiais pede, e só para dois destinos: o oEmbed do YouTube (título e canal) e `i.ytimg.com` (a miniatura); outra URL é recusada sem tocar a rede (`platform_fetch_allowed`, `platform_links.c`). Sem cookies, conta nem chave de API; 10 s por busca, o corpo até 64 KiB (JSON) ou 1 MiB (imagem), sem redirecionamentos, até 3 buscas juntas.
+- A rede é da plataforma, nunca do app: o app pede um GET com um id no `App_FrameOutput` e recebe a resposta num quadro seguinte. A tela de Materiais pede ao oEmbed do YouTube (título e canal) e a `i.ytimg.com` (a miniatura), e a busca de atualizações (`app_atualizacao.c`, `docs/versoes.md`) ao último release do MentorIA na API do GitHub; outra URL é recusada sem tocar a rede (`platform_fetch_allowed`, `platform_links.c`). Sem cookies, conta nem chave de API; 10 s por busca, o corpo até 64 KiB (JSON), 1 MiB (imagem) ou 256 KiB (o release), sem redirecionamentos, até 3 buscas juntas.
 - **Sob demanda**: o executável não é ligado à biblioteca de rede, e a primeira busca carrega a libcurl 8 ou o WinHTTP. Sem a libcurl, o motivo vai uma vez para o log e toda busca volta "sem conexão": o app segue. O headless e os testes não têm rede (o headless responde de um manifesto, `--rede`).
 - Abrir um link ou um arquivo (`SDL_OpenURL`, sem shell, recusando programas) e o seletor de arquivo nativo (`SDL_ShowOpenFileDialog`, assíncrono) também são da plataforma.
 

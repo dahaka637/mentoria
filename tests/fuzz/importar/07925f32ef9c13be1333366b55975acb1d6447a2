@@ -1,0 +1,70 @@
+{
+  "formato": "concurseiro-materiais",
+  "versao": 1,
+  "lote": {
+    "chave": "exemplo-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 13:00:00",
+    "nota": "Materiais de exemplo para o edital de Concórdia 001/2026. Vídeos conferidos pelo oEmbed (HTTP 200) e com a duração da página do vídeo (lengthSeconds); a lista soma os 22 vídeos. Textos abertos em 19/11/2026 nos sites oficiais (Planalto, TCU, Prefeitura de Concórdia)."
+  },
+  "materiais": [
+    {
+      "chave": "lp-crase-video",
+      "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase",
+      "tipo": "video",
+      "titulo": "Crase: as 6 regras mais cobradas",
+      "link": "https://www.youtube.com/watch?v=5uMooAjtVis",
+      "duracao": "35:59",
+      "descricao": "Prof. Álvaro Ferreira. Teoria das seis regras de crase que mais caem e questões de concurso."
+    },
+    {
+      "chave": "lp-concordancia-verbal-video",
+      "item": "concordia-2026/analista-sponsabilidade."
+    },
+    {
+      "chave": "ce-lrf-lei",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-financeira/responsabilidade-fiscal",
+      "tipo": "outro",
+      "titulo": "Lei Complementar 101/2000, de Responsabilidade Fiscal",
+      "link": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm",
+      "descricao": "Texto oficial no Planalto. O edital cobra a responsabilidade na gestão fiscal conforme esta lei.",
+      "ordem": 1
+    },
+    {
+      "chave": "ce-lrf-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-financeira/responsabilidade-fiscal",
+      "tipo": "video",
+      "titulo": "LRF em 40 minutos",
+      "link": "https://www.youtube.com/watch?v=f9q7yTBLDWY",
+      "duracao": "44:31",
+      "descricao": "Resumo da Lei de Responsabilidade Fiscal para concurso, do canal Diego Jacques.",
+      "ordem": 2
+    },
+    {
+      "chave": "rl-regra-de-tres-composta-video",
+      "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres",
+      "tipo": "video",
+      "titulo": "Regra de três composta",
+      "link": "https://www.youtube.com/watch?v=vKU-85u6yJw",
+      "duracao": "17:06",
+      "descricao": "Como montar e resolver a regra de três composta, passo a passo (canal Gis com Giz)."
+    },
+    {
+      "chave": "rl-probabilidade-aula-1",
+      "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/estatistica-probabilidade/probabilidade",
+      "tipo": "video",
+      "titulo": "Probabilidade para concursos, aula 1",
+      "link": "https://www.youtube.com/watch?v=6IxBMhpOm20",
+      "duracao": "11:53",
+      "descricao": "Primeira aula de uma série de probabilidade voltada a provas de concurso (Felippe Loureiro)."
+    },
+    {
+      "chave": "cg-concordia-historia",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-historicos",
+      "tipo": "outro",
+      "titulo": "História de Concórdia",
+      "link": "https://concordia.atende.net/cidadao/pagina/historia-de-concordia",
+      "descricao": "Página oficial da Prefeitura de Concórdia sobre a história do município."
+    }
+  ]
+}

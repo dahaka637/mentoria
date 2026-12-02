@@ -1,0 +1,39 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "dia-leve-2026-11-15",
+    "autor": "claude",
+    "escrito_em": "2026-11-14 21:50:00",
+    "nota": "Domingo depois da primeira semana: nada novo, só organizar e ler."
+  },
+  "dias": [
+    {
+      "data": "2026-11-15",
+      "titulo": "Dia leve",
+      "blocos": [
+        { "chave": "caderno-erros", "tipo": "outro", "titulo": "Caderno de erros da semana", "minutos": 30, "adicional": true },
+        {
+          "chave": "noticias-sc",
+          "tipo": "leitura",
+          "titulo": "Notícias de Santa Catarina",
+          "minutos": 20,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/atualidades"
+          ]
+        },
+        {
+          "chave": "cartoes",
+          "tipo": "revisao",
+          "titulo": "Cartões de memorização",
+          "minutos": 20,
+          "adicional": true,
+          "tarefas": [
+            { "chave": "cartoes", "texto": "Cartões de Português e Específicos", "meta": 50, "unidade": "cartoes" }
+          ]
+        }
+      ]
+    }
+  ]
+}

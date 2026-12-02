@@ -1,0 +1,11 @@
+# Roteiro do headless (--roteiro) das capturas de Questões (questoes-resolver, questoes-correcao e
+# questoes-fim): o dono respondeu seis das oito questões de bateria-treino-licitacoes (o treino
+# em tests/dados/questoes-treino.json), com tempos e acertos variados. Use com o edital real e
+# --importar tests/dados/questoes-treino.json, --date 2026-11-19 --hora 20:42.
+# A bateria precisa existir antes: o roteiro só grava respostas.
+responder|ce-modalidades-01|B|137|bateria-treino-licitacoes|2026-11-19 20:10:00
+responder|ce-modalidades-02|certo|42|bateria-treino-licitacoes|2026-11-19 20:11:00
+responder|ce-modalidades-03|C|31|bateria-treino-licitacoes|2026-11-19 20:12:00
+responder|ce-modalidades-04|errado|58|bateria-treino-licitacoes|2026-11-19 20:13:00
+responder|ce-fases-05|A|96|bateria-treino-licitacoes|2026-11-19 20:15:00
+responder|ce-principios-06|errado|65|bateria-treino-licitacoes|2026-11-19 20:16:00

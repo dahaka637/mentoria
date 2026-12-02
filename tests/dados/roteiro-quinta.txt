@@ -1,0 +1,76 @@
+# Roteiro do headless (--roteiro, src/platform/headless/platform_headless.c): a semana de teste
+# importada "em 15/11" e o progresso do dono até quinta, 19/11, às 20:42 (o mesmo de
+# test_progress em tests/test_crono.c, mais 22 min de foco na crase), com os materiais e as baterias
+# que os blocos de 19 e 20/11 citam (tests/dados/ligacoes-quinta.json, que sobrepõe esses dois dias):
+# o que o dono estudou e respondeu até lá. Use com --importar do edital real, dos materiais
+# (materiais-exemplo.json) e das questões (questoes-exemplo.json e baterias-ligacoes.json) e
+# --date 2026-11-19 --hora 20:42; ./build.sh shots e check o usam.
+crono|tests/dados/semana-2026-11-16.json|2026-11-15 20:41:00
+crono|tests/dados/ligacoes-quinta.json|2026-11-15 20:42:00
+foco|2026-11-03 19:10:00|2026-11-03 20:45:00|5700||
+marcar|2026-11-03|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/leitura-interpretacao/compreensao-interpretacao
+marcar|2026-11-03|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/leitura-interpretacao/tipologia-textual
+foco|2026-11-05 19:30:00|2026-11-05 20:50:00|4800||
+marcar|2026-11-05|concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/numeros-reais/quatro-operacoes
+marcar|2026-11-06|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/classes-palavras
+marcar|2026-11-07|concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-historicos
+foco|2026-11-09 19:00:00|2026-11-09 21:30:00|9000||
+marcar|2026-11-09|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/organizacao-administrativa
+marcar|2026-11-09|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/direta-indireta
+marcar|2026-11-09|concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/numeros-reais/potenciacao-radiciacao
+foco|2026-11-10 19:05:00|2026-11-10 21:15:00|7800||
+marcar|2026-11-10|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/flexao/nominal
+marcar|2026-11-10|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/flexao/verbal
+marcar|2026-11-10|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/centralizacao-descentralizacao
+foco|2026-11-11 19:20:00|2026-11-11 21:10:00|6600||
+marcar|2026-11-11|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais
+foco|2026-11-12 19:00:00|2026-11-12 20:15:00|4500||
+marcar|2026-11-12|concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/razoes-proporcoes
+foco|2026-11-13 18:50:00|2026-11-13 20:50:00|7200||
+marcar|2026-11-13|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos
+foco|2026-11-16 18:40:00|2026-11-16 19:42:00|3720|2026-11-16|ce-licitacao
+tarefa|2026-11-16|ce-licitacao|lei|1|2026-11-16 19:10:00
+foco|2026-11-16 19:50:00|2026-11-16 20:30:00|2400|2026-11-16|ce-licitacao
+tarefa|2026-11-16|ce-licitacao|resumo|1|2026-11-16 19:55:00
+tarefa|2026-11-16|ce-licitacao|questoes|15|2026-11-16 20:30:00
+foco|2026-11-16 20:40:00|2026-11-16 21:35:00|3300|2026-11-16|lp-concordancia
+tarefa|2026-11-16|lp-concordancia|teoria|1|2026-11-16 21:05:00
+tarefa|2026-11-16|lp-concordancia|questoes|20|2026-11-16 21:36:00
+foco|2026-11-16 21:40:00|2026-11-16 22:20:00|2400|2026-11-16|rl-porcentagem
+tarefa|2026-11-16|rl-porcentagem|questoes|15|2026-11-16 22:21:00
+foco|2026-11-16 22:25:00|2026-11-16 22:37:00|720||
+concluir|2026-11-16|rev-organizacao|2026-11-16 22:38:00
+marcar|2026-11-16|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes
+marcar|2026-11-16|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/principios
+marcar|2026-11-16|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal
+marcar|2026-11-16|concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem
+foco|2026-11-17 19:00:00|2026-11-17 20:20:00|4800|2026-11-17|ce-modalidades
+tarefa|2026-11-17|ce-modalidades|lei|1|2026-11-17 19:30:00
+tarefa|2026-11-17|ce-modalidades|quadro|1|2026-11-17 19:58:00
+tarefa|2026-11-17|ce-modalidades|questoes|15|2026-11-17 20:21:00
+foco|2026-11-17 20:30:00|2026-11-17 21:15:00|2700|2026-11-17|lp-concordancia-nominal
+tarefa|2026-11-17|lp-concordancia-nominal|teoria|1|2026-11-17 20:55:00
+tarefa|2026-11-17|lp-concordancia-nominal|questoes|15|2026-11-17 21:16:00
+marcar|2026-11-17|concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades
+marcar|2026-11-17|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/nominal
+foco|2026-11-18 19:00:00|2026-11-18 20:10:00|4200|2026-11-18|ce-lc-90
+tarefa|2026-11-18|ce-lc-90|leitura|14|2026-11-18 20:10:00
+foco|2026-11-18 20:20:00|2026-11-18 21:18:00|3480|2026-11-18|lp-regencia
+tarefa|2026-11-18|lp-regencia|teoria|1|2026-11-18 20:50:00
+tarefa|2026-11-18|lp-regencia|questoes|20|2026-11-18 21:19:00
+foco|2026-11-18 21:25:00|2026-11-18 21:43:00|1080||
+marcar|2026-11-18|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/regencia/verbal
+foco|2026-11-19 18:30:00|2026-11-19 18:50:00|1200||
+foco|2026-11-19 19:00:00|2026-11-19 19:48:00|2880|2026-11-19|ce-contratacao-direta
+foco|2026-11-19 19:55:00|2026-11-19 20:12:00|1020|2026-11-19|ce-contratacao-direta
+foco|2026-11-19 20:20:00|2026-11-19 20:42:00|1320|2026-11-19|lp-crase
+estudar|ce-lei-14133|2026-11-19 19:25:00
+estudar|ce-licitacoes-serie-herbert|2026-11-19 19:46:00
+responder|ce-inexigibilidade-04|certo|95|bateria-ce-contratacao-direta|2026-11-19 20:00:00
+responder|ce-principios-05|A|80|bateria-ce-contratacao-direta|2026-11-19 20:05:00
+estudar|lp-crase-video|2026-11-19 20:30:00
+tarefa|2026-11-19|lp-crase|quadro|1|2026-11-19 20:33:00
+tarefa|2026-11-19|lp-crase|cartoes|5|2026-11-19 20:41:00
+responder|lp-crase-01|C|110|bateria-lp-crase-reforco|2026-11-19 20:36:00
+responder|lp-crase-03|certo|45|bateria-lp-crase-reforco|2026-11-19 20:38:00
+responder|lp-crase-04|errado|60|bateria-lp-crase-reforco|2026-11-19 20:40:00

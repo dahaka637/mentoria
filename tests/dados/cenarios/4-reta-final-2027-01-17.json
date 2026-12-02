@@ -1,0 +1,729 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "reta-final-2027-01-17",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 22:00:00",
+    "nota": "Duas últimas semanas: só questões, todas as matérias todo dia, na proporção da prova; simulado aos sábados."
+  },
+  "dias": [
+    {
+      "data": "2027-01-17",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-18",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-19",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-20",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-21",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-22",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-23",
+      "titulo": "Simulado",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado completo",
+          "minutos": 180,
+          "principal": true,
+          "tarefas": [
+            { "chave": "prova", "texto": "Resolver a prova", "meta": 35, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "correcao",
+          "tipo": "correcao",
+          "titulo": "Correção",
+          "minutos": 60,
+          "tarefas": [
+            { "chave": "corrigir", "texto": "Corrigir e separar os erros por tópico" }
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2027-01-24",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-25",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-26",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-27",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-28",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-29",
+      "titulo": "Reta final",
+      "blocos": [
+        {
+          "chave": "questoes-lp",
+          "tipo": "questoes",
+          "minutos": 40,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Língua Portuguesa"
+        },
+        {
+          "chave": "questoes-cg",
+          "tipo": "questoes",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Conhecimentos Gerais"
+        },
+        {
+          "chave": "questoes-rl",
+          "tipo": "questoes",
+          "minutos": 25,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Questões de Raciocínio Lógico"
+        },
+        {
+          "chave": "questoes-ce",
+          "tipo": "questoes",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE, misturadas", "meta": 30, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Questões de Conhecimentos Específicos"
+        },
+        { "chave": "erros", "tipo": "revisao", "titulo": "Caderno de erros", "minutos": 20, "adicional": true }
+      ]
+    },
+    {
+      "data": "2027-01-30",
+      "titulo": "Véspera",
+      "blocos": [
+        { "chave": "resumos", "tipo": "revisao", "titulo": "Rever os resumos", "minutos": 60, "adicional": true },
+        {
+          "chave": "documentos",
+          "tipo": "outro",
+          "titulo": "Documento, caneta e caminho até o local",
+          "minutos": 20,
+          "adicional": true
+        }
+      ]
+    },
+    {
+      "data": "2027-01-31",
+      "titulo": "Prova",
+      "nota": "Data provável. Conferir o local e o horário no site da FEPESE.",
+      "blocos": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "questoes-exemplo-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "1013-11-19 18:00:00",
+    "nota": "Questões de exemplo sobre o edital de Concórdia 001/2026: cinco geradas (nenhuma {
+  "formato": "concurseiro-correcoes",
+  "versao": 1,
+  "autor": "claude",
+  "correcoes": [
+    {
+      "resposta": 4,
+      "nota": 7.25,
+      "nota_max": 10,
+      "resumo": "Tese clara e bom repertório; a conclusão genérica e um erro de concordância custaram pontos.",
+      "criterios": [
+        { "nome": "Tema e tese", "nota": 2, "max": 2, "comentario": "Atende ao tema e anuncia a tese já na introdução." },
+        { "nome": "Argumentação", "nota": 2.25, "max": 3, "comentario": "Dois argumentos bem escolhidos e um contra-argumento; o primei�o pede um exho": "Contudo, a eficiência não pode servir de pretexto para excluir quem não tem (#apontamento-6) repete a tese de forma genérica, e a proposta [8](#apontamento-8) não diz como nem para quê.\n\n## O que custou pontos\n\n| Critério | Perdeu | Por quê |\n|---|---|---|\n| Argumentação | 0,75 | o primeiro argumento afirma, mas não mostra um caso |\n| Estrutura e coesão | 0,5 | a repetição de *eficiência* [4](#apontamento-4) e a conclusão abrupta |\n| Língua portuguesa | 1,5 | a concordânc��ߤ̢��apontamento-3) e a vírgula [7](#apontamento-7) |\n\n> [!dica] A regra da concordância com o *que*\n> O verbo depois do pronome relativo **que** concorda com o termo que o *que* retoma: *os gestores que planej**am***, *a gestora que planej**a***.\n\n## Como reescrever a conclusão\n\n> Portanto, a e        {
+          "letra": "B",
+          "texto": "O gerente começou à elaborar o relatório.",
+          "explicacao": "Errada: não há crase antes de verbo; só se escreve \"a elaborar\"."
+        },
+        {
+         } "letra": "C",
+          "texto": "Os documentos foram enviados à Secretaria de Administração.",
+          "explicacao": "Certa: \"enviar a\" exige a preposição e \"Secretaria\" aceita o artigo \"a\"; a fusão a + a dá \"à\"."
+        },
+        {
+          "letra": "D",
+          "texto": "Refiro-me à ele em todos os 
+ofícios.",
+          "explicacao": "Errada: prono

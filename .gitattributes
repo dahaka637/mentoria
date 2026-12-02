@@ -1,0 +1,10 @@
+# Todo texto em LF em qualquer cópia, também no Windows: o build embute arquivos de texto com
+# #embed (o índice dos ícones, o SQL, o markdown dos testes), e o git do Windows, com o padrão
+# core.autocrlf=true, os trocava para CRLF: compilado numa cópia assim, o app nem abria (o índice
+# dos ícones não casava). O git decide o que é binário.
+* text=auto eol=lf
+
+# Os scripts do cmd.exe ficam com CRLF (o cmd.exe lê os rótulos e o goto errado com LF): as CLIs
+# de mentira do teste do Windows (tests/dados/assistente/*.cmd).
+*.cmd text eol=crlf
+*.bat text eol=crlf

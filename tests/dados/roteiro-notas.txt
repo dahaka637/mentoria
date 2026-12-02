@@ -1,0 +1,10 @@
+# Roteiro do headless (--roteiro, src/platform/headless/platform_headless.c): o progresso do dono
+# nas notas de exemplo (tests/dados/notas-exemplo.json), para as capturas da aba Notas: revisões
+# (o selo "Revisado N×" e o painel da leitura) e uma favorita. Use com --importar do edital real e
+# das notas e --date 2026-11-19; ./build.sh shots e check o usam.
+revisar|lp-crase|1|2026-11-12 19:40:00
+revisar|lp-crase|1|2026-11-17 20:05:00
+revisar|ce-modalidades-licitacao|1|2026-11-18 21:30:00
+revisar|rl-regra-de-tres-porcentagem|1|2026-11-16 19:10:00
+favoritar|rl-regra-de-tres-porcentagem|2026-11-16 19:12:00
+favoritar|ce-dispensa-inexigibilidade|2026-11-18 21:40:00

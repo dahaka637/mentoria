@@ -1,0 +1,215 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "questoes-exemplo-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 18:00:00",
+    "nota": "Questões de exemplo sobre o edital de Concórdia 001/2026: cinco geradas (nenhuma é de prova real) e uma candidata, ainda não validada. Gabaritos e explicações conferidos pelo autor; a Lei 14.133/2021 e a CF art. 37 pelo texto."
+  },
+  "textos_base": [
+    {
+      "chave": "tb-comunicado-recesso",
+      "titulo": "Comunicado interno sobre o recesso",
+      "markdown": "**Comunicado nº 12/2026** — A Secretaria de Administração informa que o atendimento ao público será suspenso na tarde de sexta-feira. Os servidores devem concluir, até quinta-feira, a digitalização dos processos pendentes e entregar os relatórios à chefia imediata."
+    }
+  ],
+  "questoes": [
+    {
+      "chave": "lp-crase-01",
+      "formato": "multipla",
+      "enunciado": "Assinale a alternativa em que o sinal indicativo de crase foi empregado de acordo com a norma-padrão.",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Entregamos o convite à todos os servidores.",
+          "explicacao": "Errada: \"todos\" é masculino plural e não aceita o artigo feminino \"a\"; escreve-se \"a todos\", sem crase."
+        },
+        {
+          "letra": "B",
+          "texto": "O gerente começou à elaborar o relatório.",
+          "explicacao": "Errada: não há crase antes de verbo; só se escreve \"a elaborar\"."
+        },
+        {
+          "letra": "C",
+          "texto": "Os documentos foram enviados à Secretaria de Administração.",
+          "explicacao": "Certa: \"enviar a\" exige a preposição e \"Secretaria\" aceita o artigo \"a\"; a fusão a + a dá \"à\"."
+        },
+        {
+          "letra": "D",
+          "texto": "Refiro-me à ele em todos os ofícios.",
+          "explicacao": "Errada: pronome pessoal não aceita artigo, então não há crase: \"a ele\"."
+        },
+        {
+          "letra": "E",
+          "texto": "Falamos à respeito do prazo ontem.",
+          "explicacao": "Errada: \"a respeito de\" é locução prepositiva masculina e não tem crase."
+        }
+      ],
+      "gabarito": "C",
+      "explicacao": "A crase é a fusão da preposição \"a\" com o artigo feminino \"a\". Só ocorre quando o termo regido exige \"a\" e a palavra seguinte aceita artigo feminino. Na alternativa C, \"enviados a\" pede a preposição e \"a Secretaria\" leva artigo.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (regência de enviar; regras gerais da crase).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+      ]
+    },
+    {
+      "chave": "lp-concordancia-02",
+      "formato": "certo_errado",
+      "texto_base": "tb-comunicado-recesso",
+      "enunciado": "No trecho \"Os servidores devem concluir, até quinta-feira, a digitalização dos processos pendentes\", a forma verbal \"devem\" concorda com o sujeito \"Os servidores\".",
+      "gabarito": "certo",
+      "explicacao": "O sujeito \"Os servidores\" está no plural e o verbo \"devem\" também; a vírgula que isola \"até quinta-feira\" não separa o sujeito do verbo. A concordância segue a norma-padrão.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (concordância verbal com sujeito simples).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+      ]
+    },
+    {
+      "chave": "rl-regra-de-tres-03",
+      "formato": "multipla",
+      "enunciado": "Quatro servidores digitalizam 120 processos em um dia. No mesmo ritmo, quantos processos seis servidores digitalizam em um dia?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "150",
+          "explicacao": "Errada: soma 30 a 120, em vez de aplicar a proporção."
+        },
+        {
+          "letra": "B",
+          "texto": "160",
+          "explicacao": "Errada: 160 corresponderia a cerca de 5,33 servidores (160 ÷ 30)."
+        },
+        {
+          "letra": "C",
+          "texto": "170",
+          "explicacao": "Errada: 170 corresponderia a cerca de 5,67 servidores (170 ÷ 30)."
+        },
+        {
+          "letra": "D",
+          "texto": "180",
+          "explicacao": "Certa: 120 ÷ 4 = 30 processos por servidor; 30 × 6 = 180."
+        },
+        {
+          "letra": "E",
+          "texto": "200",
+          "explicacao": "Errada: 200 corresponderia a cerca de 6,67 servidores (200 ÷ 30)."
+        }
+      ],
+      "gabarito": "D",
+      "explicacao": "As grandezas são diretamente proporcionais: mais servidores, mais processos. Cada servidor digitaliza 120 ÷ 4 = 30 processos; seis servidores digitalizam 6 × 30 = 180.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor refazendo a conta pela regra de três simples direta.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"
+      ]
+    },
+    {
+      "chave": "ce-inexigibilidade-04",
+      "formato": "certo_errado",
+      "enunciado": "Segundo a Lei nº 14.133/2021, a licitação é inexigível quando houver inviabilidade de competição, como na aquisição de materiais que só possam ser fornecidos por produtor, empresa ou representante comercial exclusivos.",
+      "gabarito": "certo",
+      "explicacao": "O art. 74 da Lei 14.133/2021 trata da inexigibilidade e traz, no inciso I, a aquisição de materiais, equipamentos ou gêneros, ou a contratação de serviços, que só possam ser fornecidos por produtor, empresa ou representante comercial exclusivos. A afirmação reproduz essa hipótese.",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra o art. 74, caput e inciso I, da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+      ]
+    },
+    {
+      "chave": "ce-principios-05",
+      "formato": "multipla",
+      "enunciado": "Qual dos princípios abaixo NÃO está expresso no caput do art. 37 da Constituição Federal para a administração pública?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Legalidade",
+          "explicacao": "Está no caput do art. 37."
+        },
+        {
+          "letra": "B",
+          "texto": "Impessoalidade",
+          "explicacao": "Está no caput do art. 37."
+        },
+        {
+          "letra": "C",
+          "texto": "Moralidade",
+          "explicacao": "Está no caput do art. 37."
+        },
+        {
+          "letra": "D",
+          "texto": "Publicidade",
+          "explicacao": "Está no caput do art. 37."
+        },
+        {
+          "letra": "E",
+          "texto": "Razoabilidade",
+          "explicacao": "Certa como resposta: é princípio implícito, não expresso no caput (os expressos são legalidade, impessoalidade, moralidade, publicidade e eficiência)."
+        }
+      ],
+      "gabarito": "E",
+      "explicacao": "O caput do art. 37 da CF enumera cinco princípios expressos: legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE). A razoabilidade é reconhecida pela doutrina e pela jurisprudência, mas não aparece no caput.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra o texto do caput do art. 37 da Constituição Federal.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"
+      ]
+    },
+    {
+      "chave": "ce-candidata-06",
+      "formato": "certo_errado",
+      "enunciado": "Toda contratação direta dispensa a formalização de processo administrativo.",
+      "gabarito": "errado",
+      "explicacao": "A contratação direta (dispensa ou inexigibilidade) também exige processo, com justificativa e documentos de instrução; só a licitação é dispensada ou inexigível.",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "candidata",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+      ]
+    }
+  ],
+  "baterias": [
+    {
+      "chave": "bateria-lp-crase-concordancia",
+      "titulo": "Crase e concordância verbal",
+      "objetivo": "Fixar a crase antes de substantivo feminino e a concordância com sujeito simples.",
+      "questoes": [
+        "lp-crase-01",
+        "lp-concordancia-02"
+      ]
+    }
+  ],
+  "simulados": [
+    {
+      "chave": "simulado-curto",
+      "titulo": "Simulado de exemplo 1",
+      "prevista_em": "2026-11-22",
+      "duracao_min": 60,
+      "questoes": [
+        "lp-crase-01",
+        "lp-concordancia-02",
+        "rl-regra-de-tres-03",
+        "ce-inexigibilidade-04",
+        "ce-principios-05"
+      ]
+    }
+  ]
+}

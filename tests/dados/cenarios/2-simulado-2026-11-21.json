@@ -1,0 +1,94 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "simulado-2026-11-21",
+    "autor": "claude",
+    "escrito_em": "2026-11-15 21:30:00",
+    "nota": "Simulado no sábado 21/11, no lugar do rodízio. As revisões que já estavam no dia continuam."
+  },
+  "dias": [
+    {
+      "data": "2026-11-21",
+      "titulo": "Simulado",
+      "nota": "Primeiro simulado no formato da prova, para medir o ponto de partida.",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado completo FEPESE",
+          "inicio": "08:00",
+          "minutos": 180,
+          "principal": true,
+          "objetivo": [
+            "Resolver a prova inteira no tempo da banca, sem consulta"
+          ],
+          "tarefas": [
+            { "chave": "gabarito", "texto": "Marcar o gabarito" },
+            { "chave": "prova", "texto": "Resolver a prova", "meta": 35, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "correcao",
+          "tipo": "correcao",
+          "titulo": "Correção do simulado",
+          "inicio": "14:00",
+          "minutos": 60,
+          "objetivo": [
+            "Calcular a nota contra a mínima de 5,00",
+            "Separar os erros por matéria e por tópico"
+          ],
+          "tarefas": [
+            { "chave": "corrigir", "texto": "Corrigir as 35 questões" },
+            { "chave": "nota", "texto": "Calcular a nota" },
+            { "chave": "erros", "texto": "Separar os erros por matéria" }
+          ]
+        },
+        {
+          "chave": "revisao-erros",
+          "tipo": "revisao",
+          "titulo": "Revisão dos erros",
+          "inicio": "15:30",
+          "minutos": 90,
+          "objetivo": [
+            "Rever a teoria de cada tópico errado"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria dos tópicos errados" },
+            { "chave": "refazer", "texto": "Refazer as questões erradas", "meta": 10, "unidade": "questoes" }
+          ]
+        },
+        { "chave": "edital-leitura", "tipo": "leitura", "titulo": "Leitura rápida do edital", "minutos": 15, "adicional": true },
+        {
+          "chave": "rev-ontem",
+          "tipo": "revisao",
+          "titulo": "Revisão de ontem",
+          "minutos": 15,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/estrategico-tatico-operacional",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/objetivos-metas"
+          ]
+        },
+        {
+          "chave": "rev-7",
+          "tipo": "revisao",
+          "titulo": "Revisão de 7 dias",
+          "minutos": 35,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/agentes-publicos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/conflitos-geopoliticos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/movimentos-migratorios",
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/encontros"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-22",
+      "blocos": []
+    }
+  ]
+}

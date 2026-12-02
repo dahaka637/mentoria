@@ -1,0 +1,1424 @@
+# Índice dos ícones (Font Awesome Free 7.3.1, só os estilos embutidos).
+# nome<TAB>código<TAB>estilos<TAB>termos de busca. Gerado por scripts/converter_icones.py.
+0	U+0030	solid	0, digit zero, nada, nil, none, nothing, nought, null
+1	U+0031	solid	1, digit one, first, number one, numeral one, one, primary, single
+2	U+0032	solid	2, digit two, number two, numeral 2, numeric two, second, two
+3	U+0033	solid	3, digit three, number three, numeral three, third, three, triad, trio
+4	U+0034	solid	4, digit four, four, number 4, number four, numeral four, numeric 4
+5	U+0035	solid	digit five, digit symbol, figure 5, five, number five, number symbol, numeral 5, numeric 5
+6	U+0036	solid	6, digit six, number 6, number six, numeral six, numeric 6, six
+7	U+0037	solid	7, digit seven, number digit seven, number seven, numeral seven, numeric 7, seven
+8	U+0038	solid	digit eight, eight, figure eight, number eight, numeral 8, numeric 8
+9	U+0039	solid	digit nine, nine, number 9, number nine, numeral 9, numeric 9, symbol 9
+a	U+0041	solid	alphabet, alphabet letter, character, latin letter, letter, letter a, lowercase a, text character
+address-book	U+F2B9	regular,solid	address, address book, contact, contact list, contacts, directory, employee, little black book
+address-card	U+F2BB	regular,solid	address, badge, business card, card, contact, contact card, credentials, employee
+alarm-clock	U+F34E	regular,solid	alarm, alarm clock, alert, bedtime, clock, deadline, morning, reminder
+align-center	U+F037	solid	align, center, formatting, justify-center, layout, middle, paragraph, text
+align-justify	U+F039	solid	align, alignment, formatting, justified text, justify, layout, paragraph, text
+align-left	U+F036	solid	align, alignment, format, justify-left, left, left-align, paragraph, text
+align-right	U+F038	solid	align, document, editor, formatting, justify-right, layout, paragraph, right
+anchor	U+F13D	solid	anchor, berth, boat, dock, embed, harbor, link, maritime
+anchor-circle-check	U+E4AA	solid	anchor, approved, check, confirmed, enabled, marina, ok, okay
+anchor-circle-exclamation	U+E4AB	solid	alert, anchor, attention, caution, error, exclamation, issue, marina
+anchor-circle-xmark	U+E4AC	solid	anchor, cancel, close, delete, disable, error, marina, nautical
+anchor-lock	U+E4AD	solid	anchor, lock, locked, marina, padlock, port, privacy, protection
+angle-down	U+F107	solid	arrowhead, caret, chevron down, collapse, down arrow, download, dropdown, expand
+angle-left	U+F104	solid	angle bracket, arrow, arrow left, back, back button, caret, chevron left, direction
+angle-right	U+F105	solid	arrow, arrow right, caret, chevron right, forward, move right, navigation, next
+angle-up	U+F106	solid	arrow, arrowhead up, caret, chevron up, close, collapse, expand less, increase
+angles-down	U+F103	solid	arrow down, arrows, caret, chevrons down, collapse, double down, download, dropdown
+angles-left	U+F100	solid	arrows, back, caret, chevrons, double angle, fast backward, laquo, left
+angles-right	U+F101	solid	arrows, caret, chevrons right, double angle, fast forward, forward, more, next
+angles-up	U+F102	solid	arrows, caret, chevrons, chevrons up, collapse, double up, expand, increase
+ankh	U+F644	solid	amulet, ancient egypt, ankh, coptic christianity, copts, cross, crux ansata, egypt
+apple-whole	U+F5D1	solid	apple, fall, fresh, fruit, green apple, healthy, juicy, natural
+aquarius	U+E845	solid	air sign, aquarius, astrology, constellation, february, horoscope, january, sign
+archway	U+F557	solid	arch, architecture, archway, doorway, entrance, gate, historic, landmark
+aries	U+E846	solid	april, aries, astrology, constellation, fire sign, horoscope, march, ram
+arrow-down	U+F063	solid	arrow down, arrow pointing down, chevron down, descend, direction, down arrow, download, downward
+arrow-down-1-9	U+F162	solid	1-9, arrange, ascending, filter, number order, numbers, numeric, order
+arrow-down-9-1	U+F886	solid	9-1, arrange, arrow-down, descending, down, filter, numbers, numeric
+arrow-down-a-z	U+F15D	solid	a-z, alphabet, alphabetical, arrange, ascending, filter, letters, order
+arrow-down-long	U+F175	solid	arrow, arrow-down, arrow-symbol, direction, down, download, download-arrow, downward
+arrow-down-short-wide	U+F884	solid	arrange, arrow, descending, down, filter, order, short, sort
+arrow-down-up-across-line	U+E4AF	solid	arrows, directional, exchange, move, navigation, reorder, swap, switch
+arrow-down-up-lock	U+E4B0	solid	arrows, data transfer, exchange, lock, locked, padlock, privacy, protected
+arrow-down-wide-short	U+F160	solid	arrange, descending, down, filter, number, order, short arrow, sort
+arrow-down-z-a	U+F881	solid	alphabetical, alphabetically descending, arrange, descending, filter, order, reverse alphabetical, sort
+arrow-left	U+F060	solid	arrow, arrow left, back, backward, direction, go back, left, navigation
+arrow-left-long	U+F177	solid	arrow, back, direction, go back, left, long arrow, navigation, previous
+arrow-pointer	U+F245	solid	UI pointer, arrow, arrow cursor, click, cursor, input device, mouse, mouse arrow
+arrow-right	U+F061	solid	arrow, arrow right, arrowhead, continue, direction, forward, move right, navigation
+arrow-right-arrow-left	U+F0EC	solid	arrow, arrows, back-and-forth, bidirectional, exchange, flip, reciprocal, reverse
+arrow-right-from-bracket	U+F08B	solid	arrow, arrow-right, exit, exit door, forward, leave, log off, log out
+arrow-right-long	U+F178	solid	arrow, continue, direction, forward, long arrow, move, navigation, next
+arrow-right-to-bracket	U+F090	solid	access, arrow, enter, forward, insert, join, log in, login
+arrow-right-to-city	U+E4B3	solid	arrival, arrow, building, city, direction, enter, move, navigation
+arrow-rotate-left	U+F0E2	solid	anticlockwise, back, cancel, control z, history, previous, reset, return
+arrow-rotate-right	U+F01E	solid	clockwise, cycle, forward, redo, refresh, reload, reload page, renew
+arrow-trend-down	U+E097	solid	arrow, chart, decline, decrease, down, drop, falling, graph
+arrow-trend-up	U+E098	solid	arrow, chart, graph, growth, increase, performance, positive, progress
+arrow-turn-down	U+F149	solid	arrow, arrow curve, arrow down, arrow turn, curve, direction, down, navigation
+arrow-turn-up	U+F148	solid	arrow, arrow curve, arrow rotate, arrow turn, arrow up, curve, direction, rotate
+arrow-up	U+F062	solid	arrow, ascension, forward, higher, increase, rise, top, up
+arrow-up-1-9	U+F163	solid	arrange, ascending, filter, increase, numbers, numeric, order, ranking
+arrow-up-9-1	U+F887	solid	arrange, ascending, filter, increase, numbers, numeric, order, sort
+arrow-up-a-z	U+F15E	solid	a to z, alphabet, alphabetical, arrange, ascending, filter, letters, order
+arrow-up-from-bracket	U+E09A	solid	arrow, export, move up, outbox, send, send out, share, submit
+arrow-up-from-ground-water	U+E4B5	solid	aquifer, groundwater, irrigation, spring, upward arrow, water flow, water rising, water source
+arrow-up-from-water-pump	U+E4B6	solid	drainage, flood, groundwater, irrigation, plumbing, pump, submersible, sump pump
+arrow-up-long	U+F176	solid	arrow, arrow-up, ascension, increase, long-arrow-up, move up, rise, up
+arrow-up-right-dots	U+E4B7	solid	arrow, chart, direction, growth, improvement, increase, northeast, positive
+arrow-up-right-from-square	U+F08E	solid	arrow, export, external, launch, link, navigate, new, open
+arrow-up-short-wide	U+F885	solid	arrange, arrow, ascending, expand, filter, increase, order, short
+arrow-up-wide-short	U+F161	solid	arrange, arrow, expand, filter, increase, order, short, sort
+arrow-up-z-a	U+F882	solid	alphabetical, arrange, descending, filter, order, reverse alphabetical, sort, sort-alpha-desc
+arrows-down-to-line	U+E4B8	solid	arrow down, arrow pointing down, arrow to line, download, download arrow, downward, insert, move down
+arrows-down-to-people	U+E4B9	solid	audience, collaboration, community, focus, group, interaction, people, targeted
+arrows-left-right	U+F07E	solid	arrows, direction, drag, exchange, expand, horizontal, left, move
+arrows-left-right-to-line	U+E4BA	solid	adjust, arrows, direction, expand, gap, horizontal, interface, left
+arrows-rotate	U+F021	solid	clockwise, cycle, exchange, refresh, reload, renew, repeat, reset
+arrows-spin	U+E4BB	solid	circular, cycle, loop, refresh, reload, repeat, rotate, spin
+arrows-split-up-and-left	U+E4BC	solid	arrows, branching, direction, diverge, divide, flow, left, move
+arrows-to-circle	U+E4BD	solid	aim, center, centralize, concentrate, converge, convergence, coordinate, coordination
+arrows-to-dot	U+E4BE	solid	assembly point, center, centralize, collect, converge, focus, gather, hub
+arrows-to-eye	U+E4BF	solid	attention, center, focus, look, monitor, observation, target, view
+arrows-turn-right	U+E4C0	solid	arrows
+arrows-turn-to-dots	U+E4C1	solid	arrows, change, cycle, destination, direction, dots, insert, loop
+arrows-up-down	U+F07D	solid	adjust, arrows, direction, down, drag, expand, move, reorder
+arrows-up-down-left-right	U+F047	solid	adjust, arrow, arrows, directions, down, drag, enlarge, expand
+arrows-up-to-line	U+E4C2	solid	arrow up, elevate, growth, improvement, increase, progress, rise, scale up
+asterisk	U+002A	solid	annotation, asterisk, emphasis, footnote, highlight, note, reference, required
+at	U+0040	solid	address, at, commercial at, contact, e-mail, email, handle, inbox
+atom	U+F5D2	solid	atom, atom symbol, atomic, chemistry, electron, energy, experiment, isotope
+audio-description	U+F29E	solid	accessibility, audio description, blind, descriptive audio, narration, video, visual aid, visually impaired
+austral-sign	U+E0A9	solid	Argentine currency, Austral Sign, cash, currency, finance, monetary, money, payment
+award	U+F559	solid	accolade, achievement, award, badge, certificate, commendation, honor, medal
+b	U+0042	solid	alphabet, capital b, character, font, letter b, letterform, lowercase b, symbol
+baby	U+F77C	solid	baby, baby face, baby icon, child, child icon, infant, infant icon, kid
+baby-carriage	U+F77D	solid	baby, buggy, carriage, infant, newborn, pram, push, pushchair
+backward	U+F04A	solid	arrow, back, back button, double, go back, previous, previous track, reverse
+backward-fast	U+F049	solid	arrow, back, beginning, double arrow, fast backward, first, media control, music
+backward-step	U+F048	solid	back, backward, beginning, first, go back, previous, reverse, rewind
+bacon	U+F7E5	solid	bacon, breakfast, brunch, crispy, cured, deli, food, fried
+bacteria	U+E059	solid	antibiotic, antibody, bacteria, disease, germ, health, infection, microbe
+bacterium	U+E05A	solid	antibiotic, bacteria, bacterium, disease, germ, health, infection, microbe
+bag-shopping	U+F290	solid	bag, basket, buy, cart, checkout, grocery, purchase, retail
+bahai	U+F666	solid	baha'i faith, bahai, bahai symbol, bahá'í, faith, nine-pointed star, religion, spiritual
+baht-sign	U+E0AC	solid	baht, cash, currency, finance, money, payment, thai baht, thai currency
+ban	U+F05E	solid	abort, ban, block, cancel, deny, disabled, entry, forbidden
+ban-smoking	U+F54D	solid	ban, banned, cancel, circle, deny, disallowed, forbidden, no
+bandage	U+F462	solid	adhesive bandage, bandage, boo boo, first aid, healing, healthcare, injury, medical
+bangladeshi-taka-sign	U+E2E6	solid	bangladesh, bdt, cash, currency, financial, money, payment, price
+barcode	U+F02A	solid	barcode, barcode-scanner, code, inventory, label, laser, price, product
+bars	U+F0C9	solid	bars, burger, burger menu, drag, hamburger, interface, list, menu
+bars-progress	U+F828	solid	bar chart, checklist, download, downloading, loading, loading indicator, poll, progress
+bars-staggered	U+F550	solid	bars, controls, flow, layout, list, menu, options, settings
+baseball	U+F433	solid	ball, baseball, bat, catcher, diamond, foul, glove, hardball
+baseball-bat-ball	U+F432	solid	ball, baseball, baseball equipment, baseball game, baseball player, bat, hitter, league
+basket-shopping	U+F291	solid	basket, buy, cart, checkout, goods, grocery, market, purchase
+basketball	U+F434	solid	ball, basket, basketball, court, dribble, dunk, foul, hoop
+bath	U+F2CD	solid	bath, bathroom, bathtub, clean, cleansing, hygiene, relaxation, shower
+battery-empty	U+F244	solid	battery, charge, dead, drain, empty, energy, flat, low
+battery-full	U+F240	solid	battery, battery charge, battery icon, battery level, battery status, charge, energy, full
+battery-half	U+F242	solid	battery, battery-status, charge, energy, half, half-full, level, medium
+battery-quarter	U+F243	solid	almost empty, battery, charge, energy, half-full, level, low, power
+battery-three-quarters	U+F241	solid	75%, battery, battery level, battery status, charge, energy, level, medium charge
+bed	U+F236	solid	bed frame, bedroom, furniture, hospital, hotel, lodging, mattress, nap
+bed-pulse	U+F487	solid	ECG, EKG, bed, care, electrocardiogram, emergency, health, heartbeat
+beer-mug-empty	U+F0FC	solid	alcohol, ale, bar, beer, beverage, brew, brewery, drink
+bell	U+F0F3	regular,solid	alarm, alert, bell, buzzer, call, chime, ding, notification
+bell-concierge	U+F562	solid	alert, assistance, attention, bell, bellhop, call, concierge, front desk
+bell-slash	U+F1F6	regular,solid	alert, bell, block, cancel, disable notifications, disabled, do not disturb, mute
+bezier-curve	U+F55B	solid	anchor points, bezier, control points, curve, drawing, graphic design, illustration, line
+bicycle	U+F206	solid	bicycle, bike, cycle, cycling, eco-friendly, exercise, pedal, ride
+binoculars	U+F1E5	solid	binoculars, explore, glasses, inspection, look, magnifier, magnify, nature
+biohazard	U+F780	solid	biohazard, biohazard sign, contamination, danger, epidemic, hazard, hazardous waste, hazmat
+bitcoin-sign	U+E0B4	solid	bitcoin, bitcoin sign, blockchain, btc, coin, crypto, cryptocurrency, currency
+blender	U+F517	solid	blend, blender, cocktail maker, crush, drink maker, food processor, kitchen appliance, milkshake
+blender-phone	U+F6B6	solid	appliance, beverage, blender, cocktail, drink, funny, kitchen, milkshake
+blog	U+F781	solid	article, blog, diary, entry, journal, log, online, personal
+bold	U+F032	solid	bold, emphasis, font, format, highlight, strong, style, text
+bolt	U+F0E7	solid	bolt, charge, electric, electricity, energy, flash, high voltage, lightning
+bolt-lightning	U+E0B7	solid	bolt, electric, electricity, energy, flash, lightning, power, storm
+bomb	U+F1E2	solid	blast, bomb, boom, cartoon, danger, detonator, explosion, explosive
+bone	U+F5D7	solid	anatomy, bone, calcium, chew, dog, femur, joint, marrow
+bong	U+F55C	solid	apparatus, cannabis, herbal, marijuana, pipe, smoke, smoking, smoking device
+book	U+F02D	solid	book, diary, education, journal, knowledge, library, literature, manuscript
+book-atlas	U+F558	solid	atlas, book, directions, exploration, geography, globe, guide, knowledge
+book-bible	U+F647	solid	bible, book, catholicism, christianity, faith, god, gospel, holy book
+book-bookmark	U+E0BB	solid	book, bookmark, favorite, knowledge, library, reading, reference, research
+book-journal-whills	U+F66A	solid	ancient, book, force, jedi, journal, lore, scripture, scroll
+book-medical	U+F7E6	solid	appointment, chart, clinic, diary, documentation, file, health, history
+book-open	U+F518	solid	book, education, guide, knowledge, library, literature, manual, notebook
+book-open-reader	U+F5DA	solid	book, education, flyer, library, literature, notebook, open book, pamphlet
+book-quran	U+F687	solid	holy book, islam, islamic text, koran, muslim, muslim faith, quran, religion
+book-skull	U+F6B7	solid	Dungeons & Dragons, curses, d&d, dark arts, death, dnd, evil, fantasy
+book-tanakh	U+F827	solid	bible, book, faith, hebrew bible, jewish, judaism, old testament, religion
+bookmark	U+F02E	regular,solid	bookmark, clip, favorite, flag, hold, keep, mark, marker
+border-all	U+F84C	solid	border, border-style, box, cell, cells, frame, grid, layout
+border-none	U+F850	solid	border, borderless, cell, clear border, grid, no border, none, outline
+border-top-left	U+F853	solid	border, box, cell, corner, edge, grid, left, outline
+bore-hole	U+E4C3	solid	bore, borehole, dig, drill, drilling, drilling rig, excavation, hole
+bottle-droplet	U+E4C4	solid	alcohol, beverage, bottle, container, drink, droplet, fluid, liquid
+bottle-water	U+E4C5	solid	beverage, bottle, container, drink, h2o, hydration, liquid, plastic
+bowl-food	U+E4C6	solid	bowl, cat food, dish, dog food, food, kibble, meal, pet bowl
+bowl-rice	U+E2EB	solid	Asian cuisine, boiled, bowl, cooked rice, food, grain, meal, rice
+bowling-ball	U+F436	solid	alley, ball, bowling, bowling ball, candlepin, game, gutter, lane
+box	U+F466	solid	archive, box, carton, container, crate, delivery, gift box, moving
+box-archive	U+F187	solid	archive, backup, box, container, delivery, file, folder, package
+box-open	U+F49E	solid	box, carton, container, crate, delivery, gift, open box, package
+box-tissue	U+E05B	solid	allergy, box, cold, cough, covid-19, flu, hygiene, kleenex
+boxes-packing	U+E4C7	solid	archive, box, container, delivery, moving, package, packing, parcel
+boxes-stacked	U+F468	solid	archives, boxes, carton, container, inventory, logistics, organizing, packing
+braille	U+F2A1	solid	accessibility, alphabet, blind, braille, dots, raised, reading, tactile
+brain	U+F5DC	solid	brain, cerebellum, cerebrum, creativity, genius, gray matter, idea, intellect
+brazilian-real-sign	U+E46C	solid	brazil, brazilian currency, brazilian real, brazilian real sign, cash, currency, currency symbol, financial
+bread-slice	U+F7EC	solid	baked, bakery, baking, bread, breakfast, crust, dough, flour
+bridge	U+E4C8	solid	bridge, connection, crossing, infrastructure, overpass, pathway, river crossing, road
+bridge-circle-check	U+E4C9	solid	active, approve, bridge, check, confirm, connection, enabled, ok
+bridge-circle-exclamation	U+E4CA	solid	affected, alert, bridge, caution, danger, exclamation, failure, problem
+bridge-circle-xmark	U+E4CB	solid	block, bridge, cancel, close, crossing, delete, deny, no
+bridge-lock	U+E4CC	solid	access, barrier, bridge, closed, lock, locked, padlock, privacy
+bridge-water	U+E4CE	solid	bridge, crossing, highway, overpass, river, road, span, structure
+briefcase	U+F0B1	solid	bag, briefcase, business, career, case, contract, document, job
+briefcase-medical	U+F469	solid	clinic, doctor, doctor bag, emergency, emt, first aid, health, healthcare
+broom	U+F51A	solid	broom, brush, clean, cleaning, dust, flying broom, halloween, household
+broom-ball	U+F458	solid	ball, bludger, broom, flying ball, golden snitch, harry potter, hogwarts, magical sport
+brush	U+F55D	solid	art, artist, bristles, brushstroke, color, creative, design, drawing
+bucket	U+E4CF	solid	beach, bucket, carry, cleaning, container, gardening, pail, sand
+bug	U+F188	solid	beetle, bug, debug, defect, error, fix, glitch, insect
+bug-slash	U+E490	solid	beetle, block, bug, cancel, disable, disabled, error, fix
+bugs	U+E4D0	solid	bedbug, bug, creepy crawly, infestation, insect, lice, parasite, pest
+building	U+F1AD	regular,solid	apartment, architecture, building, business, city, company, corporate, headquarters
+building-circle-arrow-right	U+E4D1	solid	arrow, building, city, delivery, distribution center, export, logistics, move
+building-circle-check	U+E4D2	solid	approved, building, check, city, confirm, enabled, office, ok
+building-circle-exclamation	U+E4D3	solid	affected, alert, building, caution, city, error, exclamation, failed
+building-circle-xmark	U+E4D4	solid	block, building, cancel, city, close, delete, dismiss, error
+building-columns	U+F19C	solid	architecture, bank, building, classical, college, courthouse, courthouse, education
+building-flag	U+E4D5	solid	building, city, consulate, diplomatic, embassy, flag, government, headquarters
+building-lock	U+E4D6	solid	building, city, closed, lock, lockdown, locked, locked building, padlock
+building-ngo	U+E4D7	solid	building, charity, city, headquarters, institution, ngo, non governmental organization, nonprofit
+building-shield	U+E4D8	solid	building, city, defense, guard, law enforcement, police, protection, safety
+building-un	U+E4D9	solid	UN, building, city, diplomacy, emblem, global, headquarters, international
+building-user	U+E4DA	solid	apartment, building, city, employee, occupant, office, person, profile
+building-wheat	U+E4DB	solid	agriculture, barn, building, crop, farm, farming, grain, harvest
+bullhorn	U+F0A1	solid	alert, amplify, announce, announcement, broadcast, bullhorn, call out, communication
+bullseye	U+F140	solid	aim, archery, bullseye, dartboard, focus, goal, objective, precision
+burger	U+F805	solid	beef, bun, burger, cheeseburger, dinner, fast food, food, grill
+burst	U+E4DC	solid	bang, blast, boom, burst, crash, detonation, explosion, fireworks
+bus	U+F207	solid	bus, coach, commuter, oncoming bus, passenger vehicle, public transportation, shuttle, transit
+bus-side	U+E81D	solid	bus, coach, commuter, mass transit, passenger bus, public transportation, shuttle, transit
+bus-simple	U+F55E	solid	bus, bus stop, coach, commuter, mass transit, mta, public transportation, shuttle
+business-time	U+F64A	solid	alarm, appointment, briefcase, business, clock, deadline, hours, office
+c	U+0043	solid	alphabet c, c alphabet character, c glyph, c symbol, capital c, character c, latin letter c, letter c
+cable-car	U+F7DA	solid	aerial tramway, cabin, cable car, cableway, gondola, lift, mountain, mountain cableway
+cake-candles	U+F1FD	solid	anniversary, bakery, birthday, blow out candles, cake, candles, celebration, dessert
+calculator	U+F1EC	solid	addition, arithmetic, calculator, calculator app, calculator device, counting, digits, division
+calendar	U+F133	regular,solid	agenda, appointment, calendar, date, day, deadline, event, month
+calendar-check	U+F274	regular,solid	accept, agree, appointment, approved, booked, calendar, check, completed
+calendar-day	U+F783	solid	appointment, calendar, date, day, event, focus, month, planner
+calendar-days	U+F073	regular,solid	agenda, appointment, calendar, date, day, deadline, event, month
+calendar-minus	U+F272	regular,solid	calendar, cancel, clear, date, day, delete, event, minus
+calendar-plus	U+F271	regular,solid	add, appointment, calendar, create, date, day, event, month
+calendar-week	U+F784	solid	agenda, appointment, calendar, date, day, event, month, period
+calendar-xmark	U+F273	regular,solid	appointment, calendar, cancel, cancelation, close, date, day, delete
+camera	U+F030	regular,solid	camera, camera icon, capture, film, image, lens, photo, photograph
+camera-retro	U+F083	solid	analog, camera, classic, film, image, lens, old-fashioned, photo
+camera-rotate	U+E0D8	solid	camera, flip, flip camera, front-facing, image, photo, rotate, rotate camera
+campground	U+F6BB	solid	campfire, campground, camping, campsite, forest, hiking, nature, outdoors
+cancer	U+E847	solid	astrology, cancer, constellation, crab, horoscope, july, june, sign
+candy-cane	U+F786	solid	candy, cane, christmas, festive, holiday, mint, peppermint, striped
+cannabis	U+F55F	solid	bud, cannabis, cbd, chronic, ganja, hemp, indica, marijuana
+capricorn	U+E848	solid	astrology, capricorn, constellation, december, earth sign, goat, horoscope, january
+capsules	U+F46B	solid	capsules, drugs, health, medication, medicine, pharmaceuticals, pharmacy, pills
+car	U+F1B9	solid	auto, automobile, car, commute, driving, motorcar, ride, road trip
+car-battery	U+F5DF	solid	auto, automotive, battery, battery-pack, car, charge, electric, energy
+car-burst	U+F5E1	solid	accident, auto, automobile, car, collision, crash, damage, insurance
+car-on	U+E4DD	solid	alarm, alert, anti-theft, car, carjack, immobilizer, security, theft
+car-rear	U+F5DE	solid	auto, automobile, back, car, coupe, driving, hatchback, motor vehicle
+car-side	U+F5E4	solid	auto, automobile, car, coupe, driving, hatchback, motorcar, ride
+car-tunnel	U+E4DE	solid	car, driving, highway, motorway, passage, road, transportation, tunnel
+caravan	U+F8FF	solid	camper, camper trailer, camping, caravan trailer, mobile home, motorhome, recreational vehicle, road trip
+caret-down	U+F0D7	solid	arrow, chevron, down, dropdown, expand, indicator, menu, more
+caret-left	U+F0D9	solid	arrow, back, chevron, direction, left, navigation, pointer, previous
+caret-right	U+F0DA	solid	arrow, chevron, forward, move, navigation, next, play, pointer
+caret-up	U+F0D8	solid	arrow, caret, chevron, collapse, expand, increase, navigation, pointer
+carrot	U+F787	solid	Bugs Bunny, carrot, food, garden, healthy, orange, produce, root vegetable
+cart-arrow-down	U+F218	solid	add to cart, arrow down, basket, buy, cart, checkout, download, insert
+cart-flatbed	U+F474	solid	carry, cart, delivery, dolly, flatbed, hand truck, inventory, logistics
+cart-flatbed-suitcase	U+F59D	solid	airport, airport cart, bag, baggage, carry-on, flatbed, luggage, suitcase
+cart-plus	U+F217	solid	add, add to cart, buy, cart, ecommerce, increase, new item, plus
+cart-shopping	U+F07A	solid	add to cart, basket, buy, cart, cart icon, checkout, ecommerce, grocery
+cash-register	U+F788	solid	buy, cash, cha-ching, change, checkout, commerce, machine, pay
+cat	U+F6BE	solid	animal, cat, claw, cute, domestic, feline, fur, kitten
+cedi-sign	U+E0DF	solid	cash, cedi, currency, currency sign, currency symbol, financial, ghana, ghanaian cedi
+cent-sign	U+E3F5	solid	cash, cent, cent sign, cents, coin, currency, currency symbol, finance
+certificate	U+F0A3	solid	achievement, award, badge, certificate, certification, diploma, document, endorsement
+chair	U+F6C0	solid	armchair, bench, chair, dining chair, furniture, office chair, recliner, seat
+chalkboard	U+F51B	solid	blackboard, board, chalk, chalkboard, classroom, education, learning, lesson
+chalkboard-user	U+F51C	solid	blackboard, classroom, education, instructor, learning, lecture, professor, school
+champagne-glasses	U+F79F	solid	alcohol, anniversary, bar, beverage, celebrate, celebration, champagne, cheers
+charging-station	U+F5E7	solid	battery charging, car charger, charge, charging, charging station, electric car, electric vehicle, ev
+chart-area	U+F1FE	solid	analytics, area, business, chart, data, graph, growth, metrics
+chart-bar	U+F080	regular,solid	analytics, bar, chart, comparison, dashboard, data, graph, metrics
+chart-column	U+E0E3	solid	analytics, bar, bar chart, chart, column chart, compare, dashboard, data
+chart-diagram	U+E695	solid	algorithm, analytics, chart, connections, data, diagram, flow, graph
+chart-gantt	U+E0E4	solid	chart, gantt, graph, management, performance, planning, progress, project
+chart-line	U+F201	solid	activity, analytics, chart, dashboard, data, gain, graph, growth
+chart-pie	U+F200	solid	analytics, chart, circle, data, diagram, distribution, graph, infographic
+chart-simple	U+E473	solid	analytics, bar, chart, column, data, graph, infographic, metrics
+check	U+F00C	solid	accept, agree, approved, check, check mark, checkmark, completed, confirm
+check-double	U+F560	solid	accept, agree, approved, checkmark, completed, confirm, correct, done
+check-to-slot	U+F772	solid	accept, approve, ballot, cast, checkmark, election, enable, mark
+cheese	U+F7EF	solid	cheddar, cheese, curd, dairy, dairy product, dairy wedge, food, gouda
+chess	U+F439	solid	bishop, board, checkmate, chess, chess piece, competition, game, king
+chess-bishop	U+F43A	regular,solid	bishop, black bishop, board game, checkmate, chess, chess piece, chessboard, game piece
+chess-board	U+F43C	solid	board, checkers, checkmate, chess, chess game, chess match, chess piece, chess set
+chess-king	U+F43F	regular,solid	board game, checkmate, chess, chess king, chess piece, chess strategy, chessboard, game
+chess-knight	U+F441	regular,solid	board game, checkmate, chess, chess match, chess piece, chessboard, game piece, horse
+chess-pawn	U+F443	regular,solid	board game, checkmate, chess, chess pawn, expendable, game piece, pawn, piece
+chess-queen	U+F445	regular,solid	board game, checkmate, chess, chess piece, chess queen, chess set, chessboard, game
+chess-rook	U+F447	regular,solid	board game, castle, checkmate, chess piece, chess strategy, chessboard, defense, game piece
+chevron-down	U+F078	solid	arrow, chevron, collapse, down, dropdown, expand, indicator, more
+chevron-left	U+F053	solid	angle bracket, arrow, back, caret, chevron, go back, left, navigation
+chevron-right	U+F054	solid	angle bracket, arrow, arrowhead, caret, chevron, forward, navigation, next
+chevron-up	U+F077	solid	arrow, back, chevron, collapse, expand, increase, previous, scroll up
+child	U+F1AE	solid	baby, boy, child, girl, infant, kid, minor, preschooler
+child-combatant	U+E4E0	solid	armed child, child combatant, child fighter, child in conflict, child militia, child soldier, child soldier icon, child war
+child-dress	U+E59C	solid	child, children, clothing, dress, garment, kid, kidswear, outfit
+child-reaching	U+E59D	solid	boy, child, girl, kid, playful, reaching, toddler, young
+children	U+E4E1	solid	boy, child, children, family, friends, girl, kid, kids
+church	U+F51D	solid	Christian, building, cathedral, chapel, church, community, congregation, cross
+circle	U+F111	regular,solid	black circle, blue circle, brown circle, circle, diameter, dot, ellipse, fill
+circle-arrow-down	U+F0AB	solid	arrow, arrow down, circle arrow, download, download button, download icon, downward, get file
+circle-arrow-left	U+F0A8	solid	arrow, back, backward, go back, left, navigate left, previous, return
+circle-arrow-right	U+F0A9	solid	arrow, circle, continue, direction, forward, move, navigation, next
+circle-arrow-up	U+F0AA	solid	arrow, arrow up, ascend, direction, increase, move up, up arrow, upgrade
+circle-check	U+F058	regular,solid	accept, agree, approve, check, confirm, correct, done, enable
+circle-chevron-down	U+F13A	solid	arrow, chevron, collapse, down, dropdown, expand, menu, more
+circle-chevron-left	U+F137	solid	arrow, back, caret, chevron, direction, left, navigation, pointer
+circle-chevron-right	U+F138	solid	arrow, chevron, continue, direction, forward, navigation, next, next step
+circle-chevron-up	U+F139	solid	arrow, chevron, collapse, expand, increase, move up, navigate up, scroll up
+circle-dollar-to-slot	U+F4B9	solid	cash, charity, coin, contribute, donation, funding, generosity, gift
+circle-dot	U+F192	regular,solid	bullseye, button, circle, dot, focus, indicator, marker, notification
+circle-down	U+F358	regular,solid	arrow-circle-down, arrow-down, circle-arrow-down, circle-download, download, download-button, download-circle, downward-arrow
+circle-exclamation	U+F06A	solid	alert, attention, caution, danger, error, exclamation, important, issue
+circle-h	U+F47E	solid	circled H, clinic, covid-19, emergency, health, healthcare, hospital, letter H
+circle-half-stroke	U+F042	solid	adjust, brightness, circle, contrast, dark, fill, half, half circle
+circle-info	U+F05A	solid	about, data, details, explanation, facts, guidance, help, info
+circle-left	U+F359	regular,solid	arrow, arrow-circle-left, back, circle, go back, left, navigation, previous
+circle-minus	U+F056	solid	block, cancel, circle, close, delete, disable, hide, minus
+circle-nodes	U+E4E2	solid	cluster, connect, connection, diagram, dots, graph, linked, mesh
+circle-notch	U+F1CE	solid	buffering, circle, circle-o-notch, loading, notch, progress, round, spinner
+circle-pause	U+F28B	regular,solid	break, halt, hold, media control, pause, pause button, stop, temporary stop
+circle-play	U+F144	regular,solid	audio, clip, media, movie, music, play, sound, start
+circle-plus	U+F055	solid	add, button, circle, create, expand, increase, more, new
+circle-question	U+F059	regular,solid	ask, assist, confusion, doubt, faq, help, info, information
+circle-radiation	U+F7BA	solid	alert, biohazard, caution, danger, hazard, nuclear, radiation, radioactive
+circle-right	U+F35A	regular,solid	arrow, arrow-circle-o-right, circle, continue, direction, forward, move, navigation
+circle-stop	U+F28D	regular,solid	block, cancel, circle, deny, disallow, forbidden, halt, no
+circle-up	U+F35B	regular,solid	arrow, arrow-circle-up, circle, direction up, increase, move up, up, upgrade
+circle-user	U+F2BD	regular,solid	account, avatar, contact, employee, individual, member, people, person
+circle-xmark	U+F057	regular,solid	cancel, close, cross, dismiss, error, exit, fail, incorrect
+city	U+F64F	solid	architecture, block, buildings, city, cityscape, downtown, metropolis, neighborhood
+clapperboard	U+E131	solid	camera, cinema, clapper, clapper board, clapperboard, director, film, movie
+clipboard	U+F328	regular,solid	board, checklist, clipboard, copy, document, file, memo, notepad
+clipboard-check	U+F46C	solid	approve, check, checkmark, clipboard, complete, confirm, done, finish
+clipboard-list	U+F46D	solid	agenda, checklist, clipboard, completed, done, finished, list, notes
+clipboard-question	U+E4E3	solid	assistance, checklist, clipboard, doubt, faq, form, help, inquiry
+clipboard-user	U+F7F3	solid	account, attendance, employee, identity, list, person, personnel, profile
+clock	U+F017	regular,solid	4, 4:00, alarm, clock, four, four o’clock, hour, late
+clock-rotate-left	U+F1DA	solid	back, clock, history, pending, refresh, reset, reverse, rewind
+clone	U+F24D	regular,solid	add, backup, clone, copy, copy-paste, duplicate, mirror, new
+closed-captioning	U+F20A	regular,solid	accessibility, captions, cc, closed caption, closed captions, deaf, hearing impaired, subtitle
+closed-captioning-slash	U+E135	solid	captions off, cc, closed captioning, deaf, disabled, hearing impaired, mute captions, no captions
+cloud	U+F0C2	regular,solid	atmosphere, backup, cloud, data, fog, internet, network, online
+cloud-arrow-down	U+F0ED	solid	arrow, backup, cloud, data, download, file, import, network
+cloud-arrow-up	U+F0EE	solid	backup, cloud, cloud upload, import, save, send, sync, transfer
+cloud-bolt	U+F76C	solid	bolt, cloud, electric, energy, lightning, lightning bolt, power, precipitation
+cloud-meatball	U+F73B	solid	FLDSMDFR, cloud, dinner, food, italian, meal, meatball, pasta
+cloud-moon	U+F6C3	solid	crescent, dusk, evening, lunar, moon, night, nighttime, partly cloudy
+cloud-moon-rain	U+F73C	solid	crescent, drizzle, evening, moon, night, partly cloudy, precipitation, rain
+cloud-rain	U+F73D	solid	cloud, drizzle, precipitation, rain, rainy, shower, sky, storm
+cloud-showers-heavy	U+F740	solid	cloud, downpour, heavy rain, precipitation, rain, showers, storm, thunderstorm
+cloud-showers-water	U+E4E4	solid	cloud, downpour, drizzle, precipitation, rain, rainfall, shower, storm
+cloud-sun	U+F6C4	solid	clear sky, cloud, daytime, forecast, mild weather, outdoors, overcast, partly cloudy
+cloud-sun-rain	U+F743	solid	cloud, day, drizzle, mixed weather, overcast, partly sunny, precipitation, rain
+clover	U+E139	solid	charm, clover, fortune, four leaf, four-leaf, good luck, ireland, irish
+code	U+F121	solid	backend, brackets, code, coding, developer, development, frontend, html
+code-branch	U+F126	solid	branch, code, commit, development, git, github, merge, programming
+code-commit	U+F386	solid	branch, changeset, code, commit, git, github, merge, push
+code-compare	U+E13A	solid	changes, code, compare, diff, git, github, merge, repository
+code-fork	U+E13B	solid	branch, clone, code management, fork, git, github, repository, source control
+code-merge	U+F387	solid	branch, code integration, collaboration, commit, git, github, merge, pr
+code-pull-request	U+E13C	solid	branch, code review, git, github, merge, pr, pull request, svn
+coins	U+F51E	solid	cash, change, coins, currency, dime, finance, gold, money
+colon-sign	U+E140	solid	colon, cost, currency, currency symbol, financial, money sign, price, punctuation
+comment	U+F075	regular,solid	chat, comment, conversation, discussion, feedback, message, note, notification
+comment-dollar	U+F651	solid	billing, bubble, chat, comment, conversation, dollar, feedback, finance
+comment-dots	U+F4AD	regular,solid	bubble, chat, comment, conversation, dialog, discussion, feedback, input
+comment-medical	U+F7F5	solid	advice, answer, bubble, chat, commenting, conversation, diagnose, diagnosis
+comment-nodes	U+E696	solid	ai, algorithm, artificial intelligence, cluster, connection, data, graph, language
+comment-slash	U+F4B3	solid	block, cancel, chat, comment, conversation, disabled, feedback, message
+comment-sms	U+F7CD	solid	bubble, chat, comment, conversation, message, mobile message, notification, phone
+comments	U+F086	regular,solid	chat, comment, communication, conversation, dialogue, discussion, feedback, message
+comments-dollar	U+F653	solid	billing, chat, comment, comments, conversation, discussion, dollar, feedback
+compact-disc	U+F51F	solid	album, blu-ray, bluray, cd, compact disc, disc, disk, dvd
+compass	U+F14E	regular,solid	adventure, compass, directions, explore, guide, location, magnetic, map
+compass-drafting	U+F568	solid	architecture, blueprint, compass, design, drafting, drawing, engineering, geometry
+compress	U+F066	solid	collapse, compress, condense, contract, minimize, narrow, reduce, shrink
+computer	U+E4E5	solid	computer, cpu, desktop, device, hardware, monitor, pc, screen
+computer-mouse	U+F8CC	solid	USB mouse, click, computer, computer accessory, cursor, device, hardware, input
+cookie	U+F563	solid	baked good, biscuit, chocolate, chocolate chip, cookie, dessert, eat, pastry
+cookie-bite	U+F564	solid	baked good, bite, bitten, chocolate chip, cookie, dessert, eating, food
+copy	U+F0C5	regular,solid	clipboard, clone, copy, document, duplicate, file, paper, paste
+copyright	U+F1F9	regular,solid	c, copyright, copyright symbol, intellectual property, legal, license, mark, protection
+couch	U+F4B8	solid	chair, couch, cushion, furniture, living room, lounge, loveseat, relax
+cow	U+F6C8	solid	agriculture, animal, beef, bovine, cattle, cow, dairy, farm
+credit-card	U+F09D	regular,solid	billing, buy, card, charge, checkout, credit card, debit card, finance
+crop	U+F125	solid	adjust, crop, cut, edit, frame, image, modify, photo
+crop-simple	U+F565	solid	adjust, crop, cut, edit, frame, image, modify, photo
+cross	U+F654	solid	catholicism, christian, christianity, church, cross, crucifix, cruciform, faith
+crosshairs	U+F05B	solid	GPS, aim, bullseye, center, crosshair, focus, location, marker
+crow	U+F520	solid	animal, bird, blackbird, crow, halloween, nature, raven, spooky
+crown	U+F521	solid	VIP, award, champion, crown, honor, king, luxury, monarchy
+crutch	U+F7F7	solid	assistive device, cane, disability, injury, medical, mobility, rehabilitation, support
+cruzeiro-sign	U+E152	solid	BRL, Brazilian currency, Brazilian real, Cruzeiro, cash, currency, currency sign, currency symbol
+cube	U+F1B2	solid	3d, block, box, container, cube, dice, figure, geometric
+cubes	U+F1B3	solid	3d, block, box, cube, dice, geometric, grid, package
+cubes-stacked	U+E4E6	solid	3d, blocks, building, construction, cubes, geometric, modular, stack
+d	U+0044	solid	alphabet, capital d, character, letter d, lowercase d, symbol, text
+database	U+F1C0	solid	backend, cloud, data, database, directory, information, memory, mysql
+delete-left	U+F55A	solid	backspace, backspace key, backspace symbol, delete, delete left, erase, erase to the left, keyboard
+democrat	U+F747	solid	blue party, democrat, democratic party, donkey, election, government, left, left-wing
+desktop	U+F390	solid	all-in-one, computer, desktop, desktop computer, device, display, hardware, imac
+dharmachakra	U+F655	solid	Buddhist, Indian religion, buddhism, buddhist, dharma wheel, dharmachakra, enlightenment, karma
+diagram-next	U+E476	solid	cells, chart, diagram, flowchart, gantt, next, process, row
+diagram-predecessor	U+E477	solid	cells, chart, dependency, gantt, predecessor, previous, project, row
+diagram-project	U+F542	solid	chart, connections, diagram, flowchart, graph, network, nodes, pert
+diagram-successor	U+E47A	solid	cells, chart, dependency, diagram, gantt, next, row, subtask
+diamond	U+F219	solid	ace, card, cards, diamond, diamond suit, game, gem, gemstone
+diamond-turn-right	U+F5EB	solid	arrow, direction, map, navigation, right turn, road, route, sign
+dice	U+F522	solid	board game, chance, cube, dice, dice game, die, gambling, game
+dice-d20	U+F6CF	solid	Dungeons & Dragons, chance, d&d, d20, dice, dnd, fantasy, game
+dice-d6	U+F6D1	solid	Dungeons & Dragons, RPG, chance, d&d, dice, die, dnd, fantasy
+dice-five	U+F523	solid	board game, chance, dice, dice game, die, die face 5, five, gambling
+dice-four	U+F524	solid	4, board game, chance, dice, dice face, die, four, gambling
+dice-one	U+F525	solid	chance, dice, dice roll, die, dot, face one, gambling, game
+dice-six	U+F526	solid	board game, chance, dice, dice game, die, die face 6, gambling, game
+dice-three	U+F527	solid	board game, chance, dice, dice game, die, gambling, game, luck
+dice-two	U+F528	solid	board game, chance, dice, dice game, die face 2, gambling, game, luck
+disease	U+F7FA	solid	bacteria, cancer, contagion, coronavirus, covid-19, epidemic, flu, health
+display	U+E163	solid	computer, desktop, device, display, electronic, imac, interface, lcd
+divide	U+F529	solid	arithmetic, calculation, divide, divide symbol, division, division sign, fraction, math
+dna	U+F471	solid	biologist, biology, chromosome, dna, double helix, gene, genetic, genetics
+dog	U+F6D3	solid	animal, bark, canine, companion, dog, domestic animal, mammal, pet
+dollar-sign	U+0024	solid	budget, cash, cost, currency, dollar, dollar sign, finance, income
+dolly	U+F472	solid	carry, cart, delivery, dolly, hand truck, moving, shipping, transport
+dong-sign	U+E169	solid	cash, currency, currency symbol, dong, finance, money, payment, vietnam
+door-closed	U+F52A	solid	access, barrier, closed, door, doorway, entrance, exit, locked
+door-open	U+F52B	solid	access, door, doorway, entrance, entry, exit, open, open door
+dove	U+F4BA	solid	bird, dove, flying, freedom, love, nature, peace, symbol
+down-left-and-up-right-to-center	U+F422	solid	center, collapse, compress, contract, fullscreen, inward, minimize, reduce
+down-long	U+F309	solid	arrow, arrow-down, arrow-pointing-down, download, download-arrow, download-button, downward, long-arrow-down
+download	U+F019	solid	arrow down, download, export, get file, hard drive, import, retrieve, save
+dragon	U+F6D5	solid	Dungeons & Dragons, creature, d&d, dnd, dragon, fairy tale, fantasy, fire
+draw-polygon	U+F5EE	solid	anchors, drawing, geometry, graphic, lines, object, path, polygon
+droplet	U+F043	solid	blood, drip, drop, droplet, fluid, liquid, moisture, oil
+droplet-slash	U+F5C7	solid	blocked, cancel, disabled, drop, droplet, muted, no drop, no water
+drum	U+F569	solid	band, beat, drum, drummer, drums, drumsticks, instrument, kit
+drum-steelpan	U+F56A	solid	Caribbean, band, calypso, festival, instrument, music, pan drum, percussion
+drumstick-bite	U+F6D7	solid	barbecue, bite, bone, chicken, dinner, drumstick, food, grilled
+dumbbell	U+F44B	solid	dumbbell, exercise, fitness, gym, lifting, muscle, sports, strength
+dumpster	U+F793	solid	bin, commercial waste, container, dumpster, dumpster bin, garbage, junk, refuse
+dumpster-fire	U+F794	solid	blaze, burning, chaotic, crisis, danger, disaster, dumpster, emergency
+dungeon	U+F6D9	solid	Dungeons & Dragons, RPG, castle, d&d, dnd, door, dungeon, dungeon door
+e	U+0045	solid	alphabet e, capital e, character e, e symbol, latin letter e, letter e, lowercase e
+ear-deaf	U+F2A4	solid	accessibility, deaf, disability, ear, hearing impaired, hearing loss, mute, no sound
+ear-listen	U+F2A2	solid	amplify, audio, deaf, ear, earphone, headphone, headset, hearing
+earth-africa	U+F57C	solid	africa, continent, earth, geography, global, globe, gps, international
+earth-americas	U+F57D	solid	america, americas, earth, global, globe, gps, language, localize
+earth-asia	U+F57E	solid	asia, australia, earth, global, globe, gps, language, localize
+earth-europe	U+F7A2	solid	country, earth, europe, global, globe, gps, language, localize
+earth-oceania	U+E47B	solid	australia, continent, country, earth, geography, global, globe, island
+egg	U+F7FB	solid	baking, breakfast, chicken, egg, farm, food, fresh, natural
+eject	U+F052	solid	abort, cancel, cd, disc, discard, eject, eject button, exit
+elevator	U+E16D	solid	accessibility, building transport, elevator, elevator button, elevator car, elevator shaft, hoist, lift
+ellipsis	U+F141	solid	actions, dots, dots menu, ellipsis, horizontal dots, kebab, menu, more
+ellipsis-vertical	U+F142	solid	dots, kebab, list, menu, more, nav, navigation, options
+envelope	U+F0E0	regular,solid	contact, correspondence, e-mail, email, envelope, inbox, letter, mail
+envelope-circle-check	U+E4E8	solid	approved, check, confirmed, delivered, email, envelope, mail, ok
+envelope-open	U+F2B6	regular,solid	communication, correspondence, e-mail, email, inbox, letter, mail, message
+envelope-open-text	U+F658	solid	communication, correspondence, document, e-mail, email, inbox, letter, mail
+envelopes-bulk	U+F674	solid	bulk mail, correspondence, envelopes, letters, mail, mailing, newsletter, package
+equals	U+003D	solid	arithmetic, balance, comparison, equal sign, equal to, equals, equals sign, equation
+eraser	U+F12D	solid	art, clean, correction, delete, drawing, erase, pencil, remove
+ethernet	U+F796	solid	cable, cat5, cat6, connection, ethernet, ethernet cable, ethernet port, hardware
+euro-sign	U+F153	solid	cash, currency, euro, euro currency, euro sign, european currency, financial, money
+exclamation	U+0021	solid	alert, attention, caution, danger, emphasis, error, exclamation, exclamation mark
+expand	U+F065	solid	arrows, bigger, enlarge, expand, fullscreen, fullscreen mode, increase, maximize
+explosion	U+E4E9	solid	bang, blast, blast-off, boom, burst, crash, detonation, eruption
+eye	U+F06E	regular,solid	eye, focus, glimpse, look, observe, peek, see, sight
+eye-dropper	U+F1FB	solid	color, dropper, eyedropper, eyedropper-tool, paint, pick, pipette, sample
+eye-low-vision	U+F2A8	solid	accessibility, blind, disability, eye, eye disability, impaired vision, low vision, sight
+eye-slash	U+F070	regular,solid	blocked, conceal, disable, eye, hidden, hide, invisible, no-view
+f	U+0046	solid	alphabet f, character f, f glyph, f symbol, latin letter f, letter, letter f
+face-angry	U+F556	regular,solid	angry, annoyed, disapprove, displeased, emoticon, emotion, face, frowning
+face-dizzy	U+F567	regular,solid	confused, dazed, dizzy, dizzy face, emoticon, face, faint, sick
+face-flushed	U+F579	regular,solid	bashful, blushing, embarrassed, emoticon, face, flushed, overwhelmed, red-faced
+face-frown	U+F119	regular,solid	disappointed, disapprove, displeased, emoticon, face, frown, frowning face, negative
+face-frown-open	U+F57A	regular,solid	disappointed, disapprove, displeased, emoticon, expression, face, frown, negative
+face-grimace	U+F57F	regular,solid	anxious, awkward, cringe, emoticon, expression, face, grimace, grimacing face
+face-grin	U+F580	regular,solid	amusement, cheerful, emoji, expression, face, grin, grinning, happy
+face-grin-beam	U+F582	regular,solid	beam, cheerful, delighted, emoticon, eyes closed, face, grin, happy
+face-grin-beam-sweat	U+F583	regular,solid	anxious, awkward, beam, embarrassed, emoticon, face, grin, nervous
+face-grin-hearts	U+F584	regular,solid	admiration, adoration, affection, crush, emoji, emoticon, face, heart-eyes
+face-grin-squint	U+F585	regular,solid	amusement, emoticon, face, grin, happy, joy, laugh, laughing
+face-grin-squint-tears	U+F586	regular,solid	emoji, face, funny, grin, happy, humor, joy, laugh
+face-grin-stars	U+F587	regular,solid	amazed, celebrity, emoticon, excited, face, grin, happy, impressed
+face-grin-tears	U+F588	regular,solid	LOL, crying with laughter, emoji, face, funny, grin, happy, joy
+face-grin-tongue	U+F589	regular,solid	cheeky, emoji, face, funny, goofy, grin, joking, laugh
+face-grin-tongue-squint	U+F58A	regular,solid	emoji, face, funny, goofy, grin, joking, laugh, playful
+face-grin-tongue-wink	U+F58B	regular,solid	LOL, cheeky, emoji, emoticon, face, funny, grin, joke
+face-grin-wide	U+F581	regular,solid	big eyes, cheerful, emoticon, excited, face, grin, happy, joyful
+face-grin-wink	U+F58C	regular,solid	cheeky, emoticon, face, flirt, grin, happy, mischievous, playful
+face-kiss	U+F596	regular,solid	affection, beso, blowing a kiss, emoji, face, flirt, hug and kiss, kiss
+face-kiss-beam	U+F597	regular,solid	affection, blowing kiss, emoji, emoticon, eyes closed, face, happy, kiss
+face-kiss-wink-heart	U+F598	regular,solid	affection, blowing a kiss, emoji, emoticon, face, flirt, heart, kiss
+face-laugh	U+F599	regular,solid	amusement, chuckle, emoji, face, funny, grin, happy, humor
+face-laugh-beam	U+F59A	regular,solid	amusement, beaming face, cheerful, emoji, fun, grin, happy, humor
+face-laugh-squint	U+F59B	regular,solid	LOL, amused, emoticon, face, funny, grin, happy, joy
+face-laugh-wink	U+F59C	regular,solid	LOL, emoticon, face, funny, happy, humor, joking, laugh
+face-meh	U+F11A	regular,solid	apathetic, bland, deadpan, default, emoticon, emotion, expression, face
+face-meh-blank	U+F5A4	regular,solid	blank, deadpan, emotionless, expressionless, face, indifferent, meh, neutral
+face-rolling-eyes	U+F5A5	regular,solid	annoyed, dismissive, emoji, exasperated, expression, eye roll, eyeroll, face
+face-sad-cry	U+F5B3	regular,solid	crying, emoticon, emotional, face, sad face, sobbing, tearful, tears
+face-sad-tear	U+F5B4	regular,solid	crying, distress, emoticon, emotional, face, grief, sad, sorrow
+face-smile	U+F118	regular,solid	approve, cheerful, content, emoticon, face, friendly, happy, joy
+face-smile-beam	U+F5B8	regular,solid	beaming, blush, cheerful, delighted, emoticon, face, grin, happiness
+face-smile-wink	U+F4DA	regular,solid	cheeky, emoticon, face, flirt, fun, happy, mischievous, playful
+face-surprise	U+F5C2	regular,solid	astonished, emoji, expression, face, open mouth, reaction, shocked, startled
+face-tired	U+F5C8	regular,solid	drained, emoticon, exhausted, face, fatigued, frustrated, grumpy, sleepy
+fan	U+F863	solid	air, airflow, blade, blower, breeze, ceiling fan, cool air, cooling
+faucet	U+E005	solid	bathroom, drinking, drip, household, hygiene, kitchen, plumbing, potable
+faucet-drip	U+E006	solid	bathroom, drinking, drip, faucet, household, hygiene, kitchen, leak
+fax	U+F1AC	solid	business, communication, copy, document, facsimile, fax, fax machine, message
+feather	U+F52D	solid	bird, delicate, feather, flight, light, pen, plumage, plume
+feather-pointed	U+F56B	solid	bird, calligraphy, feather, ink, light, pen, plume, plume feather
+ferry	U+E4EA	solid	barge, boat, commute, crossing, ferry, ferryboat, passenger, ship
+file	U+F15B	regular,solid	blank, cv, document, file, form, new, page, page facing up
+file-arrow-down	U+F56D	solid	archive, arrow-down, document, download, export, file, import, insert
+file-arrow-up	U+F574	solid	arrow-up, document, export, file, import, page, save, send
+file-audio	U+F1C7	regular,solid	audio, document, file, mp3, music, play, recording, sound
+file-circle-check	U+E5A0	solid	approved, check, checkmark, complete, confirm, document, done, file
+file-circle-exclamation	U+E4EB	solid	alert, document, error, exclamation, failed, file, issue, paper
+file-circle-minus	U+E4ED	solid	cancel, circle, delete, discard, document, erase, file, file-remove
+file-circle-plus	U+E494	solid	add, blank, circle, create, document, file, insert, new
+file-circle-question	U+E4EF	solid	document, file, file-help, file-question, help, info, inquiry, paper
+file-circle-xmark	U+E5A1	solid	cancel, close, cross, delete, document, error, file, invalid
+file-code	U+F1C9	regular,solid	code, css, development, document, file, html, markup, mysql
+file-contract	U+F56C	solid	agreement, binding, contract, deal, document, file, form, legal
+file-csv	U+F6DD	solid	comma-separated, csv, data, document, export, file, import, spreadsheet
+file-excel	U+F1C3	regular,solid	csv, data, document, excel, microsoft excel, numbers, sheet, spreadsheet
+file-export	U+F56E	solid	document, download, export, file, output, save, send, share
+file-fragment	U+E697	solid	block, chunk, data, document, file, fragment, incomplete, partial
+file-half-dashed	U+E698	solid	dashed, data, document, file, form, fragment, incomplete, outline
+file-image	U+F1C5	regular,solid	document, document with image, file, graphic, image, image file, img, jpg
+file-import	U+F56F	solid	add, bring in, document, file, import, input, insert, load
+file-invoice	U+F570	solid	account, bill, billing, charge, document, expense, financial, invoice
+file-invoice-dollar	U+F571	solid	$, accounting, bill, charge, cost, document, dollar, earnings
+file-lines	U+F15C	regular,solid	document, file, file-text, form, invoice, new document, page, paper
+file-medical	U+F477	solid	chart, clinic, document, file, health, healthcare, history, hospital
+file-pdf	U+F1C1	regular,solid	acrobat, attachment, document, ebook, file, pdf, portable document format, preview
+file-pen	U+F31C	solid	compose, document, draft, edit, file, memo, modify, note
+file-powerpoint	U+F1C4	regular,solid	deck, document, file, keynote, microsoft, office, powerpoint, ppt
+file-prescription	U+F572	solid	document, drugs, healthcare, medical, medication, medicine, pharmacy, prescription
+file-shield	U+E4F0	solid	antivirus, data, defense, document, file, locked, privacy, protect
+file-signature	U+F573	solid	John Hancock, approval, autograph, contract, document, endorsement, handwriting, name
+file-video	U+F1C8	regular,solid	clip, file, film, footage, m4v, media, movie, mp4
+file-waveform	U+F478	solid	audio, data, document, file, music, recording, signal, sound
+file-word	U+F1C2	regular,solid	doc, document, editable, file, letter, office, page, paper
+file-zipper	U+F1C6	regular,solid	.zip, archive, archive file, bundle, compress, compressed, compression, download
+fill	U+F575	solid	bucket, bucket fill, color fill, coloring, fill, paint, paint bucket, paint can
+fill-drip	U+F576	solid	bucket, color, drip, drop, liquid, paint, paint bucket, paint drip
+film	U+F008	solid	cinema, clip, film, film strip, footage, frames, media, movie
+filter	U+F0B0	solid	adjust, criteria, filter, funnel, narrow, options, refine, selection
+filter-circle-dollar	U+F662	solid	cost, dollar, filter, finance, money, options, payment, premium
+filter-circle-xmark	U+E17B	solid	block, cancel, clear, close, delete, erase, filter, funnel
+fingerprint	U+F577	solid	authentication, biometric, fingerprint, id, identification, lock, privacy, security
+fire	U+F06D	solid	blaze, burn, burning, campfire, fire, flame, flame icon, flame symbol
+fire-burner	U+E4F1	solid	burner, burner flame, cook, cooking, cooktop, fire, flame, gas
+fire-extinguisher	U+F134	solid	blaze, burn, emergency, extinguisher, fire, fire extinguisher, firefighting, flame
+fire-flame-curved	U+F7E4	solid	blaze, burn, burning, fire, fire hazard, flame, flame icon, flame symbol
+fire-flame-simple	U+F46A	solid	blaze, burn, caliente, energy, fire, flame, gas, heat
+fish	U+F578	solid	Pisces, animal, aquarium, aquatic, fish, fishing, goldfish, marine
+fish-fins	U+E4F2	solid	Pisces, aquatic, fins, fish, fishing, marine, ocean, seafood
+flag	U+F024	regular,solid	alert, banner, country, flag, marker, nation, notification, notify
+flag-checkered	U+F11E	solid	checkered, chequered, competition, end, finish, flag, flag icon, flagpole
+flag-usa	U+F74D	solid	american flag, betsy ross, country, flag, national emblem, old glory, patriotism, stars
+flask	U+F0C3	solid	beaker, chemistry, experiment, flask, lab, laboratory, liquid, potion
+flask-vial	U+E4F3	solid	ampule, beaker, chemical, chemistry, experiment, experimental, flask, lab
+floppy-disk	U+F0C7	regular,solid	archive, backup, computer, data, disk, floppy, floppy disk, legacy
+florin-sign	U+E184	solid	cash, currency, euro alternative, finance, financial symbol, florin, money, payment
+folder	U+F07B	regular,solid	archive, directory, document, documents, file, file folder, file organizer, files
+folder-closed	U+E185	regular,solid	archive, closed folder, directory, documents, file cabinet, file folder, filing, folder
+folder-minus	U+F65D	solid	archive, delete, directory, document, file, folder, folder-remove, minus
+folder-open	U+F07C	regular,solid	archive, directory, document, file, file folder, folder, folder icon, folder open
+folder-plus	U+F65E	solid	add, archive, create, directory, document, expand, file, folder
+folder-tree	U+F802	solid	archive, directory, documents, file, files, folder, folders, hierarchy
+font	U+F031	solid	alphabet, character, font style, glyph, letter, print, script, text
+font-awesome	U+F2B4	regular,solid	branding, fa, font-awesome, icon set, logo, typeface
+football	U+F44E	solid	american football, ball, field, football, game, gridiron, helmet, nfl
+forward	U+F04E	solid	advance, ahead, arrow, continue, double, fast, fast-forward, forward
+forward-fast	U+F050	solid	arrow, fast-forward, forward, media, next, next scene, next track, playback
+forward-step	U+F051	solid	advance, end, fast-forward, forward, last, move ahead, next, skip
+franc-sign	U+E18F	solid	Swiss franc, currency, currency symbol, franc, franc currency, franc icon, franc money, franc sign
+frog	U+F52E	solid	amphibian, bullfrog, croak, frog, green, hop, kermit, kiss
+futbol	U+F1E3	regular,solid	ball, football, football game, football sport, soccer, soccer ball, soccer ball graphic, soccer ball icon
+g	U+0047	solid	alphabet, capital g, character, glyph, letter g, lowercase g, text symbol, typography
+gamepad	U+F11B	solid	arcade, console, controller, d-pad, game controller, gamepad, gaming, joystick
+gas-pump	U+F52F	solid	car, diesel, filling station, fuel, fuel pump, gas, gas dispenser, gas nozzle
+gauge	U+F624	solid	dashboard, dial, gauge, gauge cluster, indicator, measurement, meter, odometer
+gauge-high	U+F625	solid	dashboard, dial, fast, gauge, indicator, measurement, meter, performance
+gauge-simple	U+F629	solid	dashboard, dial, fast, gauge, indicator, instrument, measurement, meter
+gauge-simple-high	U+F62A	solid	dashboard, dial, fast, gauge, high, indicator, measurement, meter
+gavel	U+F0E3	solid	auction, court, decision, gavel, hammer, judge, judge's hammer, justice
+gear	U+F013	solid	adjust, cog, cogwheel, configuration, control, gear, mechanical, modify
+gears	U+F085	solid	adjust, cog, cogwheel, configuration, gears, machinery, mechanical, options
+gem	U+F3A5	regular,solid	crystal, diamond, emerald, gem, gem stone, gemstone, jewel, jewelry
+gemini	U+E849	solid	air sign, astrology, constellation, gemini, horoscope, june, may, sign
+genderless	U+F22D	solid	androgynous, asexual, gender, gender neutral, genderless, identity, neutral, nonbinary
+ghost	U+F6E2	solid	apparition, blinky, clyde, creature, face, fantasy, floating, ghost
+gift	U+F06B	solid	birthday, box, celebration, christmas, festive, generosity, gift, giving
+gifts	U+F79C	solid	box, celebration, christmas, generosity, gift, giving, holiday, party
+glass-water	U+E4F4	solid	beverage, cold drink, cup, drink, glass, hydration, liquid, potable
+glass-water-droplet	U+E4F5	solid	beverage, clean, drink, droplet, glass, hydration, liquid, potable
+glasses	U+F530	solid	eyeglasses, eyewear, frames, glasses, hipster, nerd, reading, sight
+globe	U+F0AC	solid	coordinates, country, earth, global, globe, gps, internet, language
+golf-ball-tee	U+F450	solid	ball, golf, golf ball, golf club, golf course, golf game, golf shot, golf swing
+gopuram	U+F664	solid	architecture, entrance, gateway, hinduism, landmark, monument, ornate, religious
+graduation-cap	U+F19D	solid	academic, cap, celebration, ceremony, college, commencement, diploma, education
+greater-than	U+003E	solid	arithmetic, comparison, comparison operator, greater than, greater-than sign, inequality, math, more than
+greater-than-equal	U+F532	solid	arithmetic, compare, comparison, greater than or equal to, inequality, logic, math, math symbol
+grip	U+F58D	solid	UI, control, dots, drag, drop, grab, grip, handle
+grip-lines	U+F7A4	solid	UI control, drag, drag handle, draggable, drop, grab, grabber, grip
+grip-lines-vertical	U+F7A5	solid	UI element, affordance, control, drag, drop, grab, grip, handle
+grip-vertical	U+F58E	solid	drag, drag handle, drop, grab, grabber, grip, handle, interface element
+group-arrows-rotate	U+E4F6	solid	community, cycle, engagement, loop, refresh, reload, repeat, rotate
+guarani-sign	U+E19A	solid	Paraguay, cash, currency, currency sign, financial, guarani, money, payment
+guitar	U+F7A6	solid	acoustic, band, chord, electric, guitar, instrument, melody, music
+gun	U+E19B	solid	defense, firearm, firearm weapon, gunfire, handgun, pistol, revolver, security
+h	U+0048	solid	alphabet, capital h, character, letter h, lowercase h, symbol, typography
+hammer	U+F6E3	solid	DIY, building, carpentry, construction, equipment, fix, hammer, hardware
+hamsa	U+F665	solid	amulet, blessing, evil eye, good luck, hand, islam, jewish, judaism
+hand	U+F256	regular,solid	backhand, gesture, halt, hand, high five, palm, raised hand, request
+hand-back-fist	U+F255	regular,solid	closed hand, fist, game, gesture, hand, punch, rock, roshambo
+hand-dots	U+F461	solid	allergy, dermatology, dots, eczema, freckles, hand, hives, irritation
+hand-fist	U+F6DE	solid	Dungeons & Dragons, boxing, clenched, combat, d&d, dnd, fantasy, fight
+hand-holding	U+F4BD	solid	assistance, carrying, grasp, hand, help, hold, lift, offering
+hand-holding-dollar	U+F4C0	solid	cash, cost, dollar, donate, donation, earnings, finance, giving
+hand-holding-droplet	U+F4C1	solid	blood, care, carry, covid-19, drop, drought, grow, hand
+hand-holding-hand	U+E4F7	solid	care, compassion, friendship, give, help, hold, partnership, protect
+hand-holding-heart	U+F4BE	solid	care, charity, compassion, donate, gift, giving, hand, heart
+hand-holding-medical	U+E05C	solid	aid, assistance, care, charity, covid-19, donate, healing, health
+hand-lizard	U+F258	regular,solid	claw, game, hand gesture, lizard, reptile, rock paper scissors, roshambo, sign
+hand-middle-finger	U+F806	solid	disrespect, finger, flip the bird, gesture, hand, hate, insult, middle finger
+hand-peace	U+F25B	regular,solid	gesture, hand, peace, peace sign, sign, symbol, truce, two fingers
+hand-point-down	U+F0A7	regular,solid	arrow, click, cursor, direction, down, finger, gesture, hand
+hand-point-left	U+F0A5	regular,solid	arrow, back, direction, finger, gesture, hand, indicate, left
+hand-point-right	U+F0A4	regular,solid	arrow, direction, finger, forward, gesture, hand, next, point
+hand-point-up	U+F0A6	regular,solid	click, direction, finger, gesture, hand, index, indicate, point up
+hand-pointer	U+F25A	regular,solid	click, cursor, gesture, hand, hand-cursor, interact, pointer, select
+hand-scissors	U+F257	regular,solid	cut, fingers, game, hand gesture, peace sign, rock paper scissors, roshambo, scissors
+hand-sparkles	U+E05D	solid	clean, disinfect, fresh, glow, handwashing, hygiene, magic, palm
+hand-spock	U+F259	regular,solid	finger, gesture, greeting, hand, hello, live long, peace, prosper
+handcuffs	U+E4F8	solid	arrest, criminal, cuffs, detention, handcuffs, jail, law enforcement, police
+hands	U+F2A7	solid	asl, communication, deaf, fingers, gesture, hand signal, hands, manual
+hands-asl-interpreting	U+F2A3	solid	asl, communication, deaf, fingerspelling, gesture, hand, interpreting, language
+hands-bound	U+E4F9	solid	abduction, bound, captivity, handcuffs, hands tied, kidnapping, prisoner, restrained
+hands-bubbles	U+E05E	solid	bubbles, clean, germ, handwashing, health, hygiene, protection, sanitizer
+hands-clapping	U+E1A8	solid	applause, approval, celebrate, cheer, clap, clapping, congratulations, hands
+hands-holding	U+F4C2	solid	assistance, care, carry, giving, hands, help, hold, lift
+hands-holding-child	U+E4FA	solid	care, child, family, give, guardian, help, hold, love
+hands-holding-circle	U+E4FB	solid	care, charity, circle, community, giving, hands, help, holding
+hands-praying	U+F684	solid	blessing, devotion, faith, gesture, hands, hope, kneel, meditate
+handshake	U+F2B5	regular,solid	agreement, alliance, collaboration, contract, cooperation, deal, greeting, handshake
+handshake-angle	U+F4C4	solid	agreement, aid, assistance, collaboration, cooperation, deal, greeting, handshake
+handshake-slash	U+E060	solid	avoid, broken, cancel, covid-19, disabled, handshake, no handshake, prevent
+hanukiah	U+F6E6	solid	candelabrum, candle, candlestick, celebration, dreidel, eight-branch menorah, festival, hanukiah
+hard-drive	U+F0A0	regular,solid	backup, computer, data, device, disk, drive, hard disk, hard drive
+hashtag	U+0023	solid	grid, hashtag, instagram, label, metadata, number sign, pound sign, sharp
+hat-cowboy	U+F8C0	solid	buckaroo, cattle, cowboy, frontier, hat, horseman, jackeroo, old west
+hat-cowboy-side	U+F8C1	solid	buckaroo, cowboy, frontier, hat, horseman, old west, pardner, ranch
+hat-wizard	U+F6E8	solid	accessory, costume, d&d, dnd, dungeons & dragons, fantasy, halloween, hat
+head-side-cough	U+E061	solid	cold, cough, covid-19, flu, germs, health, illness, infection
+head-side-cough-slash	U+E062	solid	cough, covid-19, germs, health, illness, infection, lungs, respiratory
+head-side-mask	U+E063	solid	airborne, breath, coronavirus, covid-19, face mask, filter, flu, health
+head-side-virus	U+E064	solid	cold, contagious, coronavirus, covid-19, disease, fever, flu, headache
+heading	U+F1DC	solid	caption, format, header, heading, headline, label, section, text
+headphones	U+F025	regular,solid	audio, audio device, earbuds, earphones, headphones, headset, listen, music
+headset	U+F590	solid	audio, call center, communication, customer service, gamer, gaming, headphones, headset mic
+heart	U+F004	regular,solid	affection, card, emotion, favorite, heart, heart suit, like, love
+heart-circle-bolt	U+E4FC	solid	bolt, cardiogram, cardiology, ekg, electric, energy, health, heart
+heart-circle-check	U+E4FD	solid	approve, check, confirm, enabled, favorite, heart, love, ok
+heart-circle-exclamation	U+E4FE	solid	alert, attention, caution, error, exclamation, favorite, heart, important
+heart-circle-minus	U+E4FF	solid	circle, delete, dislike, favorite, heart, love, minus, remove
+heart-circle-plus	U+E500	solid	add, care, favorite, follow, health, heart, like, love
+heart-circle-xmark	U+E501	solid	cancel, close, delete, dislike, favorite, heart, love, negative
+heart-crack	U+F7A9	solid	break, breakup, broken heart, crushed, dislike, dumped, emotional pain, grief
+heart-pulse	U+F21E	solid	cardiology, ekg, electrocardiogram, health, heart rate, heartbeat, lifeline, medical
+helicopter	U+F533	solid	aircraft, airwolf, apache, aviation, chopper, flight, fly, helicopter
+helicopter-symbol	U+E502	solid	air ambulance, aircraft, chopper, helicopter, heliport, landing pad, medevac, rescue
+helmet-safety	U+F807	solid	caution, construction, hardhat, headgear, helmet, industrial, protection, safety
+helmet-un	U+E503	solid	UN, UN peacekeeper, blue helmet, helmet, international organization, military, peace mission, peacekeeper
+hexagon	U+F312	solid	badge, cell, emblem, geometry, hexagon, hexagonal, honeycomb, polygon
+hexagon-nodes	U+E699	solid	ai, artificial intelligence, cluster, connection, data, graph, hexagon, language
+hexagon-nodes-bolt	U+E69A	solid	AI, LLM, artificial intelligence, bolt, cluster, connection, data, electric
+highlighter	U+F591	solid	annotate, color, draw, edit, emphasize, highlight, marker, note
+hill-avalanche	U+E507	solid	avalanche, hazard, landslide, mountain, mudslide, natural disaster, slope, snow
+hill-rockslide	U+E508	solid	avalanche, debris flow, earth movement, erosion, hill collapse, landslide, mudslide, natural disaster
+hippo	U+F6ED	solid	African animal, animal, fauna, hippo, hippopotamus, large animal, mammal, river horse
+hockey-puck	U+F453	solid	hockey, ice, ice hockey, nhl, puck, puck shot, rink, sport
+holly-berry	U+F7AA	solid	berry, christmas, decoration, festive, flora, greenery, holiday, holly
+horse	U+F6F0	solid	animal, equestrian, equine, foal, horse, livestock, mammal, mare
+horse-head	U+F7AB	solid	animal, equestrian, equus, foal, horse, livestock, mammal, mare
+hospital	U+F0F8	regular,solid	ER, ambulance, building, clinic, covid-19, doctor, emergency, health
+hospital-user	U+F80D	solid	covid-19, doctor, health professional, healthcare, hospital, medical, nurse, patient
+hot-tub-person	U+F593	solid	bath, bathing, hot tub, jacuzzi, leisure, person, relaxation, soak
+hotdog	U+F80F	solid	bun, chili, fast food, frankfurt, frankfurter, hot dog, hotdog, kosher
+hotel	U+F594	solid	accommodation, building, check-in, hospitality, hotel, inn, lodging, motel
+hourglass	U+F254	regular,solid	countdown, hourglass, hourglass not done, loading, minute, sand, stopwatch, time
+hourglass-end	U+F253	solid	complete, countdown, elapsed, end, finished, hourglass, hourglass done, sand
+hourglass-half	U+F252	regular,solid	clock, countdown, delay, hourglass, hourglass-half, pending, sand, stopwatch
+hourglass-start	U+F251	solid	clock, countdown, duration, elapsed, hourglass, sand, stopwatch, time
+house	U+F015	regular,solid	abode, building, domicile, dwelling, home, house, living place, main
+house-chimney	U+E3AF	solid	abode, building, chimney, dwelling, hearth, home, house, main house
+house-chimney-crack	U+F6F1	solid	broken, building, chimney, crack, damage, disaster, earthquake, hazard
+house-chimney-medical	U+F7F2	solid	clinic, covid-19, doctor, general practitioner, health center, health office, healthcare, hospital
+house-chimney-user	U+E065	solid	family, home, house, isolation, occupant, person, quarantine, resident
+house-chimney-window	U+E00D	solid	abode, building, chimney, domestic, dwelling, family, home, house
+house-circle-check	U+E509	solid	approved, check, confirmed, enabled, home, house, ok, okay
+house-circle-exclamation	U+E50A	solid	abode, alert, caution, error, exclamation, home, house, issue
+house-circle-xmark	U+E50B	solid	abandon, cancel, cancelation, circle-x, clear, close, delete, deny
+house-crack	U+E3B1	solid	broken, building, collapse, crack, damage, disaster, earthquake, home
+house-fire	U+E50C	solid	alarm, blaze, burning, disaster, emergency, fire, hazard, home
+house-flag	U+E50D	solid	accommodation, cabin, camp, campsite, flag, home, house, lodging
+house-flood-water	U+E50E	solid	damage, disaster, emergency, flood, home, house, leak, overflow
+house-flood-water-circle-arrow-right	U+E50F	solid	arrow, damage, disaster, emergency, evacuation, flood, home, house
+house-laptop	U+E066	solid	computer, device, home computer, home office, laptop, online work, remote work, telecommute
+house-lock	U+E510	solid	home, house, lock, lockdown, locked, padlock, privacy, protected
+house-medical	U+E3B2	solid	clinic, covid-19, doctor, emergency, facility, general practitioner, health, healthcare
+house-medical-circle-check	U+E511	solid	approved, check, clinic, confirmed, enable, health, hospital, medical
+house-medical-circle-exclamation	U+E512	solid	alert, care, clinic, emergency, exclamation, health, hospital, medical
+house-medical-circle-xmark	U+E513	solid	cancel, clinic, close, cross, delete, health, hospital, medical
+house-medical-flag	U+E514	solid	aid, clinic, emergency, field hospital, first aid, health, healthcare, hospital
+house-signal	U+E012	solid	building, connect, connection, family, home, house, internet, network
+house-tsunami	U+E515	solid	disaster, emergency, flood, house, natural disaster, storm surge, tidal wave, tsunami
+house-user	U+E1B0	solid	account, family, home, house, household, occupant, person, profile
+hryvnia-sign	U+F6F2	solid	UAH, Ukrainian currency, cash, currency, currency symbol, finance, hryvnia, hryvnia sign
+hurricane	U+F751	solid	coriolis effect, cyclone, eye, hurricane, natural disaster, severe weather, storm, tropical cyclone
+i	U+0049	solid	alphabet, capital i, character, letter i, lowercase i, symbol, text, typography
+i-cursor	U+F246	solid	cursor, editing, i-beam, insertion, text, text-caret, text-editing, typing
+ice-cream	U+F810	solid	chocolate, cold, cone, dessert, frozen, frozen yogurt, gelato, ice cream
+icicles	U+F7AD	solid	chilly, cold, drip, freeze, frost, frozen, hanging, ice
+icons	U+F86D	solid	bolt, electricity, emoji, energy, flash, icon, lightning, power
+id-badge	U+F2C1	regular,solid	badge, card, contact, credential, id, identification, identity, license
+id-card	U+F2C2	regular,solid	badge, card, contact, credentials, demographics, document, id, identification
+id-card-clip	U+F47F	solid	badge, card, contact, credentials, demographics, document, id, identification
+igloo	U+F7AE	solid	arctic, cold, dome, home, house, ice, igloo, inuit
+image	U+F03E	regular,solid	gallery, image, image file, landscape, photo, photo album, photograph, picture
+image-portrait	U+F3E0	solid	avatar, id, image, img, photo, picture, portrait, profile
+images	U+F302	regular,solid	album, gallery, image, landscape, media, photo, photo album, photo gallery
+inbox	U+F01C	solid	archive, box, delivery, email, folder, inbox, incoming, letters
+indent	U+F03C	solid	align, format, indent, justify, layout, margin, paragraph, spacing
+indian-rupee-sign	U+E1BC	solid	INR, Indian Rupee, Indian currency, currency, financial, money, payment, price
+industry	U+F275	solid	assembly, building, facility, factory, industrial, industry, manufacturing, mill
+infinity	U+F534	solid	continuous, endless, eternity, forever, infinite, infinity, loop, math
+info	U+F129	solid	about, data, details, explanation, facts, guidance, help, info
+italic	U+F033	solid	emphasis, emphasis-style, font, format, formatting, italic, slant, style
+j	U+004A	solid	Latin letter, alphabet, capital j, character, letter j, lowercase j, symbol, text
+jar	U+E516	solid	bottle, canning, container, food, glass, jam, jar, jelly
+jar-wheat	U+E517	solid	baking, cereal, flour, food container, grain, harvest, ingredient, jar
+jedi	U+F669	solid	fantasy, force, galactic republic, jedi, jedi council, jedi knight, jedi master, jedi order
+jet-fighter	U+F0FB	solid	aircraft, airforce, airplane, aviation, combat, fast, fighter, fly
+jet-fighter-up	U+E518	solid	aircraft, airforce, airplane, aviation, combat, fast, fighter, fly
+joint	U+F595	solid	blunt, cannabis, doobie, ganja, herb, joint cigarette, marijuana, pot
+jug-detergent	U+E519	solid	bottle, cleaning, detergent, fabric softener, jug, laundry, liquid detergent, soap
+k	U+004B	solid	alphabet, capital k, character, letter k, lowercase k, symbol, typography
+kaaba	U+F66B	solid	cube, hajj, holy site, islam, kaaba, mecca, mosque, muslim
+key	U+F084	solid	access, authentication, credential, key, keyhole, lock, passcode, password
+keyboard	U+F11C	regular,solid	accessory, computer, data entry, device, hardware, input, keyboard, keypad
+khanda	U+F66D	solid	Adi Shakti, Sikh emblem, Sikh symbol, chakkar, double-edged sword, emblem, faith, khanda
+kip-sign	U+E1C4	solid	cash, currency, currency symbol, kip, kip sign, laos, laos kip, laotian currency
+kit-medical	U+F479	solid	aid, doctor, emergency, emt, first aid, health, healthcare, hospital
+kitchen-set	U+E51A	solid	bake, chef, cook, cooking utensils, cookware, frying pan, kitchen, kitchenware
+kiwi-bird	U+F535	solid	animal, bird, birdwatching, endangered, fauna, flightless, kiwi, native
+l	U+004C	solid	Latin letter, alphabet, capital L, character, letter L, lowercase L, symbol
+land-mine-on	U+E51B	solid	battlefield, bomb, danger, explosion, explosive, hazard, landmine, military
+landmark	U+F66F	solid	architecture, attraction, building, culture, famous, heritage, historic, memorial
+landmark-dome	U+F752	solid	architecture, building, capitol, dome, government, heritage, historic, landmark
+landmark-flag	U+E51C	solid	building, capitol, flag, government, historic, landmark, memorial, monument
+language	U+F1AB	solid	alphabet, communication, dialect, idiom, language, linguistics, localization, localize
+laptop	U+F109	solid	computer, dell, device, electronics, laptop, mac, macbook, notebook
+laptop-code	U+F5FC	solid	code, coding, computer, developer, development, device, laptop, mac
+laptop-file	U+E51D	solid	computer, digital file, document, education, file, laptop, learning, online learning
+laptop-medical	U+F812	solid	computer, device, digital health, ehr, electronic health records, health, healthcare, history
+lari-sign	U+E1C8	solid	Georgian currency, cash, currency, currency sign, financial, lari, money, payment
+layer-group	U+F5FD	solid	arrangement, category, cluster, collection, group, layers, map, organize
+leaf	U+F06C	solid	botany, eco, environment, flora, foliage, garden, green, herb
+left-long	U+F30A	solid	arrow-left, back, go back, left, long arrow, previous, return, rewind
+left-right	U+F337	solid	adjust, arrow, arrows-h, direction, drag, expand, horizontal, left arrow
+lemon	U+F094	regular,solid	citrus, citrus fruit, fruit, lemon, lemonade, refreshing, sour, summer
+leo	U+E84A	solid	astrology, august, constellation, fire sign, horoscope, july, leo, lion
+less-than	U+003C	solid	arithmetic, comparison, comparison operator, inequality, less than, less-than sign, math, math symbol
+less-than-equal	U+F537	solid	arithmetic, compare, comparison, inequality, less than or equal, math, math operator, relational operator
+libra	U+E84B	solid	air sign, astrology, constellation, horoscope, libra, october, scales, september
+life-ring	U+F1CD	regular,solid	coast guard, emergency, flotation, help, life preserver, lifebuoy, lifesaver, overboard
+lightbulb	U+F0EB	regular,solid	bright, bulb, concept, creativity, electric, electricity, energy, idea
+lines-leaning	U+E51E	solid	angled, canted, diagonal, domino, falling, imbalance, leaning, leaning tower
+link	U+F0C1	solid	attach, attachment, bond, chain, connect, connection, fasten, hyperlink
+link-slash	U+F127	solid	attachment, broken, broken link, cancel, chain, disable, disabled, disconnect
+lira-sign	U+F195	solid	cash, currency, finance, lira, money, payment, symbol, turkish currency
+list	U+F03A	solid	bullet, checklist, completed, done, finished, items, list, ol
+list-check	U+F0AE	solid	approve, checklist, completed, done, mark, progress, project management, summary
+list-ol	U+F0CB	solid	checklist, items, list, numbered list, numbers, ol, ordered list, outline
+list-ul	U+F0CA	solid	bullet, checklist, items, list, points, summary, survey, tasks
+litecoin-sign	U+E1D3	solid	LTC, blockchain, coin, crypto, cryptocurrency, currency, digital currency, litecoin
+location-arrow	U+F124	solid	address, arrow, compass, coordinate, direction, gps, location, map
+location-crosshairs	U+F601	solid	coordinate, crosshairs, find, geolocation, gps, location, map, navigation
+location-dot	U+F3C5	solid	address, coordinates, destination, geotag, gps, location, map, map marker
+location-pin	U+F041	solid	address, coordinates, destination, drop, gps, location, map, map marker
+location-pin-lock	U+E51F	solid	location, lock, lockdown, locked, map, padlock, pin, privacy
+lock	U+F023	solid	access, authentication, closed, lock, locked, padlock, password, privacy
+lock-open	U+F3C1	solid	access, authorized, lock, open, open lock, padlock, permission, privacy
+locust	U+E520	solid	biblical plague, crop damage, grasshopper, horde, infestation, insect, locust, outbreak
+lungs	U+F604	solid	air, anatomy, breath, breathing, covid-19, exhale, health, inhale
+lungs-virus	U+E067	solid	breath, coronavirus, covid-19, disease, flu, health, illness, infection
+m	U+004D	solid	alphabet, capital M, character, initial, letter M, lowercase m, symbol, text
+magnet	U+F076	solid	attract, attraction, force, horseshoe, iron, lodestone, magnet, magnetic
+magnifying-glass	U+F002	solid	bigger, enlarge, find, glass, inspect, inspection, magnifier, magnify
+magnifying-glass-arrow-right	U+E521	solid	arrow, explore, find, forward, go, lookup, magnifier, next
+magnifying-glass-chart	U+E522	solid	analysis, analytics, chart, data, graph, inspect, magnifier, magnifying glass
+magnifying-glass-dollar	U+F688	solid	analyze, budget, cost, currency, dollar, finance, find, inspect
+magnifying-glass-location	U+F689	solid	area, detect, explore, find, location, magnifier, magnify, map
+magnifying-glass-minus	U+F010	solid	decrease, magnifier, minimize, minus, reduce, search less, shrink, smaller
+magnifying-glass-plus	U+F00E	solid	add, bigger, enlarge, find, magnify, magnifying glass, plus, positive
+manat-sign	U+E1D5	solid	Azerbaijan currency, Turkmenistan currency, currency, currency symbol, financial symbol, manat, manat sign, money
+map	U+F279	regular,solid	address, atlas, chart, coordinates, destination, directions, gps, guide
+map-location	U+F59F	solid	address, coordinates, destination, geolocation, gps, location, map, map marker
+map-location-dot	U+F5A0	solid	address, coordinates, destination, drop pin, find, geolocation, gps, location
+map-pin	U+F276	solid	address, coordinates, destination, droppin, geo, gps, location, location marker
+marker	U+F5A1	solid	annotate, coloring, draw, edit, highlight, marker, marker pen, marker tip
+mars	U+F222	solid	gender, male, male gender, male gender symbol, male icon, male sex, male sign, male symbol
+mars-and-venus	U+F224	solid	Mars and Venus, female, gender, gender diversity, gender equality, gender identity, gender signs, gender symbols
+mars-and-venus-burst	U+E523	solid	astrology, burst, conflict, female, gender, love, male, mars
+mars-double	U+F227	solid	LGBTQ, double male, gay, gender, male, male couple, male gender, male symbol
+mars-stroke	U+F229	solid	accessibility, disability, gender, health, male, medical, sign, stroke
+mars-stroke-right	U+F22B	solid	gender, gender male, gender symbol, horizontal male, male, male sign, male symbol, mars
+mars-stroke-up	U+F22A	solid	Mars, arrow, gender, gender symbol, male, male gender, masculine, stroke
+martini-glass	U+F57B	solid	alcohol, bar, beverage, celebration, cocktail, cocktail glass, drink, drinkware
+martini-glass-citrus	U+F561	solid	alcohol, bar, beverage, citrus, cocktail, drink, gin, glass
+martini-glass-empty	U+F000	solid	alcohol, bar, beverage, celebration, cocktail, drink, glass, liquor
+mask	U+F6FA	solid	carnival, costume, costume party, disguise, disguise accessory, festival, halloween, mask
+mask-face	U+E1D7	solid	breath, coronavirus, covid-19, face mask, filter, flu, health, infection
+mask-ventilator	U+E524	solid	airway, breathing, breathing apparatus, gas mask, life support, medical mask, oxygen, respirator
+masks-theater	U+F630	solid	acting, arts, comedy, drama, masks, performance, performance art, play
+mattress-pillow	U+E525	solid	bed, bedding, comfort, mattress, mattress pad, nap, pillow, rest
+maximize	U+F31E	solid	arrows, bigger, enlarge, expand, full screen, fullscreen, grow, increase
+medal	U+F5A2	solid	achievement, award, badge, bronze medal, champion, gold medal, honor, medal
+memory	U+F538	solid	DIMM, RAM, chip, computer, hardware, memory, memory card, memory module
+menorah	U+F676	solid	candle, candles, celebration, festival of lights, hanukkah, jewish, jewish holiday, judaism
+mercury	U+F223	solid	alchemy, astrology, gender, hybrid, mercury, messenger, planet, roman god
+message	U+F27A	regular,solid	bubble, chat, comment, conversation, discussion, feedback, message, note
+meteor	U+F753	solid	asteroid, blaze, comet, falling star, fireball, impact, meteor, meteor shower
+microchip	U+F2DB	solid	chip, circuit, computer, cpu, device, electronic, hardware, microprocessor
+microphone	U+F130	solid	audio, broadcast, karaoke, microphone, music, podcast, record, recording
+microphone-lines	U+F3C9	solid	audio, broadcast, karaoke, mic, microphone, music, podcast, recording
+microphone-lines-slash	U+F539	solid	audio, disabled, microphone, mute, muted, no sound, off, podcast
+microphone-slash	U+F131	solid	audio off, disable, disabled, microphone, mute, muted, no sound, podcast
+microscope	U+F610	solid	analysis, biology, chemistry, experiment, investigation, laboratory, lens, magnification
+mill-sign	U+E1ED	solid	currency, finance, financial symbol, measurement, mill sign, monetary unit, money, symbol
+minimize	U+F78C	solid	collapse, contract, downsize, hide, minimize, reduce, screen, shrink
+minus	U+F068	solid	collapse, dash, delete, hide, math, minimize, minus, minus sign
+mitten	U+F7B5	solid	clothing, cold, cozy, frost, glove, handwear, knitted, mitten
+mobile	U+F3CE	solid	android, call, cell, cell phone, cellular, device, handset, mobile
+mobile-button	U+F10B	solid	apple, call, cell phone, contact, device, dial, handset, iphone
+mobile-retro	U+E527	solid	call, cellphone, cellular, classic phone, communication, handset, mobile, old-fashioned
+mobile-screen	U+F3CF	solid	android, call, cell phone, communication, device, digital device, handset, ios
+mobile-screen-button	U+F3CD	solid	apple, call, cell phone, communication, device, handset, iphone, mobile
+mobile-vibrate	U+E816	solid	alert, call, cell phone, device, haptic, message, mobile, notification
+money-bill	U+F0D6	solid	bill, buy, cash, currency, earnings, finance, funds, income
+money-bill-1	U+F3D1	regular,solid	bill, buy, cash, checkout, currency, dollar, finance, money
+money-bill-1-wave	U+F53B	solid	banknote, bill, cash, currency, earnings, finance, funds, income
+money-bill-transfer	U+E528	solid	bank, currency, deposit, exchange, funds, money, payment, receive
+money-bill-trend-up	U+E529	solid	bank, bonds, earnings, finance, growth, income, inflation, investment
+money-bill-wave	U+F53A	solid	bills, buy, cash, currency, earnings, finance, funds, money
+money-bill-wheat	U+E52A	solid	agribusiness, agriculture, crops, economy, farming, finance, food, grain
+money-bills	U+E1F3	solid	atm, bills, cash, currency, dollars, finance, funds, income
+money-check	U+F53C	solid	bank check, billing, buy, check, checkout, cheque, finance, invoice
+money-check-dollar	U+F53D	solid	bank check, billing, cash, checkbook, cheque, dollar, finance, funds
+monument	U+F5A6	solid	building, commemorative, famous, heritage, historic, iconic, landmark, memorial
+moon	U+F186	regular,solid	crescent, crescent moon, dark, dark mode, evening, lunar, moon, moonlight
+mortar-pestle	U+F5A7	solid	apothecary, cooking, crush, grind, herbal, herbs, kitchen, medical
+mosque	U+F678	solid	Islam, Islamic architecture, Muslim, building, dome, landmark, minaret, mosque
+mosquito	U+E52B	solid	West Nile, Zika, bite, bloodsucker, bug, dengue, disease, insect
+mosquito-net	U+E52C	solid	bug net, bug screen, camping, insect net, insect screen, malaria prevention, mosquito, mosquito bite
+motorcycle	U+F21C	solid	bike, chopper, cruiser, motorbike, motorcycle, motorized bike, racing, scooter
+mound	U+E52D	solid	barrier, dirt, earth, embankment, heap, hill, mound, pile
+mountain	U+F6FC	solid	climbing, glacier, hiking, hill, landscape, mountain, nature, outdoor
+mountain-city	U+E52E	solid	adventure, city, landscape, mountain, nature, outdoors, rural, skyline
+mountain-sun	U+E52F	solid	adventure, hiking, landscape, mountain, nature, outdoors, scenic, sun
+mug-hot	U+F7B6	solid	beverage, cappuccino, cocoa, coffee, cozy, cup, drink, hot
+mug-saucer	U+F0F4	solid	autumn, beverage, breakfast, cafe, coffee, cozy, cup, drink
+music	U+F001	solid	audio, lyrics, melody, music, musical note, note, sing, song
+n	U+004E	solid	Latin letter, alphabet, character, letter, lowercase n, nay, no, uppercase n
+naira-sign	U+E1F6	solid	Nigerian currency, cash, currency, currency symbol, financial, money, naira, naira sign
+network-wired	U+F6FF	solid	cable, communication, computer, connection, data, ethernet, internet, intranet
+neuter	U+F22C	solid	gender, gender icon, gender neutral, gender symbol, genderless, neuter, neutral gender, no gender
+newspaper	U+F1EA	regular,solid	article, bulletin, editorial, gazette, headline, journalism, media, news
+non-binary	U+E807	solid	LGBTQ, gender, gender identity, genderfluid, genderqueer, identity, nb, non-binary
+not-equal	U+F53E	solid	arithmetic, compare, comparison, difference, inequality, math, math symbol, not equal
+notdef	U+E1FE	solid	404, absent, broken, close, error, fail, invalid, missing
+note-sticky	U+F249	regular,solid	annotation, label, memo, message, note, paper, post-it, reminder
+notes-medical	U+F481	solid	chart, clinic, clipboard, doctor, ehr, health, healthcare, history
+o	U+004F	solid	alphabet, character, latin letter, letter, letter o, symbol, text, typeface
+object-group	U+F247	regular,solid	cluster, collection, combine, copy, design, group, layers, merge
+object-ungroup	U+F248	regular,solid	break apart, design, divide, layers, objects, select, separate, split
+octagon	U+F306	solid	geometric, octagon, octagonal, polygon, road sign, shape, stop, stop sign
+oil-can	U+F613	solid	automotive, engine oil, grease, lubricant, maintenance, motor oil, oil, oil bottle
+oil-well	U+E532	solid	drilling, energy, extraction, fossil fuel, oil, oil drilling, oil rig, oil well
+om	U+F679	solid	Buddhism, Hindu, Hinduism, Jainism, chant, mantra, meditation, om
+otter	U+F700	solid	animal, aquatic, cute, fishing, fur, mammal, nature, otter
+outdent	U+F03B	solid	align left, decrease indent, formatting, indent less, margin, outdent, paragraph, tab
+p	U+0050	solid	alphabet p, capital p, character p, letter p, lowercase p, text p
+pager	U+F815	solid	alert, beeper, communication, message, notification, old technology, page, pager
+paint-roller	U+F5AA	solid	DIY, brush, coating, color, decoration, home improvement, paint, paintbrush
+paintbrush	U+F1FC	solid	acrylic, art, artist, brush, color, creativity, design, drawing
+palette	U+F53F	solid	acrylic, art, artist palette, brush, color, colors, creativity, design
+pallet	U+F482	solid	boxes, cargo, crates, delivery, freight, inventory, loading, logistics
+panorama	U+E209	solid	horizon, image, landscape, nature, outdoors, panorama, photo, picture
+paper-plane	U+F1D8	regular,solid	air, communication, delivery, flight, float, folded paper, mail, message
+paperclip	U+F0C6	solid	attach, attachment, binder, clip, document, fasten, file, hold
+parachute-box	U+F4CD	solid	aid, airlift, assistance, delivery, drop, emergency, humanitarian, package
+paragraph	U+F1DD	solid	edit, formatting, mark, paragraph, paragraph break, pilcrow, symbol, text
+passport	U+F5AB	solid	border, citizenship, document, id, identification, immigration, international, passport
+paste	U+F0EA	regular,solid	clipboard, clipboard-insert, clipboard-paste, content, document, input, insert, paper
+pause	U+F04C	solid	break, double bar, freeze, hold, interrupt, pause, pause button, stop
+paw	U+F1B0	solid	animal, cat, claw, dog, footprint, mammal, paw, paw pad
+peace	U+F67C	solid	antiwar, calm, ceasefire, harmony, nonviolence, pacifism, peace, peace symbol
+pen	U+F304	solid	ballpoint, compose, drawing, edit, handwriting, modify, note, pen
+pen-clip	U+F305	solid	annotate, compose, create, draw, edit, modify, note, pen
+pen-fancy	U+F5AC	solid	black nib, calligraphy, design, drawing, edit, fountain pen, handwriting, ink
+pen-nib	U+F5AD	solid	calligraphy, design, drawing, edit, handwriting, modify, nib, pen
+pen-ruler	U+F5AE	solid	architecture, creativity, design, draft, draw, edit, measurement, modify
+pen-to-square	U+F044	regular,solid	annotate, change, compose, document, draft, edit, form, input
+pencil	U+F303	solid	annotate, compose, design, draft, draw, edit, modify, note
+pentagon	U+E790	solid	5, figure, five, geometric, pentagon, pentagonal, polygon, shape
+people-arrows	U+E068	solid	arrows, communication, connection, conversation, discussion, exchange, group, interaction
+people-carry-box	U+F4CE	solid	box, carrying, collaboration, group, help, moving, people, support
+people-group	U+E533	solid	community, crowd, family, gathering, group, members, people, social
+people-line	U+E534	solid	community, crowd, group, people, team, together, users
+people-pulling	U+E535	solid	cooperation, effort, forced return, group, pulling, struggle, teamwork, tugging
+people-robbery	U+E536	solid	burglary, criminal, hands up, hold up, looting, mugging, robbery, robbery suspect
+people-roof	U+E537	solid	community, crowd, family, group, home, housing, manage, people
+pepper-hot	U+F816	solid	capsicum, cayenne, chili, chili pepper, chilli, fiery, habanero, heat
+percent	U+0025	solid	discount, fraction, interest rate, percent, percent off, percent sign, percent symbol, percent value
+person	U+F183	solid	avatar, figure, human, individual, man, person, profile, standing
+person-arrow-down-to-line	U+E538	solid	access, arrow down, arrow to line, download, enter, insert, login, person
+person-arrow-up-from-line	U+E539	solid	arrow, growth, increase, person, profile, promotion, rise, upgrade
+person-biking	U+F84A	solid	bicycle, bike, biking, cycling, cyclist, exercise, fitness, outdoors
+person-booth	U+F756	solid	ballot, changing room, curtain, election, polling, privacy, vote, voter
+person-breastfeeding	U+E53A	solid	baby, breastfeeding, child, feeding, infant, lactation, mother, nursing
+person-burst	U+E53B	solid	abuse, accident, burst, crash, danger, emergency, explode, harm
+person-cane	U+E53C	solid	aging, assistance, cane, disabled, elderly, mobility, old, senior
+person-chalkboard	U+E53D	solid	blackboard, chalkboard, classroom, education, instructor, lecture, lesson, presentation
+person-circle-check	U+E53E	solid	account, active, approved, check, confirmed, enabled, ok, okay
+person-circle-exclamation	U+E53F	solid	account, alert, attention, error, exclamation, failed, issue, missing
+person-circle-minus	U+E540	solid	account removal, delete, delete user, minus, person, profile, remove, remove account
+person-circle-plus	U+E541	solid	account, add, contact, create, friend, member, new, person
+person-circle-question	U+E542	solid	account, assistance, faq, help, inquiry, profile, question, support
+person-circle-xmark	U+E543	solid	avatar, ban, block, cancel, circle, close, delete, disable
+person-digging	U+F85E	solid	construction, digging, digging site, digging worker, excavation, labor, maintenance, manual labor
+person-dots-from-line	U+F470	solid	allergy, connection, diagnosis, dots, linked, network, person, profile
+person-dress	U+F182	solid	clothing, dress, female, female avatar, person, skirt, user, woman
+person-dress-burst	U+E544	solid	accident, blast, burst, crash, danger, dress, explosion, hazard
+person-drowning	U+E545	solid	danger, distress, drown, drowning, emergency, hazard, help, lifesaver
+person-falling	U+E546	solid	accident, danger, fall, falling person, hazard, injury, slip, trip
+person-falling-burst	U+E547	solid	accident, collapse, danger, emergency, fall, hazard, injury, slip
+person-half-dress	U+E548	solid	clothing, gender, gender fluid, gender identity, half dress, man, nonbinary, person
+person-harassing	U+E549	solid	abuse, attack, bully, harass, harassment, insult, intimidation, mistreat
+person-hiking	U+F6EC	solid	adventure, autumn, backpack, exercise, fall, hike, hiking, mountain
+person-military-pointing	U+E54A	solid	army, commander, guard, military, officer, pointing, salute, service
+person-military-rifle	U+E54B	solid	armed forces, army, combat, gun, infantry, military, rifle, soldier
+person-military-to-person	U+E54C	solid	change, civilian, identity, military, person, role, service member, soldier
+person-praying	U+F683	solid	devotion, faith, gratitude, kneel, meditate, place of worship, prayer, praying
+person-pregnant	U+E31E	solid	baby, birth, expecting, maternity, parent, pregnant, pregnant woman, woman
+person-rays	U+E54D	solid	affected, focus, highlight, person, rays, shine, spotlight, user
+person-rifle	U+E54E	solid	army, combatant, firearm, gun, infantry, military, rifle, shooter
+person-running	U+F70C	solid	athletic, escape, exercise, fitness, flee, jogging, marathon, person running
+person-shelter	U+E54F	solid	home, house, indoors, occupant, person, protection, refuge, roof
+person-skating	U+F7C5	solid	figure skating, ice skating, olympics, rink, skater, skating, winter sports
+person-skiing	U+F7C9	solid	alpine, cold weather, downhill, mountain, olympics, ski, skier, skiing
+person-skiing-nordic	U+F7CA	solid	athlete, cold weather, cross country, nordic skiing, olympics, outdoor, ski, snow
+person-snowboarding	U+F7CE	solid	athlete, olympics, snow, snow sport, snowboard, snowboarder, snowboarding, sport
+person-swimming	U+F5C4	solid	aquatic, exercise, freestyle, lap swimming, ocean, pool, sea, sport
+person-through-window	U+E5A9	solid	break-in, burglary, door, exit, forced entry, intrusion, leave, looking
+person-walking	U+F554	solid	crosswalk, exercise, hike, move, pedestrian, person walking, stroll, walk
+person-walking-arrow-loop-left	U+E551	solid	arrow, back, follow, go back, loop, person, return, reverse
+person-walking-arrow-right	U+E552	solid	arrow, continue, direction, exit, forward, leave, move, next
+person-walking-dashed-line-arrow-right	U+E553	solid	arrow, dashed line, direction, exit, follow, forward, move, next
+person-walking-luggage	U+E554	solid	bag, baggage, briefcase, carry-on, luggage, rolling, suitcase, travel
+person-walking-with-cane	U+F29D	solid	accessibility, blind, cane, disabled, elderly, mobility aid, person, senior
+peseta-sign	U+E221	solid	cash, currency, finance, money, old currency, payment, peseta, peseta sign
+peso-sign	U+E222	solid	currency, currency sign, currency symbol, money, peso, peso coin, peso currency, peso peso currency
+phone	U+F095	solid	call, communication, contact, dial, earphone, handset, landline, mobile
+phone-flip	U+F879	solid	call, communication, flip phone, handset, mobile, phone, receiver, support
+phone-slash	U+F3DD	solid	block, call, cancel, disabled, disconnect, end-call, handset, mute
+phone-volume	U+F2A0	solid	audio, call, communication, handset, phone, ringing, ringtone, sound
+photo-film	U+F87C	solid	camera, film, gallery, image, media, movie, photo, photograph
+picture-in-picture	U+E80B	solid	floating, media, minimize, multitasking, overlay, picture-in-picture, pip, popout
+piggy-bank	U+F4D3	solid	budget, cash, coin, deposit, finance, money, piggy, piggy bank
+pills	U+F484	solid	capsules, drugs, health, medication, medicine, pharmaceuticals, pharmacy, pills
+pisces	U+E84C	solid	astrology, constellation, february, fish, horoscope, march, pisces, sign
+pizza-slice	U+F818	solid	cheese, chicago, dinner, fast food, food, italian, lunch, mozzarella
+place-of-worship	U+F67F	solid	building, chapel, church, faith, holy place, mosque, religion, sanctuary
+plane	U+F072	solid	aircraft, airplane, airport, arrival, departure, flight, fly, journey
+plane-arrival	U+F5AF	solid	aeroplane, airplane, airport, arrival, arrivals, destination, flight, fly
+plane-circle-check	U+E555	solid	active, airplane, airport, approved, available, check, confirmed, enabled
+plane-circle-exclamation	U+E556	solid	affected, airplane, airport, alert, canceled, delay, exclamation, flight
+plane-circle-xmark	U+E557	solid	airplane, blocked, cancel, delete, flight, no fly, prohibited, reject
+plane-departure	U+F5B0	solid	aeroplane, airplane, airplane departure, airport, boarding, departing, departure, flight
+plane-lock	U+E558	solid	airplane, airport, flight, grounded, lockdown, locked, no-fly, padlock
+plane-slash	U+E069	solid	airplane mode, airplane off, disabled, flight canceled, flight delayed, flight off, grounded, no airplane
+plane-up	U+E22D	solid	aircraft, airplane, aviation, departure, flight, flying, plane, sky
+plant-wilt	U+E5AA	solid	agriculture, drooping, drought, dry, dying, garden, leaf, plant
+plate-wheat	U+E55A	solid	agriculture, bowl, bread, cereal, crop, farming, food, grain
+play	U+F04B	solid	arrow, audio, forward, go, media, music, play, play button
+plug	U+F1E6	solid	adapter, cable, charge, charging, connect, connector, electric, electricity
+plug-circle-bolt	U+E55B	solid	bolt, charge, current, electric, electricity, energy, lightning, outlet
+plug-circle-check	U+E55C	solid	active, check, connected, electric, electricity, enabled, ok, okay
+plug-circle-exclamation	U+E55D	solid	alert, caution, disconnected, electric, electricity, error, exclamation, failure
+plug-circle-minus	U+E55E	solid	disable, disconnect, electric, electricity, minus, outlet, plug, power
+plug-circle-plus	U+E55F	solid	add, charging, connect, electric, electricity, energy, insert, plug
+plug-circle-xmark	U+E560	solid	cancel, close, disable, disconnect, electric, electricity, error, outage
+plus	U+002B	solid	add, create, expand, icon, increase, math, more, new
+plus-minus	U+E43C	solid	add, adjust, arithmetic, math, plus minus, plus-minus, positive negative, sign
+podcast	U+F2CE	solid	audio, broadcast, conversation, episode, interview, media, music, radio
+poo	U+F2FE	solid	crap, dung, emoji, excrement, feces, funny, pile of poo, poo
+poo-storm	U+F75A	solid	bad smell, chaos, cloud, disaster, euphemism, foul, lightning, mess
+poop	U+F619	solid	brown, cartoon, crap, dung, excrement, feces, funny, pile
+power-off	U+F011	solid	button, computer, device, off, power, power symbol, reboot, restart
+prescription	U+F5B1	solid	doctor, dosage, drugs, healthcare, medical, medication, medicine, pharmacy
+prescription-bottle	U+F485	solid	bottle, drugs, drugstore, healthcare, medical, medication, medicine, pharmacy
+prescription-bottle-medical	U+F486	solid	bottle, drugs, healthcare, medical, medication, medicine, pharmacy, pills
+print	U+F02F	solid	business, computer, copy, document, hard copy, office, output, paper
+pump-medical	U+E06A	solid	anti-bacterial, clean, covid-19, disinfect, dispenser, hand sanitizer, hand soap, hand wash
+pump-soap	U+E06B	solid	antibacterial, clean, covid-19, disinfect, germ protection, hand sanitizer, hand soap, handwash
+puzzle-piece	U+F12E	solid	add-on, addon, block, clue, connect, fitting, game, interlocking
+q	U+0051	solid	alphabet, capital q, character, glyph, letter q, lowercase q, symbol, text
+qrcode	U+F029	solid	barcode, code, data, info, information, matrix, qr, qr-code
+question	U+003F	solid	ask, faq, help, information, inquiry, punctuation, query, question
+quote-left	U+F10D	solid	citation, dialogue, left quote, mention, note, phrase, quotation, quotation mark
+quote-right	U+F10E	solid	citation, double quote, mention, note, phrase, quotation, quote, right quote
+r	U+0052	solid	alphabet, capital r, character, latin r, letter r, lowercase r, symbol, text
+radiation	U+F7B9	solid	biohazard, contamination, danger, deadly, fallout, hazard, nuclear, radiation
+radio	U+F8D7	solid	am, antenna, audio, broadcast, fm, frequency, music, news
+rainbow	U+F75B	solid	arc, colors, hope, leprechaun, nature, pot of gold, prism, rain
+ranking-star	U+E561	solid	achievement, award, best, first place, medal, podium, prize, quality
+receipt	U+F543	solid	accounting, bill, bookkeeping, check, coupon, expense, invoice, money
+record-vinyl	U+F8D9	solid	LP, album, analog, audio, classic, disc, groove, music
+rectangle-ad	U+F641	solid	ad, advertisement, announcement, banner, commercial, flyer, marketing, media
+rectangle-list	U+F022	regular,solid	checklist, completed, done, finished, items, list, notes, outline
+rectangle-xmark	U+F410	regular,solid	cancel, clear, close, delete, dismiss, exit, rectangle, reject
+recycle	U+F1B8	solid	compost, eco-friendly, environmental, garbage, recycle, recycle bin, recycling, recycling logo
+registered	U+F25D	regular,solid	copyright-related, intellectual property, legal, mark, r, registered, symbol, trademark
+repeat	U+F363	solid	arrow, clockwise, cycle, loop, refresh, reload, repeat, replay
+reply	U+F3E5	solid	answer, chat, comment, conversation, email, feedback, mail, message
+reply-all	U+F122	solid	answer, conversation, email, inbox, mail, message, reply, reply all
+republican	U+F75E	solid	GOP, america, conservative, election, elephant, political party, politics, red party
+restroom	U+F7BD	solid	bathroom, facilities, john, lavatory, loo, powder room, restroom, toilet
+retweet	U+F079	solid	cycle, exchange, forward, refresh, reload, renew, repeat, repost
+ribbon	U+F4D6	solid	achievement, award, awareness, badge, cause, celebration, decoration, honor
+right-from-bracket	U+F2F5	solid	arrow, exit, forward, leave, log off, log out, logoff, logout
+right-left	U+F362	solid	arrow, arrows, bidirectional, exchange, flip, horizontal, left-right, reverse
+right-long	U+F30B	solid	arrow, arrow-right, continue, direction, forward, move right, navigation, next
+right-to-bracket	U+F2F6	solid	arrow, arrow right, bracket, enter, enter bracket, join, log in, login
+ring	U+F70B	solid	Dungeons & Dragons, Gollum, band, binding, circle, commitment, d&d, dnd
+road	U+F018	solid	avenue, boulevard, drive, highway, lane, motorway, path, pavement
+road-barrier	U+E562	solid	barricade, barrier, block, caution, closed, construction, detour, no entry
+road-bridge	U+E563	solid	bridge, crossing, highway, infrastructure, overpass, road, roadway, transportation
+road-circle-check	U+E564	solid	accessible, active, check, clear, confirm, enabled, freeway, highway
+road-circle-exclamation	U+E565	solid	affected, alert, caution, construction, danger, detour, exclamation, freeway
+road-circle-xmark	U+E566	solid	blocked, cancel, closed, deny, forbidden, freeway, highway, no entry
+road-lock	U+E567	solid	barrier, blocked, closed, freeway, highway, lock, lockdown, padlock
+road-spikes	U+E568	solid	barrier, law enforcement, police, road spikes, roadblock, security, spike strip, spike strip roadblock
+robot	U+F544	solid	ai, android, android face, artificial intelligence, automate, automation, bot, computer
+rocket	U+F135	solid	astronaut, booster, exploration, flight, launch, missile, nasa, orbit
+rotate	U+F2F1	solid	arrow, clockwise, counterclockwise, cycle, exchange, refresh, reload, reset
+rotate-left	U+F2EA	solid	back, cancel, counterclockwise, reset, reverse, revert, rewind, rotate
+rotate-right	U+F2F9	solid	clockwise, forward, refresh, reload, renew, repeat, retry, right
+route	U+F4D7	solid	course, directions, itinerary, journey, map, navigation, path, route planning
+rss	U+F09E	solid	blog, broadcast, channel, feed, headlines, journal, news, podcast
+ruble-sign	U+F158	solid	currency, currency symbol, money, rouble, ruble, ruble sign, ruble symbol, russian currency
+rug	U+E569	solid	area rug, carpet, decorative rug, floor covering, mat, rug, tapestry, textile
+ruler	U+F545	solid	design, draft, drawing tool, geometry, length, measure, measurement, planning
+ruler-combined	U+F546	solid	blueprint, design, dimensions, draft, drawing, length, measure, measurement
+ruler-horizontal	U+F547	solid	design, dimensions, draft, horizontal ruler, layout, length, measure, measurement
+ruler-vertical	U+F548	solid	design, dimension, draft, length, measure, measurement, planning, ruler
+rupee-sign	U+F156	solid	INR, cash, cost, currency, finance, financial, indian currency, money
+rupiah-sign	U+E23D	solid	IDR, Indonesian rupiah, cash, currency, currency sign, finance, money, payment
+s	U+0053	solid	alphabet, character, initial, letter, letter s, lowercase s, symbol, text
+sack-dollar	U+F81D	solid	bag, burlap, cash, currency, dollar, finance, money, money bag
+sack-xmark	U+E56A	solid	bag, block, cancel, close, delete, deny, money bag, no entry
+sagittarius	U+E84D	solid	archer, astrology, centaur, constellation, december, fire sign, horoscope, november
+sailboat	U+E445	solid	boat, dinghy, marine, mast, nautical, regatta, sail, sailboat
+satellite	U+F7BF	solid	GPS, broadcast, communications, orbit, satellite, satellite antenna, satellite dish, satellite network
+satellite-dish	U+F7C0	solid	SETI, antenna, broadcast, communications, dish, radar, receiver, satellite
+scale-balanced	U+F24E	solid	Libra, balance, courtroom, equality, equilibrium, fairness, judge, justice
+scale-unbalanced	U+F515	solid	balance, fairness, imbalance, inequality, judgment, justice, law, legal
+scale-unbalanced-flip	U+F516	solid	balance, court, fairness, inequality, judge, justice, law, legal
+school	U+F549	solid	academic, campus, classroom, college, education, institution, learning, lecture
+school-circle-check	U+E56B	solid	approved, check, checkmark, confirm, education, enable, ok, okay
+school-circle-exclamation	U+E56C	solid	alert, attention, caution, error, exclamation, issue, problem, school
+school-circle-xmark	U+E56D	solid	cancel, close, delete, dismiss, education, error, reject, remove
+school-flag	U+E56E	solid	academic, campus, classroom, education, flag, learning, school, schoolhouse
+school-lock	U+E56F	solid	closed, lock, lockdown, locked, padlock, privacy, quarantine, restricted
+scissors	U+F0C4	solid	clip, craft, cut, cutting, modify, office, safety scissors, school
+scorpio	U+E84E	solid	astrology, constellation, horoscope, november, october, scorpio, scorpion, sign
+screwdriver	U+F54A	solid	DIY, adjust, configuration, construction, equipment, fix, hardware, loosen
+screwdriver-wrench	U+F7D9	solid	adjust, admin, build, configuration, equipment, fix, fix-it, handyman
+scroll	U+F70E	solid	Dungeons & Dragons, announcement, d&d, dnd, document, fantasy, letter, manuscript
+scroll-torah	U+F6A0	solid	hebrew, holy book, jewish, judaism, law, old testament, parchment, religion
+sd-card	U+F7C2	solid	backup, data, flash card, image, img, memory card, micro sd, photo
+section	U+E447	solid	citation, document, law, legal, paragraph, reference, section sign, silcrow
+seedling	U+F4D8	solid	agriculture, eco, environment, farming, garden, green, growth, nature
+septagon	U+E820	solid	7, figure, geometric, heptagon, polygon, septagonal, seven, shape
+server	U+F233	solid	backend, cloud, computer, cpu, data center, database, hardware, hosting
+shapes	U+F61F	solid	blocks, build, circle, figures, forms, geometric, polygons, shapes
+share	U+F064	solid	broadcast, communicate, distribute, export, forward, link, post, send
+share-from-square	U+F14D	regular,solid	arrow, distribute, export, forward, link, send, send-to, share
+share-nodes	U+F1E0	solid	broadcast, communication, connect, distribute, forward, link, network, nodes
+sheet-plastic	U+E571	solid	barrier, clear cover, film, plastic, plastic wrap, protective cover, sheet, shield
+shekel-sign	U+F20B	solid	currency, finance, ils, israeli currency, israeli shekel, money, new shekel, nis
+shield	U+F132	solid	achievement, armor, award, block, cleric, defend, defense, holy
+shield-cat	U+E572	solid	animal, cat, defense, feline, guard, pet, protection, safety
+shield-dog	U+E573	solid	animal, canine, dog, guard, pet, protection, safety, security
+shield-halved	U+F3ED	solid	achievement, armor, award, barrier, block, cleric, defense, guard
+shield-heart	U+E574	solid	favorite, heart, love, protect, protection, safe, safety, secure
+shield-virus	U+E06C	solid	antibodies, barrier, coronavirus, covid-19, disease, flu, health, infection
+ship	U+F21A	solid	boat, cargo, cruise, ferry, maritime, nautical, ocean, passenger
+shirt	U+F553	solid	apparel, casual wear, clothing, garment, outfit, shirt, short sleeve, t-shirt
+shoe-prints	U+F54B	solid	footpath, footprints, footsteps, shoeprints, steps, tracks, trail, trail marks
+shop	U+F54F	solid	bodega, boutique, building, buy, commerce, mall, market, outlet
+shop-lock	U+E4A5	solid	buy, closed, lock, lockdown, market, padlock, privacy, purchase
+shop-slash	U+E070	solid	blocked, buy, closed, disabled, forbidden, no shopping, purchase, retail
+shower	U+F2CC	solid	bath, bathroom, clean, faucet, hygiene, rinse, shower, spray
+shrimp	U+E448	solid	allergy, crustacean, edible, fishing, marine, ocean, prawn, seafood
+shuffle	U+F074	solid	arrows, crossed, mix, music, playlist, random, randomize, reorder
+shuttle-space	U+F197	solid	NASA, aerospace, astronaut, launch, orbit, rocket, shuttlecraft, space
+sign-hanging	U+F4D9	solid	announcement, directions, display, hanging sign, notice, placard, real estate, shop sign
+signal	U+F012	solid	antenna, cell, cellular, connectivity, coverage, mobile, network, online
+signature	U+F5B7	solid	John Hancock, approval, autograph, cursive, document, endorsement, handwriting, name
+signs-post	U+F277	solid	directions, directory, guide, map, marker, navigation, pointer, route
+sim-card	U+F7C4	solid	card, cellular, chip, data, hardware, mobile, network, phone
+single-quote-left	U+E81B	solid	apostrophe-like, citation, dialogue, left single quotation mark, opening quote, punctuation, quotation, quote
+single-quote-right	U+E81C	solid	apostrophe, citation, dialogue, note, phrase, punctuation, quotation, quote
+sink	U+E06D	solid	basin, bathroom, faucet, handwashing, hygiene, kitchen, plumbing, tap
+sitemap	U+F0E8	solid	directory, flowchart, hierarchy, information architecture, map, navigation, organization, outline
+skull	U+F54C	solid	bones, danger, death, face, halloween, horror, monster, poison
+skull-crossbones	U+F714	solid	alert, bones, crossbones, danger, danger symbol, deadly, death, halloween
+slash	U+F715	solid	block, cancel, close, cross, disable, forbidden, mute, negate
+sleigh	U+F7CC	solid	christmas, claus, festive, flying sleigh, gift, holiday, north pole, present
+sliders	U+F1DE	solid	adjust, configuration, controls, customize, dashboard, equalizer, filter, interface
+smog	U+F75F	solid	air quality, dirty air, environmental, exhaust, fog, haze, pollution, smog
+smoking	U+F48D	solid	addiction, cigarette, cigarette smoke, health risk, lung cancer, nicotine, no smoking, smoke
+snowflake	U+F2DC	regular,solid	blizzard, cold, freeze, frost, ice, precipitation, snow, snowfall
+snowman	U+F7D0	solid	cold, decoration, frost, frosty, holiday, snow, snow figure, snow sculpture
+snowplow	U+F7D2	solid	clean up, cold, plow, road clearing, snow, snow clearing, snow removal, snowplow
+soap	U+E06E	solid	bar, bathing, bubbles, clean, cleaning, disinfect, foam, germ
+socks	U+F696	solid	ankle socks, clothing, cotton socks, cozy, crew socks, feet, flight of the conchords, footwear
+solar-panel	U+F5BA	solid	clean, eco-friendly, electricity, energy, environment, green, panel, photovoltaic
+sort	U+F0DC	solid	arrange, filter, order, organize, prioritize, ranking, sequence, sort
+sort-down	U+F0DD	solid	arrow, arrow down, decrease, descending, down, down arrow, filter, order
+sort-up	U+F0DE	solid	arrow, arrow-up, ascending, filter, growth, increase, order, rise
+spa	U+F5BB	solid	aromatherapy, calm, flora, health, lotus, massage, mindfulness, plant
+spaghetti-monster-flying	U+F67B	solid	agnosticism, atheism, flying spaghetti monster, fsm, noodly appendage, parody religion, pasta, pastafarian
+spell-check	U+F891	solid	check, correction, dictionary, editing, editor, grammar, language, proofreading
+spider	U+F717	solid	arachnid, bug, charlotte, crawl, creepy, eight legs, halloween, insect-like
+spinner	U+F110	solid	buffering, busy, circle, hourglass, loading, pending, processing, progress
+spiral	U+E80A	solid	circular, coil, curl, dizzy, helix, loop, rotate, spin
+splotch	U+F5BC	solid	blob, blotch, drop, ink, mark, paint, smudge, spill
+spoon	U+F2E5	solid	cutlery, dining, eating, food, kitchen, scoop, silverware, spoon
+spray-can	U+F5BD	solid	aerosol, art, can, coloring, graffiti, paint, spray, spray bottle
+spray-can-sparkles	U+F5D0	solid	aerosol, air freshener, clean, deodorize, fragrance, fresh, mist, perfume
+square	U+F0C8	regular,solid	black square, block, box, geometric, quadrilateral, rectangle, shape, solid square
+square-arrow-up-right	U+F14C	solid	arrow, diagonal, direction, export, external, link, navigate, new
+square-binary	U+E69B	solid	ai, algorithm, binary, code, computing, data, digital, language
+square-caret-down	U+F150	regular,solid	arrow, caret, down, dropdown, expand, indicator, menu, more
+square-caret-left	U+F191	regular,solid	arrow, back, caret, direction, left, navigation, pointer, previous
+square-caret-right	U+F152	regular,solid	arrow, arrowhead, caret, forward, navigation, next, play, pointer
+square-caret-up	U+F151	regular,solid	arrow, arrow-up, arrowhead, caret, caret-square-o-up, collapse, expand, increase
+square-check	U+F14A	regular,solid	accept, agree, box, button, check, check mark, checkbox, checkmark
+square-envelope	U+F199	solid	communication, contact, correspondence, e-mail, email, envelope, inbox, letter
+square-full	U+F45C	regular,solid	block, color block, colored square, filled square, geometric shape, shape, solid square, square
+square-h	U+F0FD	solid	aid, clinic, directions, emergency, health, healthcare, hospital, letter h
+square-minus	U+F146	regular,solid	close, collapse, hide, hide-content, minimize, minus, negative, reduce
+square-nfi	U+E576	solid	aid, essentials, goods, humanitarian, materials, non-food item, provisions, relief
+square-parking	U+F540	solid	automobile, car, garage, lot, meter, park, parking, parking-lot
+square-pen	U+F14B	solid	annotate, compose, document, draft, edit, form, modify, note
+square-person-confined	U+E577	solid	captivity, confined, detained, enclosed, isolated, locked-in, prisoner, restricted
+square-phone	U+F098	solid	call, communication, contact, device, handset, mobile, phone, support
+square-phone-flip	U+F87B	solid	call, cell, communication, device, flip phone, handset, mobile, phone
+square-plus	U+F0FE	regular,solid	add, box, create, expand, increase, more, new, plus
+square-poll-horizontal	U+F682	solid	chart, comparison, data, feedback, graph, horizontal bars, options, poll
+square-poll-vertical	U+F681	solid	analysis, bar chart, chart, comparison, data, feedback, graph, metrics
+square-root-variable	U+F698	solid	algebra, arithmetic, calculation, equation, formula, math, mathematics, radical
+square-rss	U+F143	solid	atom, blog, broadcast, channel, feed, journal, news, podcast
+square-share-nodes	U+F1E1	solid	connect, distribute, export, forward, link, network, send, share
+square-up-right	U+F360	solid	arrow, diagonal, direction, exit, external-link, external-link-square, forward, launch
+square-virus	U+E578	solid	contagion, coronavirus, covid-19, disease, germ, illness, infection, outbreak
+square-xmark	U+F2D3	solid	cancel, close, cross, cross mark, dismiss, error, exit, incorrect
+staff-snake	U+E579	solid	asclepius, asklepian, caduceus, healing, health, healthcare, medical, medicine
+stairs	U+E289	solid	ascent, climb, exit, staircase, stairs, stairway, steps, up
+stamp	U+F5BF	solid	approval, certification, endorsement, imprint, mark, official, rubber stamp, seal
+stapler	U+E5AF	solid	binder, clip, desktop, document, fastening, office, paper, staple
+star	U+F005	regular,solid	achievement, award, bookmark, favorite, favorite item, highlight, important, night
+star-and-crescent	U+F699	solid	Islam, Islamic symbol, Muslim, Muslim faith, crescent and star, crescent moon, faith, religion
+star-half	U+F089	regular,solid	achievement, award, feedback, half star, half-filled star, partial rating, rating, review
+star-half-stroke	U+F5C0	regular,solid	achievement, award, favorite, feedback, half star, partial rating, rating, review
+star-of-david	U+F69A	solid	David, Israel, Jewish, Jewish star, Judaism, faith, heritage, hexagram
+star-of-life	U+F621	solid	ambulance, emergency, emergency medical services, emt, first aid, health, healthcare, lifesaver
+sterling-sign	U+F154	solid	GBP, british pound, currency, currency symbol, finance, money, pound, sterling
+stethoscope	U+F0F1	solid	auscultation, clinic, diagnosis, doctor, examination, health, healthcare, heart
+stop	U+F04D	solid	block, cancel, end, forbidden, halt, no entry, pause, prohibition
+stopwatch	U+F2F2	solid	chronometer, clock, countdown, stopwatch, stopwatch clock, stopwatch device, stopwatch icon, stopwatch measurement
+stopwatch-20	U+E06F	solid	chronometer, clock, countdown, reminder, seconds, stopwatch, stopwatch clock, stopwatch countdown
+store	U+F54E	solid	bodega, boutique, building, business, buy, commerce, mall, market
+store-slash	U+E071	solid	blocked, building, buy, cancel, closed, disabled, forbidden, no entry
+street-view	U+F21D	solid	directions, explore, gps, location, map, navigation, panorama, route
+strikethrough	U+F0CC	solid	cancel, cross out, delete, edit, font, format, line-through, modify
+stroopwafel	U+F551	solid	Dutch, biscuit, caramel, cookie, dessert, snack, stroopwafel, sweets
+subscript	U+F12C	solid	character, edit, font, formatting, script, style, subscript, text
+suitcase	U+F0F2	solid	bag, baggage, briefcase, carry-on, holiday, journey, luggage, moving
+suitcase-medical	U+F0FA	solid	aid, case, emergency, first aid, firstaid, health, help, kit
+suitcase-rolling	U+F5C1	solid	baggage, carry-on, journey, luggage, packing, rolling suitcase, suitcase, suitcase with wheels
+sun	U+F185	regular,solid	bright, daylight, daytime, rays, sol, solar, star, sun
+sun-plant-wilt	U+E57A	solid	arid, droop, drought, dry, heat damage, plant stress, sun damage, thirsty
+superscript	U+F12B	solid	edit, exponent, font, format, math, power, raised, script
+swatchbook	U+F5C3	solid	Pantone, color, color chart, color picker, colors, design, hue, paint
+synagogue	U+F69B	solid	Jewish, Judaism, Star of David, community center, faith, house of worship, religion, synagogue
+syringe	U+F48E	solid	covid-19, doctor, flu shot, immunization, immunizations, injection, inoculation, medical
+t	U+0054	solid	alphabet, capital t, character, letter t, lowercase t, symbol, text
+table	U+F0CE	solid	chart, columns, data, database, excel, grid, report, rows
+table-cells	U+F00A	solid	blocks, boxes, cells, chart, columns, data, excel, grid
+table-cells-column-lock	U+E678	solid	block, cells, column, data, excel, grid, lock, locked-column
+table-cells-large	U+F009	solid	blocks, boxes, category, cells, columns, data, excel, grid
+table-cells-row-lock	U+E67A	solid	block, boxes, cells, column, data, excel, grid, lock
+table-cells-row-unlock	U+E691	solid	access, blocks, boxes, cells, column, data, edit, grid
+table-columns	U+F0DB	solid	browser, columns, dashboard, data, grid, layout, organize, panes
+table-list	U+F00B	solid	category, checklist, columns, completed, data, done, finished, items
+table-tennis-paddle-ball	U+F45D	solid	ball, bat, game, paddle, ping pong, ping-pong ball, ping-pong paddle, racket
+tablet	U+F3FB	solid	device, e-reader, gadget, kindle, mobile, portable, screen, slate
+tablet-button	U+F10A	solid	device, digital reader, electronic, gadget, ipad, kindle, mobile, screen
+tablet-screen-button	U+F3FA	solid	device, digital reader, gadget, ipad, kindle, mobile, screen, slate
+tablets	U+F490	solid	capsules, drugs, health, medication, medicine, pharmaceutical, pills, prescription
+tachograph-digital	U+F566	solid	dashboard, data, digital, distance, driving, gauge, instrument, meter
+tag	U+F02B	solid	badge, coupon, discount, label, marker, price, price tag, sale
+tags	U+F02C	solid	clearance, coupon, deal, discount, label, markdown, offer, price
+tape	U+F4DB	solid	adhesive, duct tape, masking tape, packaging, roll, sealing, sticky, sticky tape
+tarp	U+E57B	solid	canopy, cover, groundsheet, outdoor, protection, rain cover, shelter, tarp
+tarp-droplet	U+E57C	solid	cover, droplet, moisture, outdoor, protection, rain, shelter, tarp
+taurus	U+E84F	solid	april, astrology, bull, constellation, earth sign, horoscope, may, sign
+taxi	U+F1BA	solid	cab, cabbie, car, car service, dropoff, fare, pickup, ride
+teeth	U+F62E	solid	bite, braces, chewing, dental, dentist, enamel, gums, hygiene
+teeth-open	U+F62F	solid	bite, canines, chewing, dental, dentist, gums, jaw, molars
+temperature-arrow-down	U+E03F	solid	air conditioner, arrow down, chill, cold, cooling, decrease, drop, temperature
+temperature-arrow-up	U+E040	solid	air conditioner, climate, heat, heat increase, heater, heating, hot, mercury
+temperature-empty	U+F2CB	solid	chilly, climate, cold, empty, freeze, frost, gauge, indicator
+temperature-full	U+F2C7	solid	climate, fever, heat, hot, mercury, status, temperature, thermometer
+temperature-half	U+F2C9	solid	climate, cold, degree, gauge, heat, measurement, mercury, sensor
+temperature-high	U+F769	solid	cook, fever, heat, hot, mercury, summer, temperature, thermometer
+temperature-low	U+F76B	solid	chilly, cold, cold weather, cool, freeze, frost, icy, low temperature
+temperature-quarter	U+F2CA	solid	climate, cold, gauge, heat, level, mercury, status, temperature
+temperature-three-quarters	U+F2C8	solid	climate, degree, gauge, heat, mercury, status, temperature, thermometer
+tenge-sign	U+F7D7	solid	KZT, Kazakhstani currency, Kazakhstani tenge, Tenge, currency, currency symbol, financial symbol, money
+tent	U+E57D	solid	backpacking, bivouac, campground, camping, camping equipment, camping gear, camping shelter, camping tent
+tent-arrow-down-to-line	U+E57E	solid	arrow down, arrow down to line, bivouac, campground, camping, camping gear, camping site, campsite
+tent-arrow-left-right	U+E57F	solid	arrows, bivouac, campground, camping, campsite, direction, left-right, move
+tent-arrow-turn-left	U+E580	solid	arrow, bivouac, campground, camping, campsite, direction, left, navigation
+tent-arrows-down	U+E581	solid	arrows-down, bivouac, campground, camping, campsite, insert, outdoor, refugee
+tents	U+E582	solid	bivouac, campground, camping, camping gear, camping shelter, camping site, camping tent, campsite
+terminal	U+F120	solid	cli, code, coding, command, command line, command prompt, console, developer
+text-height	U+F034	solid	edit, font, format, formatting, height, resize, size, style
+text-slash	U+F87D	solid	block, cancel, disabled, font, forbidden, format, no-text, remove
+text-width	U+F035	solid	adjust, alignment, edit, format, layout, paragraph, resize, text
+thermometer	U+F491	solid	cold, covid-19, fever, health, heat, medical, mercury, status
+thumbs-down	U+F165	regular,solid	disagree, disapprove, dislike, dislike button, downvote, hand gesture, negative, no
+thumbs-up	U+F164	regular,solid	+1, agree, approve, endorsement, good, hand, like, ok
+thumbtack	U+F08D	solid	drop, location, map, map-pin, marker, office, pin, place
+thumbtack-slash	U+E68F	solid	block pin, cancel location, disable location, location, map pin off, marker, no pin, pin
+ticket	U+F145	solid	admission, admission ticket, boarding pass, concert, coupon, entry, event, movie
+ticket-simple	U+F3FF	solid	admission, boarding, concert, coupon, entry, event, movie, pass
+timeline	U+E29C	solid	agenda, chronological, deadline, events, history, linear, milestones, progress
+toggle-off	U+F204	solid	UI, button, control, disable, inactive, off, option, power
+toggle-on	U+F205	solid	active, button, control, enabled, on, power, setting, slider
+toilet	U+F7D8	solid	bathroom, bathroom fixture, commode, flush, john, lavatory, loo, pee
+toilet-paper	U+F71E	solid	bathroom, bathroom roll, bathroom tissue, bidet, clean-up, hygiene, lavatory, paper roll
+toilet-paper-slash	U+E072	solid	bathroom, blocked, covid-19, disabled, lavatory, no toilet paper, no wipe, out of toilet paper
+toilet-portable	U+E583	solid	mobile restroom, outdoor toilet, outhouse, porta john, porta potty, porta-potty, portable restroom, portable toilet
+toilets-portable	U+E584	solid	chemical toilet, event restroom, mobile toilet, outdoor toilet, outhouse, porta-john, porta-potty, portable restroom
+toolbox	U+F552	solid	box, chest, configuration, container, equipment, fix, hardware, kit
+tooth	U+F5C9	solid	bicuspid, canine, cavity, dental, dentist, enamel, hygiene, incisor
+torii-gate	U+F6A1	solid	archway, entrance, gate, japan, japanese, religion, shinto, shinto shrine
+tornado	U+F76F	solid	cloud, cyclone, funnel, landspout, storm, tornado, twister, vortex
+tower-broadcast	U+F519	solid	antenna, broadcast, broadcast-tower, communication, emergency-alert, network, radio, reception
+tower-cell	U+E585	solid	antenna, broadcast, cell tower, cellphone, communication, mobile, network, radio
+tower-observation	U+E586	solid	fire tower, lookout, lookout point, observation deck, observation tower, panorama, scenic view, tower
+tractor	U+F722	solid	agriculture, cultivation, farm, farm machinery, farming, farming equipment, rural, tractor
+trademark	U+F25C	solid	brand, copyright, intellectual property, legal, logo, mark, protection, registered
+traffic-light	U+F637	solid	control, go, intersection, light, lights, road, safety, signal
+trailer	U+E041	solid	camper, caravan, cargo, carry, haul, moving, towing, trailer
+train	U+F238	solid	bullet, commute, locomotive, metro, passenger, rail, railway, subway
+train-subway	U+F239	solid	commuter, metro, public transport, railway, subway, train, transit, transportation
+train-tram	U+E5B4	solid	commute, light rail, public transit, rails, streetcar, train, tram, transportation
+transgender	U+F225	solid	LGBTQ, female, gender, gender identity, gender symbol, intersex, male, nonbinary
+trash	U+F1F8	solid	bin, delete, discard, garbage, recycle, remove, rubbish, trash
+trash-arrow-up	U+F829	solid	back, delete, garbage, oops, recover, recycle, remove, restore
+trash-can	U+F2ED	regular,solid	bin, delete, discard, dumpster, garbage, recycle, remove, rubbish
+trash-can-arrow-up	U+F82A	solid	back, delete, garbage, recover, recycle, restore, retrieve, revert
+tree	U+F1BB	solid	autumn, bark, deciduous, environment, evergreen, foliage, forest, growth
+tree-city	U+E587	solid	architecture, buildings, city, cityscape, downtown, environment, green, metropolis
+triangle-exclamation	U+F071	solid	alert, alert-triangle, attention, caution, danger, error, exclamation, failed
+trophy	U+F091	solid	achievement, award, champion, competition, cup, honor, prize, reward
+trowel	U+E589	solid	bricklaying, building, cement, construction, equipment, gardening, hand tool, masonry
+trowel-bricks	U+E58A	solid	bricklaying, build, cement, construction, labor, masonry, mortar, renovation
+truck	U+F0D1	regular,solid	cargo, delivery, delivery truck, freight, hauler, lorry, pickup, shipping
+truck-arrow-right	U+E58B	solid	arrow, cargo, delivery, dispatch, fast, forward, freight, logistics
+truck-droplet	U+E58C	solid	delivery, droplet, fluid, hydration, liquid, supply, tanker, transport
+truck-fast	U+F48B	solid	courier, delivery, express, fast, fedex, freight, logistics, mail
+truck-field	U+E58D	solid	agriculture, cargo, delivery, farm, farming, field, pickup, supply
+truck-field-un	U+E58E	solid	UN, United Nations, aid, delivery, field truck, humanitarian, logistics, supplies
+truck-front	U+E2B7	solid	cargo, delivery, freight, front view, lorry, shipping, shuttle, transport
+truck-medical	U+F0F9	solid	aid, ambulance, clinic, emergency, emt, er, health, hospital
+truck-monster	U+F63B	solid	4x4, dirt, large tires, monster truck, offroad, racing, stunt, truck
+truck-moving	U+F4DF	solid	cargo, delivery, freight, inventory, load, logistics, moving, relocation
+truck-pickup	U+F63C	solid	cargo, light truck, pickup, pickup truck, pickup truck bed, pickup truck cab, pickup truck icon, pickup truck vehicle
+truck-plane	U+E58F	solid	air freight, airplane, cargo, delivery, freight, logistics, plane, shipping
+truck-ramp-box	U+F4DE	solid	box, cargo, delivery, freight, inventory, loading, logistics, moving
+tty	U+F1E4	solid	TTY, accessibility, assistive device, communication, communication device, deaf, relay service, telephone
+turkish-lira-sign	U+E2BB	solid	TRY, Turkish Lira, Turkish Lira Sign, Turkish currency, cash, currency, financial, lira
+turn-down	U+F3BE	solid	arrow, arrow bend, arrow turning, curve down, curved arrow, direction, down, navigation
+turn-up	U+F3BF	solid	arrow, boost, increase, level-up, raise, right arrow curving up, turn up, upward curve
+tv	U+F26C	solid	broadcast, display, entertainment, flat screen, home theater, monitor, screen, smart tv
+u	U+0055	solid	alphabet, character, latin letter u, letter u, lowercase u, symbol, uppercase u
+umbrella	U+F0E9	solid	drizzle, protection, rain, shade, shelter, storm, umbrella, waterproof
+umbrella-beach	U+F5CA	solid	beach, holiday, protection, recreation, resort, sand, seaside, shade
+underline	U+F0CD	solid	edit, emphasis, emphasize, formatting, highlight, style, text, typography
+universal-access	U+F29A	solid	access, accessibility, assistive, disability, disabled, handicap, inclusive, people
+unlock	U+F09C	solid	access, admin, key, lock, open, padlock, password, permission
+unlock-keyhole	U+F13E	solid	access, admin, authentication, key, keyhole, open lock, password, privacy
+up-down	U+F338	solid	adjust, arrow, arrows-v, direction, down arrow, expand, height, move
+up-down-left-right	U+F0B2	solid	adjust, arrow, arrows, compass, directions, drag, enlarge, expand
+up-long	U+F30C	solid	arrow, arrow-up, direction, increase, long-arrow-up, move up, rise, up
+up-right-and-down-left-from-center	U+F424	solid	arrows, diagonal, enlarge, expand, fullscreen, grow, increase, maximize
+up-right-from-square	U+F35D	solid	arrow-up-right, export, external-link, launch, link, new, open, outside
+upload	U+F093	solid	arrow up, backup, cloud, data transfer, import, publish, save, send
+user	U+F007	regular,solid	account, avatar, default, employee, gender-neutral, identity, individual, member
+user-astronaut	U+F4FB	solid	astronaut, avatar, cosmonaut, explorer, helmet, nasa, space, space suit
+user-check	U+F4FC	solid	active, approve, check, confirm, employee, enabled, person, user
+user-clock	U+F4FD	solid	attendance, clock, employee, login-time, person, profile, punctuality, schedule
+user-doctor	U+F0F0	solid	covid-19, doctor, health, healthcare, medical, nurse, occupation, physician
+user-gear	U+F4FE	solid	account, employee, gear, people, person, preferences, profile, settings
+user-graduate	U+F501	solid	academic, cap, diploma, education, graduate, graduation, learner, mortarboard
+user-group	U+F500	solid	community, crowd, employees, group, members, people, silhouettes, team
+user-injured	U+F728	solid	accident, accident victim, disabled, emergency, employee, health, hurt, injured
+user-lock	U+F502	solid	access, account, employee, lock, login, padlock, privacy, profile
+user-minus	U+F503	solid	delete, employee, minus, negative, remove, remove-account, remove-person, remove-user
+user-ninja	U+F504	solid	assassin, avatar, covert, deadly, fighter, hidden, ninja, shadow
+user-nurse	U+F82F	solid	caregiver, covid-19, doctor, health, healthcare, hospital, medical, midwife
+user-pen	U+F4FF	solid	account, avatar, edit, employee, modify, people, person, profile
+user-plus	U+F234	solid	add, add user, avatar, create user, employee, follow, join, member
+user-secret	U+F21B	solid	anonymous, detective, disguise, hidden, identity, incognito, person, privacy
+user-shield	U+F505	solid	account, employee, guard, privacy, profile, protect, protection, safety
+user-slash	U+F506	solid	ban, block, disable, disconnect, employee, forbidden, no user, remove
+user-tag	U+F507	solid	account, avatar, contact, employee, identity, member, people, person
+user-tie	U+F508	solid	administrator, avatar, business, clothing, employee, executive, formal, manager
+user-xmark	U+F235	solid	block, cancel, close, delete, deny, employee, reject, remove
+users	U+F0C0	solid	accounts, collaboration, community, contacts, employees, group, members, people
+users-between-lines	U+E591	solid	crowd, employees, group, multiple, people, team, together, users
+users-gear	U+F509	solid	administration, employee, gear, group, manage, people, settings, team
+users-line	U+E592	solid	community, crowd, employee, group, members, people, team, together
+users-rays	U+E593	solid	audience, community, crowd, employees, focused, group, people, rays
+users-rectangle	U+E594	solid	community, contacts, crowd, employees, group, members, people, profile
+users-slash	U+E073	solid	banned, blocked, disabled, disconnect, employee, group, no access, people
+users-viewfinder	U+E595	solid	audience, crowd, focus, group, highlight, identify, people, selection
+utensils	U+F2E7	solid	cooking, cutlery, dining, dinner, eat, eating utensils, food, fork
+v	U+0056	solid	alphabet, capital v, character, letter v, lowercase v, symbol, typography
+van-shuttle	U+F5B6	solid	airport, commute, minibus, passenger, public-transportation, ride, shuttle, transit
+vault	U+E2C5	solid	bank, deposit, finance, investment, lock, money, premium, privacy
+venus	U+F221	solid	female, female gender, female gender symbol, female icon, female sex, female sign, female symbol, feminism
+venus-double	U+F226	solid	LGBTQ, double venus, female, female couple, female symbol, feminism, gender, gender identity
+venus-mars	U+F228	solid	female, gender, gender identity, gender signs, gender symbols, heterosexual, interlocked, male
+vest	U+E085	solid	apparel, biker, clothing, fashion, outerwear, sleeveless, style, vest
+vest-patches	U+E086	solid	biker, club, emblem, fashion, insignia, jacket, motorcycle, patches
+vial	U+F492	solid	ampule, chemistry, container, drug, experiment, flask, lab, laboratory
+vial-circle-check	U+E596	solid	ampule, approved, check, chemical, chemistry, confirmed, health, lab
+vial-virus	U+E597	solid	ampule, coronavirus, covid-19, flu, immunization, infection, lab, laboratory
+vials	U+F493	solid	ampule, chemistry, experiment, lab, laboratory, medical, research, sample
+video	U+F03D	solid	camcorder, camera, clip, film, footage, media, movie, playback
+video-slash	U+F4E2	solid	block, camera off, disabled, disconnect, film, hide, mute, no video
+vihara	U+F6A7	solid	buddhism, buddhist, meditation, monastery, religious building, sanctuary, shrine, spiritual center
+virgo	U+E850	solid	astrology, august, constellation, earth sign, horoscope, maiden, september, sign
+virus	U+E074	solid	bug, contagion, coronavirus, covid-19, disease, flu, illness, infection
+virus-covid	U+E4A8	solid	contagion, coronavirus, covid, covid-19, disease, epidemic, health, infection
+virus-covid-slash	U+E4A9	solid	blocked, bug, covid-19, disabled, disease, health, infection, no virus
+virus-slash	U+E075	solid	antivirus, blocked, bug, coronavirus, covid-19, cure, disabled, eliminate
+viruses	U+E076	solid	bugs, contagious, coronavirus, covid-19, disease, flu, illness, infection
+voicemail	U+F897	solid	answering machine, audio message, inbox, message, missed call, phone, phone message, recorded message
+volcano	U+F770	solid	caldera, crater, eruption, eruption cloud, geology, lava, magma, mountain
+volleyball	U+F45F	solid	ball, beach, court, game, indoor, net, olympics, outdoor
+volume	U+F6A8	solid	audio, audio level, media, music, sound, sound control, speaker, speaker medium
+volume-high	U+F028	solid	audio, audio on, high volume, increase volume, loud, louder, max volume, music
+volume-low	U+F027	solid	audio, audio control, decrease, low volume, mute, quiet, quieter, reduce
+volume-off	U+F026	solid	audio off, disable sound, music off, mute, no sound, quiet, silent, sound off
+volume-xmark	U+F6A9	solid	audio, audio off, disable sound, mute, mute speaker, no sound, off, silent
+vr-cardboard	U+F729	solid	3d, augmented reality, cardboard, goggles, google, headset, immersive, virtual reality
+w	U+0057	solid	alphabet, capital w, character, letter w, lowercase w, symbol, text, typography
+walkie-talkie	U+F8EF	solid	communication, emergency radio, field radio, handheld radio, intercom, portable, radio, receiver
+wallet	U+F555	solid	billfold, bills, budget, cash, coins, currency, finance, funds
+wand-magic	U+F0D0	solid	casting, charm, enchantment, fantasy, mage, magic, mystical, sorcery
+wand-magic-sparkles	U+E2CA	solid	enchantment, fantasy, magic, magic wand, sorcery, sparkle, spell, trick
+wand-sparkles	U+F72B	solid	charm, enchantment, fantasy, halloween, holiday, magic, mystical, sorcery
+warehouse	U+F494	solid	building, depot, distribution, facility, inventory, logistics, stockroom, storage
+water	U+F773	solid	aqua, drop, fluid, hydration, lake, liquid, ocean, refreshment
+water-ladder	U+F5C5	solid	aquatic, boat, climb, dock, ladder, marine, pool, recreation
+wave-square	U+F83E	solid	audio, data, equalizer, frequency, graph, monitor, music, oscillation
+web-awesome	U+E682	solid	award, awesome, badge, coding, components, crown, developer, frontend
+weight-hanging	U+F5CD	solid	anvil, balance, exercise, gym, hanging, heavy, load, measurement
+weight-scale	U+F496	solid	balance, bathroom, body, fitness, health, mass, measurement, monitor
+wheat-awn	U+E2CD	solid	agriculture, autumn, cereal, crop, fall, farming, grain, harvest
+wheat-awn-circle-exclamation	U+E598	solid	agriculture, alert, allergy, crop, famine, food, gluten, grain
+wheelchair	U+F193	solid	accessibility, accessible, disabled, handicap, mobility, people, users, wheelchair
+wheelchair-move	U+E2CE	solid	access, accessibility, disabled, handicap, impairment, mobility, move, physical disability
+whiskey-glass	U+F7A0	solid	alcohol, bar, beverage, bourbon, drink, glass, liquor, neat
+wifi	U+F1EB	solid	access point, connection, connectivity, hotspot, internet, network, online, router
+wind	U+F72E	solid	air, airflow, blow, breeze, cyclone, draft, gust, seasonal
+window-maximize	U+F2D0	regular,solid	UI, browser, computer, enlarge, expand, fullscreen, interface, maximize
+window-minimize	U+F2D1	regular,solid	UI, collapse, desktop, hide, interface, minimize, reduce, screen
+window-restore	U+F2D2	regular,solid	application, browser, computer, desktop, interface, maximize, resize, restore
+wine-bottle	U+F72F	solid	alcohol, beverage, bottle, cabernet, cork, drink, grapes, merlot
+wine-glass	U+F4E3	solid	alcohol, bar, beverage, cabernet, celebration, cocktail, drink, glass
+wine-glass-empty	U+F5CE	solid	alcohol, bar, beverage, cheers, cocktail, drink, empty, glass
+won-sign	U+F159	solid	KRW, Korean currency, South Korea, currency, currency symbol, financial, money, symbol
+worm	U+E599	solid	bug, compost, crawl, dirt, earthworm, garden, insect, nature
+wrench	U+F0AD	solid	adjust, configuration, construction, equipment, fix, maintenance, mechanic, modify
+x	U+0058	solid	cancel, clear, close, cross, delete, dismiss, exit, letter x
+x-ray	U+F497	solid	bone scan, bones, clinic, diagnostic, fracture, health, hospital, imaging
+xmark	U+F00D	solid	cancel, cancel sign, close, cross, cross mark, delete, deny, dismissal
+xmarks-lines	U+E59A	solid	barricade, barrier, block, caution, closed, danger, fence, no entry
+y	U+0059	solid	alphabet, capital y, character, letter y, lowercase y, symbol, text, typography
+yen-sign	U+F157	solid	Japanese currency, Japanese yen, currency, finance, money, payment, price, symbol
+yin-yang	U+F6AD	solid	balance, daoism, duality, eastern religion, harmony, opposites, philosophy, spirituality
+z	U+005A	solid	alphabet z, character z, latin letter, letter z, lowercase z, symbol z, uppercase z

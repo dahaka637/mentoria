@@ -1,0 +1,29 @@
+# Respostas de rede do headless (--rede), gravadas do YouTube em 19/11/2026: o oEmbed e a
+# miniatura mqdefault de cada vídeo de materiais-exemplo.json (e da lista, pelo 1º vídeo dela),
+# mais o vídeo que as capturas colam no popup (CJCksN6jzFI). URL|STATUS|ARQUIVO.
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D4pmxaESSBKw|200|oembed-4pmxaESSBKw.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D5uMooAjtVis|200|oembed-5uMooAjtVis.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D6IxBMhpOm20|200|oembed-6IxBMhpOm20.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D6V80zKVejHU|200|oembed-6V80zKVejHU.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DCJCksN6jzFI|200|oembed-CJCksN6jzFI.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DDwEVDNltS_g|200|oembed-DwEVDNltS_g.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Df9q7yTBLDWY|200|oembed-f9q7yTBLDWY.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DFIghHQZw9MQ|200|oembed-FIghHQZw9MQ.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjdqhnVUvqOc|200|oembed-jdqhnVUvqOc.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DKlWYfDPJpGQ|200|oembed-KlWYfDPJpGQ.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fplaylist%3Flist%3DPLjy4a2nOjAEbCt3ta2oWgTMYuySt1Y--B|200|oembed-lista-PLjy4a2nOjAEbCt3ta2oWgTMYuySt1Y--B.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DVISNlsOGdxU|200|oembed-VISNlsOGdxU.json
+https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DvKU-85u6yJw|200|oembed-vKU-85u6yJw.json
+https://i.ytimg.com/vi/4bG83AaK7bo/mqdefault.jpg|200|mq-4bG83AaK7bo.jpg
+https://i.ytimg.com/vi/4pmxaESSBKw/mqdefault.jpg|200|mq-4pmxaESSBKw.jpg
+https://i.ytimg.com/vi/5uMooAjtVis/mqdefault.jpg|200|mq-5uMooAjtVis.jpg
+https://i.ytimg.com/vi/6IxBMhpOm20/mqdefault.jpg|200|mq-6IxBMhpOm20.jpg
+https://i.ytimg.com/vi/6V80zKVejHU/mqdefault.jpg|200|mq-6V80zKVejHU.jpg
+https://i.ytimg.com/vi/CJCksN6jzFI/mqdefault.jpg|200|mq-CJCksN6jzFI.jpg
+https://i.ytimg.com/vi/DwEVDNltS_g/mqdefault.jpg|200|mq-DwEVDNltS_g.jpg
+https://i.ytimg.com/vi/f9q7yTBLDWY/mqdefault.jpg|200|mq-f9q7yTBLDWY.jpg
+https://i.ytimg.com/vi/FIghHQZw9MQ/mqdefault.jpg|200|mq-FIghHQZw9MQ.jpg
+https://i.ytimg.com/vi/jdqhnVUvqOc/mqdefault.jpg|200|mq-jdqhnVUvqOc.jpg
+https://i.ytimg.com/vi/KlWYfDPJpGQ/mqdefault.jpg|200|mq-KlWYfDPJpGQ.jpg
+https://i.ytimg.com/vi/VISNlsOGdxU/mqdefault.jpg|200|mq-VISNlsOGdxU.jpg
+https://i.ytimg.com/vi/vKU-85u6yJw/mqdefault.jpg|200|mq-vKU-85u6yJw.jpg

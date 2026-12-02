@@ -1,0 +1,52 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "check",
+    "autor": "claude",
+    "escrito_em": "2026-11-01 00:00:00",
+    "nota": "Importado pelo ./build.sh check com o executável real (Linux e Wine). Os dias ficam no fim do calendário aceito para nunca passarem."
+  },
+  "dias": [
+    {
+      "data": "2999-12-29",
+      "blocos": [
+        {
+          "chave": "lp-crase",
+          "tipo": "teoria",
+          "titulo": "Crase: regra e exceções",
+          "minutos": 50,
+          "principal": true,
+          "edital": ["concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Casos obrigatórios, proibidos e facultativos" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-regencia",
+          "tipo": "revisao",
+          "titulo": "Refazer os erros de regência",
+          "minutos": 15,
+          "adicional": true,
+          "edital": ["concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/regencia/verbal"]
+        }
+      ]
+    },
+    { "data": "2999-12-30", "blocos": [] },
+    {
+      "data": "2999-12-31",
+      "titulo": "Simulado",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado no formato da prova",
+          "inicio": "08:00",
+          "minutos": 180,
+          "tarefas": [ { "chave": "resolver", "texto": "Resolver a prova", "meta": 35, "unidade": "questoes" } ]
+        }
+      ]
+    }
+  ]
+}

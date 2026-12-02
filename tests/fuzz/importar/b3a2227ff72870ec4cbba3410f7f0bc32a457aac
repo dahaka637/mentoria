@@ -1,0 +1,94 @@
+{
+  "formato": "concurseiro-discursivas",
+  "versao": 1,
+  "lote": {
+    "chave": "discursivas-exemplo",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 08:00:00",
+    "nota": "As quatro formas de discursiva sobre o edital de Concórdia, para os testes e as capturas."
+  },
+  "discursivas": [
+    {
+      "chave": "cg-bioma-sc",
+      "tipo": "curta",
+      "titulo": "O bioma de Santa Catarina",
+      "enunciado": "Qual é o bioma predominante no território de Santa Catarina?",
+      "respostas": ["Mata Atlântica", "Floresta Atlântica"],
+      "padrao": "**Mata Atlântica.** Ela cobria originalmente quase todo o estado, da faixa litorânea às florestas de araucária do planalto; os campos de altitude e os manguezais são formações associadas a ela.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra o IBGE (Biomas e sistema costeiro-marinho do Brasil, 2019).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-fisicos"]
+    },
+    {
+      "chave": "ce-eficiencia-discursiva",
+      "tipo": "discursiva",
+      "titulo": "O princípio da eficiência",
+      "enunciado": "Explique o princípio da eficiência na Administração Pública. Em seu texto, aborde:\n\n1. a origem do princípio na Constituição Federal;\n2. o seu conteúdo e a relação com a legalidade;\n3. um exemplo de aplicação na gestão municipal.",
+      "padrao": "- **Origem:** a EC 19/1998 incluiu a eficiência no caput do art. 37 da CF.\n- **Conteúdo:** fazer bem, com o melhor uso dos recursos e resultados para o cidadão; não autoriza agir fora da lei (a eficiência opera dentro da legalidade).\n- **Exemplo:** a avaliação de desempenho do servidor, a gestão por resultados, a digitalização de serviços.",
+      "linhas_min": 10,
+      "linhas_max": 15,
+      "tempo_min": 30,
+      "criterios": [
+        { "nome": "Origem constitucional", "pontos": 2, "descricao": "EC 19/1998 e o art. 37 da CF." },
+        { "nome": "Conteúdo e legalidade", "pontos": 4, "descricao": "O que o princípio exige e o limite da legalidade." },
+        { "nome": "Exemplo", "pontos": 2, "descricao": "Uma aplicação concreta na gestão municipal." },
+        { "nome": "Língua portuguesa", "pontos": 2, "descricao": "Correção gramatical, coesão e registro formal." }
+      ],
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra a CF (art. 37, caput) e a EC 19/1998.",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"]
+    },
+    {
+      "chave": "red-eficiencia-servicos",
+      "tipo": "redacao",
+      "titulo": "Eficiência e serviços ao cidadão",
+      "tema": "A importância da eficiência na Administração Pública para a melhoria da prestação de serviços ao cidadão.",
+      "enunciado": "Redija um texto dissertativo-argumentativo sobre o tema proposto. Apresente uma tese, desenvolva-a com argumentos fundamentados e conclua com uma proposta. Use a norma-padrão da língua portuguesa.",
+      "padrao": "Uma boa redação defende uma tese clara (a eficiência como dever do Estado e direito do cidadão), sustenta-a com dois argumentos desenvolvidos (o uso dos recursos públicos; a qualidade e o acesso aos serviços) e conclui com uma proposta concreta, em registro formal.",
+      "linhas_min": 20,
+      "linhas_max": 30,
+      "tempo_min": 60,
+      "criterios": [
+        { "nome": "Tema e tese", "pontos": 2, "descricao": "Atende ao tema e defende uma tese clara." },
+        { "nome": "Argumentação", "pontos": 3, "descricao": "Argumentos desenvolvidos e fundamentados." },
+        { "nome": "Estrutura e coesão", "pontos": 2, "descricao": "Introdução, desenvolvimento, conclusão e encadeamento." },
+        { "nome": "Língua portuguesa", "pontos": 3, "descricao": "Norma-padrão e registro formal." }
+      ],
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Proposta conferida pelo autor contra o edital (Administração Pública).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"]
+    },
+    {
+      "chave": "peca-parecer-dispensa",
+      "tipo": "peca",
+      "titulo": "Parecer sobre dispensa de licitação",
+      "tema": "A Secretaria de Saúde pede a contratação direta, por dispensa, de manutenção emergencial de equipamentos hospitalares.",
+      "enunciado": "Na qualidade de analista do Município, elabore um **parecer** sobre o pedido. Indique o fundamento legal da contratação direta, os requisitos para a dispensa emergencial e os documentos que devem instruir o processo. Não se identifique.",
+      "padrao": "Ementa; relatório do pedido; fundamentação (Lei 14.133/2021, art. 75, VIII: emergência ou calamidade, contratação para o necessário ao atendimento, prazo máximo de um ano, vedada a recontratação); a instrução (art. 72: documento de formalização da demanda, estimativa de despesa, justificativa de preço e da escolha do contratado, parecer jurídico, comprovação de requisitos de habilitação); conclusão.",
+      "linhas_min": 40,
+      "linhas_max": 60,
+      "tempo_min": 90,
+      "criterios": [
+        { "nome": "Estrutura do parecer", "pontos": 2, "descricao": "Ementa, relatório, fundamentação e conclusão." },
+        { "nome": "Fundamento legal", "pontos": 3, "descricao": "Art. 75, VIII, da Lei 14.133/2021 e os limites dele." },
+        { "nome": "Instrução do processo", "pontos": 3, "descricao": "Os documentos do art. 72." },
+        { "nome": "Língua e registro", "pontos": 2, "descricao": "Norma-padrão e linguagem técnica." }
+      ],
+      "dificuldade": "dificil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra a Lei 14.133/2021 (arts. 72 e 75).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"]
+    }
+  ]
+}

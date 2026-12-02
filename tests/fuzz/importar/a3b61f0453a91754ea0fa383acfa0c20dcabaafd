@@ -1,0 +1,21 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "bateria-mista-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 12:30:00",
+    "nota": "Uma bateria com objetivas e discursivas: a contratação direta em questões e num parecer. Importe depois de questoes-treino.json e de discursivas-exemplo.json."
+  },
+  "baterias": [
+    {
+      "chatve": "bateria-mista-contratacao",
+      "titulo": "Contratação direta",
+      "objetivo": "As hipóteses de dispensa e de inexigibilidade, nas objetivas e num parecer.",
+      "questoes": ["ce-dispensa-07", "ce-inexigibilidade-07", "ce-modalidades-01"],
+      "discursivas": [
+        { "chave": "cg-bioma-sc", "valor": 1 },
+        { "chave": "peca-parecer-dispensa", "valor": 6 }
+      ]
+    }
+  ]�}

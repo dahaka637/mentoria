@@ -1,0 +1,96 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "baterias-ligacoes-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 19:00:00",
+    "nota": "Questões de crase e baterias para as capturas do bloco do Cronograma e das colunas do Edital; complementa questoes-exemplo.json (importe-o antes)."
+  },
+  "questoes": [
+    {
+      "chave": "lp-crase-03",
+      "formato": "certo_errado",
+      "enunciado": "Em \"Os documentos foram encaminhados à Procuradoria\", o emprego do sinal indicativo de crase está correto.",
+      "gabarito": "certo",
+      "explicacao": "O verbo \"encaminhar\" pede a preposição \"a\" e \"Procuradoria\" aceita o artigo \"a\": a + a = à.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (emprego da crase).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+      ]
+    },
+    {
+      "chave": "lp-crase-04",
+      "formato": "certo_errado",
+      "enunciado": "Em \"A reunião começa às 14h\", o emprego do sinal indicativo de crase está correto.",
+      "gabarito": "certo",
+      "explicacao": "Antes de horas determinadas, a preposição \"a\" se une ao artigo \"as\": \"às 14h\". É crase obrigatória.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (emprego da crase).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+      ]
+    },
+    {
+      "chave": "lp-crase-05",
+      "formato": "certo_errado",
+      "enunciado": "Em \"Cada servidor passou à analisar um processo\", o emprego do sinal indicativo de crase está correto.",
+      "gabarito": "errado",
+      "explicacao": "Não há crase antes de verbo: o correto é \"passou a analisar\", só com a preposição.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (emprego da crase).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+      ]
+    },
+    {
+      "chave": "lp-crase-06",
+      "formato": "certo_errado",
+      "enunciado": "Em \"Fomos à pé até o fórum\", o emprego do sinal indicativo de crase está correto.",
+      "gabarito": "errado",
+      "explicacao": "\"A pé\" é locução adverbial de palavra masculina, que não recebe artigo: escreve-se \"a pé\", sem crase.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra a norma-padrão (emprego da crase).",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+      ]
+    }
+  ],
+  "baterias": [
+    {
+      "chave": "bateria-lp-crase-reforco",
+      "titulo": "Reforço de crase",
+      "objetivo": "Fixar quando a crase é obrigatória, proibida ou facultativa.",
+      "questoes": [
+        "lp-crase-01",
+        "lp-crase-03",
+        "lp-crase-04",
+        "lp-crase-05",
+        "lp-crase-06",
+        "lp-concordancia-02"
+      ]
+    },
+    {
+      "chave": "bateria-ce-contratacao-direta",
+      "titulo": "Contratação direta",
+      "objetivo": "Separar dispensa de inexigibilidade e lembrar os princípios.",
+      "questoes": [
+        "ce-inexigibilidade-04",
+        "ce-principios-05"
+      ]
+    }
+  ]
+}

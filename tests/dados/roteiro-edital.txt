@@ -1,0 +1,17 @@
+# Roteiro do headless (--roteiro, src/platform/headless/platform_headless.c): as revisões das notas
+# e as respostas de treino do dono, para as colunas do Edital (revisão e questões) na captura da
+# matéria Língua Portuguesa. Use com --importar do edital real, das notas, das questões
+# (questoes-exemplo.json e baterias-ligacoes.json) e --date 2026-11-19 --hora 20:42; ./build.sh
+# shots e check o usam.
+revisar|lp-crase|1|2026-11-12 19:40:00
+revisar|lp-crase|1|2026-11-17 20:05:00
+revisar|lp-concordancia-verbal|1|2026-11-18 20:30:00
+responder|lp-crase-01|C|110||2026-11-12 20:10:00
+responder|lp-crase-03|certo|45||2026-11-12 20:14:00
+responder|lp-crase-04|errado|60||2026-11-17 20:20:00
+responder|lp-crase-05|errado|50||2026-11-17 20:23:00
+responder|lp-crase-06|certo|40||2026-11-18 20:40:00
+responder|lp-concordancia-02|certo|35||2026-11-18 20:44:00
+# O estudo em partes (migração 55): a concordância verbal, 2 de 5 partes estudadas ("Em progresso").
+parte|2026-11-18|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal|1|5
+parte|2026-11-19|concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal|2|5

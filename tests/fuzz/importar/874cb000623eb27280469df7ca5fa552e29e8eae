@@ -1,0 +1,71 @@
+{
+  "formato": "concurseiro-discursivas",
+  "versao": 1,
+  "lote": {
+    "chave": "discursivas-exemplo",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 08:00:00",
+    "nota": "As quatro formas de discursiva sobre o edital de Concórdia, para os testes e as capturas."
+  },
+  "discursivas": [
+    {
+      "chave": "cg-bioma-sc",
+      "tipo": "curta",
+      "titulo": "O bioma de Santa Catarina",
+      "enunciado": "Qual é o bioma predominante no território de Santa Catarina?",
+      "respostas": ["Mata Atlântica", "Floresta Atlântica"],
+      "padrao":0"**Mata Atlântica.** Ela cobria originalmente quase todo o estado, da faixa litorânea às florestas de araucária do planalto; os campos de altitude e os manguezais são formações associadas a ela.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra o IBGE (Biomas e sistema costeiro-marinho do Brasil, 2019).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-fisicos"]
+    },
+    {
+      "chave": "ce-eficiencia-discursiva",
+      "tipo": "discursiva",
+      "titulo": "O princípio da eficiência",
+      "enunciadodeamento." },
+        { "nome": "Língua poratarina",
+      "enunciado": "Qual é o bioma predominante no território de Santa Catarina?",
+      "respostas": ["Mata Atlântica", "Floresta Atlântica"],
+      "padrao":0"**Mata Atlântica.** Ela cobria originalmente quase todo o estado, da faixa litorânea às florestas de araucária do planalto; os campos de altitude e os manguezais são formações associadas a ela.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra o IBGE (Biomas e sistema costeiro-marinho do Brasil, 2019).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-fisicos"]
+    },
+    {
+      "chave": "ce-eficiencia-discursiva",
+      "tipo": "discursiva",
+      "titulo": "O princípio da eficiência",
+      "enunciadodeamento." },
+        { "nome": "Língua portuguesa", "pontos": 3, "descricao": "Norma-padrão e registro formal." }
+      ],
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Proposta conferida pelo autor contra o edital (Administração Pública).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa de despesa, justificativa de prȩo e da escolha do contratado, parecer jurídico, comprovação de requisitos de habilitação); conclusão.",
+      "linhas_min": 40,
+      "linhas_max": 60,
+      "tempo_min": 90,
+      "criterios": [
+        { "nome": "Estrutura do parecer", "pontos": 2, "descricao": "Ementa, relatório, fundamentação e conclusão." },
+        { "nome": "Fundamento legal", "pontos": 3, "descricao": "Art. 75, VIII, da Lei 14.133/2021 e os limites dele." },
+        { "nome": "Instrução do processo", "pontos": 3, "descricao": "Os documentos do art. 72." },
+        { "nome": "Língua e registro", "pontos": 2, "descricao": "Norma-padrão e linguagem técnica." }
+      ],
+      "dificuldade": "dificil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida contra a Lei 14.133/2021 (arts. 72 e 75).",
+      "validada_em": "2026-11-19",
+      "itens": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"]
+    }
+  ]
+}

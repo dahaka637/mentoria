@@ -1,0 +1,989 @@
+{
+  "formato": "concurseiro-edital",
+  "versao": 1,
+  "edital": {
+    "chave": "concordia-2026",
+    "orgao": "Município de Concórdia (SC)",
+    "numero": "001/2026",
+    "banca": "FEPESE",
+    "publicado_em": "2026-10-27",
+    "prova_em": "2027-01-31",
+    "fonte": "2026_001_CP_Concordia_Educa_TR01_TR02.pdf",
+    "nota": "Legislação e normas com as alterações ocorridas até a publicação do edital, em 27/10/2026."
+  },
+  "cargo": {
+    "chave": "analista-gestao-administrativa",
+    "nome": "Analista de Gestão Administrativa",
+    "requisito": "Curso Superior em Direito ou Administração.",
+    "vagas": "1 + cadastro de reserva",
+    "carga_horaria": "35h",
+    "vencimento_centavos": 605751,
+    "nota_minima_centesimos": 500
+  },
+  "materias": [
+    {
+      "chave": "lingua-portuguesa",
+      "nome": "Língua Portuguesa",
+      "icone": "feather-pointed",
+      "questoes": 10,
+      "valor_centesimos": 30,
+      "itens": [
+        {
+          "chave": "leitura-interpretacao",
+          "nome": "Leitura e interpretação",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "compreensao-interpretacao",
+              "nome": "Compreensão e interpretação de textos de diferentes gêneros"
+            },
+            {
+              "chave": "tipologia-textual",
+              "nome": "Tipologia textual"
+            },
+            {
+              "chave": "niveis-linguagem",
+              "nome": "Níveis de linguagem e variação linguística"
+            }
+          ]
+        },
+        {
+          "chave": "semantica",
+          "nome": "Semântica",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "denotacao-conotacao",
+              "nome": "Sentido próprio (denotação) e figurado (conotação)"
+            },
+            {
+              "chave": "figuras-linguagem",
+              "nome": "Figuras de linguagem"
+            },
+            {
+              "chave": "homonimos-paronimos",
+              "nome": "Homônimos e parônimos"
+            }
+          ]
+        },
+        {
+          "chave": "fonologia-ortografia",
+          "nome": "Fonologia e ortografia",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "silabas-tonicidade",
+              "nome": "Sílabas e tonicidade"
+            },
+            {
+              "chave": "encontros",
+              "nome": "Encontros vocálicos e consonantais (ditongos, tritongos e dígrafos)"
+            },
+            {
+              "chave": "normas-ortograficas",
+              "nome": "Normas e convenções ortográficas",
+              "itens": [
+                {
+                  "chave": "acentuacao",
+                  "nome": "Acentuação gráfica"
+                },
+                {
+                  "chave": "hifen",
+                  "nome": "Emprego do hífen"
+                },
+                {
+                  "chave": "outras-normas",
+                  "nome": "Outras normas e convenções"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "chave": "morfologia",
+          "nome": "Morfologia",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "classes-palavras",
+              "nome": "Classes de palavras"
+            },
+            {
+              "chave": "formacao-palavras",
+              "nome": "Formação de palavras (derivação e composição)"
+            },
+            {
+              "chave": "vocabulos-simples-compostos",
+              "nome": "Vocábulos simples e compostos"
+            },
+            {
+              "chave": "flexao",
+              "nome": "Flexão",
+              "itens": [
+                {
+                  "chave": "nominal",
+                  "nome": "Nominal"
+                },
+                {
+                  "chave": "verbal",
+                  "nome": "Verbal"
+                }
+              ]
+            },
+            {
+              "chave": "emprego-pronomes",
+              "nome": "Emprego de pronomes"
+            }
+          ]
+        },
+        {
+          "chave": "concordancia-regencia-crase",
+          "nome": "Concordância, regência e crase",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "concordancia",
+              "nome": "Concordância",
+              "itens": [
+                {
+                  "chave": "nominal",
+                  "nome": "Nominal"
+                },
+                {
+                  "chave": "verbal",
+                  "nome": "Verbal"
+                }
+              ]
+            },
+            {
+              "chave": "regencia",
+              "nome": "Regência",
+              "itens": [
+                {
+                  "chave": "nominal",
+                  "nome": "Nominal"
+                },
+                {
+                  "chave": "verbal",
+                  "nome": "Verbal"
+                }
+              ]
+            },
+            {
+              "chave": "crase",
+              "nome": "Crase"
+            }
+          ]
+        },
+        {
+          "chave": "sintaxe",
+          "nome": "Sintaxe",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "analise-sintatica",
+              "nome": "Análise sintática",
+              "itens": [
+                {
+                  "chave": "termos-oracao",
+                  "nome": "Termos da oração"
+                },
+                {
+                  "chave": "periodo-simples",
+                  "nome": "Período simples"
+                },
+                {
+                  "chave": "periodo-composto",
+                  "nome": "Período composto"
+                }
+              ]
+            },
+            {
+              "chave": "funcoes-sintaticas",
+              "nome": "Funções sintáticas dos substantivos, dos adjetivos e dos pronomes"
+            },
+            {
+              "chave": "classificacao-oracoes",
+              "nome": "Classificação de orações"
+            },
+            {
+              "chave": "reestruturacao-frases",
+              "nome": "Reestruturação de frases"
+            },
+            {
+              "chave": "pontuacao",
+              "nome": "Pontuação"
+            }
+          ]
+        },
+        {
+          "chave": "redacao-oficial",
+          "nome": "Redação oficial",
+          "nota": "Conforme o Manual de Redação da Presidência da República vigente.",
+          "itens": [
+            {
+              "chave": "aspectos-gerais",
+              "nome": "Aspectos gerais"
+            },
+            {
+              "chave": "comunicacoes-oficiais",
+              "nome": "Comunicações oficiais"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chave": "conhecimentos-gerais",
+      "nome": "Conhecimentos Gerais",
+      "icone": "earth-americas",
+      "questoes": 5,
+      "valor_centesimos": 25,
+      "itens": [
+        {
+          "chave": "mundo-contemporaneo",
+          "nome": "Mundo contemporâneo",
+          "nota": "Aspectos físicos, políticos, econômicos, sociais e ambientais.",
+          "itens": [
+            {
+              "chave": "espaco-mundial",
+              "nome": "Organização do espaço mundial"
+            },
+            {
+              "chave": "populacao",
+              "nome": "População"
+            },
+            {
+              "chave": "economia",
+              "nome": "Economia"
+            },
+            {
+              "chave": "globalizacao",
+              "nome": "Globalização"
+            },
+            {
+              "chave": "relacoes-internacionais",
+              "nome": "Relações internacionais"
+            },
+            {
+              "chave": "organizacoes-internacionais",
+              "nome": "Principais organizações internacionais e blocos econômicos"
+            },
+            {
+              "chave": "conflitos-geopoliticos",
+              "nome": "Conflitos geopolíticos"
+            },
+            {
+              "chave": "movimentos-migratorios",
+              "nome": "Movimentos migratórios e refugiados"
+            }
+          ]
+        },
+        {
+          "chave": "brasil-santa-catarina",
+          "nome": "Brasil e Estado de Santa Catarina",
+          "itens": [
+            {
+              "chave": "aspectos-historicos",
+              "nome": "Aspectos históricos"
+            },
+            {
+              "chave": "aspectos-fisicos",
+              "nome": "Aspectos físicos"
+            },
+            {
+              "chave": "aspectos-demograficos",
+              "nome": "Aspectos demográficos"
+            },
+            {
+              "chave": "aspectos-economicos",
+              "nome": "Aspectos econômicos"
+            },
+            {
+              "chave": "aspectos-sociais",
+              "nome": "Aspectos sociais"
+            },
+            {
+              "chave": "aspectos-culturais",
+              "nome": "Aspectos culturais"
+            },
+            {
+              "chave": "aspectos-regionais",
+              "nome": "Aspectos regionais"
+            },
+            {
+              "chave": "politico-administrativa",
+              "nome": "Organização político-administrativa"
+            },
+            {
+              "chave": "populacao",
+              "nome": "População"
+            },
+            {
+              "chave": "urbanizacao",
+              "nome": "Urbanização"
+            },
+            {
+              "chave": "recursos-naturais",
+              "nome": "Recursos naturais"
+            },
+            {
+              "chave": "atividades-economicas",
+              "nome": "Atividades econômicas"
+            }
+          ]
+        },
+        {
+          "chave": "concordia",
+          "nome": "Município de Concórdia (SC)",
+          "itens": [
+            {
+              "chave": "aspectos-historicos",
+              "nome": "Aspectos históricos"
+            },
+            {
+              "chave": "aspectos-geograficos",
+              "nome": "Aspectos geográficos"
+            },
+            {
+              "chave": "aspectos-economicos",
+              "nome": "Aspectos econômicos"
+            },
+            {
+              "chave": "aspectos-sociais",
+              "nome": "Aspectos sociais"
+            },
+            {
+              "chave": "aspectos-culturais",
+              "nome": "Aspectos culturais"
+            }
+          ]
+        },
+        {
+          "chave": "politicas-publicas",
+          "nome": "Políticas públicas e cidadania",
+          "itens": [
+            {
+              "chave": "educacao",
+              "nome": "Educação"
+            },
+            {
+              "chave": "saude",
+              "nome": "Saúde"
+            },
+            {
+              "chave": "habitacao",
+              "nome": "Habitação"
+            },
+            {
+              "chave": "saneamento",
+              "nome": "Saneamento"
+            },
+            {
+              "chave": "mobilidade",
+              "nome": "Mobilidade"
+            },
+            {
+              "chave": "seguranca",
+              "nome": "Segurança"
+            },
+            {
+              "chave": "meio-ambiente",
+              "nome": "Meio ambiente"
+            },
+            {
+              "chave": "direitos-humanos",
+              "nome": "Direitos humanos"
+            },
+            {
+              "chave": "inclusao-social",
+              "nome": "Inclusão social"
+            },
+            {
+              "chave": "diversidade",
+              "nome": "Diversidade e relações étnico-raciais e de gênero"
+            }
+          ]
+        },
+        {
+          "chave": "meio-ambiente",
+          "nome": "Meio ambiente e sustentabilidade",
+          "itens": [
+            {
+              "chave": "mudancas-climaticas",
+              "nome": "Mudanças climáticas"
+            },
+            {
+              "chave": "biodiversidade",
+              "nome": "Biodiversidade"
+            },
+            {
+              "chave": "recursos-hidricos",
+              "nome": "Recursos hídricos"
+            },
+            {
+              "chave": "fontes-energia",
+              "nome": "Fontes de energia"
+            },
+            {
+              "chave": "producao-consumo",
+              "nome": "Produção e consumo sustentáveis"
+            },
+            {
+              "chave": "gestao-residuos",
+              "nome": "Gestão de resíduos"
+            },
+            {
+              "chave": "preservacao-ambiental",
+              "nome": "Preservação ambiental"
+            }
+          ]
+        },
+        {
+          "chave": "ciencia-tecnologia",
+          "nome": "Ciência, tecnologia e sociedade",
+          "itens": [
+            {
+              "chave": "transformacoes",
+              "nome": "Transformações científicas e tecnológicas"
+            },
+            {
+              "chave": "impactos",
+              "nome": "Impactos sociais, econômicos, ambientais e nas relações de trabalho"
+            }
+          ]
+        },
+        {
+          "chave": "atualidades",
+          "nome": "Atualidades",
+          "nota": "Fatos políticos, econômicos, sociais, ambientais, científicos e culturais de relevância municipal, estadual, nacional e internacional, divulgados nos 12 meses anteriores à publicação do edital (de 27/10/2025 a 26/10/2026)."
+        }
+      ]
+    },
+    {
+      "chave": "raciocinio-logico",
+      "nome": "Raciocínio Lógico",
+      "icone": "calculator",
+      "questoes": 5,
+      "valor_centesimos": 25,
+      "itens": [
+        {
+          "chave": "aritmetica",
+          "nome": "Aritmética",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "numeros-reais",
+              "nome": "Operações com números reais",
+              "itens": [
+                {
+                  "chave": "quatro-operacoes",
+                  "nome": "Adição, subtração, multiplicação e divisão"
+                },
+                {
+                  "chave": "potenciacao-radiciacao",
+                  "nome": "Potenciação e radiciação"
+                }
+              ]
+            },
+            {
+              "chave": "razoes-proporcoes",
+              "nome": "Razões e proporções"
+            },
+            {
+              "chave": "regra-de-tres",
+              "nome": "Regra de três simples e composta"
+            },
+            {
+              "chave": "porcentagem",
+              "nome": "Porcentagem e noções de proporcionalidade"
+            }
+          ]
+        },
+        {
+          "chave": "conjuntos-equacoes",
+          "nome": "Conjuntos e equações",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "conjuntos",
+              "nome": "Conjuntos e operações elementares"
+            },
+            {
+              "chave": "equacoes-1-grau",
+              "nome": "Equações do 1º grau"
+            }
+          ]
+        },
+        {
+          "chave": "logica",
+          "nome": "Lógica",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "sequencias-padroes",
+              "nome": "Sequências lógicas e identificação de padrões"
+            },
+            {
+              "chave": "situacoes-problema",
+              "nome": "Situações-problema envolvendo raciocínio lógico e quantitativo"
+            }
+          ]
+        },
+        {
+          "chave": "estatistica-probabilidade",
+          "nome": "Estatística e probabilidade",
+          "nota": "Itens agrupados para estudo; no edital, aparecem sem subdivisão.",
+          "itens": [
+            {
+              "chave": "tabelas-graficos",
+              "nome": "Leitura, interpretação e análise de tabelas e gráficos"
+            },
+            {
+              "chave": "estatistica-descritiva",
+              "nome": "Noções básicas de estatística descritiva",
+              "nota": "Inclui médias e medidas simples de variabilidade."
+            },
+            {
+              "chave": "probabilidade",
+              "nome": "Noções elementares de probabilidade"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chave": "conhecimentos-especificos",
+      "nome": "Conhecimentos Específicos",
+      "icone": "scale-balanced",
+      "questoes": 15,
+      "valor_centesimos": 30,
+      "itens": [
+        {
+          "chave": "leis-municipais",
+          "nome": "Leis complementares municipais",
+          "itens": [
+            {
+              "chave": "regime-juridico",
+              "nome": "Regime Jurídico dos Servidores",
+              "nota": "Lei Complementar nº 90, de 27 de junho de 1994, na íntegra."
+            },
+            {
+              "chave": "plano-cargos",
+              "nome": "Plano de Cargos, Carreiras e Salários",
+              "nota": "Lei Complementar nº 921, de 4 de abril de 2024, na íntegra."
+            }
+          ]
+        },
+        {
+          "chave": "administracao-publica",
+          "nome": "Administração Pública",
+          "itens": [
+            {
+              "chave": "principios-constitucionais",
+              "nome": "Princípios constitucionais"
+            },
+            {
+              "chave": "organizacao-administrativa",
+              "nome": "Organização administrativa"
+            },
+            {
+              "chave": "direta-indireta",
+              "nome": "Administração direta e indireta"
+            },
+            {
+              "chave": "centralizacao-descentralizacao",
+              "nome": "Centralização, descentralização, concentração e desconcentração"
+            },
+            {
+              "chave": "administrador-publico",
+              "nome": "Administrador público",
+              "itens": [
+                {
+                  "chave": "poderes",
+                  "nome": "Poderes"
+                },
+                {
+                  "chave": "deveres",
+                  "nome": "Deveres"
+                },
+                {
+                  "chave": "responsabilidades",
+                  "nome": "Responsabilidades"
+                }
+              ]
+            },
+            {
+              "chave": "atos-administrativos",
+              "nome": "Atos administrativos"
+            },
+            {
+              "chave": "agentes-publicos",
+              "nome": "Agentes públicos"
+            },
+            {
+              "chave": "servicos-publicos",
+              "nome": "Serviços públicos"
+            },
+            {
+              "chave": "controle",
+              "nome": "Controle da Administração Pública"
+            }
+          ]
+        },
+        {
+          "chave": "gestao-publica-governanca",
+          "nome": "Gestão pública e governança",
+          "itens": [
+            {
+              "chave": "governanca",
+              "nome": "Governança, eficiência, eficácia e efetividade"
+            },
+            {
+              "chave": "transparencia-integridade",
+              "nome": "Transparência, integridade, prestação de contas e controle interno"
+            },
+            {
+              "chave": "gestao-riscos",
+              "nome": "Gestão de riscos"
+            },
+            {
+              "chave": "indicadores-desempenho",
+              "nome": "Indicadores de desempenho"
+            },
+            {
+              "chave": "inovacao-melhoria",
+              "nome": "Inovação e melhoria contínua na Administração Pública"
+            }
+          ]
+        },
+        {
+          "chave": "planejamento-gestao-estrategica",
+          "nome": "Planejamento e gestão estratégica",
+          "itens": [
+            {
+              "chave": "estrategico-tatico-operacional",
+              "nome": "Planejamento estratégico, tático e operacional"
+            },
+            {
+              "chave": "objetivos-metas",
+              "nome": "Definição de objetivos, metas, indicadores e planos de ação"
+            },
+            {
+              "chave": "acompanhamento-avaliacao",
+              "nome": "Acompanhamento e avaliação de resultados"
+            },
+            {
+              "chave": "projetos",
+              "nome": "Elaboração e gerenciamento de projetos"
+            }
+          ]
+        },
+        {
+          "chave": "gestao-processos",
+          "nome": "Gestão de processos",
+          "itens": [
+            {
+              "chave": "processos-fluxos",
+              "nome": "Processos e fluxos de trabalho",
+              "itens": [
+                {
+                  "chave": "identificacao",
+                  "nome": "Identificação"
+                },
+                {
+                  "chave": "analise",
+                  "nome": "Análise"
+                },
+                {
+                  "chave": "mapeamento",
+                  "nome": "Mapeamento"
+                },
+                {
+                  "chave": "padronizacao",
+                  "nome": "Padronização"
+                },
+                {
+                  "chave": "racionalizacao",
+                  "nome": "Racionalização"
+                },
+                {
+                  "chave": "melhoria",
+                  "nome": "Melhoria"
+                }
+              ]
+            },
+            {
+              "chave": "qualidade-produtividade",
+              "nome": "Qualidade e produtividade no serviço público"
+            }
+          ]
+        },
+        {
+          "chave": "gestao-pessoas",
+          "nome": "Gestão de pessoas",
+          "itens": [
+            {
+              "chave": "recrutamento-selecao",
+              "nome": "Recrutamento e seleção"
+            },
+            {
+              "chave": "integracao-treinamento",
+              "nome": "Integração, treinamento e desenvolvimento"
+            },
+            {
+              "chave": "gestao-competencias",
+              "nome": "Gestão por competências"
+            },
+            {
+              "chave": "avaliacao-desempenho",
+              "nome": "Avaliação de desempenho"
+            },
+            {
+              "chave": "clima-cultura",
+              "nome": "Clima e cultura organizacional"
+            },
+            {
+              "chave": "carreira-remuneracao",
+              "nome": "Carreira e remuneração"
+            },
+            {
+              "chave": "rotinas-pessoal",
+              "nome": "Noções de rotinas de pessoal",
+              "itens": [
+                {
+                  "chave": "rotinas",
+                  "nome": "Rotinas de pessoal"
+                },
+                {
+                  "chave": "folha-pagamento",
+                  "nome": "Folha de pagamento"
+                },
+                {
+                  "chave": "beneficios",
+                  "nome": "Benefícios"
+                },
+                {
+                  "chave": "ferias",
+                  "nome": "Férias"
+                },
+                {
+                  "chave": "afastamentos",
+                  "nome": "Afastamentos"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "chave": "administracao-financeira",
+          "nome": "Administração financeira e orçamentária",
+          "itens": [
+            {
+              "chave": "planejamento-orcamento",
+              "nome": "Planejamento e orçamento público"
+            },
+            {
+              "chave": "plano-plurianual",
+              "nome": "Plano Plurianual"
+            },
+            {
+              "chave": "lei-diretrizes-orcamentarias",
+              "nome": "Lei de Diretrizes Orçamentárias"
+            },
+            {
+              "chave": "lei-orcamentaria-anual",
+              "nome": "Lei Orçamentária Anual"
+            },
+            {
+              "chave": "receita-despesa",
+              "nome": "Receita e despesa públicas",
+              "itens": [
+                {
+                  "chave": "receita",
+                  "nome": "Receita"
+                },
+                {
+                  "chave": "despesa",
+                  "nome": "Despesa"
+                }
+              ]
+            },
+            {
+              "chave": "responsabilidade-fiscal",
+              "nome": "Responsabilidade na gestão fiscal",
+              "nota": "Conforme a Lei Complementar nº 101/2000."
+            }
+          ]
+        },
+        {
+          "chave": "licitacoes-contratos",
+          "nome": "Licitações e contratos administrativos",
+          "nota": "Conforme a Lei nº 14.133/2021.",
+          "itens": [
+            {
+              "chave": "planejamento-contratacoes",
+              "nome": "Planejamento das contratações"
+            },
+            {
+              "chave": "licitacao",
+              "nome": "Licitação",
+              "itens": [
+                {
+                  "chave": "principios",
+                  "nome": "Princípios"
+                },
+                {
+                  "chave": "agentes",
+                  "nome": "Agentes"
+                },
+                {
+                  "chave": "modalidades",
+                  "nome": "Modalidades"
+                },
+                {
+                  "chave": "fases-procedimentos",
+                  "nome": "Fases e procedimentos"
+                }
+              ]
+            },
+            {
+              "chave": "contratacao-direta",
+              "nome": "Contratação direta"
+            },
+            {
+              "chave": "instrumentos-auxiliares",
+              "nome": "Instrumentos auxiliares"
+            },
+            {
+              "chave": "contratos",
+              "nome": "Contratos administrativos",
+              "itens": [
+                {
+                  "chave": "formalizacao",
+                  "nome": "Formalização"
+                },
+                {
+                  "chave": "execucao",
+                  "nome": "Execução"
+                },
+                {
+                  "chave": "fiscalizacao",
+                  "nome": "Fiscalização"
+                },
+                {
+                  "chave": "alteracao",
+                  "nome": "Alteração"
+                },
+                {
+                  "chave": "extincao",
+                  "nome": "Extinção"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "chave": "documentos-administrativos",
+          "nome": "Elaboração e gestão de documentos administrativos",
+          "itens": [
+            {
+              "chave": "redacao-oficial",
+              "nome": "Redação oficial"
+            },
+            {
+              "chave": "elaboracao-documentos",
+              "nome": "Elaboração de documentos",
+              "itens": [
+                {
+                  "chave": "oficios",
+                  "nome": "Ofícios"
+                },
+                {
+                  "chave": "atas",
+                  "nome": "Atas"
+                },
+                {
+                  "chave": "relatorios",
+                  "nome": "Relatórios"
+                },
+                {
+                  "chave": "pareceres",
+                  "nome": "Pareceres administrativos"
+                },
+                {
+                  "chave": "instrucoes-normativas",
+                  "nome": "Instruções normativas"
+                },
+                {
+                  "chave": "minutas-atos-normativos",
+                  "nome": "Minutas de atos normativos"
+                },
+                {
+                  "chave": "editais",
+                  "nome": "Editais"
+                },
+                {
+                  "chave": "contratos",
+                  "nome": "Contratos"
+                },
+                {
+                  "chave": "termos-aditivos",
+                  "nome": "Termos aditivos"
+                }
+              ]
+            },
+            {
+              "chave": "gestao-documentos",
+              "nome": "Gestão de documentos",
+              "itens": [
+                {
+                  "chave": "organizacao",
+                  "nome": "Organização"
+                },
+                {
+                  "chave": "classificacao",
+                  "nome": "Classificação"
+                },
+                {
+                  "chave": "arquivamento",
+                  "nome": "Arquivamento"
+                },
+                {
+                  "chave": "controle",
+                  "nome": "Controle"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "chave": "transparencia-protecao-dados",
+          "nome": "Transparência e proteção de dados",
+          "itens": [
+            {
+              "chave": "acesso-informacao",
+              "nome": "Acesso à informação",
+              "nota": "Conforme a Lei nº 12.527/2011."
+            },
+            {
+              "chave": "dados-pessoais",
+              "nome": "Tratamento de dados pessoais pelo Poder Público",
+              "nota": "Conforme a Lei nº 13.709/2018.",
+              "itens": [
+                {
+                  "chave": "principios",
+                  "nome": "Princípios"
+                },
+                {
+                  "chave": "regras",
+                  "nome": "Regras"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

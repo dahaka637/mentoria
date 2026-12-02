@@ -1,0 +1,23 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "simulado-misto-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 12:40:00",
+    "nota": "Um simulado com objetivas e discursivas, no formato de uma prova com parte discursiva. Importe depois de questoes-treino.json e de discursivas-exemplo.json."
+  },
+  "simulados": [
+    {
+      "chave": "simulado-misto",
+      "titulo": "Simulado com discursivas",
+      "prevista_em": "2026-11-22",
+      "duracao_min": 120,
+      "questoes": ["ce-modalidades-01", "ce-modalidades-02", "ce-dispensa-08", "ce-inexigibilidade-07"],
+      "discursivas": [
+        { "chave": "cg-bioma-sc", "valor": 1 },
+        { "chave": "peca-parecer-dispensa", "valor": 6 }
+      ]
+    }
+  ]
+}

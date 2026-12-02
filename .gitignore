@@ -1,0 +1,4 @@
+# Tudo o que o build gera ou baixa: os executáveis, os testes, as capturas, as dependências
+# (out/third_party, com versão e SHA-256 fixados no build.sh) e a base do clangd
+# (out/compile_commands.json, ./build.sh compdb).
+/out/

@@ -1,0 +1,242 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "questoes-treino-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 12:00:00",
+    "nota": "Oito questões de Licitações e contratos para as capturas do resolver, da correção e do fim da bateria (tests/dados/roteiro-questoes.txt). FIXTURE DE TESTE: a primeira tem origem real inventada (banca, ano e órgão) só para exercitar o desenho; não importe este arquivo no banco do dono."
+  },
+  "textos_base": [
+    {
+      "chave": "tb-centro-cultural",
+      "titulo": "Situação hipotética",
+      "markdown": "O Município de Concórdia vai construir um centro cultural na área central e quer escolher com cuidado o projeto arquitetônico: a obra vai marcar a paisagem da cidade por décadas. A Secretaria de Administração pretende atrair arquitetos de todo o país e ficar com o trabalho de maior qualidade técnica e artística.\n\nPelo plano, cada participante entregará um estudo preliminar, avaliado por uma comissão de especialistas segundo critérios publicados no edital: integração com o entorno, acessibilidade, eficiência energética e custo estimado de manutenção. O autor do trabalho vencedor receberá um **prêmio em dinheiro**, já fixado no edital, e cederá ao Município os direitos patrimoniais do projeto.\n\nNa reunião de planejamento, o fiscal de contratos sugeriu a concorrência, lembrando que se trata de serviço técnico especializado de natureza predominantemente intelectual. A assessoria jurídica respondeu que a Administração não quer disputar preço: quer premiar o melhor trabalho, com valor definido de antemão, e o vencedor não será escolhido por lance."
+    }
+  ],
+  "questoes": [
+    {
+      "chave": "ce-modalidades-01",
+      "formato": "multipla",
+      "texto_base": "tb-centro-cultural",
+      "enunciado": "Considerando a situação hipotética e a Lei nº 14.133/2021, assinale a alternativa que indica a modalidade de licitação adequada ao caso.",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Pregão, pois o projeto arquitetônico é serviço comum e o critério de julgamento será o de menor preço.",
+          "explicacao": "Pregão é para bens e serviços **comuns**, julgados por menor preço ou maior desconto (art. 6º, XLI). Projeto arquitetônico é serviço técnico especializado, e aqui não se disputa preço."
+        },
+        {
+          "letra": "B",
+          "texto": "Concorrência, com critério de julgamento de técnica e preço, por se tratar de serviço técnico especializado de natureza predominantemente intelectual.",
+          "explicacao": "Concorrência contrata obra, bem ou serviço especial e serviço de engenharia (art. 6º, XXXVIII). **Seria a resposta** se o Município quisesse contratar o projeto disputando técnica e preço; aqui ele quer premiar o melhor trabalho."
+        },
+        {
+          "letra": "C",
+          "texto": "Concurso, com critério de julgamento de melhor técnica ou conteúdo artístico e concessão de prêmio ao vencedor, que cederá ao Município os direitos patrimoniais do projeto.",
+          "explicacao": "Concurso escolhe trabalho técnico, científico ou artístico pela melhor técnica ou conteúdo artístico, com prêmio ao vencedor (art. 6º, XXXIX), que cede os direitos do projeto (art. 30, parágrafo único)."
+        },
+        {
+          "letra": "D",
+          "texto": "Leilão, pois o Município alienará ao vencedor o direito de explorar o projeto.",
+          "explicacao": "Leilão aliena imóveis ou móveis inservíveis ou apreendidos a quem der o **maior lance** (art. 6º, XL). O Município não está vendendo nada."
+        },
+        {
+          "letra": "E",
+          "texto": "Diálogo competitivo, porque a Administração não consegue definir sozinha a solução técnica que atende à sua necessidade.",
+          "explicacao": "Diálogo competitivo é para quando a Administração não consegue definir a solução sozinha, como em inovação tecnológica (art. 32). Aqui o objeto está definido."
+        }
+      ],
+      "gabarito": "C",
+      "explicacao": "A Lei nº 14.133/2021 tem cinco modalidades (art. 28): pregão, concorrência, **concurso**, leilão e diálogo competitivo. O que separa o concurso das outras é o *objeto* e a *forma de pagar*: escolhe-se um **trabalho técnico, científico ou artístico**, e o vencedor recebe o prêmio ou a remuneração fixados no edital, sem lance.\n\nNo caso, o Município quer ==premiar o melhor projeto== com valor definido de antemão e, por ser projeto, o edital deve exigir que o vencedor ceda à Administração os direitos patrimoniais (art. 30, parágrafo único).\n\n> **Art. 6º, XXXIX** — concurso: modalidade de licitação para escolha de trabalho técnico, científico ou artístico, cujo critério de julgamento será o de melhor técnica ou conteúdo artístico, e para concessão de prêmio ou remuneração ao vencedor;\n\n> [!dica] Como a banca costuma cobrar\n> Troca *concurso* por *concorrência* (os nomes parecem) ou põe \"técnica e preço\" no concurso. Concurso nunca disputa preço.",
+      "dificuldade": "media",
+      "origem": "real",
+      "estado": "validada",
+      "validacao": "FIXTURE DE TESTE: a origem real é inventada, só para exercitar o desenho; nunca importe este arquivo no banco do dono.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades"
+      ],
+      "banca": "FEPESE",
+      "ano": 2023,
+      "orgao": "Prefeitura de Criciúma (SC)",
+      "cargo": "Analista Administrativo"
+    },
+    {
+      "chave": "ce-modalidades-02",
+      "formato": "certo_errado",
+      "enunciado": "O pregão é a modalidade adequada à contratação de bens e serviços comuns, mas não se aplica aos serviços técnicos especializados de natureza predominantemente intelectual.",
+      "gabarito": "certo",
+      "explicacao": "Pelo art. 29, parágrafo único, o pregão não se aplica às contratações de serviços técnicos especializados de natureza predominantemente intelectual nem às obras e serviços de engenharia (salvo os serviços comuns de engenharia).\n\n> [!atenção] Seria errado se\n> O item dissesse que o pregão serve para qualquer serviço técnico: ele só serve ao que o mercado oferece com padrão objetivo.",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades"
+      ]
+    },
+    {
+      "chave": "ce-modalidades-03",
+      "formato": "multipla",
+      "enunciado": "Um Município precisa alienar computadores e móveis inservíveis, a quem oferecer o maior lance. A modalidade de licitação cabível é o(a)",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "pregão.",
+          "explicacao": "Pregão contrata bens e serviços comuns; não aliena patrimônio."
+        },
+        {
+          "letra": "B",
+          "texto": "concorrência.",
+          "explicacao": "Concorrência contrata obras e serviços especiais; não é a modalidade das alienações por maior lance."
+        },
+        {
+          "letra": "C",
+          "texto": "leilão.",
+          "explicacao": "Leilão aliena bens inservíveis ao maior lance (art. 6º, XL)."
+        },
+        {
+          "letra": "D",
+          "texto": "concurso.",
+          "explicacao": "Concurso escolhe trabalho técnico, científico ou artístico, com prêmio."
+        },
+        {
+          "letra": "E",
+          "texto": "diálogo competitivo.",
+          "explicacao": "Diálogo competitivo desenvolve soluções com licitantes selecionados; não vende bens."
+        }
+      ],
+      "gabarito": "C",
+      "explicacao": "A alienação de bens móveis inservíveis (ou legalmente apreendidos) a quem oferece o **maior lance** é o leilão (art. 6º, XL).",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades"
+      ]
+    },
+    {
+      "chave": "ce-modalidades-04",
+      "formato": "certo_errado",
+      "enunciado": "No concurso, o critério de julgamento é o de menor preço entre as propostas dos participantes.",
+      "gabarito": "errado",
+      "explicacao": "O critério do concurso é a melhor técnica ou conteúdo artístico (art. 6º, XXXIX); não se disputa preço, e o vencedor recebe o prêmio ou a remuneração fixados no edital.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades"
+      ]
+    },
+    {
+      "chave": "ce-fases-05",
+      "formato": "multipla",
+      "enunciado": "Segundo o art. 17 da Lei nº 14.133/2021, a ordem das fases do processo de licitação, como regra, é:",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "preparatória, divulgação do edital, propostas e lances, julgamento, habilitação, recursal e homologação.",
+          "explicacao": "Esta é a ordem do art. 17."
+        },
+        {
+          "letra": "B",
+          "texto": "preparatória, divulgação do edital, habilitação, propostas e lances, julgamento, recursal e homologação.",
+          "explicacao": "A habilitação antes do julgamento é a exceção (art. 17, § 1º), não a regra."
+        },
+        {
+          "letra": "C",
+          "texto": "divulgação do edital, preparatória, propostas e lances, julgamento, habilitação, recursal e homologação.",
+          "explicacao": "A fase preparatória vem antes da divulgação do edital."
+        },
+        {
+          "letra": "D",
+          "texto": "preparatória, divulgação do edital, propostas e lances, habilitação, julgamento, homologação e recursal.",
+          "explicacao": "A fase recursal vem antes da homologação."
+        },
+        {
+          "letra": "E",
+          "texto": "preparatória, propostas e lances, divulgação do edital, julgamento, habilitação, recursal e homologação.",
+          "explicacao": "O edital é divulgado antes de os licitantes apresentarem propostas."
+        }
+      ],
+      "gabarito": "A",
+      "explicacao": "O art. 17 lista as fases na ordem: preparatória; de divulgação do edital; de apresentação de propostas e lances; de julgamento; de habilitação; recursal; e de homologação. A habilitação vem **depois** do julgamento (a lei permite inverter a ordem, motivadamente).",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/fases-procedimentos"
+      ]
+    },
+    {
+      "chave": "ce-principios-06",
+      "formato": "certo_errado",
+      "enunciado": "Entre os princípios que o art. 5º da Lei nº 14.133/2021 manda observar na licitação estão o planejamento e a segregação de funções.",
+      "gabarito": "certo",
+      "explicacao": "O art. 5º cita, entre outros, legalidade, impessoalidade, moralidade, publicidade, eficiência, interesse público, probidade, igualdade, **planejamento**, transparência, eficácia, **segregação de funções**, motivação, vinculação ao edital, julgamento objetivo, segurança jurídica, razoabilidade, competitividade, proporcionalidade, celeridade, economicidade e desenvolvimento nacional sustentável.",
+      "dificuldade": "facil",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/principios"
+      ]
+    },
+    {
+      "chave": "ce-inexigibilidade-07",
+      "formato": "certo_errado",
+      "enunciado": "A licitação é inexigível quando for inviável a competição, como na contratação de fornecedor exclusivo.",
+      "gabarito": "certo",
+      "explicacao": "O art. 74 trata da inexigibilidade: é inexigível a licitação quando inviável a competição, em especial para aquisição de materiais, equipamentos ou gêneros que só possam ser fornecidos por produtor, empresa ou representante comercial exclusivos (inciso I).",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+      ]
+    },
+    {
+      "chave": "ce-dispensa-08",
+      "formato": "certo_errado",
+      "enunciado": "O fracionamento da despesa para enquadrar a contratação nos limites da dispensa por valor é permitido, desde que haja justificativa.",
+      "gabarito": "errado",
+      "explicacao": "O art. 75, § 1º, manda somar as despesas de mesmo ramo para aferir o valor e veda o fracionamento para fugir da licitação: o enquadramento na dispensa por valor considera o conjunto.",
+      "dificuldade": "media",
+      "origem": "gerada",
+      "estado": "validada",
+      "validacao": "Conferida pelo autor contra o texto da Lei 14.133/2021.",
+      "validada_em": "2026-11-19",
+      "itens": [
+        "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+      ]
+    }
+  ],
+  "baterias": [
+    {
+      "chave": "bateria-treino-licitacoes",
+      "titulo": "Modalidades de licitação",
+      "objetivo": "Distinguir as modalidades da Lei 14.133/2021 e as fases do processo.",
+      "questoes": [
+        "ce-modalidades-01",
+        "ce-modalidades-02",
+        "ce-modalidades-03",
+        "ce-modalidades-04",
+        "ce-fases-05",
+        "ce-principios-06",
+        "ce-inexigibilidade-07",
+        "ce-dispensa-08"
+      ]
+    }
+  ]
+}

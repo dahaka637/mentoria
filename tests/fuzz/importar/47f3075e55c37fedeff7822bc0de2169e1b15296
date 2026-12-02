@@ -1,0 +1,76 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "semana-questoes-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 18:00:00",
+    "nota": "Plano de teste das ligações do bloco: materiais e bateria de questões."
+  },
+  "dias": [
+    {
+      "data": "2026-11-20",
+      "titulo": "Crase e concordância",
+      "blocos": [
+        {
+          "chave": "lp-crase-teoria",
+          "tipo": "teoria",
+          "titulo": "Crase: regra e exceções",
+          "minutos": 40,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+          ],
+          "materiais": [
+            "lp-crase-video"
+          ]
+        },
+        {
+          "chave": "lp-crase-questoes",
+          "tipo": "questoes",
+          "titulo": "Bateria de crase e concordância",
+          "minutos": 30,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase",
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+          ],
+          "materiais": [
+            "lp-concordancia-verbal-video",
+            "lp-crase-video"
+          ],
+          "bateria": "bateria-lp-crase-concordancia"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-21",
+      "blocos": [
+        {
+          "chave": "rev-crase",
+          "tipo": "revisao",
+          "titulo": "Revisar a crase",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-22",
+      "titulo": "Simulado",
+      "blocos": [
+        {
+          "chave": "simulado-1",
+          "tipo": "simulado",
+          "titulo": "Simulado de exemplo 1",
+          "minutos": 60,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa"
+          ]
+        }
+      ]
+    }
+  ]
+}

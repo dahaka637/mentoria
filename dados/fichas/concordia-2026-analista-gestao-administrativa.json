@@ -1,0 +1,49 @@
+{
+  "formato": "concurseiro-ficha",
+  "versao": 1,
+  "cargo": "concordia-2026/analista-gestao-administrativa",
+  "autor": "claude",
+  "colunas": [
+    {
+      "titulo": "Dados do cargo",
+      "icone": "briefcase",
+      "cor": "neutro",
+      "linhas": [
+        {"rotulo": "Cargo", "valor": "Analista de Gestão Administrativa"},
+        {"rotulo": "Vagas", "valor": "1 + cadastro de reserva"},
+        {"rotulo": "Carga horária", "valor": "35h semanais"},
+        {"rotulo": "Vencimento", "valor": "R$ 6.057,51"},
+        {"rotulo": "Requisito", "valor": "Curso superior em Direito ou Administração"}
+      ]
+    },
+    {
+      "titulo": "Datas principais",
+      "icone": "calendar-days",
+      "cor": "azul",
+      "linhas": [
+        {"rotulo": "Publicação", "valor": "27/10/2026"},
+        {"rotulo": "Prova", "valor": "31/01/2027", "destaque": true},
+        {"rotulo": "Faltam", "contagem": "2027-01-31"}
+      ]
+    },
+    {
+      "titulo": "A prova",
+      "icone": "clipboard-list",
+      "cor": "azul",
+      "linhas": [
+        {"rotulo": "Banca", "valor": "FEPESE"},
+        {"rotulo": "Questões", "valor": "35 objetivas, valendo 10 pontos"},
+        {"rotulo": "Maior peso", "valor": "Específicos: 15 questões × 0,30", "destaque": true},
+        {"rotulo": "Nota mínima", "valor": "5,00"}
+      ]
+    }
+  ],
+  "blocos": [
+    {
+      "titulo": "Conteúdo do edital",
+      "icone": "file-lines",
+      "cor": "neutro",
+      "texto": "4 matérias e 164 tópicos: Língua Portuguesa (10 questões × 0,30), Conhecimentos Gerais (5 × 0,25), Raciocínio Lógico (5 × 0,25) e Conhecimentos Específicos (15 × 0,30). A legislação vale com as alterações até 27/10/2026."
+    }
+  ]
+}

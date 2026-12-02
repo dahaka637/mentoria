@@ -1,0 +1,63 @@
+{
+  "formato": "concurseiro-notas",
+  "versao": 1,
+  "lote": {
+    "chave": "notas-exemplo-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 13:00:00",
+    "nota": {
+  "formato": "concurseiro-notas",
+  "versao": 1,
+  "lote": {
+    "chave": "notas-exemplo-2026-11-19",
+    "autor": "clauìö›”
+    "escrito_em": "2026-11-19 13:00:00",
+    "nota": "Notas de exemplo sobre o edital de Conc√≥rdia 001/2026 (FEPESE). Leis conferidas no Planalto em 19,
+      "itens": [
+        {
+          "item":  "Regra de tr√™s e porcentagem",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres",
+          "principal": true
+        },
+       {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem"
+        },
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/razoes-proporcoes"
+        }
+      ],
+      "arquivo": "notas/rl-regra-de-tres-porcentagem.md",
+      "imagens": [
+        {
+          "nome": "rl-regra-de-tres-setas.png",
+          "arquivo": "notas/rl-regra-de-tres-setas.png"
+        }
+      ]
+    },
+    {
+      "chave": "ce-modalidades-licitacao",
+      "tipo": "legislacao",
+      "titulo": "Modalidades de licita√ß√£o na Lei 14.133/2021",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+          "principal": true
+        },
+        {
+     ›ﬂ   "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/fases-procedimentos"
+        }
+      ],
+      "arquiv"bateria":/ce-modalidades-licitacao.md",
+      "imagens": [
+        {
+          "nome": "ce-fases-licitacao.jpg",
+          "arquivo": "notas/ce-fases-licitacao.jpg"
+        }
+      ]
+    },
+    {
+      "chave": "ce-dispensa-inexigibilidade",
+      "tipo": "comparacao",
+      "titulidade, proporcionalidade, celeridade, economicidade e desenvolvimento nacional\n> sustent√°vel. A quest√£o que pede os princ√≠pios expressos a-2025/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-con"prtinr

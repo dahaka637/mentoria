@@ -1,0 +1,367 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "semana-2026-11-16",
+    "autor": "claude",
+    "escrito_em": "2026-11-15 20:40:00",
+    "nota": "Tempo dividido pelo peso na prova: Específicos 4,50 pontos, Português 3,00, Gerais e Raciocínio 1,25 cada. Específicos em todo dia útil, Português em cinco dias, Raciocínio e Gerais alternados. Licitações primeiro porque a Lei 14.133 é longa e precisa de tempo para assentar antes das revisões. Raciocínio vai direto para questões: são 12 tópicos para 5 questões, rende mais treinar do que ler. Cada dia fecha com uma revisão curta do que foi visto na véspera ou há uma semana. Sábado é o primeiro simulado no formato da prova, para medir o ponto de partida."
+  },
+  "dias": [
+    {
+      "data": "2026-11-16",
+      "blocos": [
+        {
+          "chave": "ce-licitacao",
+          "tipo": "teoria",
+          "titulo": "Planejamento e princípios da licitação",
+          "minutos": 90,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/principios"
+          ],
+          "tarefas": [
+            { "chave": "lei", "texto": "Ler o art. 5º e os arts. 18 a 27 da Lei 14.133" },
+            { "chave": "resumo", "texto": "Resumo dos princípios em uma página" },
+            { "chave": "questoes", "texto": "Questões da FEPESE sobre o tema", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "lp-concordancia",
+          "tipo": "teoria",
+          "titulo": "Concordância verbal",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Sujeito composto, coletivos, haver e fazer impessoais" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rl-porcentagem",
+          "tipo": "questoes",
+          "titulo": "Porcentagem",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-organizacao",
+          "tipo": "revisao",
+          "titulo": "Revisão de uma semana",
+          "minutos": 15,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/organizacao-administrativa",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/direta-indireta"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-17",
+      "blocos": [
+        {
+          "chave": "ce-modalidades",
+          "tipo": "teoria",
+          "titulo": "Modalidades de licitação",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades"
+          ],
+          "objetivo": [
+            "Saber quando cabe cada uma das cinco modalidades e qual o critério de julgamento de cada"
+          ],
+          "tarefas": [
+            { "chave": "lei", "texto": "Ler os arts. 28 a 32 da Lei 14.133" },
+            { "chave": "quadro", "texto": "Quadro das cinco modalidades" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "lp-concordancia-nominal",
+          "tipo": "teoria",
+          "titulo": "Concordância nominal",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/nominal"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Anexo, obrigado, meio, bastante, é proibido" },
+            { "chave": "questoes", "texto": "Questões", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "cg-concordia",
+          "tipo": "leitura",
+          "titulo": "História e geografia de Concórdia",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-historicos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-geograficos"
+          ],
+          "tarefas": [
+            { "chave": "leitura", "texto": "Ler a história do município no site da Prefeitura" },
+            { "chave": "fichas", "texto": "Anotar datas, nomes e números que podem virar questão" }
+          ]
+        },
+        {
+          "chave": "rev-concordancia",
+          "tipo": "revisao",
+          "titulo": "Refazer os erros de ontem",
+          "minutos": 15,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-18",
+      "blocos": [
+        {
+          "chave": "ce-lc-90",
+          "tipo": "leitura",
+          "titulo": "Regime jurídico, primeira metade",
+          "minutos": 75,
+          "principal": true,
+          "nota": "A LC 90/1994 é cobrada na íntegra.",
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/leis-municipais/regime-juridico"
+          ],
+          "tarefas": [
+            { "chave": "prazos", "texto": "Lista de prazos e percentuais: posse, estágio, licenças" },
+            { "chave": "leitura", "texto": "Leitura com marcação", "meta": 20, "unidade": "paginas" }
+          ]
+        },
+        {
+          "chave": "lp-regencia",
+          "tipo": "teoria",
+          "titulo": "Regência verbal",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/regencia/verbal"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Verbos que mudam de sentido: assistir, aspirar, visar" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rl-regra-de-tres",
+          "tipo": "questoes",
+          "titulo": "Regra de três",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões, metade de regra de três composta", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-principios",
+          "tipo": "revisao",
+          "titulo": "Revisão de uma semana",
+          "minutos": 20,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-19",
+      "titulo": "Reta final da licitação",
+      "nota": "Contratação direta fecha a parte de licitação da Lei 14.133; contratos ficam para sexta, antes do simulado.",
+      "blocos": [
+        {
+          "chave": "ce-contratacao-direta",
+          "tipo": "teoria",
+          "titulo": "Dispensa e inexigibilidade",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+          ],
+          "objetivo": [
+            "Separar dispensa de inexigibilidade pelo motivo, sem decorar a lista",
+            "Saber os limites de valor da dispensa (art. 75, I e II)"
+          ],
+          "tarefas": [
+            { "chave": "lei", "texto": "Ler os arts. 72 a 75 da Lei 14.133" },
+            { "chave": "tabela", "texto": "Tabela com as hipóteses de cada uma" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "lp-crase",
+          "tipo": "teoria",
+          "titulo": "Crase: regra e exceções",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Casos obrigatórios, proibidos e facultativos" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "cg-atualidades",
+          "tipo": "leitura",
+          "titulo": "Atualidades de outubro",
+          "minutos": 40,
+          "nota": "O edital cobra os fatos de 27/10/2025 a 26/10/2026.",
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/atualidades"
+          ],
+          "tarefas": [
+            { "chave": "resumo", "texto": "Resumo dos fatos de outubro de 2026" },
+            { "chave": "questoes", "texto": "Questões", "meta": 10, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-regencia",
+          "tipo": "revisao",
+          "titulo": "Refazer os erros de ontem",
+          "minutos": 15,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/regencia/verbal"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-20",
+      "blocos": [
+        {
+          "chave": "ce-contratos",
+          "tipo": "teoria",
+          "titulo": "Formalização e execução dos contratos",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "tarefas": [
+            { "chave": "lei", "texto": "Ler os arts. 89 a 95 e 115 a 123 da Lei 14.133" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "lp-pontuacao",
+          "tipo": "teoria",
+          "titulo": "Vírgula",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/sintaxe/pontuacao"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Termo deslocado, aposto e oração adverbial" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rl-sequencias",
+          "tipo": "questoes",
+          "titulo": "Sequências e padrões",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/logica/sequencias-padroes"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-atos",
+          "tipo": "revisao",
+          "titulo": "Revisão de uma semana",
+          "minutos": 20,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-21",
+      "titulo": "Simulado",
+      "nota": "De uma vez só, sem consulta e sem pausa. Corrija no mesmo dia, com as questões ainda frescas.",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado no formato da prova",
+          "minutos": 180,
+          "objetivo": [
+            "10 de Português, 5 de Gerais, 5 de Raciocínio e 15 de Específicos, todas da FEPESE"
+          ],
+          "tarefas": [
+            { "chave": "caderno", "texto": "Montar o caderno com questões que você ainda não viu" },
+            { "chave": "resolver", "texto": "Resolver em até 3 horas", "meta": 35, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "correcao",
+          "tipo": "correcao",
+          "titulo": "Correção do simulado",
+          "minutos": 60,
+          "tarefas": [
+            { "chave": "corrigir", "texto": "Corrigir e calcular a nota" },
+            { "chave": "motivo", "texto": "Anotar o motivo de cada erro: teoria, atenção ou leitura" },
+            { "chave": "materias", "texto": "Separar os erros por matéria" }
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-22",
+      "titulo": "Dia leve",
+      "blocos": [
+        {
+          "chave": "rev-erros",
+          "tipo": "revisao",
+          "titulo": "Erros do simulado",
+          "minutos": 45,
+          "tarefas": [
+            { "chave": "teoria", "texto": "Voltar à teoria dos assuntos com dois ou mais erros" },
+            { "chave": "refazer", "texto": "Refazer as questões erradas" }
+          ]
+        },
+        {
+          "chave": "rev-licitacoes",
+          "tipo": "revisao",
+          "titulo": "Revisão da semana",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/principios",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "tarefas": [
+            { "chave": "resumos", "texto": "Reler os resumos da semana" },
+            { "chave": "questoes", "texto": "Questões misturadas dos seis tópicos", "meta": 20, "unidade": "questoes" }
+          ]
+        }
+      ]
+    }
+  ]
+}

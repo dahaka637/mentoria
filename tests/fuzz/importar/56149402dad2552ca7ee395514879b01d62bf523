@@ -1,0 +1,28 @@
+{
+  "formato": "concurseiro-observacoes",
+  "versao": 1,
+  "lote": {
+    "chave": "observacoes-exemplo-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 18:10:00",
+    "nota": "Observações de exemplo sobre os dados de teste de questões e simulado."
+  },
+  "observacoes": [
+    {
+      "chave": "obs-amostra-lp",
+      "tipo": "atencao",
+      "data": "2026-11-19",
+      "texto": "**Língua Portuguesa:** só há 2 questões respondidas; o acerto ainda não diz nada. A próxima bateria precisa de mais amostra.",
+      "base": "2 questões respondidas e 0 simulados entregues"
+    },
+    {
+      "chave": "obs-bateria-lp",
+      "tipo": "recomendacao",
+      "data": "2026-11-19",
+      "texto": "Refazer a bateria de crase e concordância na sexta-feira, depois de revisar a nota de crase.",
+      "base": "2 questões respondidas",
+      "acao": "Bateria de crase no plano de sexta-feira",
+      "dia": "2026-11-20"
+    }
+  ]
+}

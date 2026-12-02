@@ -1,0 +1,8 @@
+# Roteiro do headless para as capturas do Cronograma com os blocos de revisão e de simulado: vem depois
+# do roteiro de quinta (build.sh junta os dois em $OUT/roteiro-cronograma.txt). Use com --importar das
+# notas (notas-exemplo.json) e dos simulados (simulados-exemplo.json) além do que CRONO_ARGS importa.
+# Sexta, 20/11: o bloco "rev-rl" (revisão de três tópicos de Raciocínio, que têm a nota
+# rl-regra-de-tres-porcentagem). Sábado, 21/11: o simulado cita simulado-exemplo-3, que o dono entregou
+# em 15/11 (a revisão abre a correção dessa sessão).
+crono|tests/dados/portais-sexta.json|2026-11-15 20:43:00
+sim|simulado-exemplo-3|2026-11-15 09:00:00|2026-11-15 12:28:00|C,certo,C,E,B,certo,A,D,E,errado,D,A,D,certo,C,D,D,B,errado,A,certo,E,C,D,errado,C,A,B,certo,A,C,E,certo,D,A

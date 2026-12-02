@@ -1,0 +1,18 @@
+# Supressões do LeakSanitizer para vazamentos dentro de bibliotecas do sistema.
+# Só bibliotecas de terceiros entram aqui; vazamentos no nosso código nunca são suprimidos.
+leak:libnvidia
+leak:libGLX
+leak:libEGL
+leak:libGL.so
+leak:libvulkan
+leak:libSDL3
+leak:libdbus
+leak:libwayland
+leak:libxkbcommon
+leak:libdecor
+leak:libfontconfig
+leak:libX11
+leak:libdrm
+leak:libgbm
+leak:libmesa
+leak:libgallium

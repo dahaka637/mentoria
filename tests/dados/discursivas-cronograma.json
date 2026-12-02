@@ -1,0 +1,78 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "semana-2026-11-16-discursivas",
+    "autor": "claude",
+    "escrito_em": "2026-11-21 20:56:00",
+    "nota": "Sobreposição de teste: o sábado, 21/11, de tests/dados/portais-sexta.json (o simulado e a correção) com um bloco de escrita que cita as quatro discursivas de tests/dados/discursivas-exemplo.json (respondidas pelo roteiro tests/dados/roteiro-discursivas.txt: a curta certa, a discursiva esperando, a redação corrigida e a peça sem resposta)."
+  },
+  "dias": [
+    {
+      "data": "2026-11-21",
+      "titulo": "Simulado",
+      "nota": "De uma vez só, sem consulta e sem pausa. Corrija no mesmo dia, com as questões ainda frescas.",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado Geral",
+          "minutos": 220,
+          "objetivo": [
+            "10 de Português, 5 de Gerais, 5 de Raciocínio e 15 de Específicos, todas da FEPESE"
+          ],
+          "tarefas": [
+            {
+              "chave": "caderno",
+              "texto": "Montar o caderno com questões que você ainda não viu"
+            },
+            {
+              "chave": "resolver",
+              "texto": "Resolver em até 3 horas",
+              "meta": 35,
+              "unidade": "questoes"
+            }
+          ],
+          "simulado": "simulado-exemplo-3"
+        },
+        {
+          "chave": "correcao",
+          "tipo": "correcao",
+          "titulo": "Correção do simulado",
+          "minutos": 60,
+          "tarefas": [
+            {
+              "chave": "corrigir",
+              "texto": "Corrigir e calcular a nota"
+            },
+            {
+              "chave": "motivo",
+              "texto": "Anotar o motivo de cada erro: teoria, atenção ou leitura"
+            },
+            {
+              "chave": "materias",
+              "texto": "Separar os erros por matéria"
+            }
+          ]
+        },
+        {
+          "chave": "escrita-administracao",
+          "tipo": "discursiva",
+          "titulo": "Escrita: parecer e redação",
+          "minutos": 90,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"
+          ],
+          "discursivas": [
+            "cg-bioma-sc",
+            "ce-eficiencia-discursiva",
+            "red-eficiencia-servicos",
+            "peca-parecer-dispensa"
+          ],
+          "nota": "Depois do simulado, a escrita: a curta e a discursiva aquecem, a redação treina a argumentação e o parecer, a estrutura da peça."
+        }
+      ]
+    }
+  ]
+}

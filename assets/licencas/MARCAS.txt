@@ -1,0 +1,25 @@
+As marcas dos agentes de IA no tutorial (a parada "Ainda não tem um agente?")
+
+As marcas são das empresas: Claude e Claude Code são marcas da Anthropic; ChatGPT, Codex e
+OpenAI, da OpenAI; Gemini e Google, do Google. O MentorIA as mostra só para identificar cada
+programa e levar ao site oficial dele; não tem ligação com nenhuma das três.
+
+- OpenAI: o ícone "openai" do Font Awesome Free 7.3.1 (svgs/brands/openai.svg, SHA-256
+  916d4797676ae785c1f34c7ffade4823c691387b94f8dc7c30b4d62d4aca25fb), licença CC BY 4.0 (Fonticons, Inc., https://fontawesome.com/license/free; o texto
+  em assets/fonts/FontAwesome-LICENSE.txt). Rasterizado em PNG de 128 × 128, em #0D0D0D
+  (assets/images/agente-openai-claro.png) e em branco (agente-openai-escuro.png).
+- Gemini: o ícone "googlegemini" do simple-icons 16.35.0 (icons/googlegemini.svg, SHA-256
+  a6228d8846040401e941a39ed17459785e8324dbb7b870ce84233c9b3e9863a0), licença CC0 1.0 (https://github.com/simple-icons/simple-icons). Rasterizado em PNG
+  de 128 × 128 com o degradê da marca, #4796E3, #9177C7 e #CA6673 (assets/images/agente-gemini.png).
+- Claude Code: o mascote em blocos, como o próprio terminal do Claude Code o desenha, feito pelo
+  app com retângulos (tour_mascot, src/app/app_tutorial_desenho.c); nenhuma imagem.
+
+Como foram feitos (ImageMagick 7):
+  magick -background none -density 600 openai.svg -resize 128x128 -gravity center \
+      -extent 128x128 -depth 8 PNG32:agente-openai-claro.png   (o fill trocado para a cor)
+  magick -background none -density 600 googlegemini.svg -resize 128x128 -gravity center \
+      -extent 128x128 -alpha extract mascara.png
+  magick -size 128x128 xc: -sparse-color Shepards \
+      '0,0 #4796E3  127,127 #CA6673  0,127 #9177C7  127,0 #9177C7' degrade.png
+  magick degrade.png mascara.png -alpha off -compose CopyOpacity -composite -depth 8 \
+      PNG32:agente-gemini.png

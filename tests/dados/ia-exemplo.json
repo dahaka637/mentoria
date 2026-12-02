@@ -1,0 +1,35 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": { "chave": "semana-2026-11-23", "autor": "claude", "escrito_em": "2026-11-22 21:00:00",
+             "nota": "Crase teve 6 erros em 20 questões na quinta: volta como adicional na segunda." },
+  "dias": [
+    { "data": "2026-11-23",
+      "blocos": [
+        { "chave": "ce-contratos", "tipo": "teoria", "titulo": "Alteração e extinção dos contratos",
+          "minutos": 75, "principal": true,
+          "edital": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/alteracao",
+                     "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/extincao"],
+          "objetivo": ["Saber os limites de acréscimo e supressão"],
+          "tarefas": [
+            { "chave": "duvidas", "texto": "Tirar as dúvidas de alteração e extinção", "conclui": "agente" } ] },
+        { "chave": "rl-regra-de-tres", "tipo": "questoes", "titulo": "Regra de três composta", "minutos": 40,
+          "edital": ["concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"],
+          "origem": ["2026-11-20/rl-regra-de-tres"] },
+        { "chave": "rev-7", "tipo": "revisao", "titulo": "Revisão de uma semana", "minutos": 30,
+          "edital": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+                     "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/nominal"],
+          "tarefas": [
+            { "chave": "modalidades", "texto": "Quadro das modalidades de memória",
+              "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades" },
+            { "chave": "concordancia", "texto": "Reescrever de memória as regras de concordância nominal",
+              "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/nominal" } ] },
+        { "chave": "rev-crase", "tipo": "revisao", "titulo": "Erros de crase", "minutos": 15, "adicional": true,
+          "edital": ["concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"] } ] },
+    { "data": "2026-11-29", "blocos": [] },
+    { "data": "2026-11-30", "apagar": true }
+  ],
+  "descartar": [
+    { "data": "2026-11-20", "bloco": "lp-pontuacao", "motivo": "Vírgula caiu no simulado de sábado: 4 de 4 certas." }
+  ]
+}

@@ -1,0 +1,42 @@
+---
+# Análise estática rodada por ./build.sh tidy (e ./build.sh check).
+# Exclusões ficam aqui, cada uma com o motivo.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-branch-clone,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-suspicious-include,
+  cert-*,
+  -cert-err33-c,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  -clang-analyzer-optin.performance.Padding,
+  misc-*,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  performance-*,
+  portability-*,
+  -portability-avoid-pragma-once,
+  readability-duplicate-include,
+  readability-inconsistent-declaration-parameter-name,
+  readability-misleading-indentation,
+  readability-non-const-parameter,
+  readability-redundant-declaration,
+  readability-redundant-preprocessor
+# Motivos das exclusões:
+#  easily-swappable-parameters: (x, y, w, h) é a forma natural das APIs de geometria.
+#  narrowing-conversions: já coberto por -Wconversion, que exige conversão explícita.
+#  branch-clone: ramos iguais aparecem legitimamente em tabelas de tradução.
+#  multi-level-implicit-pointer-conversion: dispara em memcpy/memset de arrays de ponteiros.
+#  suspicious-include: o build em unidade única inclui arquivos .c de propósito.
+#  cert-err33-c: retorno de fprintf/fflush em logs não é acionável.
+#  DeprecatedOrUnsafeBufferHandling: sugere funções _s do Anexo K, que não usamos.
+#  Padding: layout de structs é decidido por legibilidade, não por bytes de preenchimento.
+#  include-cleaner: build em unidade única (unity build) gera falsos positivos.
+#  no-recursion: o layout percorre a árvore recursivamente com profundidade limitada.
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|.*/)(src|tests)/.*'
+...

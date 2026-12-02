@@ -1,0 +1,10 @@
+# fuzz_png.dict — fichas para o fuzzer (./build.sh fuzz png): a assinatura e os nomes de chunk.
+sig="\x89PNG\x0d\x0a\x1a\x0a"
+ihdr="IHDR"
+idat="IDAT"
+iend="IEND"
+plte="PLTE"
+trns="tRNS"
+text="tEXt"
+zlib="\x78\x9c"
+zlib1="\x78\x01"

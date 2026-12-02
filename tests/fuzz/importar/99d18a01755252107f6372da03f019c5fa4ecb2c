@@ -1,0 +1,108 @@
+{
+  "formato": "concurseiro-notas",
+  "versao": 1,
+  "lote": {
+    "chave": "notas-exemplo-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 13:00:00",
+    "nota": "Notas de exemplo sobre o edital de Concórdia 001/2026 (FEPESE). Leis conferidas no Planalto em 19/11/2026 (Lei 14.133/2021, CF art. 37, Decreto 12.807/2025); gramática pela norma-padrão. Quatro com o texto em .md ao lado, duas com o markdown no próprio arquivo."
+  },
+  "notas": [
+    {
+      "chave": "lp-crase",
+      "tipo": "base",
+      "titulo": "Crase",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase",
+          "principal": true
+        }
+      ],
+      "arquivo": "notas/lp-crase.md"
+    },
+    {
+      "chave": "lp-concordancia-verbal",
+      "tipo": "dificuldade",
+      "titulo": "Concordância verbal: os três casos que enganam",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal",
+          "principal": true
+        }
+      ],
+      "arquivo": "notas/lp-concordancia-verbal.md"
+    },
+    {
+      "chave": "rl-regra-de-tres-porcentagem",
+      "tipo": "resumo",
+      "titulo": "Regra de três e porcentagem",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres",
+          "principal": true
+        },
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem"
+        },
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/razoes-proporcoes"
+        }
+      ],
+      "arquivo": "notas/rl-regra-de-tres-porcentagem.md",
+      "imagens": [
+        {
+          "nome": "rl-regra-de-tres-setas.png",
+          "arquivo": "notas/rl-regra-de-tres-setas.png"
+        }
+      ]
+    },
+    {
+      "chave": "ce-modalidades-licitacao",
+      "tipo": "legislacao",
+      "titulo": "Modalidades de licitação na Lei 14.133/2021",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+          "principal": true
+        },
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/fases-procedimentos"
+        }
+      ],
+      "arquivo": "notas/ce-modalidades-licitacao.md",
+      "imagens": [
+        {
+          "nome": "ce-fases-licitacao.jpg",
+          "arquivo": "notas/ce-fases-licitacao.jpg"
+        }
+      ]
+    },
+    {
+      "chave": "ce-dispensa-inexigibilidade",
+      "tipo": "comparacao",
+      "titulo": "Dispensa × inexigibilidade de licitação",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta",
+          "principal": true
+        }
+      ],
+      "markdown": "# Dispensa × inexigibilidade de licitação\n\n**Objetivo:** separar os dois casos de contratação direta pela pergunta certa: a competição é\npossível?\n\n| | Inexigibilidade (art. 74) | Dispensa (art. 75) |\n|---|---|---|\n| Competição | inviável | possível, mas a lei permite não licitar |\n| Lista da lei | exemplificativa (\"em especial nos casos de\") | só os casos dos incisos |\n| Exemplos | fornecedor exclusivo; artista consagrado; serviço técnico especializado de natureza predominantemente intelectual com notória especialização; credenciamento; imóvel cujas instalações e localização tornem necessária a escolha | valor baixo (incisos I e II); licitação de menos de 1 ano sem interessados, sem proposta válida ou com preços acima do mercado (inciso III) |\n\n> [!atencao] A ordem do raciocínio\n> Primeiro, a competição é possível? Se não é, a contratação é por inexigibilidade, mesmo num caso\n> que o art. 74 não lista. Se é, só há dispensa nos casos do art. 75.\n\n## Os valores da dispensa\n\n| Objeto (art. 75) | Na lei | Em 2026 |\n|---|---|---|\n| I - obras e serviços de engenharia; manutenção de veículos automotores | menos de R$ 100.000,00 | menos de R$ 130.984,20 |\n| II - outros serviços e compras | menos de R$ 50.000,00 | menos de R$ 65.492,11 |\n\nOs valores são atualizados todo 1º de janeiro pelo IPCA-E (art. 182); os de 2026 são do Decreto nº\n12.807/2025. Para o limite, soma-se o que a unidade gestora gastou no exercício com objetos de\nmesma natureza (art. 75, § 1º).\n\n## Distinções que confundem\n\n- Notória especialização é inexigibilidade, mas não para serviços de publicidade e divulgação (art.\n  74, III).\n- Exclusividade se prova por atestado, contrato ou declaração do fabricante, sem prefer4Uncia por\n  marca (art. 74, § 1º).\n\n## Recuperação ativa\n\n> [!pergunta]- A prefeitura contrata o show de uma cantora consagrada pela crítica, pelo empresário exclusivo dela. Dispensa ou inexigibilidade?\n> **Inexigibilidade** (art. 74, II): a competição é inviável.\n\n> [!pergunta]- Em 2026, uma compra de R$ 40.000,00 em material de escritório, sem outras do mesmo ramo no ano. Qual o fundamento da contratação direta?\n> **Dispensa por valor** (art. 75, II): abaixo de R$ 65.492,11, o limite atualizado para 2026.\n\n## Referências\n\nLei nº 14.133/2021, arts. 72 a 75 e 182, e Decreto nº 12.807/2025, no Planalto, conferidos em\n19/11/2026."
+    },
+    {
+      "chave": "ce-principios-vespera",
+      "tipo": "vespera",
+      "titulo": "Véspera: princípios da administração pública",
+      "itens": [
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica",
+          "principal": true
+        },
+        {
+          "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"
+        }
+      ],
+      "markdown": "# Véspera: princípios da administração pública\n\n**Para o último dia:** os cinco princípios do art. 37 da Constituição e as confusões mais comuns.\n\n> **CF, art. 37, *caput*.** A administração pública direta e indireta de qualquer dos Poderes da\n> União, dos Estados, do Distrito Federal e dos Municípios obedecerá aos princípios de legalidade,\n> impessoalidade, moralidade, publicidade e eficiência [...]\n\n**LIMPE:** **L**egalidade, **I**mpessoalidade, **M**oralidade, **P**ublicidade, **E**ficiência.\n\n- ==Eficiência== entrou pela Emenda Constitucional nº 19/1998; os outros quatro estão no texto\n  desde 1988.\n- **Legalidade:** a administração só faz o que a lei autoriza; o p�articular pode fazer o que a lei\n  não proíbe.\n- **Impessoalidade:** a publicidade oficial não pode ter n������������������������������omes, símbolos ou imagens que\n  caracterizem promoção pessoal de autoridades ou servidores (art. 37, § 1º).\n- **Publicidade:** divulgar é a regra; o sigilo é exceção.\n\n> [!atencao] A lista maior da Lei 14.133\n> O art. 5º da Lei 14.133/2021 repete os cinco e acrescenta outros: interesse público, probidade\n> administrativa, igualdade, planejamento, transparência, eficácia, segregação de funções,\n> motivação, vinculação ao edital, julgamento objetivo, segurança jurídica, razoabilidade,\n> competitividade, proporcionalidade, celeridade, economicidade e desenvolvimento nacional\n> sustentável. A questão que pede os princípios expressos no art. 37 quer só os cinco.\n\n> [!pergunta]- Qual princípio entrou no art. 37 pela EC 19/1998?\n> **Eficiência.**\n\n> [!pergunta]- A placa de uma obra pública com a foto e o nome do prefeito fere qual princípio?\n> **Impessoalidade:** o § 1º do art. 37 proíbe, na publicidade oficial, nomes, símbolos ou imagens\n> que caracterizem promoção pessoal.\n\nConstituição Federal, art. 37, e Lei nº 14.133/2021, art. 5º, no Planalto, conferidos em\n19/11/2026."
+    }
+  ]
+}

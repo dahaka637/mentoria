@@ -1,0 +1,146 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "semana-2026-11-16-portais",
+    "autor": "claude",
+    "escrito_em": "2026-11-15 20:42:30",
+    "nota": "Sobreposição de teste das capturas do Cronograma (roteiro-portais.txt): sexta com um bloco de revisão de tópicos que têm nota (notas-exemplo.json) e sábado com o bloco de simulado citando simulado-exemplo-3 (simulados-exemplo.json)."
+  },
+  "dias": [
+    {
+      "data": "2026-11-20",
+      "blocos": [
+        {
+          "chave": "ce-contratos",
+          "tipo": "teoria",
+          "titulo": "Formalização e execução dos contratos",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "tarefas": [
+            {
+              "chave": "lei",
+              "texto": "Ler os arts. 89 a 95 e 115 a 123 da Lei 14.133"
+            },
+            {
+              "chave": "questoes",
+              "texto": "Questões da FEPESE",
+              "meta": 15,
+              "unidade": "questoes"
+            }
+          ],
+          "materiais": [
+            "ce-lei-14133",
+            "ce-licitacoes-manual-tcu"
+          ]
+        },
+        {
+          "chave": "lp-pontuacao",
+          "tipo": "teoria",
+          "titulo": "Vírgula",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/sintaxe/pontuacao"
+          ],
+          "tarefas": [
+            {
+              "chave": "teoria",
+              "texto": "Termo deslocado, aposto e oração adverbial"
+            },
+            {
+              "chave": "questoes",
+              "texto": "Questões",
+              "meta": 20,
+              "unidade": "questoes"
+            }
+          ],
+          "materiais": [
+            "lp-redacao-oficial-aula-1"
+          ],
+          "bateria": "bateria-lp-crase-concordancia"
+        },
+        {
+          "chave": "rl-sequencias",
+          "tipo": "questoes",
+          "titulo": "Sequências e padrões",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/logica/sequencias-padroes"
+          ],
+          "tarefas": [
+            {
+              "chave": "questoes",
+              "texto": "Questões",
+              "meta": 15,
+              "unidade": "questoes"
+            }
+          ]
+        },
+        {
+          "chave": "rev-rl",
+          "tipo": "revisao",
+          "titulo": "Revisão – Raciocínio Lógico",
+          "minutos": 20,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres",
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem",
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/razoes-proporcoes"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-21",
+      "titulo": "Simulado",
+      "nota": "De uma vez só, sem consulta e sem pausa. Corrija no mesmo dia, com as questões ainda frescas.",
+      "blocos": [
+        {
+          "chave": "simulado",
+          "tipo": "simulado",
+          "titulo": "Simulado Geral",
+          "minutos": 220,
+          "objetivo": [
+            "10 de Português, 5 de Gerais, 5 de Raciocínio e 15 de Específicos, todas da FEPESE"
+          ],
+          "tarefas": [
+            {
+              "chave": "caderno",
+              "texto": "Montar o caderno com questões que você ainda não viu"
+            },
+            {
+              "chave": "resolver",
+              "texto": "Resolver em até 3 horas",
+              "meta": 35,
+              "unidade": "questoes"
+            }
+          ],
+          "simulado": "simulado-exemplo-3"
+        },
+        {
+          "chave": "correcao",
+          "tipo": "correcao",
+          "titulo": "Correção do simulado",
+          "minutos": 60,
+          "tarefas": [
+            {
+              "chave": "corrigir",
+              "texto": "Corrigir e calcular a nota"
+            },
+            {
+              "chave": "motivo",
+              "texto": "Anotar o motivo de cada erro: teoria, atenção ou leitura"
+            },
+            {
+              "chave": "materias",
+              "texto": "Separar os erros por matéria"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

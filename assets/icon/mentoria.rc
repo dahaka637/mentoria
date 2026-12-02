@@ -1,0 +1,47 @@
+// mentoria.rc — os recursos de todo .exe do MentorIA (mentoria.exe, mentoria-agente.exe,
+// mentoria-headless.exe): o ícone que o Explorer, os atalhos e a barra de tarefas mostram para o
+// arquivo (o da janela aberta vem de SDL_SetWindowIcon, em platform_sdl3.c), o manifesto de
+// aplicativo e o nome e a versão do programa nas propriedades e no Gerenciador de Tarefas. O ícone
+// traz a marca de 16 a 256 px (scripts/gerar_icone.py).
+//
+// O manifesto (mentoria.manifest, o recurso 1 do tipo 24, o que o Windows lê ao criar o processo):
+// a página de código ANSI do processo vira UTF-8 (Windows 10 1903 ou mais novo; o argv do main, o
+// fopen e as demais APIs ANSI passam a falar UTF-8, como os caminhos do programa); o DPI é por
+// monitor (PerMonitorV2, com "true/pm" para os sistemas que não o conhecem); os caminhos longos
+// valem onde o sistema os liga; o programa roda sem pedir elevação e declara o Windows 10 e 11.
+//
+// Compilado pelo build.sh com x86_64-w64-mingw32-windres a partir de um .rc gerado por executável,
+// que define o nome do arquivo, a descrição e a versão (a do build.sh) e inclui este; o Windows usa
+// o primeiro ícone do arquivo. Os textos ficam em ASCII: o windres lê o .rc numa página de código
+// de 8 bits.
+
+#if !defined(MENTORIA_ARQUIVO) || !defined(MENTORIA_DESCRICAO) || \
+    !defined(MENTORIA_VERSAO_TEXTO) || !defined(MENTORIA_VERSAO_NUMEROS)
+#    error "o build.sh gera o .rc de cada executável com o nome, a descrição e a versão"
+#endif
+
+1 ICON "mentoria.ico"
+1 24 "mentoria.manifest"
+
+1 VERSIONINFO
+FILEVERSION MENTORIA_VERSAO_NUMEROS
+PRODUCTVERSION MENTORIA_VERSAO_NUMEROS
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041604B0"
+        BEGIN
+            VALUE "FileDescription", MENTORIA_DESCRICAO
+            VALUE "ProductName", "MentorIA"
+            VALUE "FileVersion", MENTORIA_VERSAO_TEXTO
+            VALUE "ProductVersion", MENTORIA_VERSAO_TEXTO
+            VALUE "OriginalFilename", MENTORIA_ARQUIVO
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x416, 1200
+    END
+END

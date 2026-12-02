@@ -1,0 +1,172 @@
+// base_math.h — escalares, curvas de movimento, vetores, retângulos, cores e o buffer de pixels
+// (Bitmap).
+
+#ifndef BASE_MATH_H
+#define BASE_MATH_H
+
+#include <math.h>
+
+// ---- Escalares ---------------------------------------------------------------
+
+static inline f32 f32_clamp(f32 x, f32 lo, f32 hi) { return x < lo ? lo : (x > hi ? hi : x); }
+static inline f32 f32_lerp(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
+
+// ---- Curvas de movimento -------------------------------------------------------
+// Levam o tempo decorrido (t em [0, 1]) à fração do caminho percorrida, com f(0) = 0 e f(1) = 1
+// exatos e sem passar de 1. t fora de [0, 1] satura; NaN vale 0. Só polinômios em f32: com
+// -ffp-contract=off, o resultado é o mesmo bit a bit em qualquer compilador e sistema (as
+// funções transcendentais da libm, não).
+
+// Saída cúbica, 1 − (1 − t)³: começa rápido e assenta devagar (a curva de toda a interface).
+static inline f32 f32_ease_out_cubic(f32 t)
+{
+    if (!(t > 0.0f)) {
+        return 0.0f;
+    }
+    if (t >= 1.0f) {
+        return 1.0f;
+    }
+    f32 u = 1.0f - t;
+    return 1.0f - u * u * u;
+}
+
+// Arredonda para o inteiro mais próximo (meio para longe do zero) e satura em i32.
+static inline i32 f32_round_to_i32(f32 x)
+{
+    if (isnan(x)) {
+        return 0;
+    }
+    f32 r = roundf(x);
+    if (r >= 2147483647.0f) {
+        return INT32_MAX;
+    }
+    if (r <= -2147483648.0f) {
+        return INT32_MIN;
+    }
+    return (i32) r;
+}
+
+// ---- Vetores -----------------------------------------------------------------
+
+typedef struct V2 {
+    f32 x, y;
+} V2;
+
+typedef struct V2i {
+    i32 x, y;
+} V2i;
+
+static inline V2 v2(f32 x, f32 y) { return (V2) {x, y}; }
+static inline V2 v2_add(V2 a, V2 b) { return (V2) {a.x + b.x, a.y + b.y}; }
+static inline V2 v2_sub(V2 a, V2 b) { return (V2) {a.x - b.x, a.y - b.y}; }
+static inline V2 v2_scale(V2 a, f32 s) { return (V2) {a.x * s, a.y * s}; }
+
+// ---- Retângulos ----------------------------------------------------------------
+// Semiabertos: contêm os pontos com x0 <= x < x1 e y0 <= y < y1. Coordenadas em pixels,
+// origem no canto superior esquerdo, y para baixo.
+
+typedef struct Rect {
+    f32 x0, y0, x1, y1;
+} Rect;
+
+typedef struct RectI {
+    i32 x0, y0, x1, y1;
+} RectI;
+
+static inline Rect rect_xywh(f32 x, f32 y, f32 w, f32 h) { return (Rect) {x, y, x + w, y + h}; }
+static inline f32 rect_width(Rect r) { return r.x1 - r.x0; }
+static inline f32 rect_height(Rect r) { return r.y1 - r.y0; }
+static inline bool rect_is_empty(Rect r) { return !(r.x1 > r.x0 && r.y1 > r.y0); }
+
+static inline bool rect_contains(Rect r, V2 p)
+{
+    return p.x >= r.x0 && p.x < r.x1 && p.y >= r.y0 && p.y < r.y1;
+}
+
+// Interseção; quando não há sobreposição o resultado é vazio (largura ou altura zero).
+static inline Rect rect_intersect(Rect a, Rect b)
+{
+    Rect r = {MAX(a.x0, b.x0), MAX(a.y0, b.y0), MIN(a.x1, b.x1), MIN(a.y1, b.y1)};
+    if (r.x1 < r.x0) {
+        r.x1 = r.x0;
+    }
+    if (r.y1 < r.y0) {
+        r.y1 = r.y0;
+    }
+    return r;
+}
+
+static inline i32 recti_width(RectI r) { return r.x1 - r.x0; }
+static inline i32 recti_height(RectI r) { return r.y1 - r.y0; }
+static inline bool recti_is_empty(RectI r) { return !(r.x1 > r.x0 && r.y1 > r.y0); }
+
+static inline RectI recti_intersect(RectI a, RectI b)
+{
+    RectI r = {MAX(a.x0, b.x0), MAX(a.y0, b.y0), MIN(a.x1, b.x1), MIN(a.y1, b.y1)};
+    if (r.x1 < r.x0) {
+        r.x1 = r.x0;
+    }
+    if (r.y1 < r.y0) {
+        r.y1 = r.y0;
+    }
+    return r;
+}
+
+// ---- Cores -----------------------------------------------------------------------
+// 0xAARRGGBB, alfa linear, não pré-multiplicado, canais no espaço sRGB.
+
+typedef u32 Color;
+
+static inline Color color_rgba(u8 r, u8 g, u8 b, u8 a)
+{
+    return ((u32) a << 24u) | ((u32) r << 16u) | ((u32) g << 8u) | (u32) b;
+}
+
+// Cor opaca a partir de 0xRRGGBB.
+static inline Color color_hex(u32 rgb) { return 0xFF000000u | (rgb & 0x00FFFFFFu); }
+
+static inline u8 color_a(Color c) { return (u8) (c >> 24u); }
+static inline u8 color_r(Color c) { return (u8) (c >> 16u); }
+static inline u8 color_g(Color c) { return (u8) (c >> 8u); }
+static inline u8 color_b(Color c) { return (u8) c; }
+
+// Substitui o alfa (0..1, saturado).
+static inline Color color_with_alpha(Color c, f32 alpha)
+{
+    u8 a = (u8) f32_round_to_i32(f32_clamp(alpha, 0.0f, 1.0f) * 255.0f);
+    return (c & 0x00FFFFFFu) | ((u32) a << 24u);
+}
+
+// Interpolação canal a canal (inclusive alfa); t é saturado em [0, 1].
+static inline Color color_mix(Color a, Color b, f32 t)
+{
+    t = f32_clamp(t, 0.0f, 1.0f);
+    u8 r = (u8) f32_round_to_i32(f32_lerp((f32) color_r(a), (f32) color_r(b), t));
+    u8 g = (u8) f32_round_to_i32(f32_lerp((f32) color_g(a), (f32) color_g(b), t));
+    u8 bl = (u8) f32_round_to_i32(f32_lerp((f32) color_b(a), (f32) color_b(b), t));
+    u8 al = (u8) f32_round_to_i32(f32_lerp((f32) color_a(a), (f32) color_a(b), t));
+    return color_rgba(r, g, bl, al);
+}
+
+// ---- Bitmap ----------------------------------------------------------------------
+// Buffer de pixels XRGB8888: cada u32 é 0x00RRGGBB (o byte alto é ignorado na saída).
+// `stride` é a distância entre linhas, em pixels (>= width).
+//
+// `id` é a identidade do conteúdo de uma imagem guardada entre quadros (render.h, "Quadro
+// igual"): 0 = nenhuma (quem precisa saber se a imagem mudou olha os pixels); ≠ 0, de
+// bitmap_id_new, promete que os pixels a partir de `pixels` não mudam enquanto o id for o mesmo.
+// Quem reescreve os pixels de uma imagem com id dá a ela um id novo. Um recorte da imagem (outro
+// `pixels`, outro tamanho) pode levar o mesmo id.
+
+typedef struct Bitmap {
+    u32 *pixels;
+    i32 width;
+    i32 height;
+    i32 stride;
+    u64 id;
+} Bitmap;
+
+// Um id de conteúdo que nunca se repete no processo (seguro de qualquer thread; nunca 0).
+u64 bitmap_id_new(void);
+
+#endif // BASE_MATH_H

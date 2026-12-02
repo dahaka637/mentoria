@@ -1,0 +1,185 @@
+{
+  "formato": "concurseiro-materiais",
+  "versao": 1,
+  "lote": {
+    "chave": "exemplo-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 13:00:00",
+    "nota": "Materiais de exemplo para o edital de Concórdia 001/2026. Vídeos conferidos pelo oEmbed (HTTP 200) e com a duração da página do vídeo (lengthSeconds); a lista soma os 22 vídeos. Textos abertos em 19/11/2026 nos sites oficiais (Planalto, TCU, Prefeitura de Concórdia)."
+  },
+  "materiais": [
+    {
+      "chave": "lp-crase-video",
+      "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase",
+      "tipo": "video",
+      "titulo": "Crase: as 6 regras mais cobradas",
+      "link": "https://www.youtube.com/watch?v=5uMooAjtVis",
+      "duracao": "35:59",
+      "descricao": "Prof. Álvaro Ferreira. Teoria das seis regras de crase que mais caem e questões de concurso."
+    },
+    {
+      "chave": "lp-concordancia-verbal-video",
+      "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal",
+      "tipo": "video",
+      "titulo": "Concordância verbal: teoria e questões",
+      "link": "https://youtu.be/jdqhnVUvqOc",
+      "duracao": "49:35",
+      "descricao": "Prof. Álvaro Ferreira. As regras de concordância verbal, com questões de concurso."
+    },
+    {
+      "chave": "lp-redacao-oficial-aula-1",
+      "item": "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/redacao-oficial",
+      "tipo": "video",
+      "titulo": "Redação oficial pelo Manual da Presidência, aula 1",
+      "link": "https://www.youtube.com/watch?v=VISNlsOGdxU",
+      "duracao": "50:07",
+      "descricao": "Primeira aula de uma série do canal JUS POLIS sobre o Manual de Redação da Presidência da República, a referência do edital."
+    },
+    {
+      "chave": "ce-cf-art-37",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais",
+      "tipo": "outro",
+      "titulo": "Constituição Federal, art. 37",
+      "link": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm#art37",
+      "descricao": "Texto oficial no Planalto. O caput traz os princípios: legalidade, impessoalidade, moralidade, publicidade e eficiência.",
+      "ordem": 1
+    },
+    {
+      "chave": "ce-principios-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais",
+      "tipo": "video",
+      "titulo": "Princípios da Administração Pública",
+      "link": "https://www.youtube.com/watch?v=FIghHQZw9MQ",
+      "duracao": "33:03",
+      "descricao": "Aula da Focus Concursos sobre os princípios da Administração Pública, voltada a provas.",
+      "ordem": 2
+    },
+    {
+      "chave": "ce-atos-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos",
+      "tipo": "video",
+      "titulo": "Ato administrativo: requisitos, atributos e espécies",
+      "link": "https://www.youtube.com/watch?v=KlWYfDPJpGQ",
+      "duracao": "14:19",
+      "descricao": "Conceito, requisitos, atributos, classificação e espécies do ato administrativo."
+    },
+    {
+      "chave": "ce-poderes-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/administrador-publico/poderes",
+      "tipo": "video",
+      "titulo": "Poderes administrativos",
+      "link": "https://www.youtube.com/watch?v=DwEVDNltS_g",
+      "duracao": "22:56",
+      "descricao": "Poder hierárquico, disciplinar, regulamentar e de polícia, em resumo para concurso."
+    },
+    {
+      "chave": "ce-lei-14133",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos",
+      "tipo": "outro",
+      "titulo": "Lei 14.133/2021, de Licitações e Contratos",
+      "link": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm",
+      "descricao": "Texto oficial no Planalto, com as alterações posteriores anotadas. O edital cobra o assunto conforme esta lei.",
+      "ordem": 1
+    },
+    {
+      "chave": "ce-licitacoes-serie-herbert",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos",
+      "tipo": "video",
+      "titulo": "Nova Lei de Licitações, série completa",
+      "link": "https://www.youtube.com/playlist?list=PLjy4a2nOjAEbCt3ta2oWgTMYuySt1Y--B",
+      "duracao": "4:35:48",
+      "descricao": "Prof. Herbert Almeida. Lista de 22 vídeos de 5 a 30 minutos sobre a Lei 14.133.",
+      "ordem": 2
+    },
+    {
+      "chave": "ce-licitacoes-manual-tcu",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos",
+      "tipo": "pdf",
+      "titulo": "Licitações e Contratos: orientações e jurisprudência do TCU",
+      "link": "https://portal.tcu.gov.br/data/files/16/04/09/B2/2DEB19104CE08619E18818A8/Licitacoes-e-Contratos-Orientacoes-e-Jurisprudencia-do-TCU-5a-Edicao.pdf",
+      "descricao": "Manual do TCU, 5ª edição, sobre a Lei 14.133 com a jurisprudência do tribunal. Longo: serve para consulta.",
+      "ordem": 3
+    },
+    {
+      "chave": "ce-modalidades-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+      "tipo": "video",
+      "titulo": "Modalidades de licitação na Lei 14.133",
+      "link": "https://www.youtube.com/watch?v=6V80zKVejHU",
+      "duracao": "23:06",
+      "descricao": "Prof. Herbert Almeida. As modalidades do art. 28: pregão, concorrência, concurso, leilão e diálogo competitivo."
+    },
+    {
+      "chave": "ce-lai-lei",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/transparencia-protecao-dados/acesso-informacao",
+      "tipo": "outro",
+      "titulo": "Lei 12.527/2011, de Acesso à Informação",
+      "link": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm",
+      "descricao": "Texto oficial no Planalto. Prazos de resposta no art. 11; graus de sigilo e prazos no art. 24.",
+      "ordem": 1
+    },
+    {
+      "chave": "ce-lai-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/transparencia-protecao-dados/acesso-informacao",
+      "tipo": "video",
+      "titulo": "Lei de Acesso à Informação em resumo",
+      "link": "https://www.youtube.com/watch?v=4pmxaESSBKw",
+      "duracao": "10:38",
+      "descricao": "Resumo da LAI para concurso, do canal Me Julga.",
+      "ordem": 2
+    },
+    {
+      "chave": "ce-lgpd-poder-publico",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/transparencia-protecao-dados/dados-pessoais",
+      "tipo": "outro",
+      "titulo": "LGPD, arts. 23 a 32: dados pessoais no poder público",
+      "link": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm#art23",
+      "descricao": "Capítulo IV da Lei 13.709/2018, o recorte que o edital cobra: regras do tratamento pelo Poder Público e responsabilidade."
+    },
+    {
+      "chave": "ce-lrf-lei",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-financeira/responsabilidade-fiscal",
+      "tipo": "outro",
+      "titulo": "Lei Complementar 101/2000, de Responsabilidade Fiscal",
+      "link": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm",
+      "descricao": "Texto oficial no Planalto. O edital cobra a responsabilidade na gestão fiscal conforme esta lei.",
+      "ordem": 1
+    },
+    {
+      "chave": "ce-lrf-video",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-financeira/responsabilidade-fiscal",
+      "tipo": "video",
+      "titulo": "LRF em 40 minutos",
+      "link": "https://www.youtube.com/watch?v=f9q7yTBLDWY",
+      "duracao": "44:31",
+      "descricao": "Resumo da Lei de Responsabilidade Fiscal para concurso, do canal Diego Jacques.",
+      "ordem": 2
+    },
+    {
+      "chave": "rl-regra-de-tres-composta-video",
+      "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres",
+      "tipo": "video",
+      "titulo": "Regra de três composta",
+      "link": "https://www.youtube.com/watch?v=vKU-85u6yJw",
+      "duracao": "17:06",
+      "descricao": "Como montar e resolver a regra de três composta, passo a passo (canal Gis com Giz)."
+    },
+    {
+      "chave": "rl-probabilidade-aula-1",
+      "item": "concordia-2026/analista-gestao-administrativa/raciocinio-logico/estatistica-probabilidade/probabilidade",
+      "tipo": "video",
+      "titulo": "Probabilidade para concursos, aula 1",
+      "link": "https://www.youtube.com/watch?v=6IxBMhpOm20",
+      "duracao": "11:53",
+      "descricao": "Primeira aula de uma série de probabilidade voltada a provas de concurso (Felippe Loureiro)."
+    },
+    {
+      "chave": "cg-concordia-historia",
+      "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-historicos",
+      "tipo": "outro",
+      "titulo": "História de Concórdia",
+      "link": "https://concordia.atende.net/cidadao/pagina/historia-de-concordia",
+      "descricao": "Página oficial da Prefeitura de Concórdia sobre a história do município."
+    }
+  ]
+}

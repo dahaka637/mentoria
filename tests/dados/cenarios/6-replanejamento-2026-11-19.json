@@ -1,0 +1,469 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "replanejamento-2026-11-19",
+    "autor": "codex",
+    "escrito_em": "2026-11-19 21:00:00",
+    "nota": "16 a 18/11 perdidos. O que estava pendente desde 11/11 foi empurrado, na ordem, para 20 e 23 a 28/11; o principal de hoje continua (começado). Os começados viram blocos '-fim' adicionais."
+  },
+  "dias": [
+    {
+      "data": "2026-11-19",
+      "blocos": [
+        {
+          "chave": "ce-inovacao-melhoria",
+          "tipo": "teoria",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/inovacao-melhoria"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "titulo": "Inovação e melhoria contínua na Administração Pública"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-20",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-servicos-publicos",
+          "tipo": "teoria",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/servicos-publicos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/controle"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "nota": "Era de 16/11.",
+          "titulo": "Serviços públicos",
+          "origem": [
+            "2026-11-16/ce-servicos-publicos"
+          ]
+        },
+        {
+          "chave": "rl-porcentagem",
+          "tipo": "questoes",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/porcentagem"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 15, "unidade": "questoes" }
+          ],
+          "nota": "Era de 16/11.",
+          "titulo": "Porcentagem e noções de proporcionalidade",
+          "origem": [
+            "2026-11-16/rl-porcentagem"
+          ]
+        },
+        {
+          "chave": "cg-economia",
+          "tipo": "teoria",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/economia",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/globalizacao"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 10, "unidade": "questoes" }
+          ],
+          "nota": "Era de 12/11.",
+          "titulo": "Mundo contemporâneo: economia",
+          "origem": [
+            "2026-11-12/cg-economia"
+          ]
+        },
+        {
+          "chave": "lp-silabas-tonicidade-fim",
+          "tipo": "teoria",
+          "minutos": 30,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/silabas-tonicidade"
+          ],
+          "adicional": true,
+          "titulo": "Sílabas e tonicidade",
+          "origem": [
+            "2026-11-12/lp-silabas-tonicidade"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 12, "unidade": "questoes" }
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-23",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-governanca",
+          "tipo": "teoria",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/governanca",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/transparencia-integridade"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "nota": "Era de 17/11.",
+          "titulo": "Governança, eficiência, eficácia e efetividade",
+          "origem": [
+            "2026-11-17/ce-governanca"
+          ]
+        },
+        {
+          "chave": "lp-acentuacao",
+          "tipo": "teoria",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/normas-ortograficas/acentuacao"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ],
+          "nota": "Era de 16/11.",
+          "titulo": "Acentuação gráfica",
+          "origem": [
+            "2026-11-16/lp-acentuacao"
+          ]
+        },
+        {
+          "chave": "rl-conjuntos",
+          "tipo": "questoes",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/conjuntos-equacoes/conjuntos"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 15, "unidade": "questoes" }
+          ],
+          "nota": "Era de 18/11.",
+          "titulo": "Conjuntos e operações elementares",
+          "origem": [
+            "2026-11-18/rl-conjuntos"
+          ]
+        },
+        {
+          "chave": "rl-razoes-proporcoes-fim",
+          "tipo": "questoes",
+          "minutos": 22,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/razoes-proporcoes"
+          ],
+          "adicional": true,
+          "titulo": "Razões e proporções",
+          "origem": [
+            "2026-11-11/rl-razoes-proporcoes"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 6, "unidade": "questoes" }
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-24",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-gestao-riscos",
+          "tipo": "teoria",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/gestao-riscos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/indicadores-desempenho"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "nota": "Era de 18/11.",
+          "titulo": "Gestão de riscos",
+          "origem": [
+            "2026-11-18/ce-gestao-riscos"
+          ]
+        },
+        {
+          "chave": "lp-hifen",
+          "tipo": "teoria",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/normas-ortograficas/hifen"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ],
+          "nota": "Era de 17/11.",
+          "titulo": "Emprego do hífen",
+          "origem": [
+            "2026-11-17/lp-hifen"
+          ]
+        },
+        {
+          "chave": "cg-relacoes-internacionais",
+          "tipo": "teoria",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/relacoes-internacionais",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/organizacoes-internacionais"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 10, "unidade": "questoes" }
+          ],
+          "nota": "Era de 13/11.",
+          "titulo": "Relações internacionais",
+          "origem": [
+            "2026-11-13/cg-relacoes-internacionais"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-25",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-estrategico-tatico-operacional",
+          "tipo": "teoria",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/estrategico-tatico-operacional",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/objetivos-metas"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "titulo": "Planejamento estratégico, tático e operacional"
+        },
+        {
+          "chave": "lp-outras-normas",
+          "tipo": "teoria",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/normas-ortograficas/outras-normas"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ],
+          "nota": "Era de 18/11.",
+          "titulo": "Outras normas e convenções",
+          "origem": [
+            "2026-11-18/lp-outras-normas"
+          ]
+        },
+        {
+          "chave": "rl-equacoes-1-grau",
+          "tipo": "questoes",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/conjuntos-equacoes/equacoes-1-grau"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 15, "unidade": "questoes" }
+          ],
+          "titulo": "Equações do 1º grau"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-26",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-identificacao",
+          "tipo": "teoria",
+          "minutos": 75,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/identificacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/analise"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Processos e fluxos de trabalho: identificação"
+        },
+        {
+          "chave": "lp-homonimos-paronimos",
+          "tipo": "teoria",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/semantica/homonimos-paronimos"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ],
+          "nota": "Era de hoje, 19/11.",
+          "titulo": "Homônimos e parônimos"
+        },
+        {
+          "chave": "cg-aspectos-historicos",
+          "tipo": "teoria",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-historicos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-fisicos"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 10, "unidade": "questoes" }
+          ],
+          "nota": "Era de 17/11.",
+          "titulo": "Aspectos históricos",
+          "origem": [
+            "2026-11-17/cg-aspectos-historicos"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-27",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-mapeamento",
+          "tipo": "teoria",
+          "minutos": 75,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/mapeamento",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/padronizacao"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Processos e fluxos de trabalho: mapeamento"
+        },
+        {
+          "chave": "rl-sequencias-padroes",
+          "tipo": "questoes",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/logica/sequencias-padroes"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões sem calculadora", "meta": 15, "unidade": "questoes" }
+          ],
+          "titulo": "Sequências lógicas e identificação de padrões"
+        },
+        {
+          "chave": "cg-aspectos-demograficos",
+          "tipo": "teoria",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-demograficos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-economicos"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 10, "unidade": "questoes" }
+          ],
+          "nota": "Era de hoje, 19/11.",
+          "titulo": "Aspectos demográficos"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-28",
+      "titulo": "Replanejado",
+      "blocos": [
+        {
+          "chave": "ce-racionalizacao",
+          "tipo": "teoria",
+          "minutos": 90,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/racionalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/melhoria"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ],
+          "principal": true,
+          "titulo": "Processos e fluxos de trabalho: racionalização"
+        },
+        {
+          "chave": "lp-formacao-palavras",
+          "tipo": "teoria",
+          "minutos": 60,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/formacao-palavras"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 20, "unidade": "questoes" }
+          ],
+          "titulo": "Formação de palavras (derivação e composição)"
+        },
+        {
+          "chave": "cg-aspectos-sociais",
+          "tipo": "teoria",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-sociais",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-culturais"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Teoria e resumo" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 10, "unidade": "questoes" }
+          ],
+          "titulo": "Aspectos sociais"
+        }
+      ]
+    },
+    {
+      "data": "2026-11-22",
+      "blocos": [
+        {
+          "chave": "rev-7-atrasada",
+          "tipo": "revisao",
+          "titulo": "Revisões de 7 dias atrasadas",
+          "minutos": 30,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/leis-municipais/plano-cargos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/leis-municipais/regime-juridico",
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/leitura-interpretacao/niveis-linguagem",
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/numeros-reais/potenciacao-radiciacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/direta-indireta",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/organizacao-administrativa",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/espaco-mundial",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/populacao",
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/semantica/denotacao-conotacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/centralizacao-descentralizacao",
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/semantica/figuras-linguagem"
+          ],
+          "origem": [
+            "2026-11-16/rev-7",
+            "2026-11-17/rev-7",
+            "2026-11-18/rev-7"
+          ]
+        }
+      ]
+    }
+  ]
+}

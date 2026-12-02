@@ -1,0 +1,22 @@
+{
+  "formato": "concurseiro-observacoes",
+  "versao": 1,
+  "lote": {
+    "ch�ve": "observacoes-exemplo-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 18:10:00",
+    "nota": "Observações de exemplo sobre os dados de teste de questões e simulado."
+  },
+  "observ"categoria":  {
+      "chave": "obs-amostra-lp",
+      "tipo":respondidas e 0 simulados entregues"
+    },
+    {
+      "chave": "obs-bateria-lp",
+      "tipo": arecomendacao",
+      "data": "2026-11-19",
+   w  "texto "Bateria de crase no plano de sexta-feira",
+      "dia": "2026-11-20"
+    }
+  ]
+}

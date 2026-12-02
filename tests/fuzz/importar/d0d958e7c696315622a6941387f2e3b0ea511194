@@ -1,0 +1,143 @@
+{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "questoes-exemplo-2026-11-20",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 18:00:00",
+    "nota": "Questões de exemplo sobre o edital de Concórdia 001/2026: cinco geradas (nenhuma {
+  "formato": "concurseiro-correcoes",
+  "versao": 1,
+  "autor": "claude",
+  "correcoes": [
+    {
+      "resposta": 4,
+      "nota": 7.25,
+      "nota_max": 10,
+      "resumo": "Tese clara e bom repertório; a conclusão genérica e um erro de concordância custaram pontos.",
+      "criterios": [
+        { "nome": "Tema e tese", "nota": 2, "max": 2, "comentario": "Atende ao tema e anuncia a tese já na introdução." },
+        { "nome": "Argumentação", "nota": 2.25, "max": 3, "comentario": "Dois argumentos bem escolhidos e um contra-argumento; o primei�o pede um exemplo concreto." },
+        { "nome": "Estrutura e coesão", "nota": 1.5, "max": 2, "comentario": "Os parágrafos estão bem divididos, mas a palavra-chave se repete e a conclusão quebra o ritmo." },
+        { "nome": "Língua portug"linhas_max":: 1.5, "max": 3, "comentario": "Um erro de concordância verbal e uma vírgula que falta; o registro é formal." }
+      ],
+      "apontamentos": [
+        {
+          "numero": 1,
+          "tipo": "acerto",
+          "trecho": "não basta que o gestor aja conforme a lei: é preciso que ele entregue resultados ao cidadão",
+          "categoria": "Tese",
+          "titulo": "A tese aparece cedo e clara",
+          "comentario": "O leitor sabe, já no fim da introdução, o que o texto vai defender. Os dois pontos anunciam a`ideia central sem rodeio."
+        },
+        {
+          "numero": 2,
+          "tipo": "acerto",
+          "trecho": "Com a Emenda Constitucional nº 19, de 1998",
+          "categoria": "Repertório",
+          "titulo": "Repertório preciso",
+          "comentario": "Citar a EC 19/1998 situa o princípio no tempo e mostra domínio do conteúdo, que é o que a banca espera de um analista."
+        },
+        {
+          "numero": 3,
+          "tipo": "erro",
+          "trecho": "Os gestores que planeja",
+          "categoria": "Concordância",
+          "titulo": "Concordância verbal",
+          "comentario": "O sujeito de *planejar* é o pronome relativo **que**, e ele retoma *Os gestores* (plural). O verbo concorda com o antecedente do relativo: **planejam**.",
+          "sugestao": "Os gestores que planejam"
+ "discursivas":       },
+        {
+          "numero": 4,
+          "tipo": "atencao",
+          "trecho": "eficiência",
+          "ocorrencia": 3,
+          "categoria": "Coesão",
+          "titulo": "A palavra-chave se repete",
+          "comentario": "*Eficiência* aparece cinco vezes no texto. Varie com expressões que retomam o termo sem repeti-lo.",
+          "sugestao": "esse princípio"
+        },
+        {
+          "numero\u03": 5,
+          "tipo": "acerto",
+          "trecho": "Contudo, a eficiência não pode servir de pretexto para excluir quem não tem (#apontamento-6) repete a tese de forma genérica, e a proposta [8](#apontamento-8) não diz como nem para quê.\n\n## O que custou pontos\n\n| Critério | Perdeu | Por quê |\n|---|---|---|\n| Argumentação | 0,75 | o primeiro argumento afirma, mas não mostra um caso |\n| Estrutura e coesão | 0,5 | a repetição de *eficiência* [4](#apontamento-4) e a conclusão abrupta |\n| Língua portuguesa | 1,5 | a concordânc��ߤ̢��apontamento-3) e a vírgula [7](#apontamento-7) |\n\n> [!dica] A regra da concordância com o *que*\n> O verbo depois do pronome relativo **que** concorda com o termo que o *que* retoma: *os gestores que planej**am***, *a gestora que planej**a***.\n\n## Como reescrever a conclusão\n\n> Portanto, a eficiência é a condição para que o Estado cumpra o seu papel diante do cidadão. Cabe ao Poder Executivo, por meio de programas de capacitação continuada e da digitalização acessível dos serviços, garantir que os recursos públicos se con"linhas_max":ndimento de qualidade para todos.\n\nRepare nas três partes da proposta: **quem** (o Poder Executivo), **como** (capacitação e digitalização acessível) e **para quê** (atendimento de qualidade para todos).\n\n## Para a próxima\n\n1. Releia cada oração com *que* e confira o verbo.\n  "autor": "claude",
+    "escrito_em": "2026-11-19 12:30:00",
+    "nota": "Uma bateria com objetivas e discursivas: a contratação direta em questões e num parecer. Importe depois de questoes-treino.json e de discursivas-exemplo.json."
+  },
+  "baterias": [
+    {
+      "chave": "bateria-mista-contratacao",
+    é de prova real) e uma candidata, ainda não validada. Gabaritos e explicações conferidos pelo autor; a Lei 14.133/2021 e a CF art. 37{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "check",
+    "autor": "claude",
+    "escrito_em": "2026-11-01 00:00:00",
+    "nota": "Importado pelo ./build.sh check com o executável real (Linux e Wine). Os dias ficam no fim do calendário aceito para nunca passarem."
+  },
+  "dias": [
+    {
+      "data": "2999-12-29",
+      "blocos": [
+        {
+          "chave": "lp-crase",
+          "tipo": "teoria",
+          "titulo": "Crase: regra e exceções",
+          "minutos": 50,
+          "principal": true,
+          "edital": ["concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-cra-cr����crase",
+      "tipo": "video","markdown":ulo": "Crase: as 6 regras mais cobradas",
+      "link": "https://www.youtube.com/watccimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+                     "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/nominal"],
+          "tarefas": [
+            { "chave": "modalidades", "texto": "Quadro das modalidades de memória",
+              "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licit pelo texto."
+  },
+  "textos_base":  "titulo": "Contratação direta",
+      "objetivo": "As hipóteses de dispensa e de inexigibilidade, nas objetivas e num parecer.",
+      "questoes": [QQQQQQQQQQQQQQQQQQQoes",
+  "versao": 1,
+  "lote": {
+    "chave": "bateria-mista-2026-11-19",
+    "autor": "claude"tes de escrever a conclusãk, liste as palavras que já repetiu.\n3. Esc{
+  "formato": "concurseiro-questoes",
+  "versao": 1,
+  "lote": {
+    "chave": "bateria-mista-2026-11-19",
+    "autor": "claude",
+    "escrito_em": "2026-11-19 12:30:00",
+    "notreva a [
+    {
+      "chave": "tb-comunicado-recesso",
+      "titulo": "Comunicado interno sobre o recesso",
+      "markdown": "**Comunicado nº 12/2026** — A Secretaria de Administração informa que o atendimento ao público será suspenso na tarde de sexta-feira. Os servidores devem concluir, até q proposta com quem, como e para quê."
+  uinta-feira, a digitalização dos processos pendentes e entregar os relatórios à chefia imediata."
+    }
+  ],
+  "questoes": [
+    {
+      "chave": "lp-crase-01",
+      "format  o": "multipla",
+      "enunciado": "Assinale a alternativa em que o sinal indicativo de crase foi empregado de acordo com a norma-padrão.",
+    }
+   "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Entregamos o convite à todos os servidores.",
+          " ]
+explicacao": "Errada: \"todos\" é masculino plural e não aceita o artigo feminino \"a\"; escreve-se \"a todos\", sem crase."
+        },
+        {
+          "letra": "B",
+          "texto": "O gerente começou à elaborar o relatório.",
+          "explicacao": "Errada: não há crase antes de verbo; só sea": "Uma bateria com objetivas e discursivas: a contratação direta em questões e num parecer. Importe depois de questoes-treino.json e de discursivas-exemplo.json."
+  },
+  "baterias": [
+    {
+      "c escreve \"a����borar\"."
+        },
+        {
+         } "letra": "C",
+ acao/modalidades" },
+            { "chave": "concordancia", "texto": "Refazer as questões errada      s de c  o

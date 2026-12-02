@@ -1,0 +1,156 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "semana-2026-11-16-ligacoes",
+    "autor": "claude",
+    "escrito_em": "2026-11-15 20:41:30",
+    "nota": "Sobreposição de teste: os mesmos dias 19 e 20/11 da semana de teste, agora citando materiais e baterias de questões (tests/dados/materiais-exemplo.json, questoes-exemplo.json e baterias-ligacoes.json)."
+  },
+  "dias": [
+    {
+      "data": "2026-11-19",
+      "titulo": "Reta final da licitação",
+      "nota": "Contratação direta fecha a parte de licitação da Lei 14.133; contratos ficam para sexta, antes do simulado.",
+      "blocos": [
+        {
+          "chave": "ce-contratacao-direta",
+          "tipo": "teoria",
+          "titulo": "Dispensa e inexigibilidade",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+          ],
+          "partes": [
+            {
+              "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta",
+              "parte": 2,
+              "de": 3
+            }
+          ],
+          "objetivo": [
+            "Separar dispensa de inexigibilidade pelo motivo, sem decorar a lista",
+            "Saber os limites de valor da dispensa (art. 75, I e II)"
+          ],
+          "materiais": [
+            "ce-lei-14133",
+            "ce-licitacoes-serie-herbert"
+          ],
+          "bateria": "bateria-ce-contratacao-direta",
+          "nota": "Fecha a parte de licitação da Lei 14.133: o que **dispensa** e o que **inexige**."
+        },
+        {
+          "chave": "lp-crase",
+          "tipo": "teoria",
+          "titulo": "Crase: regra e exceções",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+          ],
+          "materiais": [
+            "lp-crase-video",
+            "lp-concordancia-verbal-video"
+          ],
+          "bateria": "bateria-lp-crase-reforco",
+          "tarefas": [
+            {
+              "chave": "quadro",
+              "texto": "Montar o quadro dos casos facultativos de crase",
+              "descricao": "Antes de possessivo feminino, de nome de mulher e depois de \"até\": uma linha por caso, com um exemplo seu."
+            },
+            {
+              "chave": "conversa",
+              "texto": "Conversar com o agente sobre os seus erros de crase",
+              "conclui": "agente",
+              "descricao": "Depois da bateria: ele lê as respostas erradas e explica o padrão delas."
+            },
+            {
+              "chave": "cartoes",
+              "texto": "Cartões de revisão da crase",
+              "meta": 12,
+              "unidade": "cartoes",
+              "descricao": "Um cartão por regra: a frase de um lado, com ou sem crase do outro."
+            }
+          ],
+          "nota": "Seis erros em vinte questões de crase na semana passada, quase todos no mesmo padrão: **a crase antes de palavra masculina**. Hoje a regra e os casos facultativos, com a bateria de reforço no fim.\n\n| Caso | Erros |\n|---|---|\n| Antes de palavra masculina | 4 |\n| Antes de verbo | 1 |\n| Facultativo (possessivo) | 1 |"
+        },
+        {
+          "chave": "cg-atualidades",
+          "tipo": "leitura",
+          "titulo": "Atualidades de outubro",
+          "minutos": 40,
+          "nota": "O edital cobra os fatos de 27/10/2025 a 26/10/2026.",
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/atualidades"
+          ],
+          "materiais": [
+            "cg-concordia-historia"
+          ]
+        },
+        {
+          "chave": "rev-regencia",
+          "tipo": "revisao",
+          "titulo": "Refazer os erros de ontem",
+          "minutos": 15,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/regencia/verbal"
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-20",
+      "blocos": [
+        {
+          "chave": "ce-contratos",
+          "tipo": "teoria",
+          "titulo": "Formalização e execução dos contratos",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "materiais": [
+            "ce-lei-14133",
+            "ce-licitacoes-manual-tcu"
+          ]
+        },
+        {
+          "chave": "lp-pontuacao",
+          "tipo": "teoria",
+          "titulo": "Vírgula",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/sintaxe/pontuacao"
+          ],
+          "materiais": [
+            "lp-redacao-oficial-aula-1"
+          ],
+          "bateria": "bateria-lp-crase-concordancia"
+        },
+        {
+          "chave": "rl-sequencias",
+          "tipo": "questoes",
+          "titulo": "Sequências e padrões",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/logica/sequencias-padroes"
+          ]
+        },
+        {
+          "chave": "rev-atos",
+          "tipo": "revisao",
+          "titulo": "Revisão de uma semana",
+          "minutos": 20,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos"
+          ]
+        }
+      ]
+    }
+  ]
+}

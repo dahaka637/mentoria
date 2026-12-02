@@ -1,0 +1,1421 @@
+{
+ "formato": "concurseiro-questoes",
+ "versao": 1,
+ "lote": {
+  "chave": "simulados-exemplo-2026-11-20",
+  "autor": "claude",
+  "escrito_em": "2026-11-19 18:00:00",
+  "nota": "Fixture de tela: a prova inteira (35 questões), quatro simulados. As 5 primeiras questões são as de questoes-exemplo.json; as outras são de exemplo."
+ },
+ "textos_base": [
+  {
+   "chave": "tb-comunicado-recesso",
+   "titulo": "Comunicado interno sobre o recesso",
+   "markdown": "**Comunicado nº 12/2026** — A Secretaria de Administração informa que o atendimento ao público será suspenso na tarde de sexta-feira. Os servidores devem concluir, até quinta-feira, a digitalização dos processos pendentes e entregar os relatórios à chefia imediata."
+  }
+ ],
+ "questoes": [
+  {
+   "chave": "lp-crase-01",
+   "formato": "multipla",
+   "enunciado": "Assinale a alternativa em que o sinal indicativo de crase foi empregado de acordo com a norma-padrão.",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Entregamos o convite à todos os servidores.",
+     "explicacao": "Errada: \"todos\" é masculino plural e não aceita o artigo feminino \"a\"; escreve-se \"a todos\", sem crase."
+    },
+    {
+     "letra": "B",
+     "texto": "O gerente começou à elaborar o relatório.",
+     "explicacao": "Errada: não há crase antes de verbo; só se escreve \"a elaborar\"."
+    },
+    {
+     "letra": "C",
+     "texto": "Os documentos foram enviados à Secretaria de Administração.",
+     "explicacao": "Certa: \"enviar a\" exige a preposição e \"Secretaria\" aceita o artigo \"a\"; a fusão a + a dá \"à\"."
+    },
+    {
+     "letra": "D",
+     "texto": "Refiro-me à ele em todos os ofícios.",
+     "explicacao": "Errada: pronome pessoal não aceita artigo, então não há crase: \"a ele\"."
+    },
+    {
+     "letra": "E",
+     "texto": "Falamos à respeito do prazo ontem.",
+     "explicacao": "Errada: \"a respeito de\" é locução prepositiva masculina e não tem crase."
+    }
+   ],
+   "gabarito": "C",
+   "explicacao": "A crase é a fusão da preposição \"a\" com o artigo feminino \"a\". Só ocorre quando o termo regido exige \"a\" e a palavra seguinte aceita artigo feminino. Na alternativa C, \"enviados a\" pede a preposição e \"a Secretaria\" leva artigo.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Conferida pelo autor contra a norma-padrão (regência de enviar; regras gerais da crase).",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+   ]
+  },
+  {
+   "chave": "lp-concordancia-02",
+   "formato": "certo_errado",
+   "texto_base": "tb-comunicado-recesso",
+   "enunciado": "No trecho \"Os servidores devem concluir, até quinta-feira, a digitalização dos processos pendentes\", a forma verbal \"devem\" concorda com o sujeito \"Os servidores\".",
+   "gabarito": "certo",
+   "explicacao": "O sujeito \"Os servidores\" está no plural e o verbo \"devem\" também; a vírgula que isola \"até quinta-feira\" não separa o sujeito do verbo. A concordância segue a norma-padrão.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Conferida pelo autor contra a norma-padrão (concordância verbal com sujeito simples).",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+   ]
+  },
+  {
+   "chave": "rl-regra-de-tres-03",
+   "formato": "multipla",
+   "enunciado": "Quatro servidores digitalizam 120 processos em um dia. No mesmo ritmo, quantos processos seis servidores digitalizam em um dia?",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "150",
+     "explicacao": "Errada: soma 30 a 120, em vez de aplicar a proporção."
+    },
+    {
+     "letra": "B",
+     "texto": "160",
+     "explicacao": "Errada: 160 corresponderia a cerca de 5,33 servidores (160 ÷ 30)."
+    },
+    {
+     "letra": "C",
+     "texto": "170",
+     "explicacao": "Errada: 170 corresponderia a cerca de 5,67 servidores (170 ÷ 30)."
+    },
+    {
+     "letra": "D",
+     "texto": "180",
+     "explicacao": "Certa: 120 ÷ 4 = 30 processos por servidor; 30 × 6 = 180."
+    },
+    {
+     "letra": "E",
+     "texto": "200",
+     "explicacao": "Errada: 200 corresponderia a cerca de 6,67 servidores (200 ÷ 30)."
+    }
+   ],
+   "gabarito": "D",
+   "explicacao": "As grandezas são diretamente proporcionais: mais servidores, mais processos. Cada servidor digitaliza 120 ÷ 4 = 30 processos; seis servidores digitalizam 6 × 30 = 180.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Conferida pelo autor refazendo a conta pela regra de três simples direta.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"
+   ]
+  },
+  {
+   "chave": "ce-inexigibilidade-04",
+   "formato": "certo_errado",
+   "enunciado": "Segundo a Lei nº 14.133/2021, a licitação é inexigível quando houver inviabilidade de competição, como na aquisição de materiais que só possam ser fornecidos por produtor, empresa ou representante comercial exclusivos.",
+   "gabarito": "certo",
+   "explicacao": "O art. 74 da Lei 14.133/2021 trata da inexigibilidade e traz, no inciso I, a aquisição de materiais, equipamentos ou gêneros, ou a contratação de serviços, que só possam ser fornecidos por produtor, empresa ou representante comercial exclusivos. A afirmação reproduz essa hipótese.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Conferida contra o art. 74, caput e inciso I, da Lei 14.133/2021.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta"
+   ]
+  },
+  {
+   "chave": "ce-principios-05",
+   "formato": "multipla",
+   "enunciado": "Qual dos princípios abaixo NÃO está expresso no caput do art. 37 da Constituição Federal para a administração pública?",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Legalidade",
+     "explicacao": "Está no caput do art. 37."
+    },
+    {
+     "letra": "B",
+     "texto": "Impessoalidade",
+     "explicacao": "Está no caput do art. 37."
+    },
+    {
+     "letra": "C",
+     "texto": "Moralidade",
+     "explicacao": "Está no caput do art. 37."
+    },
+    {
+     "letra": "D",
+     "texto": "Publicidade",
+     "explicacao": "Está no caput do art. 37."
+    },
+    {
+     "letra": "E",
+     "texto": "Razoabilidade",
+     "explicacao": "Certa como resposta: é princípio implícito, não expresso no caput (os expressos são legalidade, impessoalidade, moralidade, publicidade e eficiência)."
+    }
+   ],
+   "gabarito": "E",
+   "explicacao": "O caput do art. 37 da CF enumera cinco princípios expressos: legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE). A razoabilidade é reconhecida pela doutrina e pela jurisprudência, mas não aparece no caput.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Conferida contra o texto do caput do art. 37 da Constituição Federal.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/principios-constitucionais"
+   ]
+  },
+  {
+   "chave": "lp-exemplo-01",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 01 de Língua Portuguesa, sobre «Compreensão e interpretação de textos de diferentes gêneros». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/leitura-interpretacao/compreensao-interpretacao"
+   ],
+   "gabarito": "C",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 01.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 01.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 01.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 01.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 01.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 01: a alternativa C é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-02",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 02 de Língua Portuguesa, sobre «Sentido próprio (denotação) e figurado (conotação)». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/semantica/denotacao-conotacao"
+   ],
+   "gabarito": "E",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 02.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 02.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 02.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 02.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 02.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 02: a alternativa E é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-03",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 03 de Língua Portuguesa, sobre «Sílabas e tonicidade». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/silabas-tonicidade"
+   ],
+   "gabarito": "B",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 03.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 03.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 03.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 03.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 03.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 03: a alternativa B é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-04",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 04 de Língua Portuguesa: a afirmação sobre «Emprego do hífen» está de acordo com o edital.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/fonologia-ortografia/normas-ortograficas/hifen"
+   ],
+   "gabarito": "certo",
+   "explicacao": "Exemplo 04: o gabarito é certo; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-05",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 05 de Língua Portuguesa, sobre «Formação de palavras (derivação e composição)». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/formacao-palavras"
+   ],
+   "gabarito": "A",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 05.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 05.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 05.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 05.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 05.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 05: a alternativa A é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-06",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 06 de Língua Portuguesa, sobre «Verbal». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/morfologia/flexao/verbal"
+   ],
+   "gabarito": "C",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 06.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 06.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 06.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 06.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 06.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 06: a alternativa C é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-07",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 07 de Língua Portuguesa, sobre «Verbal». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal"
+   ],
+   "gabarito": "E",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 07.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 07.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 07.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 07.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 07.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 07: a alternativa E é a correta; texto de teste."
+  },
+  {
+   "chave": "lp-exemplo-08",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 08 de Língua Portuguesa: a afirmação sobre «Crase» está de acordo com o edital.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/crase"
+   ],
+   "gabarito": "errado",
+   "explicacao": "Exemplo 08: o gabarito é errado; texto de teste."
+  },
+  {
+   "chave": "cg-exemplo-09",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 09 de Conhecimentos Gerais, sobre «Organização do espaço mundial». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/espaco-mundial"
+   ],
+   "gabarito": "D",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 09.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 09.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 09.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 09.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 09.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 09: a alternativa D é a correta; texto de teste."
+  },
+  {
+   "chave": "cg-exemplo-10",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 10 de Conhecimentos Gerais, sobre «Globalização». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/globalizacao"
+   ],
+   "gabarito": "A",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 10.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 10.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 10.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 10.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 10.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 10: a alternativa A é a correta; texto de teste."
+  },
+  {
+   "chave": "cg-exemplo-11",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 11 de Conhecimentos Gerais, sobre «Conflitos geopolíticos». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/mundo-contemporaneo/conflitos-geopoliticos"
+   ],
+   "gabarito": "C",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 11.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 11.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 11.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 11.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 11.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 11: a alternativa C é a correta; texto de teste."
+  },
+  {
+   "chave": "cg-exemplo-12",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 12 de Conhecimentos Gerais: a afirmação sobre «Aspectos físicos» está de acordo com o edital.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-fisicos"
+   ],
+   "gabarito": "certo",
+   "explicacao": "Exemplo 12: o gabarito é certo; texto de teste."
+  },
+  {
+   "chave": "cg-exemplo-13",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 13 de Conhecimentos Gerais, sobre «Aspectos sociais». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/brasil-santa-catarina/aspectos-sociais"
+   ],
+   "gabarito": "B",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 13.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 13.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 13.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 13.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 13.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 13: a alternativa B é a correta; texto de teste."
+  },
+  {
+   "chave": "rl-exemplo-14",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 14 de Raciocínio Lógico, sobre «Adição, subtração, multiplicação e divisão». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/numeros-reais/quatro-operacoes"
+   ],
+   "gabarito": "D",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 14.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 14.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 14.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 14.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 14.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 14: a alternativa D é a correta; texto de teste."
+  },
+  {
+   "chave": "rl-exemplo-15",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 15 de Raciocínio Lógico, sobre «Regra de três simples e composta». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"
+   ],
+   "gabarito": "A",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 15.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 15.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 15.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 15.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 15.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 15: a alternativa A é a correta; texto de teste."
+  },
+  {
+   "chave": "rl-exemplo-16",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 16 de Raciocínio Lógico: a afirmação sobre «Equações do 1º grau» está de acordo com o edital.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/raciocinio-logico/conjuntos-equacoes/equacoes-1-grau"
+   ],
+   "gabarito": "errado",
+   "explicacao": "Exemplo 16: o gabarito é errado; texto de teste."
+  },
+  {
+   "chave": "rl-exemplo-17",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 17 de Raciocínio Lógico, sobre «Leitura, interpretação e análise de tabelas e gráficos». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/raciocinio-logico/estatistica-probabilidade/tabelas-graficos"
+   ],
+   "gabarito": "E",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 17.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 17.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 17.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 17.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 17.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 17: a alternativa E é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-18",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 18 de Conhecimentos Específicos, sobre «Regime Jurídico dos Servidores». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/leis-municipais/regime-juridico"
+   ],
+   "gabarito": "B",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 18.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 18.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 18.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 18.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 18.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 18: a alternativa B é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-19",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 19 de Conhecimentos Específicos, sobre «Organização administrativa». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/organizacao-administrativa"
+   ],
+   "gabarito": "D",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 19.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 19.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 19.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 19.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 19.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 19: a alternativa D é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-20",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 20 de Conhecimentos Específicos: a afirmação sobre «Poderes» está de acordo com o edital.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/administrador-publico/poderes"
+   ],
+   "gabarito": "certo",
+   "explicacao": "Exemplo 20: o gabarito é certo; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-21",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 21 de Conhecimentos Específicos, sobre «Atos administrativos». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos"
+   ],
+   "gabarito": "C",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 21.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 21.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 21.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 21.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 21.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 21: a alternativa C é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-22",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 22 de Conhecimentos Específicos, sobre «Controle da Administração Pública». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/controle"
+   ],
+   "gabarito": "E",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 22.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 22.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 22.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 22.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 22.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 22: a alternativa E é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-23",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 23 de Conhecimentos Específicos, sobre «Gestão de riscos». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-publica-governanca/gestao-riscos"
+   ],
+   "gabarito": "B",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 23.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 23.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 23.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 23.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 23.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 23: a alternativa B é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-24",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 24 de Conhecimentos Específicos: a afirmação sobre «Planejamento estratégico, tático e operacional» está de acordo com o edital.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/estrategico-tatico-operacional"
+   ],
+   "gabarito": "errado",
+   "explicacao": "Exemplo 24: o gabarito é errado; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-25",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 25 de Conhecimentos Específicos, sobre «Elaboração e gerenciamento de projetos». Assinale a alternativa correta.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/planejamento-gestao-estrategica/projetos"
+   ],
+   "gabarito": "A",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 25.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 25.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 25.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 25.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 25.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 25: a alternativa A é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-26",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 26 de Conhecimentos Específicos, sobre «Mapeamento». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/mapeamento"
+   ],
+   "gabarito": "C",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 26.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 26.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 26.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 26.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 26.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 26: a alternativa C é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-27",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 27 de Conhecimentos Específicos, sobre «Melhoria». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-processos/processos-fluxos/melhoria"
+   ],
+   "gabarito": "E",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 27.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 27.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 27.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 27.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 27.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 27: a alternativa E é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-28",
+   "formato": "certo_errado",
+   "enunciado": "Questão de exemplo 28 de Conhecimentos Específicos: a afirmação sobre «Integração, treinamento e desenvolvimento» está de acordo com o edital.",
+   "dificuldade": "media",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-pessoas/integracao-treinamento"
+   ],
+   "gabarito": "certo",
+   "explicacao": "Exemplo 28: o gabarito é certo; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-29",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 29 de Conhecimentos Específicos, sobre «Clima e cultura organizacional». Assinale a alternativa correta.",
+   "dificuldade": "dificil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-pessoas/clima-cultura"
+   ],
+   "gabarito": "D",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 29.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 29.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 29.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 29.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 29.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 29: a alternativa D é a correta; texto de teste."
+  },
+  {
+   "chave": "ce-exemplo-30",
+   "formato": "multipla",
+   "enunciado": "Questão de exemplo 30 de Conhecimentos Específicos, sobre «Folha de pagamento». Assinale a alternativa correta.",
+   "dificuldade": "facil",
+   "origem": "gerada",
+   "estado": "validada",
+   "validacao": "Questão de exemplo para teste de tela; sem conteúdo real.",
+   "validada_em": "2026-11-19",
+   "itens": [
+    "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/gestao-pessoas/rotinas-pessoal/folha-pagamento"
+   ],
+   "gabarito": "A",
+   "alternativas": [
+    {
+     "letra": "A",
+     "texto": "Alternativa A da questão de exemplo 30.",
+     "explicacao": "Certa: é a que o gabarito indica."
+    },
+    {
+     "letra": "B",
+     "texto": "Alternativa B da questão de exemplo 30.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "C",
+     "texto": "Alternativa C da questão de exemplo 30.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "D",
+     "texto": "Alternativa D da questão de exemplo 30.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    },
+    {
+     "letra": "E",
+     "texto": "Alternativa E da questão de exemplo 30.",
+     "explicacao": "Errada: não é a que o gabarito indica."
+    }
+   ],
+   "explicacao": "Exemplo 30: a alternativa A é a correta; texto de teste."
+  }
+ ],
+ "simulados": [
+  {
+   "chave": "simulado-exemplo-1",
+   "titulo": "Simulado 1",
+   "prevista_em": "2026-11-01",
+   "duracao_min": 210,
+   "questoes": [
+    "lp-crase-01",
+    "lp-concordancia-02",
+    "lp-exemplo-01",
+    "lp-exemplo-02",
+    "lp-exemplo-03",
+    "lp-exemplo-04",
+    "lp-exemplo-05",
+    "lp-exemplo-06",
+    "lp-exemplo-07",
+    "lp-exemplo-08",
+    "cg-exemplo-09",
+    "cg-exemplo-10",
+    "cg-exemplo-11",
+    "cg-exemplo-12",
+    "cg-exemplo-13",
+    "rl-regra-de-tres-03",
+    "rl-exemplo-14",
+    "rl-exemplo-15",
+    "rl-exemplo-16",
+    "rl-exemplo-17",
+    "ce-inexigibilidade-04",
+    "ce-principios-05",
+    "ce-exemplo-18",
+    "ce-exemplo-19",
+    "ce-exemplo-20",
+    "ce-exemplo-21",
+    "ce-exemplo-22",
+    "ce-exemplo-23",
+    "ce-exemplo-24",
+    "ce-exemplo-25",
+    "ce-exemplo-26",
+    "ce-exemplo-27",
+    "ce-exemplo-28",
+    "ce-exemplo-29",
+    "ce-exemplo-30"
+   ]
+  },
+  {
+   "chave": "simulado-exemplo-2",
+   "titulo": "Simulado 2",
+   "prevista_em": "2026-11-08",
+   "duracao_min": 210,
+   "questoes": [
+    "lp-crase-01",
+    "lp-concordancia-02",
+    "lp-exemplo-01",
+    "lp-exemplo-02",
+    "lp-exemplo-03",
+    "lp-exemplo-04",
+    "lp-exemplo-05",
+    "lp-exemplo-06",
+    "lp-exemplo-07",
+    "lp-exemplo-08",
+    "cg-exemplo-09",
+    "cg-exemplo-10",
+    "cg-exemplo-11",
+    "cg-exemplo-12",
+    "cg-exemplo-13",
+    "rl-regra-de-tres-03",
+    "rl-exemplo-14",
+    "rl-exemplo-15",
+    "rl-exemplo-16",
+    "rl-exemplo-17",
+    "ce-inexigibilidade-04",
+    "ce-principios-05",
+    "ce-exemplo-18",
+    "ce-exemplo-19",
+    "ce-exemplo-20",
+    "ce-exemplo-21",
+    "ce-exemplo-22",
+    "ce-exemplo-23",
+    "ce-exemplo-24",
+    "ce-exemplo-25",
+    "ce-exemplo-26",
+    "ce-exemplo-27",
+    "ce-exemplo-28",
+    "ce-exemplo-29",
+    "ce-exemplo-30"
+   ]
+  },
+  {
+   "chave": "simulado-exemplo-3",
+   "titulo": "Simulado 3",
+   "prevista_em": "2026-11-15",
+   "duracao_min": 210,
+   "questoes": [
+    "lp-crase-01",
+    "lp-concordancia-02",
+    "lp-exemplo-01",
+    "lp-exemplo-02",
+    "lp-exemplo-03",
+    "lp-exemplo-04",
+    "lp-exemplo-05",
+    "lp-exemplo-06",
+    "lp-exemplo-07",
+    "lp-exemplo-08",
+    "cg-exemplo-09",
+    "cg-exemplo-10",
+    "cg-exemplo-11",
+    "cg-exemplo-12",
+    "cg-exemplo-13",
+    "rl-regra-de-tres-03",
+    "rl-exemplo-14",
+    "rl-exemplo-15",
+    "rl-exemplo-16",
+    "rl-exemplo-17",
+    "ce-inexigibilidade-04",
+    "ce-principios-05",
+    "ce-exemplo-18",
+    "ce-exemplo-19",
+    "ce-exemplo-20",
+    "ce-exemplo-21",
+    "ce-exemplo-22",
+    "ce-exemplo-23",
+    "ce-exemplo-24",
+    "ce-exemplo-25",
+    "ce-exemplo-26",
+    "ce-exemplo-27",
+    "ce-exemplo-28",
+    "ce-exemplo-29",
+    "ce-exemplo-30"
+   ]
+  },
+  {
+   "chave": "simulado-exemplo-4",
+   "titulo": "Simulado 4",
+   "prevista_em": "2026-11-22",
+   "duracao_min": 210,
+   "questoes": [
+    "lp-crase-01",
+    "lp-concordancia-02",
+    "lp-exemplo-01",
+    "lp-exemplo-02",
+    "lp-exemplo-03",
+    "lp-exemplo-04",
+    "lp-exemplo-05",
+    "lp-exemplo-06",
+    "lp-exemplo-07",
+    "lp-exemplo-08",
+    "cg-exemplo-09",
+    "cg-exemplo-10",
+    "cg-exemplo-11",
+    "cg-exemplo-12",
+    "cg-exemplo-13",
+    "rl-regra-de-tres-03",
+    "rl-exemplo-14",
+    "rl-exemplo-15",
+    "rl-exemplo-16",
+    "rl-exemplo-17",
+    "ce-inexigibilidade-04",
+    "ce-principios-05",
+    "ce-exemplo-18",
+    "ce-exemplo-19",
+    "ce-exemplo-20",
+    "ce-exemplo-21",
+    "ce-exemplo-22",
+    "ce-exemplo-23",
+    "ce-exemplo-24",
+    "ce-exemplo-25",
+    "ce-exemplo-26",
+    "ce-exemplo-27",
+    "ce-exemplo-28",
+    "ce-exemplo-29",
+    "ce-exemplo-30"
+   ]
+  }
+ ]
+}

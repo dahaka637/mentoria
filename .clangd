@@ -1,0 +1,20 @@
+# clangd (o editor), sobre o out/compile_commands.json do `./build.sh compdb`.
+# A unidade única cabe inteira no preâmbulo do clangd, que vê as funções static como não usadas:
+# sem o -Werror, isso fica aviso e não para a análise.
+CompileFlags:
+  CompilationDatabase: out
+  Remove: [-Werror]
+  Add: [-Wno-unused-function]
+---
+# Os .c que as unidades incluem não compilam sozinhos (os tipos vêm dos cabeçalhos que a unidade
+# incluiu antes): o clangd os abre com os cabeçalhos públicos (as funções static dos vizinhos
+# continuam de fora).
+If:
+  PathMatch: src/.*\.c
+  PathExclude: src/targets/.*
+CompileFlags:
+  Add: [-include, base/base.h, -include, markdown/markdown.h, -include, png/png.h,
+        -include, jpeg/jpeg.h, -include, db/db.h, -include, import/import.h,
+        -include, raster/raster.h, -include, font/font.h, -include, render/render.h,
+        -include, ui/ui.h, -include, math/math.h, -include, app/app.h,
+        -include, app/app_internal.h]

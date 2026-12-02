@@ -1,0 +1,136 @@
+# tests/limites.tsv — os tetos de regressão do volume grande, que a qualificação de lançamento
+# confere (`./build.sh qualificacao`; `volume conferir MEDIDAS LIMITES`, tests/volume.c). Uma linha
+# por limite: escala, chave, teto e unidade, separados por tabulação; a medida que falta, de outra
+# unidade ou acima do teto falha.
+#
+# De onde vêm: o volume grande (30 mil questões, 150 mil respostas, 8 mil materiais, 3 mil notas,
+# 4 anos de plano; tests/volume_gerar.sql) medido em 27/11/2026 na máquina de referência (12 núcleos,
+# 15 GB), build release (Clang, PGO). O número depois de cada linha é a medida de então.
+#
+# A regra: o teto é o dobro da medida, arredondado para cima na série 1, 2, 5 (a memória, uma vez e
+# meia); os tempos têm piso de 2 ms (abaixo disso o ruído é do tamanho da medida) e o crescimento de
+# memória, de 1 MB. Os tetos pegam a regressão de verdade (um O(n²), um índice perdido, um
+# vazamento), não a oscilação da máquina. Uma melhoria grande baixa o teto no mesmo trabalho; uma
+# piora aceita sobe o teto com o motivo no commit. A quinta coluna (depois de #) é comentário.
+
+# A. As cargas das telas (a mediana de 5 repetições, depois da primeira; a primeira, a fria, depende
+#    do cache do disco e fica de fora: no grande, de 0,1 s a 0,8 s conforme a máquina acabou de ler o banco).
+#    A abertura do banco também: a que vale é a segunda, com ele no cache (a primeira, a fria, deu de
+#    22 a 148 ms no grande, de um dia para o outro).
+grande	A.banco.abrir	50	ms	# 21.9
+grande	A.cronograma.semana	50	ms	# 15.8
+grande	A.cronograma.dia	20	ms	# 9.27
+grande	A.edital.cargo	10	ms	# 4.55
+grande	A.edital.indicadores	20	ms	# 9.79
+grande	A.evolucao	100	ms	# 35.2
+grande	A.materiais.maior_materia	20	ms	# 9.81
+grande	A.materiais.busca	50	ms	# 11.2
+grande	A.notas.lista	20	ms	# 7.47
+grande	A.notas.maior_nota	10	ms	# 2.93
+grande	A.questoes.aba	100	ms	# 35.5
+grande	A.questoes.bateria	20	ms	# 9.85
+grande	A.questoes.topico	10	ms	# 3.06
+grande	A.simulados.resultado	20	ms	# 9.42
+grande	A.discursivas.acervo	20	ms	# 8.92
+grande	A.assistente.conversa	2	ms	# 0.495
+grande	A.configuracoes	2	ms	# 0.59
+grande	A.notificacoes	2	ms	# 0.063
+grande	A.diario.sondagem_parado	2	ms	# 0.00272
+grande	A.diario.sondagem_tudo	100	ms	# 47.5
+grande	A.diario.pagina_do_meio	10	ms	# 2.95
+grande	A.memoria.pico	50	MB	# 16.9
+
+# B. O quadro do app (a mediana de 60 quadros, a menor de três rodadas)
+grande	B.cronograma.primeiro_quadro	500	ms	# 139
+grande	B.cronograma.redesenho	2	ms	# 0.589
+grande	B.cronograma.parado	2	ms	# 0.139
+grande	B.edital.primeiro_quadro	50	ms	# 22.8
+grande	B.edital.redesenho	5	ms	# 1.07
+grande	B.edital.parado	2	ms	# 0.226
+grande	B.materiais.primeiro_quadro	50	ms	# 16.3
+grande	B.materiais.redesenho	2	ms	# 0.913
+grande	B.materiais.parado	2	ms	# 0.167
+grande	B.notas.primeiro_quadro	50	ms	# 22.6
+grande	B.notas.redesenho	2	ms	# 0.948
+grande	B.notas.parado	2	ms	# 0.186
+grande	B.questoes.primeiro_quadro	100	ms	# 48
+grande	B.questoes.redesenho	2	ms	# 0.923
+grande	B.questoes.parado	2	ms	# 0.28
+grande	B.simulados.primeiro_quadro	50	ms	# 12.9
+grande	B.simulados.redesenho	5	ms	# 1.11
+grande	B.simulados.parado	2	ms	# 0.394
+grande	B.evolucao.primeiro_quadro	200	ms	# 56.6
+grande	B.evolucao.redesenho	5	ms	# 1.97
+grande	B.evolucao.parado	2	ms	# 0.712
+grande	B.configuracoes.primeiro_quadro	50	ms	# 13.2
+grande	B.configuracoes.redesenho	5	ms	# 1.14
+grande	B.configuracoes.parado	2	ms	# 0.275
+grande	B.edital.abrir_todas	2000	ms	# 948
+grande	B.notas.abrir_maior_nota	50	ms	# 24.8
+grande	B.simulados.abrir_resultado	50	ms	# 18.8
+grande	B.materiais.abrir_maior_materia	50	ms	# 14
+grande	B.rolagem.edital_aberto.pior	5	ms	# 1.93
+grande	B.rolagem.maior_nota.pior	5	ms	# 1.46
+grande	B.rolagem.materiais_maior_materia.pior	10	ms	# 4.23
+grande	B.rolagem.notas_busca.pior	5	ms	# 2.18
+grande	B.rolagem.questoes_acervo.pior	5	ms	# 1.46
+grande	B.rolagem.simulados_lista.pior	20	ms	# 5.29
+grande	B.busca.edital.pior	5	ms	# 1.51
+grande	B.busca.materiais.pior	2	ms	# 0.614
+grande	B.busca.notas.pior	5	ms	# 1.44
+grande	B.busca.notas_gigantes.pior	5	ms	# 1.75
+grande	B.abertura.preparar	500	ms	# 125
+grande	B.abertura.rss	200	MB	# 76.4
+grande	B.processo.pico	200	MB	# 104
+grande	B.5000_quadros.media	2	ms	# 0.499
+grande	B.5000_quadros.crescimento_2a_volta	1	MB	# 0
+grande	B.memoria.cronograma.2a_volta	1	MB	# 0
+grande	B.memoria.edital.2a_volta	1	MB	# 0
+grande	B.memoria.materiais.2a_volta	1	MB	# 0
+grande	B.memoria.notas.2a_volta	1	MB	# 0
+grande	B.memoria.questoes.2a_volta	1	MB	# 0
+grande	B.memoria.simulados.2a_volta	1	MB	# 0
+grande	B.memoria.evolucao.2a_volta	1	MB	# 0
+grande	B.memoria.configuracoes.2a_volta	1	MB	# 0
+
+# C. A ferramenta dos agentes (o processo inteiro; a CPU, menos ruidosa que a parede)
+grande	C.estado.cpu	50	ms	# 10.4
+grande	C.resumo.cpu	500	ms	# 208
+grande	C.evolucao.cpu	500	ms	# 173
+grande	C.desempenho.semana.cpu	50	ms	# 11.4
+grande	C.desempenho.topico.cpu	50	ms	# 22.3
+grande	C.erros.cpu	100	ms	# 47.6
+grande	C.questoes.busca.cpu	500	ms	# 148
+grande	C.topicos.pagina_do_meio.cpu	500	ms	# 140
+grande	C.mudancas.pagina_do_meio.cpu	50	ms	# 15.1
+grande	C.sql.acerto_por_materia_e_mes.cpu	500	ms	# 167
+grande	C.copia.cpu	2000	ms	# 885
+grande	C.verificar.cpu	5000	ms	# 2.46e+03
+grande	C.resumo.pico	20	MB	# 11.8
+grande	C.evolucao.pico	50	MB	# 16.9
+grande	C.topicos.pagina_do_meio.pico	20	MB	# 12.2
+
+# D. As importações (os arquivos de cada formato sobre o cargo ativo)
+grande	D.cronograma.validar.cpu	200	ms	# 93.2
+grande	D.cronograma.importar.cpu	500	ms	# 102
+grande	D.materiais.validar.cpu	2000	ms	# 570
+grande	D.materiais.importar.cpu	2000	ms	# 663
+grande	D.notas.validar.cpu	5000	ms	# 1.64e+03
+grande	D.notas.importar.cpu	5000	ms	# 1.28e+03
+grande	D.questoes.validar.cpu	5000	ms	# 2.43e+03
+grande	D.questoes.importar.cpu	10000	ms	# 3.09e+03
+grande	D.notas.importar.pico	50	MB	# 31.8
+grande	D.questoes.importar.pico	50	MB	# 23.7
+
+# E. O app de verdade, no vídeo offscreen, até o terceiro quadro
+grande	E.app.abrir_ate_3_quadros.cpu	1000	ms	# 260
+grande	E.app.abrir_ate_3_quadros.pico	100	MB	# 47.8
+
+# F. Os executáveis do Windows no Wine
+grande	F.agente.estado.wine.cpu	200	ms	# 85.2
+grande	F.agente.resumo.wine.cpu	1000	ms	# 335
+grande	F.agente.evolucao.wine.cpu	1000	ms	# 296
+grande	F.agente.topicos.wine.cpu	1000	ms	# 274
+grande	F.agente.desempenho.wine.cpu	200	ms	# 81.2
+grande	F.headless.wine.cpu	500	ms	# 200
+grande	F.headless.wine.pico	200	MB	# 68.9

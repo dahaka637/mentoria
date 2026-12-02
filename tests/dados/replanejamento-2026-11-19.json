@@ -1,0 +1,138 @@
+{
+  "formato": "concurseiro-cronograma",
+  "versao": 1,
+  "plano": {
+    "chave": "replanejamento-2026-11-19",
+    "autor": "codex",
+    "escrito_em": "2026-11-19 22:10:00",
+    "nota": "Terça e quarta deixaram três coisas para trás: Concórdia, regra de três e o fim da leitura da LC 90. Regra de três entra na sexta no lugar de sequências, que passa para a semana que vem. As 6 páginas que faltam da LC 90 viram adicional na sexta. Concórdia vai para domingo, que continua leve porque é leitura. Os três blocos novos têm a origem marcada, então saem da lista de atrasados como replanejados."
+  },
+  "dias": [
+    {
+      "data": "2026-11-20",
+      "nota": "Regra de três, que ficou para trás na quarta, entra no lugar de sequências.",
+      "blocos": [
+        {
+          "chave": "ce-contratos",
+          "tipo": "teoria",
+          "titulo": "Formalização e execução dos contratos",
+          "minutos": 75,
+          "principal": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "tarefas": [
+            { "chave": "lei", "texto": "Ler os arts. 89 a 95 e 115 a 123 da Lei 14.133" },
+            { "chave": "questoes", "texto": "Questões da FEPESE", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "lp-pontuacao",
+          "tipo": "teoria",
+          "titulo": "Vírgula",
+          "minutos": 50,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/lingua-portuguesa/sintaxe/pontuacao"
+          ],
+          "tarefas": [
+            { "chave": "teoria", "texto": "Termo deslocado, aposto e oração adverbial" },
+            { "chave": "questoes", "texto": "Questões", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rl-regra-de-tres",
+          "tipo": "questoes",
+          "titulo": "Regra de três",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/raciocinio-logico/aritmetica/regra-de-tres"
+          ],
+          "origem": [
+            "2026-11-18/rl-regra-de-tres"
+          ],
+          "tarefas": [
+            { "chave": "questoes", "texto": "Questões, metade de regra de três composta", "meta": 15, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "rev-atos",
+          "tipo": "revisao",
+          "titulo": "Revisão de uma semana",
+          "minutos": 20,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos"
+          ]
+        },
+        {
+          "chave": "ce-lc-90-fim",
+          "tipo": "leitura",
+          "titulo": "Resto da primeira metade da LC 90",
+          "minutos": 25,
+          "adicional": true,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/leis-municipais/regime-juridico"
+          ],
+          "origem": [
+            "2026-11-18/ce-lc-90"
+          ],
+          "tarefas": [
+            { "chave": "leitura", "texto": "Leitura com marcação", "meta": 6, "unidade": "paginas" }
+          ]
+        }
+      ]
+    },
+    {
+      "data": "2026-11-22",
+      "titulo": "Dia leve",
+      "blocos": [
+        {
+          "chave": "rev-erros",
+          "tipo": "revisao",
+          "titulo": "Erros do simulado",
+          "minutos": 45,
+          "tarefas": [
+            { "chave": "teoria", "texto": "Voltar à teoria dos assuntos com dois ou mais erros" },
+            { "chave": "refazer", "texto": "Refazer as questões erradas" }
+          ]
+        },
+        {
+          "chave": "rev-licitacoes",
+          "tipo": "revisao",
+          "titulo": "Revisão da semana",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/principios",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/licitacao/modalidades",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/execucao"
+          ],
+          "tarefas": [
+            { "chave": "resumos", "texto": "Reler os resumos da semana" },
+            { "chave": "questoes", "texto": "Questões misturadas dos seis tópicos", "meta": 20, "unidade": "questoes" }
+          ]
+        },
+        {
+          "chave": "cg-concordia",
+          "tipo": "leitura",
+          "titulo": "História e geografia de Concórdia",
+          "minutos": 45,
+          "edital": [
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-historicos",
+            "concordia-2026/analista-gestao-administrativa/conhecimentos-gerais/concordia/aspectos-geograficos"
+          ],
+          "origem": [
+            "2026-11-17/cg-concordia"
+          ],
+          "tarefas": [
+            { "chave": "leitura", "texto": "Ler a história do município no site da Prefeitura" },
+            { "chave": "fichas", "texto": "Anotar datas, nomes e números que podem virar questão" }
+          ]
+        }
+      ]
+    }
+  ]
+}

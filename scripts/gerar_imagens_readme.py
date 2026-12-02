@@ -173,6 +173,7 @@ TITULOS = [
     ("instalar", "download", "Instalar"),
     ("compilar", "screwdriver-wrench", "Compilar"),
     ("documentacao", "book-open", "Documentação"),
+    ("licenca", "scale-balanced", "Licença"),
 ]
 
 

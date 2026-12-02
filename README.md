@@ -171,3 +171,12 @@ O `build.sh` baixa o SQLite e o SDL3 do Windows na primeira vez, com a versão e
 - [`docs/convencoes.md`](docs/convencoes.md), [`docs/mapa.md`](docs/mapa.md) e [`docs/dependencias.md`](docs/dependencias.md): as regras do código, onde fica cada coisa e o que vem de fora.
 - [`docs/versoes.md`](docs/versoes.md) e [`CHANGELOG.md`](CHANGELOG.md): o que o número da versão promete, como uma versão é publicada e o que mudou em cada uma.
 - [`brain/`](brain/README.md): o que o agente lê para conduzir o estudo, com o método, a operação do app e o banco de dados por dentro.
+
+<h2>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/titulo-licenca-escuro.png">
+    <img src="docs/readme/titulo-licenca-claro.png" width="163" height="48" alt="Licença">
+  </picture>
+</h2>
+
+O MentorIA tem o código-fonte disponível, sob a [Licença MentorIA 1.0](LICENSE.md). Usar o app para estudar, ler e compilar o código, modificá-lo para uso próprio e contribuir com o projeto é livre e gratuito. O uso comercial (vender, usar em curso, mentoria ou outro serviço pago), a distribuição de versões modificadas e a oferta do programa como serviço dependem de autorização por escrito do autor. As fontes, os ícones e as bibliotecas de terceiros seguem as licenças deles ([`docs/dependencias.md`](docs/dependencias.md)).

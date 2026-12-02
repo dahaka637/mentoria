@@ -2,6 +2,11 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.2.1 — 2026-12-02
+
+- O MentorIA tem licença: a Licença MentorIA 1.0 (`LICENSE.md`), de código-fonte disponível. O uso pessoal e não comercial é livre; o uso comercial e a distribuição de versões modificadas dependem de autorização do autor. Ela vale também para as versões anteriores.
+- Os pacotes levam a licença do MentorIA (no do Linux, também na raiz) e o aviso das marcas dos agentes de IA (`MARCAS.txt`), que faltava; os `.exe` mostram o aviso de direitos autorais nas propriedades do arquivo.
+
 ## 0.2.0 — 2026-12-02
 
 - O app avisa quando sai uma versão nova: consulta o GitHub ao abrir e uma vez por dia e, havendo uma mais nova, mostra no rodapé do menu e numa notificação, com o link da página dela. A consulta desliga em Configurações, em "Procurar atualizações".

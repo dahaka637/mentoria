@@ -13,7 +13,7 @@
 // Compilado pelo build.sh com x86_64-w64-mingw32-windres a partir de um .rc gerado por executável,
 // que define o nome do arquivo, a descrição e a versão (a do build.sh) e inclui este; o Windows usa
 // o primeiro ícone do arquivo. Os textos ficam em ASCII: o windres lê o .rc numa página de código
-// de 8 bits.
+// de 8 bits (por isso "Licenca" e "(C)"). O LegalCopyright repete o aviso de LICENSE.md.
 
 #if !defined(MENTORIA_ARQUIVO) || !defined(MENTORIA_DESCRICAO) || \
     !defined(MENTORIA_VERSAO_TEXTO) || !defined(MENTORIA_VERSAO_NUMEROS)
@@ -35,6 +35,7 @@ BEGIN
         BEGIN
             VALUE "FileDescription", MENTORIA_DESCRICAO
             VALUE "ProductName", "MentorIA"
+            VALUE "LegalCopyright", "Copyright (C) 2026 dahaka637. Licenca MentorIA 1.0 (LICENSE.md)"
             VALUE "FileVersion", MENTORIA_VERSAO_TEXTO
             VALUE "ProductVersion", MENTORIA_VERSAO_TEXTO
             VALUE "OriginalFilename", MENTORIA_ARQUIVO

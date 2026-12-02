@@ -96,8 +96,9 @@ fi
 
 # ---- O pacote ----------------------------------------------------------------------------------
 # Antes de tudo, o que ele traria: um caminho que não é do MentorIA recusa a instalação inteira.
+# A licença da raiz é a cópia à vista de quem extrai: a instalada é a de share/licenses/mentoria/.
 mapfile -t arquivos < <(cd "$pacote" && find . -type f ! -name SHA256SUMS ! -name instalar.sh \
-    -printf '%P\n' | LC_ALL=C sort)
+    ! -path ./LICENSE.md -printf '%P\n' | LC_ALL=C sort)
 ((${#arquivos[@]} > 0)) || die "o pacote em $pacote está vazio"
 for rel in "${arquivos[@]}"; do
     dono "$rel" || die "o pacote traz $rel, que não é um caminho do MentorIA no prefixo"

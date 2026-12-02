@@ -107,7 +107,7 @@ fi
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
 # recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
 # CHANGELOG.md.
-VERSAO="0.2.0"
+VERSAO="0.2.1"
 if [[ ! "$VERSAO" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
     printf 'erro: VERSAO "%s" não é X.Y.Z (docs/versoes.md)\n' "$VERSAO" >&2
     exit 1
@@ -1344,17 +1344,23 @@ cmd_windows() {
 # dos agentes e as duas bibliotecas, despidos, com os símbolos de depuração à parte; o headless é
 # ferramenta de desenvolvimento e fica de fora.
 
-# As licenças que vão no pacote: as das fontes embutidas (toda licença de assets/fonts/).
+# As licenças que vão no pacote: a do MentorIA (LICENSE.md) e as de terceiros, a de cada fonte
+# embutida (as licenças de assets/fonts/) e tudo de assets/licencas/ (os avisos dos dados do
+# Markdown e as marcas dos agentes de IA, MARCAS.txt).
 dist_licenses() {
     local dir="$1"
     local -a licenses
-    mapfile -t licenses < <(find assets/fonts assets/licencas -maxdepth 1 -type f \
-        \( -name '*LICENSE*' -o -name '*OFL*' \) | sort)
+    mapfile -t licenses < <({
+        find assets/fonts -maxdepth 1 -type f \( -name '*LICENSE*' -o -name '*OFL*' \)
+        find assets/licencas -maxdepth 1 -type f
+    } | sort)
     [[ ${#licenses[@]} -gt 0 ]] || die "nenhuma licença em assets/fonts/ e assets/licencas/"
-    [[ -f assets/licencas/Unicode-LICENSE.txt && -f assets/licencas/WHATWG-HTML-LICENSE.txt ]] \
-        || die "faltam os avisos dos dados embutidos no Markdown em assets/licencas/"
+    [[ -f assets/licencas/Unicode-LICENSE.txt && -f assets/licencas/WHATWG-HTML-LICENSE.txt &&
+        -f assets/licencas/MARCAS.txt ]] ||
+        die "faltam em assets/licencas/ os avisos dos dados do Markdown ou o das marcas"
+    [[ -f LICENSE.md ]] || die "falta a licença do MentorIA (LICENSE.md)"
     mkdir -p "$dir"
-    cp "${licenses[@]}" "$dir/"
+    cp LICENSE.md "${licenses[@]}" "$dir/"
 }
 
 # dist_strip <objcopy> <origem> <destino> <arquivo .debug>: o binário despido em `destino` e as
@@ -1424,6 +1430,7 @@ dist_linux() {
     cp assets/icon/mentoria-256.png "$dist/share/icons/hicolor/256x256/apps/mentoria.png"
     cp assets/icon/mentoria.png "$dist/share/icons/hicolor/512x512/apps/mentoria.png"
     dist_licenses "$dist/share/licenses/mentoria"
+    cp LICENSE.md "$dist/LICENSE.md" # à vista de quem extrai; o instalar.sh não a instala daqui
     copy_brain "$dist/share/mentoria/brain"
     install -m 755 scripts/instalar.sh "$dist/instalar.sh"
     (cd "$dist" && find . -type f ! -name SHA256SUMS -printf '%P\n' | LC_ALL=C sort \

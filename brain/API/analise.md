@@ -58,6 +58,7 @@ As da tabela abaixo são estáveis: colunas só são acrescentadas, no fim, por 
 | `v_escopo` | uma linha: o cargo em uso nesta leitura (`cargo`): o ativo, ou o do `--edital` |
 | `v_preparacao` | uma linha: o primeiro dia da preparação (`primeiro_dia`): o primeiro plano, marcação no edital, resposta, material estudado com duração, entrega de simulado, revisão de nota ou discursiva respondida |
 | `v_etapa` | as etapas da preparação declaradas pelos agentes nas observações (`etapa`, `lote`, `escrito_em`); a Evolução mostra a mais recente |
+| `v_etapa_plano` | o plano de etapas em vigor (o do relatório mais recente que trouxe `etapas`): `ordem`, `etapa`, `inicio`, `fim`, `dias`, `lote`, `escrito_em`; a trilha da Evolução e a `conferir` o leem |
 | `v_bateria_primeira` | a primeira tentativa de cada questão em cada bateria (`bateria`, `questao`, `certa`, `segundos`, `respondida_em`): o resultado da bateria |
 | `v_nota_leitura` | quando o dono abriu cada nota pela primeira e pela última vez (`nota`, `primeira`, `ultima`) |
 | `v_mudanca` | o diário de mudanças (`id`, `instante`, `ator`, `cargo`, `dominio`, `chave`, `acao`, `detalhe`), o mesmo da operação `mudancas` |
@@ -138,4 +139,4 @@ ORDER BY data;
 
 ## O que ainda não dá para saber
 
-Agora o banco tem os **acertos** (`v_tentativa`, `v_questao_item`, `v_acerto_semana`), a nota dos simulados contra a mínima e o tempo por questão. O que ainda não tem: a **causa** do erro (teoria, atenção, leitura: trate como hipótese, método [07](../metodologias/07-questoes-e-erros.md), §6), a revisão espaçada com data prevista (a consulta de "Fila de revisão" acima é só um lembrete; o intervalo segue o método, [08](../metodologias/08-revisoes.md)), as fases do plano e a diferença entre descanso planejado e dia indisponível (um dia sem blocos é "sem meta"), e o esforço estimado por tópico (a cobertura é por tópicos). Com amostra pequena, diga o `n` e não conclua.
+Agora o banco tem os **acertos** (`v_tentativa`, `v_questao_item`, `v_acerto_semana`), a nota dos simulados contra a mínima e o tempo por questão. O que ainda não tem: a **causa** do erro (teoria, atenção, leitura: trate como hipótese, método [04](../metodologias/04-acompanhar.md), §3), a revisão espaçada com data prevista (a consulta de "Fila de revisão" acima é só um lembrete; o intervalo segue o método, [05](../metodologias/05-referencias.md), §3), as etapas do plano e a diferença entre descanso planejado e dia indisponível (um dia sem blocos é "sem meta"), e o esforço estimado por tópico (a cobertura é por tópicos). Com amostra pequena, diga o `n` e não conclua.

@@ -3,6 +3,7 @@
 // screens/*.c.
 
 // Os ganchos de cada tela (App_ScreenInfo, app_internal.h), definidos em screens/*.c.
+static void app_assistant_call_cancel(App *app); // app_assistente.c
 static void cronograma_load(App *app, bool entering, bool stale);
 static void cronograma_destroy(App *app);
 static void crono_go_to(App *app, i64 day, bool animate);
@@ -292,6 +293,11 @@ static void app_navigate(App *app, App_Screen screen, i32 materia, App_Enter ent
     bool new_view = app_view_code(&to) != app_view_code(&app->state);
     if (new_view) {
         app_view_leave(app);
+    }
+    // O chamado do assistente (preparar o dia aberto) é do Cronograma: fora dele, o botão sossega e
+    // o pedido sai, em vez de oferecer no Edital a preparação de um dia que a tela não mostra.
+    if (app->state.screen == APP_SCREEN_CRONOGRAMA && screen != APP_SCREEN_CRONOGRAMA) {
+        app_assistant_call_cancel(app);
     }
     if (!app_screen_has_detail(screen) || materia >= 0) {
         app->focus_card = false; // o foco só vai ao cartão na volta à lista

@@ -2,7 +2,7 @@
 
 O edital de um cargo, montado a partir do PDF: a árvore do conteúdo programático (matérias, assuntos e tópicos) e os dados do concurso e do cargo. É a base de tudo no app: o plano, os materiais, as notas e as questões citam os itens dele pela chave.
 
-Como extrair o conteúdo do PDF (a versão certa, o cargo, a transcrição literal, o agrupamento das listas corridas, a conferência dos números e das normas, a prova de cobertura e a **segunda verificação**, sempre) está no método, [01 — O alvo](../../metodologias/01-o-alvo.md), §3. Aqui está o arquivo: como escrever e como entregar.
+Como extrair o conteúdo do PDF (a versão certa, o cargo, a transcrição literal, o agrupamento das listas corridas, a conferência dos números e das normas, a prova de cobertura e a **segunda verificação**, sempre) está no método, [01 — Edital e etapas](../../metodologias/01-edital-e-etapas.md), §1 e §2. Aqui está o arquivo: como escrever e como entregar.
 
 ## Escrever o arquivo
 

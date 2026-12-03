@@ -74,7 +74,6 @@ typedef struct App_Configuracoes {
     Db_Request *requests; // do mais novo ao mais velho (db_load_requests)
     u32 request_count;
     Str8 requests_error;         // a falha da leitura dos pedidos; vazio se não houve
-    bool history_all;            // os pedidos encerrados todos, não só os mais novos
     App_Modal chooser;           // "Adicionar edital": pré-edital ou pós-edital
     App_ConfigKind chooser_kind; // o marcado (o pós, ao abrir)
     bool chooser_focus;          // o foco vai ao Continuar no próximo quadro

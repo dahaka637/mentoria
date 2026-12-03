@@ -513,8 +513,8 @@ static const App_TourStep APP_TOUR_STEPS[] = {
     {.chapters = APP_TOUR_IN(EVOLUCAO),
      APP_TOUR_SPOT(APP_SCREEN_EVOLUCAO, APP_ANCHOR_EVO_STAGES, APP_ICON_FLAG_CHECKERED, "Evolução",
                    "Etapas da preparação",
-                   "A fase em que você está, destacada, entre o planejamento, o estudo teórico, a "
-                   "revisão, os simulados e a revisão final. O agente a atualiza.")},
+                   "As etapas que o agente definiu, com os dias de cada uma: a atual em destaque "
+                   "e, na linha até a próxima, quantos dias faltam.")},
     {.chapters = APP_TOUR_IN(EVOLUCAO),
      APP_TOUR_SPOT(APP_SCREEN_EVOLUCAO, APP_ANCHOR_EVO_RADARS, APP_ICON_BULLSEYE, "Evolução",
                    "Matéria por matéria",
@@ -643,9 +643,15 @@ static const App_TourStep APP_TOUR_STEPS[] = {
         .chapters = APP_TOUR_IN(INICIO) | APP_TOUR_IN(CONFIGURACOES),
         APP_TOUR_SPOT(APP_SCREEN_CONFIGURACOES, APP_ANCHOR_CONFIG_AGENT, APP_ICON_CIRCLE_CHECK,
                       "O mais importante", "Depois de conectar",
-                      "Assim fica o painel com o agente conectado (aqui, o do exemplo): o nome e o "
-                      "estado, e, para quando precisar, o modelo, o esforço e quanto da cota de "
-                      "uso já foi. Testar conexão confere se ele responde."),
+                      "O painel com o agente conectado (aqui, o do exemplo): o nome, o estado, o "
+                      "modelo, o esforço e a cota de uso."),
+        .points =
+            {
+                APP_TOUR_POINT(APP_ICON_LIGHTBULB, "Use um modelo forte",
+                               "O mais forte da sua conta, no esforço alto: com um modelo "
+                               "fraco, o plano sai bem pior."),
+            },
+        .point_count = 1,
         .emphasis = true,
     },
     {
@@ -748,7 +754,7 @@ static const App_TourStep APP_TOUR_STEPS[] = {
         APP_TOUR_SPOT(APP_SCREEN_CONFIGURACOES, APP_ANCHOR_FORM_SEND, APP_ICON_UPLOAD,
                       "Adicionar edital", "Enviar",
                       "Pronto: com o formulário preenchido, o pedido vai para a fila do agente, "
-                      "que monta o plano."),
+                      "que analisa o edital."),
         .action = APP_TOUR_DO_FORM,
         .beats = {APP_TOUR_CLICK(APP_ANCHOR_FORM_SEND, APP_TOUR_ACT_SEND)},
         .beat_count = 1,
@@ -769,9 +775,9 @@ static const App_TourStep APP_TOUR_STEPS[] = {
         APP_TOUR_SPOT(APP_SCREEN_CONFIGURACOES, APP_ANCHOR_ASSISTANT, APP_ICON_WAND, "Assistente",
                       "A análise",
                       "Enviado, o pedido espera o agente, e o assistente oferece a análise: o "
-                      "agente estuda o pedido, monta as matérias e os tópicos, distribui o estudo "
-                      "nos seus dias e cria o cronograma. Quando ele termina, o plano aparece no "
-                      "Cronograma."),
+                      "agente lê o edital, monta as matérias e os tópicos e define as etapas do "
+                      "estudo, com as datas de cada uma. Depois, no Cronograma, Montar a primeira "
+                      "etapa faz os dias dela; ao fim de cada etapa, ele monta a seguinte."),
         .action = APP_TOUR_DO_ANALYZE,
     },
     {.chapters = APP_TOUR_IN(CONFIGURACOES),
@@ -1213,21 +1219,7 @@ static void app_tour_close_extras(App *app, const App_TourStep *to)
 
 // O pedido de análise do edital na fila, pronto no assistente (o dono envia): no fim do tutorial,
 // com o edital de verdade, e na apresentação, com o de exemplo.
-static void app_tour_propose_analysis(App *app)
-{
-    app_assistant_propose(
-        app, &(App_AssistSuggestion) {
-                 .title = S8("Analisar o pedido?"),
-                 .text = S8("O agente estuda o pedido que você enviou (o edital, ou o concurso "
-                            "antes do edital) e monta as matérias, os tópicos e o primeiro "
-                            "cronograma."),
-                 .action = S8("Analisar agora"),
-                 .prompt = S8("Processe o pedido de edital que acabei de enviar em Configurações: "
-                              "analise o edital, importe-o no app e monte o meu cronograma, "
-                              "seguindo o método do brain."),
-                 .icon = APP_ICON_WAND,
-             });
-}
+static void app_tour_propose_analysis(App *app) { app_assistant_propose_analysis(app, 0); }
 
 // O campo do formulário que o cursor preenche na âncora `anchor`; nulo nas outras.
 static UI_TextEdit *app_tour_field(App *app, App_Anchor anchor)

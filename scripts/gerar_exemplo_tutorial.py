@@ -965,6 +965,13 @@ def observacoes():
         "formato": "concurseiro-observacoes",
         "versao": 1,
         "etapa": "teoria",
+        # O plano de etapas até a prova (16/05), que a trilha da Evolução mostra com os dias.
+        "etapas": [
+            {"etapa": "teoria", "inicio": "2027-03-08", "fim": "2027-04-11"},
+            {"etapa": "revisao", "inicio": "2027-04-12", "fim": "2027-04-25"},
+            {"etapa": "simulados", "inicio": "2027-04-26", "fim": "2027-05-08"},
+            {"etapa": "reta-final", "inicio": "2027-05-09", "fim": "2027-05-15"},
+        ],
         "lote": {"chave": "observacoes-vila-aurora", "autor": AUTOR,
                  "escrito_em": "2027-03-16 21:00:00"},
         "observacoes": [

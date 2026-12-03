@@ -2,6 +2,20 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.3.0 — 2026-12-03
+
+- O planejamento vem em etapas, um pedido de cada vez. A análise do edital monta o Edital, a ficha do edital e o plano de etapas com as datas (estudo teórico, revisão e questões, simulados, revisão final), sem o cronograma. O cronograma é montado pelo Cronograma, uma etapa por vez: "Montar a primeira etapa", "Montar a próxima etapa" (quando a anterior acaba, com o desempenho dela) e "Completar a etapa".
+- Na Evolução, a trilha mostra só as etapas do estudo, com os dias de cada uma; entre a atual e as próximas, quantos dias faltam, com a linha enchendo conforme o tempo passa.
+- O pedido de análise do edital aparece logo depois do envio e no botão de cada pedido em aberto em Configurações.
+- O método que guia o agente foi reescrito, mais curto e objetivo, e ganhou fichas de conferência: as perguntas com que o agente reconfere a própria entrega. São guia, não trava: o que o dono combina com o agente vale.
+- Os blocos do cronograma não têm mais limite de quantidade (blocos por dia, tópicos, materiais, baterias, discursivas e objetivos de um bloco): quantos cabem é decisão do agente com o dono.
+- A ferramenta dos agentes ganhou a operação `conferir` (o que ainda falta na entrega, ou, com `--dia`, na preparação de um dia), a seção `plano_etapas` da `evolucao` e o campo `etapas` nas observações; o `pedido concluir` devolve a conferência no resultado.
+- O app relê o que o agente gravou também no fim de cada pedido do chat.
+- O tutorial acompanha o fluxo novo e aconselha usar um modelo forte, no esforço alto; Configurações também traz a dica.
+- O nome do órgão não corta mais no menu lateral.
+- O menu de um tópico no Edital abre com o botão direito ou o Enter e fica legível no tema claro; o radar do simulado sem dados aparece vazio, do tamanho do outro.
+- As imagens dos tipos de material (PDF, Legislação e Outro) são desenhos próprios do MentorIA, na paleta do app.
+
 ## 0.2.1 — 2026-12-02
 
 - O MentorIA tem licença: a Licença MentorIA 1.0 (`LICENSE.md`), de código-fonte disponível. O uso pessoal e não comercial é livre; o uso comercial e a distribuição de versões modificadas dependem de autorização do autor. Ela vale também para as versões anteriores.

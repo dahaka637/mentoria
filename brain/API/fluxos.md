@@ -8,10 +8,11 @@ Chamadas reais de ponta a ponta. As saídas vêm de bancos de ensaio com o edita
 2. **Veja o que mudou.** `estado` (o app está aberto? há pedidos?) e `mudancas --desde N --ator dono`: o que o dono fez desde então (respondeu, estudou, concluiu).
 3. **Dê o estudado.** Só você marca um tópico como estudado: pelos blocos concluídos, pelo que ele contou no chat e pelas questões, `topico marcar CHAVE` (ou a parte, `--parte 2 --de 5`, no tópico que o plano divide em partes). Na dúvida, pergunte a ele.
 4. **Leia em camadas.** `resumo`; depois só as listas que ele apontar (`topicos --ordenar acerto`, `erros --simulado ultimo`, `cronograma --de … --ate …`) e o detalhe de um registro quando precisar.
-5. **Decida pelo método.** O que fazer e por quê vem de [`brain/metodologias/`](../metodologias/README.md) (a tabela "O que ler para cada trabalho" do [brain](../README.md)).
+5. **Decida pelo método.** O que fazer e por quê vem de [`brain/metodologias/`](../metodologias/README.md) (a tabela "O caminho, um pedido de cada vez" do [README do método](../metodologias/README.md)).
 6. **Escreva os arquivos.** O plano, os materiais, as notas, as questões e as observações nos formatos de [conteudo/](conteudo/README.md), com `escrito_em` igual ao instante em que você leu o banco. Passe-os no `validar` até não sobrar falha; numa mudança grande, ensaie antes na cópia (`copia` e `--banco`).
 7. **Grave e avise.** `importar` (ou `dia definir`, `bloco mover`, `objetivo concluir`, `topico marcar`); com o app aberto, `avisar "Plano da semana pronto"`, ou leve o dono ao que mudou: `mostrar cronograma --dia AAAA-MM-DD --texto "Plano da semana pronto"`.
-8. **Registre.** Uma entrada no diário da memória, com a `revisao` final, e as decisões que mudaram o plano em `decisoes.md`.
+8. **Reconfira.** O trabalho pela ficha de conferência dele ([../fichas/README.md](../fichas/README.md)), na fonte e não de memória; o que faltar, corrija ou diga ao dono.
+9. **Registre.** Uma entrada no diário da memória, com a `revisao` final e o que a conferência achou, e as decisões que mudaram o plano em `decisoes.md`.
 
 ## Onde estou mais fraco?
 
@@ -117,16 +118,45 @@ Uma instrução `SELECT` por chamada; no máximo 200 linhas (`--maximo`, até 50
 
 ## Um pedido de edital
 
-O dono adicionou um edital em Configurações. O `tipo` diz qual: `analise_edital` (o edital publicado: o PDF dele e o cargo nos parâmetros) ou `plano_pre_edital` (o objetivo e a previsão da prova nos parâmetros, `objetivo` e `previsao_prova`; o PDF, quando há, é o de um edital anterior, e `arquivo` vem nulo quando não há). No pré-edital, monte um edital por temas a partir do objetivo (as matérias e os tópicos que a banca e a carreira costumam cobrar; o edital anterior, quando veio, é a melhor fonte) e o plano até a previsão da prova. Nos dois, depois de importar o edital, monte a ficha dele ([conteudo/ficha.md](conteudo/ficha.md)).
+O dono adicionou um edital em Configurações e pede a análise pelo botão do pedido (o pedido chega pelo chat, com o número dele). O `tipo` diz qual: `analise_edital` (o edital publicado: o PDF dele e o cargo nos parâmetros) ou `plano_pre_edital` (o objetivo e a previsão da prova nos parâmetros, `objetivo` e `previsao_prova`; o PDF, quando há, é o de um edital anterior, e `arquivo` vem nulo quando não há). No pré-edital, monte um edital por temas a partir do objetivo ([método 01](../metodologias/01-edital-e-etapas.md) §5).
+
+**A entrega é a base do estudo, sem o cronograma** ([método 01](../metodologias/01-edital-e-etapas.md)):
+
+1. **O Edital completo** no módulo Edital: todas as matérias, assuntos e tópicos do conteúdo programático do cargo, na redação e na ordem do PDF, sem resumir nem pular, com a segunda leitura contra ele (01 §1 e §2); o formato e o roteiro em [conteudo/edital.md](conteudo/edital.md).
+2. **A ficha de regras** em `memoria/edital.md` e a **ficha do edital** no app ([conteudo/ficha.md](conteudo/ficha.md); 01 §3).
+3. **O plano de etapas**: as etapas do estudo com o início e o fim de cada uma, do início dos estudos (o `inicio` dos parâmetros) à véspera da prova, sem buraco, pela capacidade do aluno e pelo tamanho do edital (01 §4). Vai para a Evolução num relatório de observações com a lista `etapas` e a etapa atual em `etapa` ([conteudo/observacoes.md](conteudo/observacoes.md)), e para `memoria/plano.md`, com a conta do tempo e as razões.
+
+O cronograma é o pedido seguinte ("Montar a etapa", abaixo), feito pelo dono no Cronograma. Na mensagem final, diga ao dono o que o edital pede, as etapas com as datas e que o próximo passo é montar a primeira etapa (01 §6).
 
 ```bash
 mentoria-agente pedidos --estado recebido     # a fila
 mentoria-agente pedido 3                      # o tipo, o PDF (arquivo_absoluto) e os parâmetros
 mentoria-agente pedido assumir 3 --mensagem "lendo o PDF"
-# … monte o edital (conteudo/edital.md) e importe,
-#   e a ficha dele (dados/fichas/<edital>-<cargo>.json) …
+# … o edital (conteudo/edital.md) e a ficha (dados/fichas/<edital>-<cargo>.json), importados;
+#   as observações com as etapas e a etapa atual, importadas …
+mentoria-agente evolucao --secao plano_etapas # as etapas com as datas, como o app mostra
+mentoria-agente conferir --pedido 3           # o que ainda falta na entrega
 mentoria-agente pedido concluir 3 --edital concordia-2026/analista-gestao-administrativa
 mentoria-agente pedido falhar 3 --mensagem "o PDF não traz o conteúdo programático"
 ```
 
-Estados: `recebido` > `em_andamento` > `concluido` ou `erro`; o dono pode cancelar (`cancelado`). Depois de `concluido`, o agente não muda mais o pedido. O app só mostra o que está no banco: nunca marque `concluido` sem ter importado o edital.
+Estados: `recebido` > `em_andamento` > `concluido` ou `erro`; o dono pode cancelar (`cancelado`). Depois de `concluido`, o agente não muda mais o pedido. O app só mostra o que está no banco: o `pedido concluir` devolve a [`conferir`](operacoes.md#conferir) da entrega no resultado (o edital sem tópicos, sem a ficha, sem o plano de etapas ou com buraco nele), para uma última olhada; o que faltar, diga ao dono. Se o pedido parar no meio (o limite da sessão, um erro), ele continua `em_andamento`, e o dono pede para continuar pelo mesmo botão: retome pela memória, pelo diário e pela `conferir`, que dizem o que falta.
+
+**Reconfira pela ficha** [edital.md](../fichas/edital.md) antes de concluir: o Edital contra o PDF, nos dois sentidos; o plano de etapas inteiro, com a divisão do método para o horizonte; a conta do tempo do aluno.
+
+## Montar a etapa
+
+O dono pede no Cronograma: "Montar a primeira etapa" (o cronograma vazio), "Montar a próxima etapa" (um dia sem plano depois do último planejado) ou "Completar a etapa" (um dia sem plano no meio). A entrega é o cronograma **só da etapa**: todos os dias dela, do primeiro ao último, pelo plano de etapas ([método 02](../metodologias/02-montar-a-etapa.md)). A etapa seguinte é outro pedido, quando esta acabar: ela usa o desempenho desta ([método 04](../metodologias/04-acompanhar.md) §6).
+
+1. **Leia** o plano de etapas (`evolucao --secao plano_etapas` e `memoria/plano.md`), o Edital, a ficha de regras, o aluno (`memoria/estudante.md` e os parâmetros do pedido de edital) e, da segunda etapa em diante, o desempenho da anterior (02 §1). Sem plano de etapas, defina-o primeiro (01 §4).
+2. **Monte os dias** da etapa ([conteudo/plano.md](conteudo/plano.md)): a capacidade real do aluno, as horas de cada matéria pelo peso, o tamanho de cada tópico e as partes, as questões, as revisões e os fixos da etapa (02 §2 a §6). Folga é um dia com `"blocos": []`. O conteúdo dos blocos fica para a preparação de cada dia.
+3. **Grave e confira** (02 §8): `validar` e `importar`; a etapa declarada na Evolução, com as datas do plano de etapas atualizadas se mudaram; `conferir` sem `etapa_incompleta` nem `dias_sem_plano`; a memória.
+
+```bash
+mentoria-agente evolucao --secao plano_etapas     # a etapa a montar: o início e o fim
+mentoria-agente validar dados/cronogramas/concordia-2026-teoria.json
+mentoria-agente importar dados/cronogramas/concordia-2026-teoria.json
+mentoria-agente conferir                          # etapa_incompleta, dias_sem_plano, tópicos fora do plano
+```
+
+**Reconfira pela ficha** [etapa.md](../fichas/etapa.md) antes de dizer que terminou: a etapa inteira, sem buraco; na teórica, todos os tópicos com a primeira passada; nenhum dia acima do tempo do aluno; os blocos do tamanho do método; as questões e as revisões na proporção da etapa. Qualquer "não" volta ao trabalho daquela parte. Depois, conte ao dono, em poucas linhas, o que vem nesta etapa e nesta semana (02 §8).

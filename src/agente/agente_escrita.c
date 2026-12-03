@@ -687,7 +687,9 @@ static int ag_op_topico_desmarcar(Ag_Ctx *ctx) { return ag_topic_mark(ctx, false
 
 // ---- pedidos ------------------------------------------------------------------------------------
 
-static int ag_request_update(Ag_Ctx *ctx, Db_RequestState state, Str8 message, Str8 cargo)
+// Muda o estado do pedido. `extra` (vazio, ou ",\"campo\":valor") entra no objeto do resultado.
+static int ag_request_update(Ag_Ctx *ctx, Db_RequestState state, Str8 message, Str8 cargo,
+                             Str8 extra)
 {
     i64 id = 0;
     if (!ag_parse_i64(ctx->args.positional[0], &id)) {
@@ -708,6 +710,7 @@ static int ag_request_update(Ag_Ctx *ctx, Db_RequestState state, Str8 message, S
     Ag_Buf r = {.arena = ctx->arena};
     ag_buf_str(&r, str8_fmt(ctx->arena, "{\"pedido\":%lld,\"estado\":", (long long) id));
     ag_buf_json_string(&r, db_request_state_name(state));
+    ag_buf_str(&r, extra);
     ag_buf_cstr(&r, "}");
     Str8 rev = ag_scalar(ctx, "SELECT coalesce(max(id), 0) FROM mudanca", nullptr, 0);
     i64 rid = 0;
@@ -717,18 +720,47 @@ static int ag_request_update(Ag_Ctx *ctx, Db_RequestState state, Str8 message, S
 
 static int ag_op_pedido_assumir(Ag_Ctx *ctx)
 {
-    return ag_request_update(ctx, DB_REQUEST_EM_ANDAMENTO, ag_arg(ctx, "mensagem"), (Str8) {});
+    return ag_request_update(ctx, DB_REQUEST_EM_ANDAMENTO, ag_arg(ctx, "mensagem"), (Str8) {},
+                             (Str8) {});
 }
 
+// Conclui o pedido, ligado ao edital importado. A conferência da entrega (o conferir do pedido, no
+// edital dele) vai junto no resultado, só para o agente ver o que ficou faltando: concluir não
+// depende dela (brain/fichas/README.md: a conferência é do agente, não uma trava).
 static int ag_op_pedido_concluir(Ag_Ctx *ctx)
 {
-    return ag_request_update(ctx, DB_REQUEST_CONCLUIDO, ag_arg(ctx, "mensagem"),
-                             ag_arg(ctx, "edital"));
+    Str8 cargo = ag_arg(ctx, "edital");
+    i64 id = 0;
+    bool parsed = ag_parse_i64(ctx->args.positional[0], &id);
+    Db_Arg args[] = {{.kind = DB_CELL_TEXT, .s = cargo}, {.kind = DB_CELL_INT, .i = id}};
+    Str8 extra = {};
+    if (parsed && str8_equal(ag_scalar(ctx,
+                                       "SELECT (SELECT count(*) FROM cargo WHERE chave = ?1) + "
+                                       "(SELECT count(*) FROM pedido WHERE id = ?2)",
+                                       args, 2),
+                             S8("2"))) {
+        Str8 error = {};
+        bool other = !str8_equal(cargo, ctx->cargo);
+        if (!other || db_use_cargo(ctx->db, ctx->arena, cargo, &error)) {
+            Str8 report = {};
+            Str8 pending = {};
+            bool complete = false;
+            if (ag_plan_check(ctx, id, &report, &complete, &pending, &error)) {
+                extra = str8_fmt(ctx->arena, ",\"conferencia\":%.*s", (int) report.len,
+                                 (const char *) report.data);
+            }
+            if (other) {
+                Str8 ignored = {};
+                (void) db_use_cargo(ctx->db, ctx->arena, (Str8) {}, &ignored); // volta ao ativo
+            }
+        }
+    }
+    return ag_request_update(ctx, DB_REQUEST_CONCLUIDO, ag_arg(ctx, "mensagem"), cargo, extra);
 }
 
 static int ag_op_pedido_falhar(Ag_Ctx *ctx)
 {
-    return ag_request_update(ctx, DB_REQUEST_ERRO, ag_arg(ctx, "mensagem"), (Str8) {});
+    return ag_request_update(ctx, DB_REQUEST_ERRO, ag_arg(ctx, "mensagem"), (Str8) {}, (Str8) {});
 }
 
 // ---- o app aberto -------------------------------------------------------------------------------

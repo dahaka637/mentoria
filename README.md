@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-O MentorIA é um app de estudo para concursos integrado ao Claude Code, ao Codex ou ao Gemini CLI. Você envia o edital; o agente monta o cronograma até a prova e prepara o conteúdo de cada dia. Você estuda no app, e o agente acompanha os resultados e ajusta o plano.
+O MentorIA é um app de estudo para concursos integrado ao Claude Code, ao Codex ou ao Gemini CLI. Você envia o edital; o agente organiza o conteúdo, divide o tempo até a prova em etapas e monta o cronograma de cada uma, e prepara o conteúdo de cada dia. Você estuda no app, e o agente acompanha os resultados e ajusta o plano.
 
 Para Linux e Windows. A versão mais recente está em [Releases](https://github.com/dahaka637/mentoria/releases/latest).
 
@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
 
 O app reúne num lugar só o cronograma, os materiais, as notas, as questões e o registro do desempenho, e o agente trabalha sobre isso: lê o edital, planeja, escreve o conteúdo, corrige o que você escreve e revisa o plano pelos resultados. O app mostra o plano e o conteúdo e registra o progresso, as respostas e uma estimativa do tempo estudado.
 
-Com o app vem o `brain/`, uma base escrita para o agente: o método de preparação, com as fontes de cada recomendação, o manual de operação do app e a memória das sessões. Ela orienta o agente a montar e revisar o plano conforme o edital, a sua rotina e os resultados registrados.
+Com o app vem o `brain/`, uma base escrita para o agente: o método de preparação, as fichas com que ele reconfere cada entrega, o manual de operação do app e a memória das sessões. Ela orienta o agente a montar e revisar o plano conforme o edital, a sua rotina e os resultados registrados.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
@@ -61,19 +61,19 @@ O app é nativo e escrito em C23, sem framework, e Linux e Windows saem do mesmo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/modulos-escuro.png">
-  <img src="docs/readme/modulos-claro.png" width="880" alt="Os módulos. Cronograma: os dias até a prova em blocos, com tópicos, materiais, questões, discursivas e simulados. Edital: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto. Notas: notas de revisão escritas pelo agente, com fórmulas, tabelas e gráficos. Questões: baterias com a explicação de cada alternativa e discursivas corrigidas com apontamentos no texto. Materiais: vídeos, PDFs e textos de lei ligados aos tópicos. Simulados: a prova inteira com relógio, o gabarito e o resultado por matéria. Evolução: o tempo de estudo estimado, o acerto, a constância e o relatório do agente. Assistente: o chat com o agente no canto do app">
+  <img src="docs/readme/modulos-claro.png" width="880" alt="Os módulos. Cronograma: os dias de cada etapa em blocos, com tópicos, materiais, questões, discursivas e simulados. Edital: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto. Notas: notas de revisão escritas pelo agente, com fórmulas, tabelas e gráficos. Questões: baterias com a explicação de cada alternativa e discursivas corrigidas com apontamentos no texto. Materiais: vídeos, PDFs e textos de lei ligados aos tópicos. Simulados: a prova inteira com relógio, o gabarito e o resultado por matéria. Evolução: as etapas com os dias de cada uma, o tempo de estudo, o acerto e o relatório do agente. Assistente: o chat com o agente no canto do app">
 </picture>
 
 <details>
   <summary>Os módulos em texto</summary>
 
-- **Cronograma**: os dias até a prova, em blocos com os tópicos, os materiais, as baterias de questões, as discursivas e os simulados de cada um. Um bloco conclui sozinho quando tudo o que ele pede foi feito.
+- **Cronograma**: os dias de cada etapa até a prova, em blocos com os tópicos, os materiais, as baterias de questões, as discursivas e os simulados de cada um. Um bloco conclui sozinho quando tudo o que ele pede foi feito.
 - **Edital**: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto de cada um.
 - **Notas**: notas de revisão escritas pelo agente, com fórmulas, tabelas, gráficos e chamadas; cada revisão sua fica registrada.
 - **Questões**: baterias de treino com a explicação de cada alternativa, e discursivas numa folha pautada, corrigidas pelo agente com apontamentos no próprio texto.
 - **Materiais**: vídeos, PDFs e textos de lei ligados aos tópicos, com a duração e o que você já estudou.
 - **Simulados**: a prova inteira com relógio, o gabarito e o resultado por matéria.
-- **Evolução**: o tempo de estudo estimado, o acerto por matéria e por semana, a constância e o relatório que o agente escreve sobre o período.
+- **Evolução**: as etapas da preparação com os dias de cada uma, o tempo de estudo estimado, o acerto por matéria e por semana, a constância e o relatório que o agente escreve sobre o período.
 - **Assistente**: o chat com o agente no canto do app, para pedidos, dúvidas e a preparação do dia sem sair da tela.
 
 </details>
@@ -136,7 +136,7 @@ As capturas abaixo usam dados de exemplo.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/fluxo-escuro.png">
-  <img src="docs/readme/fluxo-claro.png" width="880" alt="O fluxo. Configuração inicial: você conecta o agente. Para cada edital: você envia o edital, o agente o organiza e monta o cronograma. A cada dia de estudo: você pede o dia, o agente o prepara, você estuda e o agente corrige e ajusta o plano para o dia seguinte">
+  <img src="docs/readme/fluxo-claro.png" width="880" alt="O fluxo. Configuração inicial: você conecta o agente. Para cada edital: você envia o edital, o agente o analisa e define as etapas com as datas, e monta o cronograma de uma etapa de cada vez. A cada dia de estudo: você pede o dia, o agente o prepara, você estuda e o agente corrige e ajusta o plano para o dia seguinte">
 </picture>
 
 O agente e o app não se comunicam pela rede: tudo passa pelo banco de dados local. O agente lê e grava pela `mentoria-agente` (que também funciona como servidor MCP), e cada importação é conferida e gravada numa transação. Com o app aberto, a tela se atualiza quando o agente grava. Você chama o agente pelo terminal ou pelo chat que fica no canto do app.

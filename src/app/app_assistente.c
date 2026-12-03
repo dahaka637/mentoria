@@ -289,6 +289,12 @@ static Str8 app_assistant_preview(Arena *arena, Str8 answer)
 static void app_assistant_finished(App *app, const Db_AssistantTurn *turn)
 {
     App_Assistant *s = &app->assistant;
+    // O agente acabou de trabalhar no banco: o app relê tudo (as telas, o edital, o registro), sem
+    // depender só do diário, para nada ficar velho até reabrir o app.
+    app_wrote_all(app);
+    app->cargo_due = true;
+    app->journal_pending = true;
+    s->due = true;
     if (turn->state == DB_TURN_CANCELADO) {
         return; // interrompido pelo dono: não há resposta nova para avisar
     }
@@ -589,6 +595,113 @@ static void app_assistant_propose(App *app, const App_AssistSuggestion *p)
     s->expanded = false;
     s->unread = false;
     app_request_frame(app);
+}
+
+// As conferências que fecham os pedidos de planejamento: o agente reconfere pela ficha do trabalho
+// e pela conferir, no banco e não de memória. É guia, não trava: o combinado com o dono vale
+// (brain/fichas/README.md). As perguntas são as que mais falharam nos testes; o resto está na
+// ficha.
+static const char APP_EDITAL_CHECK[] =
+    "Antes de dizer que terminou, reconfira a entrega com a ficha brain/fichas/edital.md, no banco "
+    "e não de memória, e veja em `mentoria-agente conferir` o que ainda falta. As perguntas que "
+    "mais pesam: o Edital tem cada frase do conteúdo programático do cargo, na ordem do PDF, sem "
+    "nada resumido nem pulado? O plano de etapas vai do início dos estudos à véspera da prova, "
+    "sem buraco, com a divisão do método para este horizonte e a conta do tempo do aluno? A ficha "
+    "de regras está na memória e a ficha do edital no app? Uma resposta \"não\" volta ao trabalho "
+    "daquela parte.";
+
+static const char APP_STAGE_CHECK[] =
+    "Antes de dizer que terminou, reconfira a entrega com a ficha brain/fichas/etapa.md, no banco "
+    "e não de memória, e veja em `mentoria-agente conferir` o que ainda falta. As perguntas que "
+    "mais pesam: o cronograma cobre todos os dias da etapa, sem buraco? Na etapa teórica, todos "
+    "os tópicos têm a primeira passada? Nenhum dia passa do tempo do aluno, e os blocos têm o "
+    "tamanho do método (teoria e leitura de 40 a 90 minutos, sem blocos picados)? As questões e "
+    "as revisões estão na proporção da etapa? Uma resposta \"não\" volta ao trabalho daquela "
+    "parte.";
+
+// A conferência que fecha todo pedido de conteúdo (preparar ou antecipar um dia): duas passadas,
+// a do que foi pedido e a do aluno, com o idioma e o nível dos materiais.
+static const char APP_DELIVERY_CHECK[] =
+    "Ao terminar, reconfira o dia com a ficha brain/fichas/dia.md e veja em `mentoria-agente "
+    "conferir --dia <data>` o que ainda aguarda. Confira a entrega duas vezes, no banco "
+    "(`mentoria-agente dia <data>`) e não de memória. Primeira passada: cada bloco recebeu tudo o "
+    "que este pedido lista, ligado a ele, e nenhum ficou aguardando preparação. Segunda passada, "
+    "como o aluno vai ver: os materiais estão em português do Brasil e no nível do cargo e do "
+    "aluno (memoria/estudante.md; brain/API/conteudo/materiais.md, \"Para quem é\"): nada em "
+    "outro idioma sem o edital cobrar a língua ou o aluno pedir, nada acadêmico demais nem raso "
+    "demais para o que a banca cobra, e cada link abre; as questões são do conteúdo do edital, no "
+    "estilo da banca, com o gabarito e a explicação conferidos; as notas estão certas no "
+    "conteúdo. O que o aluno não conseguiria usar, troque, e confira de novo.";
+
+static void app_assistant_propose_analysis(App *app, i64 request)
+{
+    Arena *arena = app->frame_arena;
+    Str8 which = request > 0
+                     ? str8_fmt(arena, "o pedido de edital %lld (`mentoria-agente pedido %lld`)",
+                                (long long) request, (long long) request)
+                     : S8("o pedido de edital que acabei de enviar (o mais novo em "
+                          "`mentoria-agente pedidos --estado recebido`)");
+    app_assistant_propose(
+        app,
+        &(App_AssistSuggestion) {
+            .title = S8("Analisar o edital?"),
+            .text = S8("O agente monta o edital completo, a ficha com as regras da prova e as "
+                       "etapas do estudo com as datas. O cronograma vem depois, uma etapa por "
+                       "vez. Funciona melhor com um modelo forte, no esforço alto."),
+            .action = S8("Analisar agora"),
+            .prompt = str8_fmt(
+                arena,
+                "Atenda %.*s, enviado em Configurações. É a análise do edital, pelo fluxo \"Um "
+                "pedido de edital\" de brain/API/fluxos.md e pelo método "
+                "(brain/metodologias/01-edital-e-etapas.md). Não monte o cronograma: ele é o "
+                "pedido seguinte, uma etapa por vez. Leia um arquivo por vez (uma leitura grande "
+                "volta cortada). Em resumo:\n"
+                "1. Assuma o pedido (`pedido assumir`).\n"
+                "2. O Edital no app: todas as matérias, assuntos e tópicos do conteúdo "
+                "programático do cargo, na redação e na ordem do PDF, com a segunda leitura "
+                "contra ele (método 01 §1 e §2); importe o edital.\n"
+                "3. A ficha de regras em memoria/edital.md e a ficha do edital no app (método 01 "
+                "§3).\n"
+                "4. O plano de etapas: as etapas do estudo com as datas de início e de fim, do "
+                "início dos estudos à véspera da prova, pela capacidade do aluno e pelo tamanho "
+                "do edital (método 01 §4). Grave-o na Evolução (observações com \"etapas\" e a "
+                "etapa atual) e em memoria/plano.md, com a conta do tempo e as razões.\n"
+                "5. %s\n"
+                "6. Conclua o pedido (`pedido concluir`; a saída mostra o que a conferência ainda "
+                "vê) e conte ao dono, em poucas linhas e sem termos técnicos, o que o edital "
+                "pede, as etapas com as datas e que o próximo passo é montar a primeira etapa no "
+                "Cronograma (método 01 §6).",
+                (int) which.len, (const char *) which.data, APP_EDITAL_CHECK),
+            .icon = APP_ICON_WAND,
+        });
+}
+
+// O pedido de montar uma etapa do cronograma: a que falta (a primeira, a atual que ficou pela
+// metade ou a seguinte) ou, com `complete`, os dias sem plano dentro dela. Uma etapa por pedido:
+// a seguinte usa o desempenho desta (método 04 §6).
+static Str8 app_assistant_plan_prompt(App *app, bool complete)
+{
+    Str8 today = app_date_format_long(app->frame_arena, app->local, true);
+    return str8_fmt(
+        app->frame_arena,
+        "%s. Hoje é %.*s. Siga o fluxo \"Montar a etapa\" de brain/API/fluxos.md e o método "
+        "(brain/metodologias/02-montar-a-etapa.md): leia o plano de etapas (`mentoria-agente "
+        "evolucao --secao plano_etapas` e memoria/plano.md), o edital, a ficha de regras, o aluno "
+        "(memoria/estudante.md e o que ele escreveu ao enviar o edital) e, da segunda etapa em "
+        "diante, o desempenho da anterior. Monte todos os dias da etapa, do primeiro ao último "
+        "(folga é um dia com \"blocos\": []), na capacidade real do aluno, com as horas de cada "
+        "matéria pelo peso, o tamanho de cada tópico e as partes, as questões, as revisões e os "
+        "fixos da etapa; o conteúdo dos blocos (materiais, questões, simulados) fica para a "
+        "preparação de cada dia, e o formato é o de brain/API/conteudo/plano.md. Só esta etapa: a "
+        "seguinte é outro pedido, quando esta acabar. Se o plano de etapas ainda não existe, "
+        "defina-o primeiro (método 01 §4). %s Conte ao dono, em poucas linhas e sem termos "
+        "técnicos, o que vem nesta etapa e nesta semana (método 02 §8).",
+        complete ? "O meu cronograma tem dias sem plano dentro da etapa. Complete a etapa, sem "
+                   "mexer no que já começou"
+                 : "Monte a próxima etapa do meu cronograma: a primeira, se ele está vazio; a "
+                   "atual, se ela ainda não está montada até o último dia; senão, a seguinte do "
+                   "plano de etapas",
+        (int) today.len, (const char *) today.data, APP_STAGE_CHECK);
 }
 
 // O pedido pronto que espera o dono, sem abrir o balão: o botão chama atenção (pulsa) até o

@@ -652,7 +652,8 @@ static void disc_ask(App *app)
                 arena,
                 "Corrija a resposta %lld do dono à discursiva \"%.*s\" (%.*s, chave %.*s). Leia "
                 "com `mentoria-agente resposta %lld`, siga brain/API/conteudo/discursivas.md "
-                "(\"Corrigir uma resposta\"), valide e importe a correção.",
+                "(\"Corrigir uma resposta\"), valide e importe a correção. Ao terminar, "
+                "reconfira a correção com a ficha de conferência (brain/fichas/correcao.md).",
                 (long long) d->answer_id, (int) q->title.len, (const char *) q->title.data,
                 (int) kind.len, (const char *) kind.data, (int) q->key.len,
                 (const char *) q->key.data, (long long) d->answer_id),

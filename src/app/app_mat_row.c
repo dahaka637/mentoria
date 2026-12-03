@@ -93,8 +93,9 @@ static void mat_typographic(App *app, const Mat_Preview *p)
                  UI_ALIGN_START);
 }
 
-// As imagens padronizadas de PDF, Legislação e Outro (assets/images/, escolhidas pelo dono em
-// 20/11): PNG de 512 × 512, decodificadas e reduzidas uma vez por tamanho (app_image).
+// As imagens de PDF, Legislação e Outro (assets/images/, desenhos do MentorIA feitos por
+// scripts/gerar_imagens_material.py): PNG de 512 × 512, decodificadas e reduzidas uma vez por
+// tamanho (app_image).
 static const u8 MAT_IMAGE_PDF[] = {
 #embed "../../assets/images/material-pdf.png"
 };

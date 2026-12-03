@@ -2280,9 +2280,9 @@ TEST(test_crono_links)
         {"json_set(?1, '$.dias[0].blocos[1].materiais[1]', 'lp-concordancia-verbal-video')",
          "dias[0].blocos[1].materiais[1]: \"lp-concordancia-verbal-video\" repete "
          "dias[0].blocos[1].materiais[0]"},
-        {"json_set(?1, '$.dias[0].blocos[0].materiais', json('[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\","
-         "\"g\"]'))",
-         "dias[0].blocos[0].materiais: a lista tem 7 elementos (máximo 6)"},
+        {"json_set(?1, '$.dias[0].blocos[0].materiais', json((WITH RECURSIVE n (i) AS (SELECT 1 "
+         "UNION ALL SELECT i + 1 FROM n WHERE i < 101) SELECT json_group_array('m' || i) FROM n)))",
+         "dias[0].blocos[0].materiais: a lista tem 101 elementos (máximo 100)"},
         {"json_set(?1, '$.dias[0].blocos[0].bateria', 3)",
          "dias[0].blocos[0].bateria: precisa ser um texto"},
         {"json_set(?1, '$.dias[0].blocos[0].baterias', json('[\"bateria-x\"]'))",

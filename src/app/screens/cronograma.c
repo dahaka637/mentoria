@@ -163,12 +163,13 @@ static void crono_propose_preparation(Crono_Build *b, const Crono_DayPrep *prep,
                          "aparece aqui.",
                          (int) summary.len, (const char *) summary.data),
         .action = S8("Preparar agora"),
-        .prompt = str8_fmt(
-            arena,
-            "Prepare o dia %.*s do cronograma: o plano já existe, falta o conteúdo dos "
-            "blocos. Para cada um, faça e ligue o que falta, seguindo o método do brain, "
-            "e importe no app:%.*s",
-            (int) full.len, (const char *) full.data, (int) list.len, (const char *) list.data),
+        .prompt =
+            str8_fmt(arena,
+                     "Prepare o dia %.*s do cronograma: o plano já existe, falta o conteúdo dos "
+                     "blocos. Para cada um, faça e ligue o que falta, seguindo o método do brain, "
+                     "e importe no app:%.*s\n%s",
+                     (int) full.len, (const char *) full.data, (int) list.len,
+                     (const char *) list.data, APP_DELIVERY_CHECK),
         .icon = APP_ICON_WAND,
     };
     if (call) {
@@ -328,10 +329,11 @@ static void crono_propose_ahead(Crono_Build *b, const Crono_Ahead *ahead)
             "e quer estudar o dia seguinte já hoje. Traga o dia inteiro e replaneje de amanhã em "
             "diante, seguindo o brain (o guia do plano, \"Antecipar o dia\"): o que tem data "
             "certa fica no dia dele, e as revisões do conteúdo antecipado vêm um dia antes. Os "
-            "blocos de amanhã:%.*s%.*s\nNo fim, conte ao dono o que veio para hoje e o que mudou "
-            "nos próximos dias.",
+            "blocos de amanhã:%.*s%.*s\n%s\nNo fim, conte ao dono o que veio para hoje e o que "
+            "mudou nos próximos dias.",
             (int) today.len, (const char *) today.data, (int) day.len, (const char *) day.data,
-            (int) blocks.len, (const char *) blocks.data, (int) prep.len, (const char *) prep.data),
+            (int) blocks.len, (const char *) blocks.data, (int) prep.len, (const char *) prep.data,
+            APP_DELIVERY_CHECK),
         .icon = APP_ICON_FORWARD,
     };
     app_assistant_propose(app, &suggestion);

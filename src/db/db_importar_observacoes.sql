@@ -12,8 +12,11 @@
 -- com outro conteúdo é recusada; igual, passa sem mudar nada. Limites: 30 observações por arquivo,
 -- texto até 8000 caracteres (markdown, sem controle além de LF e tabulação), base até 200, ação 160,
 -- título 120. "etapa" (opcional, na raiz): a etapa do estudo que o relatório declara
--- (observacao_etapa). O desenho de cada caixa (migração 14) é opcional: titulo, icone (um nome do
--- índice de ícones: a tela troca o desconhecido pelo de reserva), cor e largura.
+-- (observacao_etapa). "etapas" (opcional, na raiz): o plano de etapas, de 1 a 4 objetos
+-- {etapa, inicio, fim}, as etapas reais do estudo na ordem (teoria, revisao, simulados, reta-final),
+-- cada uma começando depois do fim da anterior (etapa_plano_todos, migração 60; um relatório novo
+-- com "etapas" troca o plano). O desenho de cada caixa (migração 14) é opcional: titulo, icone (um
+-- nome do índice de ícones: a tela troca o desconhecido pelo de reserva), cor e largura.
 
 -- 1. As observações do arquivo, uma por linha (a descida para no limite da lista).
 CREATE TEMP TABLE importacao_obs AS
@@ -44,6 +47,10 @@ WITH
                 '|edital|planejamento|teoria|revisao|simulados|reta-final|'),
                ('raiz', 'lote', 0, 'objeto', 1, NULL, NULL, NULL),
                ('raiz', 'observacoes', 0, 'lista', 1, 1, 30, NULL),
+               ('raiz', 'etapas', 0, 'lista', 0, 1, 4, NULL),
+               ('etapa', 'etapa', 10, 'enum', 1, NULL, NULL, '|teoria|revisao|simulados|reta-final|'),
+               ('etapa', 'inicio', 20, 'data', 1, NULL, NULL, NULL),
+               ('etapa', 'fim', 30, 'data', 1, NULL, NULL, NULL),
                ('lote', 'chave', 10, 'chave', 1, NULL, 64, NULL),
                ('lote', 'autor', 20, 'autor', 1, NULL, NULL, NULL),
                ('lote', 'escrito_em', 30, 'data_hora', 1, NULL, NULL, NULL),
@@ -71,10 +78,16 @@ WITH
         FROM arquivo
         UNION ALL
         SELECT ordem_doc, caminho || '.', 'observacao', obj FROM importacao_obs
+        UNION ALL
+        SELECT 'e' || printf('%03d', e.key), 'etapas[' || e.key || '].', 'etapa',
+               iif(e.type = 'object', e.value, NULL)
+        FROM arquivo, jsonb_each(arquivo.j, '$.etapas') AS e
+        WHERE json_type(arquivo.j, '$.etapas') = 'array' AND e.key < 4
     ),
     campo (ordem_doc, objeto, elementos, nome, caminho, tipo, valor) AS MATERIALIZED (
         SELECT iif(o.tipo = 'raiz',
-                   CASE c.key WHEN 'lote' THEN 'a' WHEN 'observacoes' THEN 'o' ELSE '' END,
+                   CASE c.key WHEN 'lote' THEN 'a' WHEN 'observacoes' THEN 'o' WHEN 'etapas' THEN 'e'
+                              ELSE '' END,
                    o.ordem_doc),
                o.tipo, iif(c.type = 'array', json_array_length(c.value), NULL), c.key,
                o.prefixo || c.key, c.type, c.atom
@@ -112,6 +125,45 @@ WITH
         WHERE tipo <> 'object'
 
         UNION ALL
+        SELECT 'e' || printf('%03d', e.key), 0, 'etapas[' || e.key || ']', 'tipo',
+               'precisa ser um objeto ({ ... })'
+        FROM arquivo, jsonb_each(arquivo.j, '$.etapas') AS e
+        WHERE json_type(arquivo.j, '$.etapas') = 'array' AND e.key < 4 AND e.type <> 'object'
+
+        -- O plano de etapas: cada uma termina depois de começar, vem depois da anterior na ordem do
+        -- estudo (sem repetir) e começa depois que a anterior termina.
+        UNION ALL
+        SELECT 'e' || printf('%03d', e.key), 91, 'etapas[' || e.key || '].fim', 'regra',
+               printf('"%s" vem antes do início da etapa (%s)', e.value ->> '$.fim',
+                      e.value ->> '$.inicio')
+        FROM arquivo, jsonb_each(arquivo.j, '$.etapas') AS e
+        WHERE json_type(arquivo.j, '$.etapas') = 'array' AND e.key < 4 AND e.type = 'object'
+          AND date(e.value ->> '$.inicio') IS e.value ->> '$.inicio'
+          AND date(e.value ->> '$.fim') IS e.value ->> '$.fim'
+          AND e.value ->> '$.fim' < e.value ->> '$.inicio'
+
+        UNION ALL
+        SELECT 'e' || printf('%03d', b.key), 92, 'etapas[' || b.key || ']', 'regra',
+               iif(instr('|teoria|revisao|simulados|reta-final|', '|' || (b.value ->> '$.etapa') || '|')
+                       <= instr('|teoria|revisao|simulados|reta-final|',
+                                '|' || (a.value ->> '$.etapa') || '|'),
+                   printf('"%s" vem depois de "%s": as etapas vão nesta ordem, sem repetir: teoria, revisao, simulados, reta-final',
+                          b.value ->> '$.etapa', a.value ->> '$.etapa'),
+                   printf('a etapa "%s" começa em %s, antes do fim da anterior (%s): cada etapa começa depois que a outra termina',
+                          b.value ->> '$.etapa', b.value ->> '$.inicio', a.value ->> '$.fim'))
+        FROM arquivo, jsonb_each(arquivo.j, '$.etapas') AS a, jsonb_each(arquivo.j, '$.etapas') AS b
+        WHERE json_type(arquivo.j, '$.etapas') = 'array' AND b.key = a.key + 1 AND b.key < 4
+          AND a.type = 'object' AND b.type = 'object'
+          AND instr('|teoria|revisao|simulados|reta-final|', '|' || (a.value ->> '$.etapa') || '|') > 0
+          AND instr('|teoria|revisao|simulados|reta-final|', '|' || (b.value ->> '$.etapa') || '|') > 0
+          AND (instr('|teoria|revisao|simulados|reta-final|', '|' || (b.value ->> '$.etapa') || '|')
+                   <= instr('|teoria|revisao|simulados|reta-final|',
+                            '|' || (a.value ->> '$.etapa') || '|')
+               OR (date(a.value ->> '$.fim') IS a.value ->> '$.fim'
+                   AND date(b.value ->> '$.inicio') IS b.value ->> '$.inicio'
+                   AND b.value ->> '$.inicio' <= a.value ->> '$.fim'))
+
+        UNION ALL
         SELECT ordem_doc, 5, caminho, 'repetido', 'o campo aparece mais de uma vez'
         FROM campo
         GROUP BY ordem_doc, caminho
@@ -119,7 +171,8 @@ WITH
 
         UNION ALL
         SELECT iif(o.tipo = 'raiz',
-                   CASE r.campo WHEN 'lote' THEN 'a' WHEN 'observacoes' THEN 'o' ELSE '' END,
+                   CASE r.campo WHEN 'lote' THEN 'a' WHEN 'observacoes' THEN 'o' WHEN 'etapas' THEN 'e'
+                                ELSE '' END,
                    o.ordem_doc),
                r.passo, o.prefixo || r.campo, 'ausente', 'campo obrigatório ausente'
         FROM objeto AS o
@@ -329,6 +382,15 @@ INSERT INTO observacao_etapa_todos (lote, cargo, etapa)
 SELECT (SELECT max(id) FROM ia_lote), (SELECT cargo FROM v_escopo), j ->> '$.etapa'
 FROM (SELECT jsonb(:json) AS j)
 WHERE json_type(j, '$.etapa') = 'text'
+  AND EXISTS (SELECT 1 FROM importacao_obs_estado WHERE estado = 'nova');
+
+-- O plano de etapas também vai com o lote novo, e troca o plano em vigor (v_etapa_plano lê o do lote
+-- mais recente).
+INSERT INTO etapa_plano_todos (lote, cargo, ordem, etapa, inicio, fim)
+SELECT (SELECT max(id) FROM ia_lote), (SELECT cargo FROM v_escopo), e.key, e.value ->> '$.etapa',
+       e.value ->> '$.inicio', e.value ->> '$.fim'
+FROM (SELECT jsonb(:json) AS j) AS a, jsonb_each(a.j, '$.etapas') AS e
+WHERE json_type(a.j, '$.etapas') = 'array'
   AND EXISTS (SELECT 1 FROM importacao_obs_estado WHERE estado = 'nova');
 
 INSERT INTO observacao_todos (chave, cargo, tipo, data, texto, base, acao, dia, autor, lote,

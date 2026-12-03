@@ -437,7 +437,13 @@ static void config_agent_present(App *app, f32 inner)
     Str8 reach = config_agent_reach(app, agent, &warn);
     UI_TextStyle note =
         app_text_style(app->fonts.regular, APP_TYPE_META, warn ? t->warn : t->text_muted);
-    f32 left_h = CONFIG_AGENT_TOP + config_note_height(&note, reach, control_w);
+    f32 reach_h = config_note_height(&note, reach, control_w);
+    // A dica do modelo: o método guia o agente, mas a qualidade do plano vem do modelo.
+    Str8 tip = S8("Para montar o edital e o cronograma, um modelo forte no esforço alto dá um "
+                  "resultado bem melhor; o dia a dia pode ir com um mais leve.");
+    UI_TextStyle tip_style = app_text_style(app->fonts.regular, APP_TYPE_META, t->text_muted);
+    f32 tip_h = config_note_height(&tip_style, tip, control_w);
+    f32 left_h = CONFIG_AGENT_TOP + reach_h + 10.0f + tip_h;
     UI_TextStyle head = app_text_style(app->fonts.medium, APP_TYPE_META, t->text_muted);
     UI_TextStyle usage_note = app_text_style(app->fonts.regular, APP_TYPE_META, t->text_muted);
     Str8 usage_text = agent->usage_note.len > 0
@@ -499,6 +505,8 @@ static void config_agent_present(App *app, f32 inner)
         app_text_fit(app, S8("Permissões"), &label, 70.0f, 140.0f);
         config_agent_profile(app, agent, 70.0f, 148.0f, control_w);
         (void) config_note(app, reach, &note, 70.0f, CONFIG_AGENT_TOP, control_w);
+        (void) config_note(app, tip, &tip_style, 70.0f, CONFIG_AGENT_TOP + reach_h + 10.0f,
+                           control_w);
 
         // O uso: as janelas à direita (ou embaixo); sem janelas, a nota embaixo dos controles.
         f32 ux = beside ? left_w + 40.0f : windows ? 0.0f : 70.0f;

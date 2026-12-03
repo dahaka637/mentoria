@@ -609,6 +609,18 @@ static bool db_evo_score_row(sqlite3_stmt *stmt, Arena *arena, void *row)
            s->score_cents <= s->max_cents;
 }
 
+// O plano de etapas em vigor (Db_EvoStage), na ordem.
+static const char DB_SQL_EVO_ETAPAS[] =
+    "SELECT etapa, inicio, fim, dias, count(*) OVER () FROM v_etapa_plano ORDER BY ordem";
+
+static bool db_evo_stage_row(sqlite3_stmt *stmt, Arena *arena, void *row)
+{
+    Db_EvoStage *s = row;
+    return db_col_line(stmt, 0, arena, &s->key) && db_column_utf8(stmt, 1, arena, &s->start) &&
+           db_column_utf8(stmt, 2, arena, &s->end) && db_col_u32(stmt, 3, &s->days) &&
+           s->start.len == 10 && s->end.len == 10 && s->days > 0;
+}
+
 // O primeiro valor de texto de `sql` (sem argumentos) em `out`; NULL ou nenhuma linha dão vazio.
 static bool db_evo_text(Db_Load *ld, const char *sql, const Str8 *args, u32 arg_count, Str8 *out)
 {
@@ -778,7 +790,9 @@ bool db_load_evolution(Db *db, Arena *arena, Str8 today, i32 period_days, Db_Evo
                       &out->observation_count) &&
          db_load_rows(&ld, DB_SQL_EVO_NOTAS, nullptr, 0, 5, sizeof(Db_EvoScore), db_evo_score_row,
                       "notas dos simulados", (void **) &out->scores, &out->score_count) &&
-         db_evo_text(&ld, "SELECT etapa FROM v_etapa", nullptr, 0, &out->stage);
+         db_evo_text(&ld, "SELECT etapa FROM v_etapa", nullptr, 0, &out->stage) &&
+         db_load_rows(&ld, DB_SQL_EVO_ETAPAS, nullptr, 0, 4, sizeof(Db_EvoStage), db_evo_stage_row,
+                      "plano de etapas", (void **) &out->plan, &out->plan_count);
     i64 sums[4] = {};
     ok = ok && db_evo_scalars(&ld, DB_SQL_EVO_NOTAS_RESUMO, nullptr, 0, sums, 4);
     if (ok) {

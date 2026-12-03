@@ -17,10 +17,13 @@
 -- ordem) e temp.importacao_resumo (estado, n): o C lê delas o resultado e o resumo e as apaga antes
 -- do COMMIT.
 --
--- Limites (repetidos em brain/API/conteudo/plano.md): 400 dias e 100 descartes por arquivo, 12
--- blocos por dia, 10 tarefas por bloco, 12 itens do edital (e 12 partes deles), 12 origens e 4
--- linhas de objetivo por bloco, 960 minutos por dia; chaves de até 64 caracteres e textos com o
--- máximo de cada campo na tabela `regra` (o título de uma atividade adicional, 48).
+-- Limites (repetidos em brain/API/conteudo/plano.md): 400 dias e 100 descartes por arquivo, 960
+-- minutos por dia; chaves de até 64 caracteres e textos com o máximo de cada campo na tabela
+-- `regra` (o título de uma atividade adicional, 48). As listas de um dia e de um bloco (os blocos,
+-- as tarefas, os itens do edital e as partes, os materiais, as baterias, as discursivas, as origens
+-- e as linhas de objetivo) não têm limite de planejamento: quantos cabem é decisão do agente com o
+-- dono. Só o teto técnico de 100 por lista (a posição guardada vai de 0 a 99) segura um arquivo
+-- quebrado.
 
 -- 1. Os dias, blocos, tarefas, partes e descartes do arquivo, um por linha. ordem_doc junta os
 --    índices de cada nível, então ordenar por ela é ler o arquivo de cima para baixo ('d...' são os
@@ -40,14 +43,14 @@ WITH
                d.caminho || '.blocos[' || e.key || ']' AS caminho, e.key AS ordem, e.type AS tipo,
                iif(e.type = 'object', e.value, NULL) AS obj, d.obj ->> '$.data' AS data
         FROM dia AS d, jsonb_each(d.obj, '$.blocos') AS e
-        WHERE json_type(d.obj, '$.blocos') = 'array' AND e.key < 12
+        WHERE json_type(d.obj, '$.blocos') = 'array' AND e.key < 100
     ),
     tarefa AS (
         SELECT b.ordem_doc || printf('.%02d', e.key) AS ordem_doc, b.ordem_doc AS pai_doc,
                b.caminho || '.tarefas[' || e.key || ']' AS caminho, e.key AS ordem, e.type AS tipo,
                iif(e.type = 'object', e.value, NULL) AS obj, b.data, b.obj ->> '$.chave' AS bloco
         FROM bloco AS b, jsonb_each(b.obj, '$.tarefas') AS e
-        WHERE json_type(b.obj, '$.tarefas') = 'array' AND e.key < 10
+        WHERE json_type(b.obj, '$.tarefas') = 'array' AND e.key < 100
     ),
     -- As partes ("parte 2 de 5" de um tópico do bloco): 'p' ordena depois das tarefas do bloco.
     parte AS (
@@ -55,7 +58,7 @@ WITH
                b.caminho || '.partes[' || e.key || ']' AS caminho, e.key AS ordem, e.type AS tipo,
                iif(e.type = 'object', e.value, NULL) AS obj, b.data, b.obj ->> '$.chave' AS bloco
         FROM bloco AS b, jsonb_each(b.obj, '$.partes') AS e
-        WHERE json_type(b.obj, '$.partes') = 'array' AND e.key < 12
+        WHERE json_type(b.obj, '$.partes') = 'array' AND e.key < 100
     ),
     descarte AS (
         SELECT 'e' || printf('%03d', e.key) AS ordem_doc, 'descartar[' || e.key || ']' AS caminho,
@@ -118,7 +121,7 @@ WITH
                ('dia', 'apagar', 20, 'verdadeiro', 0, NULL, NULL),
                ('dia', 'titulo', 30, 'texto', 0, NULL, 48),
                ('dia', 'nota', 40, 'markdown', 0, NULL, 1500),
-               ('dia', 'blocos', 50, 'lista', 0, 0, 12),
+               ('dia', 'blocos', 50, 'lista', 0, 0, 100),
                ('bloco', 'chave', 10, 'chave', 1, NULL, 64),
                ('bloco', 'tipo', 20, 'tipo', 1, NULL, NULL),
                ('bloco', 'titulo', 30, 'texto', 1, NULL, 60),
@@ -127,16 +130,16 @@ WITH
                ('bloco', 'principal', 60, 'booleano', 0, NULL, NULL),
                ('bloco', 'adicional', 70, 'booleano', 0, NULL, NULL),
                ('bloco', 'nota', 80, 'markdown', 0, NULL, 1500),
-               ('bloco', 'edital', 90, 'lista', 0, 0, 12),
-               ('bloco', 'partes', 91, 'lista', 0, 0, 12),
-               ('bloco', 'materiais', 92, 'lista', 0, 0, 6),
+               ('bloco', 'edital', 90, 'lista', 0, 0, 100),
+               ('bloco', 'partes', 91, 'lista', 0, 0, 100),
+               ('bloco', 'materiais', 92, 'lista', 0, 0, 100),
                ('bloco', 'bateria', 93, 'chave', 0, NULL, 64),
-               ('bloco', 'baterias', 93, 'lista', 0, 0, 6),
-               ('bloco', 'discursivas', 98, 'lista', 0, 0, 6),
+               ('bloco', 'baterias', 93, 'lista', 0, 0, 100),
+               ('bloco', 'discursivas', 98, 'lista', 0, 0, 100),
                ('bloco', 'simulado', 94, 'chave', 0, NULL, 64),
-               ('bloco', 'origem', 95, 'lista', 0, 0, 12),
-               ('bloco', 'objetivo', 100, 'lista', 0, 0, 4),
-               ('bloco', 'tarefas', 110, 'lista', 0, 0, 10),
+               ('bloco', 'origem', 95, 'lista', 0, 0, 100),
+               ('bloco', 'objetivo', 100, 'lista', 0, 0, 100),
+               ('bloco', 'tarefas', 110, 'lista', 0, 0, 100),
                ('tarefa', 'chave', 10, 'chave', 1, NULL, 64),
                ('tarefa', 'texto', 20, 'texto', 1, NULL, 120),
                ('tarefa', 'descricao', 22, 'texto', 0, NULL, 300),
@@ -190,7 +193,7 @@ WITH
               UNION ALL SELECT 'origem', 95
               UNION ALL SELECT 'objetivo', 100) AS l
         JOIN jsonb_each(n.obj, '$.' || l.nome) AS e
-        WHERE n.nivel = 'bloco' AND json_type(n.obj, '$.' || l.nome) = 'array' AND e.key < 12
+        WHERE n.nivel = 'bloco' AND json_type(n.obj, '$.' || l.nome) = 'array' AND e.key < 100
     ),
     falha (ordem_doc, passo, sub, caminho, codigo, motivo) AS (
         SELECT '', 0, 0, '', 'arquivo', 'o arquivo precisa ser um objeto JSON ({ ... })'

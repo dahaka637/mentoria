@@ -102,11 +102,12 @@ typedef struct Import_Pdf {
 // pacote do Windows). Vazio se não há nenhum.
 [[nodiscard]] Str8 import_brain_source(Arena *arena, Str8 program_dir);
 
-// Copia o brain do programa (`from`) para o do banco (`to`): o README, a API, as metodologias e as
-// regras da memória (memoria/README.md e memoria/diario/README.md) trocam quando mudaram; os
-// outros arquivos da memória (os modelos) entram só quando faltam, nunca por cima do que o agente
-// escreveu. Em API/ e metodologias/, que são só do programa, sai o que o programa não traz mais (um
-// método reescrito não convive com os documentos velhos); a memória nunca perde nada. Na raiz de
+// Copia o brain do programa (`from`) para o do banco (`to`): o README, a API, as metodologias, as
+// fichas de conferência e as regras da memória (memoria/README.md e memoria/diario/README.md)
+// trocam quando mudaram; os outros arquivos da memória (os modelos) entram só quando faltam, nunca
+// por cima do que o agente escreveu. Em API/, metodologias/ e fichas/, que são só do programa, sai
+// o que o programa não traz mais (um método reescrito não convive com os documentos velhos); a
+// memória nunca perde nada. Na raiz de
 // `to`, AGENTS.md, CLAUDE.md e GEMINI.md apontam para o README (cada CLI lê o seu). `changed` (pode
 // ser nullptr) recebe quantos arquivos foram gravados. false com o motivo.
 [[nodiscard]] bool import_brain_sync(Arena *arena, Str8 from, Str8 to, u32 *changed, Str8 *error);

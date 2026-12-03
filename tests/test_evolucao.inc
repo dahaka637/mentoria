@@ -236,17 +236,50 @@ TEST(test_doc_radar_inspection)
 // As contas da Evolução, sem desenho: a etapa, o calendário e as sequências, os eixos e os textos.
 TEST(test_evolucao_logic)
 {
-    // A etapa: só a declarada pelo agente; sem ela (ou com uma desconhecida), nenhuma.
+    // A etapa: só a declarada pelo agente, entre as reais do estudo; sem ela, com a montagem do
+    // edital ou o planejamento (que não são etapas da trilha), ou com uma desconhecida, nenhuma.
     Db_Evolution e = {0};
     CHECK_EQ_INT(evo_stage(&e), EVO_STAGE_COUNT);
     e.day_count = 3;
     CHECK_EQ_INT(evo_stage(&e), EVO_STAGE_COUNT); // um cronograma não declara etapa
     e.stage = S8("simulados");
-    CHECK_EQ_INT(evo_stage(&e), 4);
+    CHECK_EQ_INT(evo_stage(&e), 2);
     e.stage = S8("edital");
-    CHECK_EQ_INT(evo_stage(&e), 0);
+    CHECK_EQ_INT(evo_stage(&e), EVO_STAGE_COUNT);
     e.stage = S8("outra");
     CHECK_EQ_INT(evo_stage(&e), EVO_STAGE_COUNT);
+    // Sem o plano de etapas, a trilha tem as quatro etapas e a atual pela declaração.
+    e.stage = S8("revisao");
+    Evo_Trail trail = evo_trail(&e, 1000);
+    CHECK_EQ_INT(trail.count, 4);
+    CHECK(!trail.planned);
+    CHECK_EQ_INT(trail.current, 1);
+    CHECK(trail.fill[0] == 1.0f && trail.fill[1] == 0.0f);
+    // Com o plano, as etapas dele: a de hoje pela data, os dias de cada uma, e a ligação até a
+    // seguinte enche do começo da etapa ao começo da próxima, com os dias que faltam.
+    Db_EvoStage stages[] = {
+        {.key = S8("teoria"), .start = S8("2026-12-03"), .end = S8("2026-12-11"), .days = 9},
+        {.key = S8("revisao"), .start = S8("2026-12-12"), .end = S8("2026-12-15"), .days = 4},
+        {.key = S8("reta-final"), .start = S8("2026-12-16"), .end = S8("2026-12-19"), .days = 4},
+    };
+    e.plan = stages;
+    e.plan_count = 3;
+    i64 day0 = evo_day(S8("2026-12-03"));
+    trail = evo_trail(&e, day0 + 3); // 06/12
+    CHECK_EQ_INT(trail.count, 3);
+    CHECK(trail.planned);
+    CHECK_EQ_INT(trail.stage[2], 3); // a revisão final, sem os simulados
+    CHECK_EQ_INT(trail.current, 0);
+    CHECK_EQ_INT(trail.days[0], 9);
+    CHECK_EQ_INT(trail.left[0], 6);
+    CHECK_EQ_INT(trail.left[1], 10);
+    CHECK(trail.fill[0] > 0.33f && trail.fill[0] < 0.34f && trail.fill[1] == 0.0f);
+    CHECK_EQ_INT(evo_trail(&e, day0 - 1).current, -1); // antes do começo
+    CHECK_EQ_INT(evo_trail(&e, day0 + 13).current, 2); // 16/12, a revisão final
+    CHECK_EQ_INT(evo_trail(&e, day0 + 17).current, 3); // 20/12, a prova: todas cumpridas
+    CHECK_EQ_INT(evo_trail(&e, day0 + 13).left[1], 0);
+    e.plan = nullptr;
+    e.plan_count = 0;
     // O eixo de contagem tem passo inteiro (poucas questões não repetem rótulos) e a nota de um
     // simulado vai para a escala de 0 a 10, qualquer que seja o máximo dele.
     Evo_Axis few = evo_count_axis(1.0, 6);
@@ -358,7 +391,8 @@ TEST(test_evolucao_screen)
     App_Evolucao *e = &t.app->evolucao;
     CHECK(e->example && e->source.week_count > 0 && e->source.score_count == 8);
     CHECK_EQ_INT(e->doc_count, 6);
-    CHECK_EQ_INT(evo_stage(&e->source), 2); // o exemplo declara "teoria"
+    CHECK_EQ_INT(evo_stage(&e->source), 0); // o exemplo declara "teoria"
+    CHECK_EQ_INT(e->source.plan_count, 4);  // e tem o plano das quatro etapas
     // Os nomes dos eixos do radar quebram pela largura medida (pelos bytes).
     App_DocBuild build = {.app = t.app, .scale = 1.0f};
     Str8 lines[2];

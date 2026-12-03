@@ -1256,6 +1256,166 @@ TEST(test_changed_elsewhere)
     arena_destroy(t.arena);
 }
 
+// O primeiro uso, com o app aberto do começo ao fim (o caminho que um testador seguiu): banco novo,
+// sem edital e sem agente; o agente se registra por fora, o dono envia o edital em Configurações
+// (o pedido da análise abre pronto no assistente) e o agente importa o edital e o plano. Cada
+// gravação de fora aparece sem fechar o app: o registro desbloqueia o chat, o edital entra no
+// lugar (o Edital deixa o "Nenhum edital em estudo") e o Cronograma relê o plano.
+TEST(test_changed_elsewhere_first_use)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1600, 1000, 1.0f, false);
+    Str8 path = test_temp_db(t.arena, "primeiro-uso");
+    Str8 error = {0};
+    t.db = db_open(t.arena, path, &error);
+    Db *other =
+        db_open_with(t.arena, path, &(Db_OpenOptions) {.role = DB_ROLE_TOOL}, nullptr, &error);
+    ASSERT(t.db != nullptr && other != nullptr);
+    test_app_restart(&t);
+    t.app->tour.active = false; // o tutorial da primeira abertura não é o assunto aqui
+    app_set_screen(t.app, APP_SCREEN_CONFIGURACOES);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(!t.app->has_cargo);
+    CHECK(!t.app->assistant.agent.present);
+
+    Db_AgentNew agent = {.kind = DB_AGENT_CLAUDE,
+                         .command = S8("/usr/bin/claude"),
+                         .version = S8("2.1.325"),
+                         .models = S8("opus,sonnet")};
+    CHECK(db_agent_register(other, t.arena, &agent, S8("2026-11-18 09:31:00"), &error));
+    t.db_changed = true;
+    test_frame(&t);
+    t.db_changed = false;
+    test_frame(&t);
+    CHECK(t.app->assistant.agent.present);
+
+    // O dono envia o edital: o pedido grava e a análise abre pronta no assistente, com o número.
+    Str8 dir = path;
+    while (dir.len > 0 && dir.data[dir.len - 1] != '/') {
+        dir.len--;
+    }
+    Str8 pdf =
+        str8_fmt(t.arena, "%.*sedital-primeiro-uso.pdf", (int) dir.len, (const char *) dir.data);
+    CHECK(file_write_atomic(t.arena, pdf, S8("%PDF-1.7 edital"), &error));
+    App_Configuracoes *c = &t.app->configuracoes;
+    c->popup.modal.open = true;
+    c->submit_values = (App_ConfigRequest) {.kind = APP_CONFIG_POS,
+                                            .pdf_path = pdf,
+                                            .cargo = S8("Analista"),
+                                            .start = app_date_days(TEST_DATE),
+                                            .days = 0x1F,
+                                            .time_auto = true};
+    c->submit = true;
+    test_frame(&t);
+    test_frame(&t);
+    CHECK_EQ_INT(c->request_count, 1);
+    CHECK(t.app->assistant.open && t.app->assistant.suggestion.active);
+    CHECK(test_contains(t.app->assistant.suggestion.prompt,
+                        str8_fmt(t.arena, "pedido de edital %lld", (long long) c->requests[0].id)));
+    CHECK(test_contains(t.app->assistant.suggestion.prompt, S8("conferir")));
+    app_assistant_set_open(t.app, false);
+
+    Str8 json = str8(TEST_EDITAL, sizeof(TEST_EDITAL));
+    CHECK(db_import_edital(other, t.arena, json, nullptr, &error));
+    t.db_changed = true;
+    test_frame(&t);
+    t.db_changed = false;
+    test_frame(&t);
+    CHECK(t.app->has_cargo);
+    CHECK(t.app->cargo.materia_count > 0);
+    app_set_screen(t.app, APP_SCREEN_EDITAL);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(t.app->has_cargo && t.app->cargo_error.len == 0);
+
+    app_set_screen(t.app, APP_SCREEN_CRONOGRAMA);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(app_crono_day(t.app, app_date_days(TEST_DATE)) == nullptr ||
+          app_crono_day(t.app, app_date_days(TEST_DATE))->block_count == 0);
+    Str8 plan = S8("{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{\"chave\":"
+                   "\"primeiro\",\"autor\":\"claude\",\"escrito_em\":\"2026-11-18 09:00:00\"},"
+                   "\"dias\":[{\"data\":\"2026-11-18\",\"blocos\":[{\"chave\":\"b1\",\"tipo\":"
+                   "\"teoria\",\"titulo\":\"Primeiro bloco\",\"minutos\":30}]}]}");
+    CHECK(db_import_cronograma(other, t.arena, plan, S8("2026-11-18 09:40:00"), nullptr, &error));
+    t.db_changed = true;
+    test_frame(&t);
+    t.db_changed = false;
+    test_frame(&t);
+    const Db_CronoDay *day = app_crono_day(t.app, app_date_days(TEST_DATE));
+    CHECK(day != nullptr && day->block_count == 1);
+    db_close(other);
+    app_destroy(t.app);
+    db_close(t.db);
+    (void) test_temp_db(t.arena, "primeiro-uso");
+    (void) file_delete(t.arena, pdf, &error);
+    arena_destroy(t.arena);
+}
+
+// O aviso barato do banco (PRAGMA data_version) perdido: a gravação de um agente aparece mesmo
+// assim, pela conferência funda (o edital em estudo e o diário) na conferência seguinte.
+TEST(test_changed_elsewhere_missed_signal)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1600, 1000, 1.0f, false);
+    Str8 path = test_temp_db(t.arena, "aviso-perdido");
+    Str8 error = {0};
+    t.db = db_open(t.arena, path, &error);
+    Db *other =
+        db_open_with(t.arena, path, &(Db_OpenOptions) {.role = DB_ROLE_TOOL}, nullptr, &error);
+    ASSERT(t.db != nullptr && other != nullptr);
+    test_app_restart(&t);
+    t.app->tour.active = false;
+    test_frame(&t);
+    CHECK(!t.app->has_cargo);
+    CHECK(
+        db_import_edital(other, t.arena, str8(TEST_EDITAL, sizeof(TEST_EDITAL)), nullptr, &error));
+    (void) db_changed_elsewhere(t.db); // o aviso some antes de o app conferir
+    t.time_us += APP_POLL_PERIOD_US;   // a conferência funda já pode rodar de novo
+    t.db_changed = true;               // o vigia acorda o app, mas o PRAGMA não acusa nada
+    test_frame(&t);
+    t.db_changed = false;
+    test_frame(&t);
+    CHECK(t.app->has_cargo);
+    db_close(other);
+    app_destroy(t.app);
+    db_close(t.db);
+    (void) test_temp_db(t.arena, "aviso-perdido");
+    arena_destroy(t.arena);
+}
+
+// O menu de um tópico no Edital: o clique esquerdo não o abre (só dá o foco à linha); o direito
+// abre, no tema da tela (o fundo das listas suspensas, não o escuro das dicas, em que o texto do
+// tema claro sumia).
+TEST(test_edital_topic_menu)
+{
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    Str8 key = S8(TEST_LP "/leitura-interpretacao/tipologia-textual");
+    Str8 json = str8_fmt(
+        t.arena,
+        "{\"formato\":\"concurseiro-materiais\",\"versao\":1,\"lote\":{\"chave\":\"m\","
+        "\"autor\":\"claude\",\"escrito_em\":\"2026-11-18 09:00:00\"},\"materiais\":[{\"chave\":"
+        "\"m1\",\"item\":\"%.*s\",\"tipo\":\"outro\",\"titulo\":\"Tipologia\",\"link\":"
+        "\"https://exemplo.com.br/tipologia\"}]}",
+        (int) key.len, (const char *) key.data);
+    Str8 error = {0};
+    CHECK(db_import_materiais(t.db, t.arena, json, S8("2026-11-18 09:10:00"), nullptr, &error));
+    test_app_restart(&t);
+    test_open_materia(&t, 0);
+    const App_TreeRow *row = test_row(&t, key);
+    ASSERT(row != nullptr);
+    V2 at = test_rect_center(ui_rect(t.app->ui, row->id));
+    test_click(&t, at);
+    test_frame(&t);
+    CHECK(!t.app->menu.open);
+    test_button(&t, at, MOUSE_BUTTON_RIGHT);
+    test_frame(&t);
+    CHECK(t.app->menu.open);
+    test_app_free(&t);
+}
+
 // ---- Movimento ------------------------------------------------------------------------------
 
 // As mesmas ações com movimento e com "Reduzir movimento": depois que as animações assentam,
@@ -2572,7 +2732,14 @@ TEST(test_edital_texts)
     CHECK_STR8(edital_card_meta(app, app->materias[1].item, true),
                S8("7 assuntos · 45 tópicos · 5 questões na prova · 1,25 pontos"));
     CHECK_STR8(edital_card_meta(app, app->materias[3].item, false), S8("10 assuntos · 76 tópicos"));
-    CHECK_STR8(app_edital_context(app), S8("Concórdia (SC) · 001/2026"));
+    CHECK_STR8(app_edital_context(app, 1000.0f), S8("Concórdia (SC) · 001/2026"));
+    CHECK_STR8(app_edital_context(app, 20.0f), S8("Concórdia (SC)")); // sem o número, se não cabe
+    // O órgão curto: sem o prefixo genérico e sem a unidade depois do travessão.
+    CHECK_STR8(
+        app_orgao_short(S8("Município de Abelardo Luz (SC) — Secretaria Municipal de Educação")),
+        S8("Abelardo Luz (SC)"));
+    CHECK_STR8(app_orgao_short(S8("Tribunal de Justiça - SP")), S8("Tribunal de Justiça"));
+    CHECK_STR8(app_orgao_short(S8("Prefeitura de São-José")), S8("São-José"));
     // A contagem até a prova sob o edital, contada de hoje.
     App_DateTime exam = {0};
     ASSERT(app_date_parse_iso(app->cargo.prova_em, &exam));
@@ -6518,6 +6685,9 @@ int main(void)
     RUN_TEST(test_failure_reason);
     RUN_TEST(test_database_errors);
     RUN_TEST(test_changed_elsewhere);
+    RUN_TEST(test_changed_elsewhere_first_use);
+    RUN_TEST(test_changed_elsewhere_missed_signal);
+    RUN_TEST(test_edital_topic_menu);
     RUN_TEST(test_nucleo_contract);
     RUN_TEST(test_nucleo_no_db_in_build);
     RUN_TEST(test_nucleo_generations);

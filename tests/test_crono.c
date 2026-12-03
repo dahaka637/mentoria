@@ -1542,8 +1542,9 @@ static const TestCase TEST_BAD_SHAPE[] = {
      "dias[0].blocos[0].titulo: o texto está vazio"},
     {"json_set(?1, '$.dias[0].blocos[0].titulo', replace(hex(zeroblob(61)), '00', 'x'))",
      "dias[0].blocos[0].titulo: o texto tem 61 caracteres (máximo 60)"},
-    {"json_set(?1, '$.dias[0].blocos[0].objetivo', json_array('a', 'b', 'c', 'd', 'e'))",
-     "dias[0].blocos[0].objetivo: a lista tem 5 elementos (máximo 4)"},
+    {"json_set(?1, '$.dias[0].blocos[0].objetivo', json((WITH RECURSIVE n (i) AS (SELECT 1 "
+     "UNION ALL SELECT i + 1 FROM n WHERE i < 101) SELECT json_group_array('a' || i) FROM n)))",
+     "dias[0].blocos[0].objetivo: a lista tem 101 elementos (máximo 100)"},
     {"json_set(?1, '$.dias[0].blocos[0].objetivo', json_array('ok', 3))",
      "dias[0].blocos[0].objetivo[1]: precisa ser um texto"},
     {"json_set(?1, '$.dias[0].blocos[0].tarefas', json_object())",

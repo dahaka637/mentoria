@@ -2,7 +2,7 @@
 
 A Evolução termina com o seu **relatório**: o último lote de observações, cada uma uma caixa, na ordem do arquivo. Escreva um relatório completo por análise. O esqueleto de partida, nesta ordem: `situacao` (a situação atual em um parágrafo, com os números que importam), `atencao` (os pontos críticos, em lista: a matéria em negrito e o porquê), `avanco` (a evolução e os pontos positivos), `recomendacao` (o planejamento e os próximos passos), `conclusao` (a conclusão em duas ou três frases) e, se precisar, `outro`.
 
-O porquê das escolhas está no método: [11 — Desempenho e boletins](../../metodologias/11-desempenho-e-boletins.md) e [12 — Replanejamento e reta final](../../metodologias/12-replanejamento-e-reta-final.md).
+O porquê das escolhas está no método: [04 — Acompanhar](../../metodologias/04-acompanhar.md) (as análises, o relatório, replanejar) e, para o plano de etapas, [01 — Edital e etapas](../../metodologias/01-edital-e-etapas.md) §4.
 
 O desenho é seu: cada observação pode trazer `titulo`, `icone` (um nome de [`icones.txt`](../icones.txt)), `cor` (`verde`, `azul`, `violeta`, `ambar`, `laranja`, `ciano`, `vermelho`, `neutro`) e `largura` (`inteira`, `metade`, `terco`, `dois-tercos`). Use isso para o relatório dizer melhor o que os dados dizem, não para enfeitar:
 
@@ -10,7 +10,7 @@ O desenho é seu: cada observação pode trazer `titulo`, `icone` (um nome de [`
 - **Uma seção nova** quando o assunto pede (um "Raio-x por matéria", um "Ritmo das revisões"), com o ícone e a cor que combinam com ele; o `tipo` continua dizendo a classe (`outro`, se nenhuma serve).
 - **A cor diz o sentido**: vermelho para risco, verde para avanço, âmbar para atenção, azul e ciano para informação, violeta para o plano, neutro para a situação. Uma cor por ideia: um relatório de arco-íris não ajuda a ler.
 - **O texto** tem até 8000 caracteres e o dialeto inteiro das notas ([markdown.md](markdown.md)): tabelas para comparar matérias, chamadas (`> [!importante]`, `> [!atencao]`) para a meta da semana, recolhíveis para o detalhe, e o bloco `grafico` para uma série que vale ver.
-- Observações seguidas de largura inteira e mesma seção (o mesmo título, ícone e cor) ficam numa caixa só; para caixas separadas, mude o título. Diga também em que **etapa** da preparação o dono está (`"etapa"` na raiz do arquivo: `edital`, `planejamento`, `teoria`, `revisao`, `simulados` ou `reta-final`): a trilha do topo da Evolução mostra a do relatório mais recente. Antes de escrever, leia os números (as consultas de desempenho acima e `v_bateria`, `v_simulado_sessao`, `v_acerto_semana`, `v_ponto_critico`). O formato é `concurseiro-observacoes` ([O formato](#o-formato), abaixo); as observações do mesmo lote são um relatório. Regras de escrita (método [11](../../metodologias/11-desempenho-e-boletins.md), §2 e §5): **cada frase com número e de onde veio** ("8 de 21 certas em concordância verbal, nas primeiras tentativas"), com a amostra no `base`; nada de elogio solto, de probabilidade de aprovação nem de diagnóstico categórico; fale em evidência e incerteza. Uma recomendação que o plano já cumpriu leva `acao` ("Baterias de 20 questões em qua e sex") e `dia` (o dia no Cronograma). Observação é registro: para dizer outra coisa no dia seguinte, use outra chave.
+- Observações seguidas de largura inteira e mesma seção (o mesmo título, ícone e cor) ficam numa caixa só; para caixas separadas, mude o título. Diga também em que **etapa** da preparação o dono está (`"etapa"` na raiz do arquivo: `teoria`, `revisao`, `simulados` ou `reta-final`; `edital` e `planejamento` valem para o tempo antes do estudo): a trilha do topo da Evolução mostra a do relatório mais recente. O **plano de etapas** (`"etapas"`, as etapas com as datas: [O plano de etapas](#o-plano-de-etapas), abaixo) vai num relatório da análise do edital e de novo quando as datas mudarem. Antes de escrever, leia os números (as consultas de desempenho acima e `v_bateria`, `v_simulado_sessao`, `v_acerto_semana`, `v_ponto_critico`). O formato é `concurseiro-observacoes` ([O formato](#o-formato), abaixo); as observações do mesmo lote são um relatório. Regras de escrita (método [04](../../metodologias/04-acompanhar.md), §2 e §7): **cada frase com número e de onde veio** ("8 de 21 certas em concordância verbal, nas primeiras tentativas"), com a amostra no `base`; nada de elogio solto, de probabilidade de aprovação nem de diagnóstico categórico; fale em evidência e incerteza. Uma recomendação que o plano já cumpriu leva `acao` ("Baterias de 20 questões em qua e sex") e `dia` (o dia no Cronograma). Observação é registro: para dizer outra coisa no dia seguinte, use outra chave.
 
 **Conferível com a própria página** (sobre o relatório de exemplo): o dono lê o relatório embaixo dos gráficos, e um número que não bate com eles tira a confiança no resto.
 
@@ -49,6 +49,9 @@ As observações do agente na Evolução: o que ele leu nos números, com a base
 |---|---|---|---|
 | `formato`, `versao`, `lote` | sim | | `"concurseiro-observacoes"`, `1` e o lote dos outros formatos |
 | `etapa` | não | texto | a etapa da preparação em que o dono está: `edital`, `planejamento`, `teoria`, `revisao` (revisão e bateria de questões), `simulados` ou `reta-final` (revisão final); vai com o lote (`observacao_etapa`) e a do relatório mais recente vale (`v_etapa`) |
+| `etapas` | não | lista | o plano de etapas: de 1 a 4 objetos, as etapas do estudo na ordem `teoria`, `revisao`, `simulados`, `reta-final` (sem repetir; um prazo curto junta etapas e pula as que não cabem); um relatório com `etapas` troca o plano em vigor (`v_etapa_plano`) |
+| `etapas[].etapa` | sim | texto | `teoria`, `revisao`, `simulados` ou `reta-final` |
+| `etapas[].inicio`, `etapas[].fim` | sim | data | o primeiro e o último dia da etapa; o fim não vem antes do início, e cada etapa começa depois que a anterior termina (o dia seguinte, sem buraco: a `conferir` acusa o buraco) |
 | `observacoes` | sim | lista | 1 a 30; chave única no arquivo |
 | `.chave` | sim | chave | kebab-case até 64, única no banco |
 | `.tipo` | sim | texto | a classe da observação (as consultas a usam), que dá o título, o ícone e a cor da caixa quando os campos abaixo faltam: `situacao` (Situação atual, caixa neutra), `atencao` (Pontos críticos identificados, vermelho), `avanco` (Evolução e pontos positivos, verde), `recomendacao` (Planejamento e próximos passos, violeta), `conclusao` (Conclusão do agente, verde) ou `outro` (Outras observações, âmbar) |
@@ -61,4 +64,27 @@ As observações do agente na Evolução: o que ele leu nos números, com a base
 | `.base` | sim | texto | até 200: o que foi analisado ("412 questões, 5 simulados e 70 blocos"), com amostra |
 | `.acao`, `.dia` | não | texto até 160, data | o que o plano já fez a respeito e o dia dele no Cronograma (não antes de `data`) |
 
-A Evolução mostra o relatório mais recente (as observações do último lote) **na ordem do arquivo**, uma caixa por observação; as caixas inteiras seguidas da mesma seção (o mesmo título, ícone e cor) viram uma caixa só, com o título uma vez. Mensagens: as de sempre (`observacoes[0].tipo: "elogio" não é um valor válido (use situacao, atencao, avanco, recomendacao, conclusao, outro)`, `etapa: "prova" não é um valor válido (use edital, planejamento, teoria, revisao, simulados, reta-final)`, `observacoes[0].data: "2026-11-21" vem depois da importação (2026-11-20): a observação é sobre o que já aconteceu`, `observacoes[1].dia: "2026-11-18" vem antes da data da observação (2026-11-19)`, `observacoes[0].cor: "rosa" não é um valor válido (use verde, azul, violeta, ambar, laranja, ciano, vermelho, neutro)`, `observacoes[0].icone: "Seta Para Cima" não é um nome de ícone (use o nome do índice: a-z, 0-9 e hífen, até 64 caracteres)`) e a do registro: `observacoes[0].chave: a observação "obs-amostra-lp" já existe com outro conteúdo; observação é registro do que o agente disse naquele dia: use outra chave para dizer outra coisa`.
+A Evolução mostra o relatório mais recente (as observações do último lote) **na ordem do arquivo**, uma caixa por observação; as caixas inteiras seguidas da mesma seção (o mesmo título, ícone e cor) viram uma caixa só, com o título uma vez. Mensagens: as de sempre (`observacoes[0].tipo: "elogio" não é um valor válido (use situacao, atencao, avanco, recomendacao, conclusao, outro)`, `etapa: "prova" não é um valor válido (use edital, planejamento, teoria, revisao, simulados, reta-final)`, `observacoes[0].data: "2026-11-21" vem depois da importação (2026-11-20): a observação é sobre o que já aconteceu`, `observacoes[1].dia: "2026-11-18" vem antes da data da observação (2026-11-19)`, `observacoes[0].cor: "rosa" não é um valor válido (use verde, azul, violeta, ambar, laranja, ciano, vermelho, neutro)`, `observacoes[0].icone: "Seta Para Cima" não é um nome de ícone (use o nome do índice: a-z, 0-9 e hífen, até 64 caracteres)`) as do plano de etapas (`etapas[0].fim: "2026-12-01" vem antes do início da etapa (2026-12-03)`, `etapas[1]: "teoria" vem depois de "revisao": as etapas vão nesta ordem, sem repetir: teoria, revisao, simulados, reta-final`, `etapas[1]: a etapa "revisao" começa em 2026-12-10, antes do fim da anterior (2026-12-11): cada etapa começa depois que a outra termina`) e a do registro: `observacoes[0].chave: a observação "obs-amostra-lp" já existe com outro conteúdo; observação é registro do que o agente disse naquele dia: use outra chave para dizer outra coisa`.
+
+### O plano de etapas
+
+A análise do edital grava as etapas do estudo com as datas, do início dos estudos à véspera da prova ([método 01](../../metodologias/01-edital-e-etapas.md) §4), num relatório que também declara a etapa atual e explica o plano ao dono:
+
+```json
+{
+  "formato": "concurseiro-observacoes",
+  "versao": 1,
+  "etapa": "teoria",
+  "etapas": [
+    { "etapa": "teoria", "inicio": "2026-12-03", "fim": "2026-12-11" },
+    { "etapa": "revisao", "inicio": "2026-12-12", "fim": "2026-12-15" },
+    { "etapa": "reta-final", "inicio": "2026-12-16", "fim": "2026-12-19" } ],
+  "lote": { "chave": "observacoes-2026-12-03-plano", "autor": "claude", "escrito_em": "2026-12-03 09:00:00" },
+  "observacoes": [
+    { "chave": "obs-2026-12-03-plano", "tipo": "recomendacao", "data": "2026-12-03",
+      "texto": "**Estudo teórico** de 03/12 a 11/12, **revisão e questões** de 12/12 a 15/12 (com 1 simulado) e **revisão final** de 16/12 a 19/12.",
+      "base": "17 dias até a prova, 2 h por dia em 6 dias por semana, 25 questões em 4 matérias" } ]
+}
+```
+
+A trilha do topo da Evolução mostra estas etapas (as que o plano tem), cada uma com os dias dela; nas ligações ainda não completas, os dias que faltam para a etapa seguinte, com a linha enchendo até ela. A operação `evolucao --secao plano_etapas` devolve o plano como o app o mostra, e a `conferir` acusa o plano que falta (`sem_plano_de_etapas`), o que não cobre a preparação (`plano_de_etapas_incompleto`) e o buraco entre duas etapas (`plano_de_etapas_com_buraco`) ([../operacoes.md](../operacoes.md#conferir)). Quando as datas mudam (a etapa acabou antes ou depois, a prova andou), grave um relatório novo com o plano inteiro ([método 04](../../metodologias/04-acompanhar.md) §6).

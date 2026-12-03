@@ -93,57 +93,128 @@ static bool config_parse_month(Str8 text, i32 *month)
 }
 
 // A máscara das datas (UI_TextFieldStyle.filter): só algarismos, com as barras postas sozinhas
-// entre os grupos de tamanhos `sizes` ("24112026" → "24/11/2026"; "032027" → "03/2027"). A barra
-// digitada fecha o grupo e completa com zero o de um algarismo ("1/5/2027" → "01/05/2027"); fica
-// no fim quando é a última coisa digitada. O cursor fica depois do mesmo algarismo de antes (no
-// fim, se estava no fim).
+// entre os grupos de tamanhos `sizes`, para a edição ser fluida em qualquer ponto:
+// - digitar no fim põe as barras ("24112026" → "24/11/2026"; "032027" → "03/2027");
+// - a barra digitada fecha o grupo e completa com zero o de um algarismo ("1/" → "01/"); só a que
+//   acabou de ser digitada: apagar um algarismo no meio deixa o grupo curto, sem zero, à espera do
+//   novo ("02/1|/2026");
+// - digitar num grupo cheio sobrescreve o algarismo seguinte ("02/1|2/2026" + 5 → "02/15/2026"),
+//   e no fim de um grupo cheio, o primeiro do grupo seguinte (o campo aceita um caractere além da
+//   data inteira para isso: CONFIG_DATE_SLACK);
+// - a barra no fim fica quando é a última coisa do texto ("24/").
+// O cursor fica depois do mesmo algarismo de antes (no fim, se estava no fim).
+#define CONFIG_MASK_SEGS   4u
+#define CONFIG_DATE_SLACK  1u
+#define CONFIG_MASK_DIGITS 12u
 static void config_date_mask(UI_TextEdit *edit, const u32 *sizes, u32 count)
 {
-    u8 groups[3][4] = {};
-    u32 lens[3] = {};
-    u32 g = 0;
-    u32 before = 0; // algarismos antes do cursor
-    bool slash_last = false;
-    for (u32 i = 0; i < edit->len; i++) {
+    ASSERT(count >= 1u && count <= CONFIG_MASK_SEGS);
+    // Os grupos como as barras do texto os separam, e onde o cursor está neles.
+    u8 seg[CONFIG_MASK_SEGS][CONFIG_MASK_DIGITS] = {};
+    u32 len[CONFIG_MASK_SEGS] = {};
+    u32 segs = 1;
+    u32 cur_seg = 0;
+    u32 cur_off = 0;
+    i32 typed = -1; // o grupo que a barra digitada agora (logo antes do cursor) fechou
+    bool at_end = edit->cursor == edit->len;
+    for (u32 i = 0; i <= edit->len; i++) {
+        if (i == edit->cursor) {
+            cur_seg = segs - 1u;
+            cur_off = len[segs - 1u];
+        }
+        if (i == edit->len) {
+            break;
+        }
         u8 c = edit->data[i];
-        if (c >= '0' && c <= '9') {
-            before += i < edit->cursor;
-            if (lens[g] == sizes[g] && g + 1u < count) {
-                g++;
-            }
-            if (lens[g] < sizes[g]) {
-                groups[g][lens[g]++] = c;
-            }
-            slash_last = false;
-        } else if (c == '/' && lens[g] > 0 && g + 1u < count) {
-            if (lens[g] == 1u && sizes[g] == 2u) {
-                groups[g][1] = groups[g][0];
-                groups[g][0] = '0';
-                lens[g] = 2u;
-            }
-            g++;
-            slash_last = true;
+        u32 g = segs - 1u;
+        if (c >= '0' && c <= '9' && len[g] < CONFIG_MASK_DIGITS) {
+            seg[g][len[g]++] = c;
+        } else if (c == '/' && len[g] > 0 && segs < CONFIG_MASK_SEGS) {
+            typed = i + 1u == edit->cursor ? (i32) g : typed;
+            segs++;
         }
     }
-    u8 out[16];
+    // Barras demais: o que vem depois da última que cabe é do último grupo.
+    while (segs > count) {
+        u32 from = segs - 1u;
+        u32 to = from - 1u;
+        if (cur_seg == from) {
+            cur_seg = to;
+            cur_off += len[to];
+        }
+        for (u32 k = 0; k < len[from] && len[to] < CONFIG_MASK_DIGITS; k++) {
+            seg[to][len[to]++] = seg[from][k];
+        }
+        segs--;
+    }
+    // Os grupos fechados por uma barra: o que passa do tamanho é sobrescrita.
+    for (u32 i = 0; i + 1u < segs; i++) {
+        while (len[i] > sizes[i]) {
+            if (cur_seg == i && cur_off < len[i]) {
+                // O algarismo depois do cursor dá lugar ao digitado.
+                memmove(&seg[i][cur_off], &seg[i][cur_off + 1u], len[i] - cur_off - 1u);
+                len[i]--;
+            } else {
+                // No fim do grupo: o último passa ao seguinte, no lugar do primeiro dele.
+                u8 d = seg[i][--len[i]];
+                bool moves = cur_seg == i && cur_off > len[i];
+                if (len[i + 1u] > 0) {
+                    seg[i + 1u][0] = d;
+                } else {
+                    seg[i + 1u][len[i + 1u]++] = d;
+                }
+                if (moves) {
+                    cur_seg = i + 1u;
+                    cur_off = 1;
+                }
+            }
+        }
+        if (len[i] == 1u && sizes[i] == 2u && typed == (i32) i) {
+            seg[i][1] = seg[i][0];
+            seg[i][0] = '0';
+            len[i] = 2u;
+            cur_off += cur_seg == i ? 1u : 0u;
+        }
+    }
+    // O texto: os grupos fechados como estão e o último aberto, com as barras postas sozinhas (o
+    // que passa da data inteira sai).
+    u8 out[CONFIG_MASK_SEGS * (CONFIG_MASK_DIGITS + 1u)];
     u32 n = 0;
-    u32 cursor = 0; // depois do algarismo `before`
-    u32 digits = 0;
-    u32 last = 0; // os grupos com algarismos
-    for (u32 k = 0; k < count && lens[k] > 0; k++) {
-        if (k > 0) {
+    u32 cursor = 0;
+    for (u32 i = 0; i + 1u < segs; i++) {
+        if (i > 0) {
             out[n++] = '/';
         }
-        for (u32 d = 0; d < lens[k]; d++) {
-            out[n++] = groups[k][d];
-            cursor = ++digits <= before ? n : cursor;
+        for (u32 k = 0; k < len[i]; k++) {
+            cursor = cur_seg == i && cur_off == k ? n : cursor;
+            out[n++] = seg[i][k];
         }
-        last = k + 1u;
+        cursor = cur_seg == i && cur_off >= len[i] ? n : cursor;
     }
-    if (slash_last && g == last && last > 0 && last < count) {
-        out[n++] = '/'; // a barra que o dono acabou de digitar
+    u32 last = segs - 1u;
+    u32 g = last;
+    u32 filled = 0;
+    for (u32 k = 0; k < len[last]; k++) {
+        cursor = cur_seg == last && cur_off == k ? n : cursor; // antes da barra posta sozinha
+        if (filled == sizes[g]) {
+            if (g + 1u >= count) {
+                break;
+            }
+            g++;
+            filled = 0;
+            out[n++] = '/';
+        } else if (k == 0 && last > 0) {
+            out[n++] = '/';
+            cursor = cur_seg == last && cur_off == 0 ? n : cursor; // depois da barra digitada
+        }
+        out[n++] = seg[last][k];
+        filled++;
     }
-    bool at_end = edit->cursor == edit->len;
+    cursor = cur_seg == last && cur_off >= len[last] ? n : cursor;
+    if (len[last] == 0 && last > 0) {
+        out[n++] = '/'; // a barra que fecha o último grupo, à espera do seguinte
+        cursor = cur_seg == last ? n : cursor;
+    }
     ui_text_edit_set(edit, str8(out, n));
     edit->cursor = edit->anchor = at_end ? n : cursor;
 }
@@ -205,8 +276,10 @@ static void config_popup_open(App *app, App_ConfigKind kind, UI_Id opener)
     if (p->arena == nullptr) {
         p->arena = arena_create(0);
         ui_text_edit_init(&p->cargo, app->arena, APP_CONFIG_CARGO_MAX, false);
-        ui_text_edit_init(&p->start, app->arena, 10, false);
-        ui_text_edit_init(&p->exam, app->arena, 7, false);
+        // Um caractere além da data inteira: o algarismo digitado num campo cheio chega à máscara,
+        // que sobrescreve o seguinte (config_date_mask).
+        ui_text_edit_init(&p->start, app->arena, 10 + CONFIG_DATE_SLACK, false);
+        ui_text_edit_init(&p->exam, app->arena, 7 + CONFIG_DATE_SLACK, false);
         ui_text_edit_init(&p->routine, app->arena, APP_CONFIG_ROUTINE_MAX, true);
         app_combo_init(&p->weekday_time, app->arena);
         app_combo_init(&p->weekend_time, app->arena);

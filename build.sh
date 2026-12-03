@@ -107,7 +107,7 @@ fi
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
 # recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
 # CHANGELOG.md.
-VERSAO="0.2.1"
+VERSAO="0.3.0"
 if [[ ! "$VERSAO" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
     printf 'erro: VERSAO "%s" não é X.Y.Z (docs/versoes.md)\n' "$VERSAO" >&2
     exit 1

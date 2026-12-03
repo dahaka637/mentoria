@@ -2,14 +2,14 @@
 
 O plano de cada dia, que a aba Cronograma mostra: blocos de estudo, de questões, de revisão ou de simulado, com os tópicos do edital, os materiais e as baterias. Quem planeja são vocês; o dono estuda e responde, e cada bloco conclui sozinho quando os itens dele terminam. Grave um arquivo `concurseiro-cronograma` com `importar` ou `dia definir`, ajuste blocos com `bloco mover` e `bloco remover` e traga o dia seguinte para hoje com `dia antecipar` ([../operacoes.md](../operacoes.md#cronograma)). Os planos reais ficam em `dados/cronogramas/<chave-do-plano>.json`.
 
-O porquê está no método: [04 — O plano](../../metodologias/04-o-plano.md), [05 — Preparar o dia](../../metodologias/05-preparar-o-dia.md), [08 — Revisões](../../metodologias/08-revisoes.md) e [12 — Replanejamento e reta final](../../metodologias/12-replanejamento-e-reta-final.md).
+O porquê está no método: [02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md), [03 — Preparar o dia](../../metodologias/03-preparar-o-dia.md) e [04 — Acompanhar](../../metodologias/04-acompanhar.md) (replanejar, passar de etapa). O cronograma é montado uma etapa por vez, pelo plano de etapas da Evolução ([01 — Edital e etapas](../../metodologias/01-edital-e-etapas.md) §4; [observacoes.md](observacoes.md#o-plano-de-etapas)).
 
 ## Planejar e preparar
 
 O trabalho tem duas etapas:
 
-1. **O plano:** os dias, os blocos e os tópicos, montado com antecedência a partir do edital.
-2. **A preparação:** o conteúdo de cada bloco, feito perto do dia, com o andamento do dono à vista.
+1. **O plano:** os dias, os blocos e os tópicos de uma etapa inteira, montado com antecedência a partir do edital e do plano de etapas. O estudo vai em blocos de `teoria` ou `leitura` (de uma matéria só), a prática em blocos de `questoes`, a recuperação em `revisao`, a prova inteira em `simulado`; o `outro` é para o que não é estudo (um objetivo do agente, uma conversa). O plano não cria o conteúdo dos blocos: eles ficam aguardando a preparação.
+2. **A preparação:** o conteúdo de cada bloco, feito perto do dia, com o andamento do dono à vista: os materiais, as baterias, as notas e o simulado nascem aqui, do conteúdo do edital e no formato da banca.
 
 A preparação depende do tipo do bloco:
 
@@ -37,7 +37,7 @@ Para atender:
 
 1. **Traga o dia:** `mentoria-agente dia antecipar --data <amanhã>` ([../operacoes.md](../operacoes.md#dia-antecipar)). Os blocos vão para o fim de hoje, sem horário; o que o dono já concluiu adiantado fica no dia dele; amanhã fica sem plano (ou só com os concluídos). Faça isto primeiro: o dono está esperando para estudar.
 2. **Prepare o que faltar:** se o pedido diz que amanhã aguardava preparação, faça o conteúdo e ligue-o aos blocos, agora no dia de hoje (como em [Planejar e preparar](#planejar-e-preparar)).
-3. **Replaneje de amanhã em diante**, sem deslocar a fila inteira por reflexo ([12 — Replanejamento e reta final](../../metodologias/12-replanejamento-e-reta-final.md)):
+3. **Replaneje de amanhã em diante**, sem deslocar a fila inteira por reflexo ([04 — Acompanhar](../../metodologias/04-acompanhar.md) §5):
    - **o que tem data certa fica no dia dele:** o simulado no dia escolhido para a prova (o domingo, por exemplo), a correção que espera uma resposta, um compromisso combinado com o dono;
    - **as revisões espaçadas contam do estudo:** o conteúdo antecipado foi estudado um dia antes, então as revisões dele também vêm um dia antes; uma revisão de outro conteúdo não avança só para encher um dia;
    - **o resto avança, quando cabe:** o conteúdo novo dos dias seguintes sobe um dia, respeitando o tempo que o dono tem em cada dia da semana (a adesão por dia, os dias marcados);
@@ -51,8 +51,8 @@ Para atender:
 - Divida o tempo pelo peso na prova (`v_andamento_materia.pct_peso`) e corrija pelo que falta e pelo que está atrasado, não por igual entre as matérias.
 - Ligue cada bloco ao **item mais estreito** que ele cobre. Ligar uma matéria inteira só faz sentido em bateria de questões misturadas (reta final); essa ligação conta para a matéria, não para os tópicos (`v_nunca_planejado` continua vendo os tópicos que nenhum bloco cobriu). Simulado e correção não se ligam ao edital: cobrem a prova toda.
 - Durações: calibre pelo que o dono leva de verdade (a consulta "Calibração" de [../analise.md](../analise.md#consultas-de-exemplo)) e pela adesão por dia da semana (quanto ele estuda de fato em cada dia).
-- Revisão espaçada: o intervalo de cada tópico sai do último contato, do resultado da última recuperação e do tempo até a prova ([08 — Revisões](../../metodologias/08-revisoes.md)); as datas estão em `v_topico` (`primeiro_estudo`, `ultima_revisao`, `revisoes`). A consulta "Fila de revisão espaçada" de [../analise.md](../analise.md#consultas-de-exemplo) conta 1, 7 e 30 dias do primeiro estudo: serve só de lembrete.
-- Densidade: cada tópico é medido antes de entrar no plano, e o que não cabe num bloco vai em partes ([04 — O plano](../../metodologias/04-o-plano.md), §2).
+- Revisão espaçada: o intervalo de cada tópico sai do último contato, do resultado da última recuperação e do tempo até a prova ([05 — Referências](../../metodologias/05-referencias.md) §3); as datas estão em `v_topico` (`primeiro_estudo`, `ultima_revisao`, `revisoes`). A consulta "Fila de revisão espaçada" de [../analise.md](../analise.md#consultas-de-exemplo) conta 1, 7 e 30 dias do primeiro estudo: serve só de lembrete.
+- Densidade: cada tópico é medido antes de entrar no plano, e o que não cabe num bloco vai em partes ([02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md) §4).
 - Dias perdidos: leia `v_atrasado`, replaneje com `origem` o que importa e descarte o resto com o motivo; não empilhe tudo no dia seguinte.
 
 ## O arquivo
@@ -162,7 +162,7 @@ O dono lê cada texto na tela, todo dia. Escreva pouco e com informação.
 | nota do dia | 1500, markdown | por que o dia é assim, quando não é óbvio. É markdown (o dialeto das notas: negrito, listas, uma tabela, um gráfico pequeno), acima dos blocos; até 6 linhas aparece inteira, mais que isso o dono vê 3 linhas e "Ler tudo". Prefira 1 a 2 linhas |
 | título do bloco | 60, obrigatório (48 na adicional) | o recorte de hoje: "Dispensa e inexigibilidade", "Simulado no formato da prova". Se o bloco é um tópico inteiro, o nome do tópico serve. Nada de "Estudo de...", "Revisão importante" |
 | nota do bloco | 1500, markdown | por que este bloco hoje, de preferência com o dado que motivou: "6 erros em 20 questões de crase na quinta". Markdown, no começo do bloco aberto, antes das seções, como a nota do dia (6 linhas inteiras; mais, a prévia de 3 e "Ler tudo"; a tabela e o gráfico só aparecem no "Ler tudo"). Uma lista de tarefas (`- [ ]`) aqui não vira caixa: o que o dono marca são os **Objetivos** |
-| objetivo | 4 linhas de 160 | quando o bloco está pronto: "Saber os limites de valor da dispensa" |
+| objetivo | linhas de 160 | quando o bloco está pronto: "Saber os limites de valor da dispensa" |
 | tarefa | 120; prefira uma linha | o que nenhum item mede, raramente (veja **Objetivos**): "Montar o quadro dos casos facultativos de crase" |
 | nota do plano | 2000 | o raciocínio, para o próximo agente (o dono não vê na tela) |
 
@@ -211,7 +211,7 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 | `dias[i].apagar` | não | `true` | o dia volta a "sem plano"; o objeto leva só `data` e `apagar` |
 | `dias[i].titulo` | não | texto | até 48: o tema do dia, quando há |
 | `dias[i].nota` | não | markdown | até 1500 (o dialeto das notas; a quebra de linha e a tabulação valem): acima dos blocos, 6 linhas inteiras, mais que isso (ou com tabela, gráfico, imagem, código, título) a prévia de 3 e o "Ler tudo" |
-| `dias[i].blocos` | sim, sem `apagar` | lista | 0 a 12 (`[]` = folga); chave de bloco única no dia; soma de `minutos` até 960 |
+| `dias[i].blocos` | sim, sem `apagar` | lista | `[]` = folga; quantos blocos o dia pede (o teto técnico é 100); chave de bloco única no dia; soma de `minutos` até 960 |
 | `...blocos[j].chave` | sim | chave | |
 | `...blocos[j].tipo` | sim | texto | uma chave de `crono_tipo` |
 | `...blocos[j].titulo` | sim | texto | até 60 (48 numa adicional) |
@@ -220,19 +220,19 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 | `...blocos[j].principal` | não | booleano | no máximo um por dia; nunca numa adicional |
 | `...blocos[j].adicional` | não | booleano | atividade adicional |
 | `...blocos[j].nota` | não | markdown | até 1500, como a do dia, no começo do bloco aberto; nunca numa adicional |
-| `...blocos[j].edital` | não | lista de textos | até 12 chaves completas de itens importados, sem repetir |
-| `...blocos[j].partes` | não | lista | o estudo em partes: até 12, uma por tópico da lista `edital`; o tópico sem entrada é estudado inteiro. A tela mostra "Parte 2 de 5" ao lado dele; o agente marca a parte estudada (`topico marcar --parte --de`) |
+| `...blocos[j].edital` | não | lista de textos | chaves completas de itens importados, sem repetir |
+| `...blocos[j].partes` | não | lista | o estudo em partes: uma por tópico da lista `edital`; o tópico sem entrada é estudado inteiro. A tela mostra "Parte 2 de 5" ao lado dele; o agente marca a parte estudada (`topico marcar --parte --de`) |
 | `...partes[k].item` | sim | texto | um tópico (item sem subitens) da lista `edital` do bloco, uma vez só |
 | `...partes[k].parte` | sim | inteiro | 1 a 20, até `de` |
 | `...partes[k].de` | sim | inteiro | 2 a 20: o total de partes do tópico |
-| `...blocos[j].materiais` | não | lista de textos | até 6 chaves de materiais **vivos** (importe os materiais antes), sem repetir, na ordem em que o bloco os mostra (`crono_bloco_material`) |
-| `...blocos[j].baterias` | não | lista de chaves | até 6, sem repetir: as baterias **vivas** do bloco (importe as baterias antes), na ordem em que a tela as mostra. Um bloco com vários tópicos pode ter uma bateria por grupo. A tela do bloco mostra o andamento de cada uma (feitas, tempo, acertos); `v_bateria.bloco_data` e `.bloco` dizem o bloco |
+| `...blocos[j].materiais` | não | lista de textos | chaves de materiais **vivos** (importe os materiais antes), sem repetir, na ordem em que o bloco os mostra (`crono_bloco_material`) |
+| `...blocos[j].baterias` | não | lista de chaves | sem repetir: as baterias **vivas** do bloco (importe as baterias antes), na ordem em que a tela as mostra. Um bloco com vários tópicos pode ter uma bateria por grupo. A tela do bloco mostra o andamento de cada uma (feitas, tempo, acertos); `v_bateria.bloco_data` e `.bloco` dizem o bloco |
 | `...blocos[j].bateria` | não | chave | a forma curta de `baterias` com uma só; não vale junto com `baterias` |
-| `...blocos[j].discursivas` | não | lista de chaves | até 6, sem repetir: as discursivas **vivas** e **validadas** do cargo (importe as discursivas antes), na ordem em que o bloco as mostra (`crono_bloco_discursiva`). A seção "Discursivas" do bloco mostra cada uma com o estado da última resposta e o botão que abre a página dela (o voltar traz ao Cronograma). O bloco de tipo `discursiva` espera pelo menos uma (sem ela, "aguardando preparação"); nos outros tipos, a seção só aparece quando o plano liga alguma |
+| `...blocos[j].discursivas` | não | lista de chaves | sem repetir: as discursivas **vivas** e **validadas** do cargo (importe as discursivas antes), na ordem em que o bloco as mostra (`crono_bloco_discursiva`). A seção "Discursivas" do bloco mostra cada uma com o estado da última resposta e o botão que abre a página dela (o voltar traz ao Cronograma). O bloco de tipo `discursiva` espera pelo menos uma (sem ela, "aguardando preparação"); nos outros tipos, a seção só aparece quando o plano liga alguma |
 | `...blocos[j].simulado` | não | chave | a chave de um simulado **vivo** do cargo ativo (importe as questões, que trazem os simulados, antes): uma por bloco, para o bloco de tipo `simulado`. A tela do bloco mostra o simulado ("Acessar simulado") e a revisão dele (a correção da última sessão entregue). Falha: `dias[0].blocos[1].simulado: "x" não é a chave de um simulado vivo (importe os simulados antes do cronograma; v_simulado mostra as chaves)` |
-| `...blocos[j].origem` | não | lista de textos | até 12 `AAAA-MM-DD/chave`, sem repetir: blocos de hoje ou de dias passados, anteriores a este, que existem depois da importação |
-| `...blocos[j].objetivo` | não | lista de textos | até 4 linhas de até 160; nunca numa adicional |
-| `...blocos[j].tarefas` | não | lista | os **objetivos** do bloco (a seção Objetivos, no fim do bloco aberto): até 10 (até 1 numa adicional, e é meta); chave única no bloco; caixas antes das metas |
+| `...blocos[j].origem` | não | lista de textos | `AAAA-MM-DD/chave`, sem repetir: blocos de hoje ou de dias passados, anteriores a este, que existem depois da importação |
+| `...blocos[j].objetivo` | não | lista de textos | linhas de até 160; nunca numa adicional |
+| `...blocos[j].tarefas` | não | lista | os **objetivos** do bloco (a seção Objetivos, no fim do bloco aberto): quantos o bloco pede (até 1 numa adicional, e é meta); chave única no bloco; caixas antes das metas |
 | `...tarefas[k].chave` | sim | chave | |
 | `...tarefas[k].texto` | sim | texto | até 120: o objetivo |
 | `...tarefas[k].descricao` | não | texto | até 300: o detalhe, embaixo do objetivo |
@@ -247,6 +247,8 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 | `descartar` | não | lista | até 100 |
 | `descartar[i].data`, `.bloco` | sim | data, chave | um bloco de hoje ou de um dia passado que existe depois da importação; par único na lista |
 | `descartar[i].motivo` | sim | texto | até 160 |
+
+As listas de um dia e de um bloco não têm limite de planejamento: quantos blocos, tópicos, materiais, baterias, discursivas e objetivos cabem é decisão sua com o dono. Só um teto técnico de 100 por lista segura um arquivo quebrado (a mensagem é `a lista tem 101 elementos (máximo 100)`).
 
 **Mensagens.** Cada falha sai como `caminho: motivo`, na ordem do arquivo (dentro de um objeto, na ordem dos campos), com índices a partir de 0; um exemplo real de cada situação:
 

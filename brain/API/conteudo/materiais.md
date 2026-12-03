@@ -2,7 +2,7 @@
 
 A aba Materiais mostra, por matéria e por assunto do edital, os vídeos, PDFs e textos para estudar, com a caixa "Estudado". Quem acha e cadastra material são vocês; o dono também cadastra pelo app. Um material liga-se a **um** item do edital e tem tipo (`video`, `pdf`, `legislacao`, `outro`: a tabela `material_tipo`; **lei, decreto, resolução, súmula ou norma é `legislacao`**, no site oficial ou em PDF, e ganha a imagem do livro da lei na tela; o resto do texto na web é `outro`). **Ponha `duracao` em todo material**: no vídeo, a do YouTube; no PDF, na legislação e no outro, o tempo estimado de leitura ou estudo **do trecho que o bloco pede** (não do documento inteiro: o art. 37 da CF, não a Constituição), no mesmo formato `M:SS` ou `H:MM:SS`. A tela mostra "~45 min de leitura" e soma os tempos no resumo do bloco. Todos os campos, as mensagens e as regras de link e de duração estão em [O formato](#o-formato), abaixo.
 
-O porquê das escolhas está no método: [05 — Preparar o dia](../../metodologias/05-preparar-o-dia.md), §4 e §5.
+O porquê das escolhas está no método: [03 — Preparar o dia](../../metodologias/03-preparar-o-dia.md), §2.
 
 ```json
 {
@@ -20,6 +20,8 @@ O porquê das escolhas está no método: [05 — Preparar o dia](../../metodolog
   ]
 }
 ```
+
+**Para quem é.** Antes de procurar, leia o nível do cargo (a ficha e o edital: fundamental, médio, técnico, superior) e quem é o aluno (`memoria/estudante.md`: os idiomas que ele lê, a base que ele tem). **Material em português do Brasil**, sempre: outro idioma só quando o edital cobra a língua ou o aluno disse que lê e pediu; um aluno de um cargo de nível médio, ou que não lê inglês, não recebe vídeo, artigo nem livro em inglês, por melhor que seja. **No nível que a banca cobra:** nada de manual universitário ou artigo acadêmico para um item que a prova cobra no básico, nem resumo raso para o que ela cobra a fundo. Sem material bom em português para um item, escreva uma nota de revisão ([notas.md](notas.md)) em vez de cadastrar um material que o aluno não consegue usar.
 
 **O que procurar.** Primeiro a fonte oficial do que o edital cita: a lei no Planalto (com a âncora do artigo, `...constituicao.htm#art37`), o manual oficial, a página do órgão ou do município. Depois aulas de professores e canais de concurso conhecidos, de preferência curtas e de um assunto só (uma aula de 20 minutos sobre modalidades serve mais que um aulão de 4 horas sobre a lei inteira); para a banca do edital, prefira quem resolve questões dela. Conteúdo atualizado: nada de Lei 8.666 num edital da 14.133.
 

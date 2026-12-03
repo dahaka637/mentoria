@@ -723,6 +723,10 @@ static int ag_op_evolucao(Ag_Ctx *ctx)
         {"etapas", "json((SELECT json_group_array(json(x.j)) FROM (SELECT json_object('etapa', "
                    "etapa, 'escrito_em', escrito_em) AS j "
                    "FROM v_etapa ORDER BY escrito_em) AS x))"},
+        {"plano_etapas",
+         "json((SELECT json_group_array(json(x.j)) FROM (SELECT json_object('etapa', etapa, "
+         "'inicio', inicio, 'fim', fim, 'dias', dias) AS j FROM v_etapa_plano ORDER BY ordem) "
+         "AS x))"},
         {"consistencia",
          "json((SELECT json_group_array(json(x.j)) FROM (SELECT json_object('semana', semana, "
          "'fim', date(semana, '+6 days'), 'blocos', sum(blocos), 'blocos_feitos', "
@@ -880,4 +884,82 @@ static int ag_op_pedido(Ag_Ctx *ctx)
             (Str8) {});
     }
     return ag_emit_read(ctx, &table.cells[0].text, 1, false, -1, (Str8) {});
+}
+
+// ---- conferir -----------------------------------------------------------------------------------
+
+// A conferência da entrega de planejamento (agente_conferir.sql), terminada em zero para o
+// ag_select.
+static const u8 AG_CHECK_SQL[] = {
+#embed "agente_conferir.sql"
+    , 0};
+
+// A conferência da preparação de um dia (agente_conferir_dia.sql), terminada em zero.
+static const u8 AG_CHECK_DAY_SQL[] = {
+#embed "agente_conferir_dia.sql"
+    , 0};
+
+// Roda a conferência `sql` (o objeto com "completo" e "pendencias") com o argumento `arg`: o objeto
+// em `report`, `complete` sem pendência e as pendências (o vetor JSON) em `pending`. false: a
+// leitura falhou.
+static bool ag_check_run(Ag_Ctx *ctx, const u8 *sql, Db_Arg arg, Str8 *report, bool *complete,
+                         Str8 *pending, Str8 *error)
+{
+    Db_Table t = {};
+    if (!ag_select(ctx, (const char *) sql, &arg, 1, &t, error)) {
+        return false;
+    }
+    *report = t.row_count > 0 ? t.cells[0].text : (Str8) {};
+    Db_Arg json = {.kind = DB_CELL_TEXT, .s = *report};
+    Db_Table parts = {};
+    if (!ag_select(ctx, "SELECT json_extract(?1, '$.completo'), json_extract(?1, '$.pendencias')",
+                   &json, 1, &parts, error)) {
+        return false;
+    }
+    *complete = parts.row_count > 0 && str8_equal(parts.cells[0].text, S8("1"));
+    *pending = parts.row_count > 0 ? parts.cells[1].text : S8("[]");
+    return true;
+}
+
+// A conferência do edital em uso para o pedido `request` (0: sem pedido).
+static bool ag_plan_check(Ag_Ctx *ctx, i64 request, Str8 *report, bool *complete, Str8 *pending,
+                          Str8 *error)
+{
+    Db_Arg arg = request > 0 ? (Db_Arg) {.kind = DB_CELL_INT, .i = request}
+                             : (Db_Arg) {.kind = DB_CELL_NULL};
+    return ag_check_run(ctx, AG_CHECK_SQL, arg, report, complete, pending, error);
+}
+
+// A conferência da preparação do dia `date` (AAAA-MM-DD, já conferida).
+static bool ag_day_check(Ag_Ctx *ctx, Str8 date, Str8 *report, bool *complete, Str8 *pending,
+                         Str8 *error)
+{
+    return ag_check_run(ctx, AG_CHECK_DAY_SQL, (Db_Arg) {.kind = DB_CELL_TEXT, .s = date}, report,
+                        complete, pending, error);
+}
+
+static int ag_op_conferir(Ag_Ctx *ctx)
+{
+    i64 request = 0;
+    Str8 id = ag_arg(ctx, "pedido");
+    if (id.len > 0 && !ag_parse_i64(id, &request)) {
+        return ag_emit_error(ctx, AG_USO, S8("conferir: --pedido é um número"), (Str8) {});
+    }
+    Str8 day = ag_arg(ctx, "dia");
+    if (day.len > 0 && id.len > 0) {
+        return ag_emit_error(ctx, AG_USO,
+                             S8("conferir: --dia confere um dia, --pedido a entrega do edital: "
+                                "use um dos dois"),
+                             (Str8) {});
+    }
+    Str8 report = {};
+    Str8 pending = {};
+    Str8 error = {};
+    bool complete = false;
+    bool ok = day.len > 0 ? ag_day_check(ctx, day, &report, &complete, &pending, &error)
+                          : ag_plan_check(ctx, request, &report, &complete, &pending, &error);
+    if (!ok) {
+        return ag_emit_db_error(ctx, error);
+    }
+    return ag_emit_read(ctx, &report, 1, false, -1, (Str8) {});
 }

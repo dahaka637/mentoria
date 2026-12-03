@@ -18,6 +18,7 @@ As opções globais (`--banco`, `--edital`, `--revisao`, `--formato`) valem para
 | baterias e simulados | `baterias`, `bateria K`, `simulados`, `simulado K --resultado` |
 | as discursivas e o que corrigir | `discursivas`, `discursiva K`, `respostas --pendentes`, `resposta ID` |
 | a aba Evolução | `evolucao [--secao …]`, `observacoes` |
+| o que falta na entrega do edital (o edital, a ficha, o plano de etapas) ou da etapa (os dias dela), ou na preparação de um dia, para reconferir o trabalho | `conferir [--pedido ID]`, `conferir --dia DATA` |
 | o que mudou desde a última vez | `mudancas --desde N` |
 | análise livre | `sql "SELECT …"`; as visões em `esquema --visoes` |
 
@@ -62,7 +63,7 @@ O que cada chamada leva, de ponta a ponta (o processo inteiro, release), num ban
 | [Discursivas](#discursivas) | [`discursivas`](#discursivas) · [`discursiva`](#discursiva) · [`respostas`](#respostas) · [`resposta`](#resposta) |
 | [Evolução](#evolução) | [`evolucao`](#evolucao) · [`observacoes`](#observacoes) |
 | [Personalização](#personalização) | [`personalizacao`](#personalizacao) · [`personalizacao remover`](#personalizacao-remover) · [`personalizacao voltar`](#personalizacao-voltar) |
-| [Pedidos do dono](#pedidos-do-dono) | [`pedidos`](#pedidos) · [`pedido`](#pedido) · [`pedido assumir`](#pedido-assumir) · [`pedido concluir`](#pedido-concluir) · [`pedido falhar`](#pedido-falhar) |
+| [Pedidos do dono](#pedidos-do-dono) | [`pedidos`](#pedidos) · [`pedido`](#pedido) · [`pedido assumir`](#pedido-assumir) · [`pedido concluir`](#pedido-concluir) · [`pedido falhar`](#pedido-falhar) · [`conferir`](#conferir) |
 | [Gravar arquivos](#gravar-arquivos) | [`validar`](#validar) · [`importar`](#importar) |
 | [Falar com o app aberto](#falar-com-o-app-aberto) | [`atualizar`](#atualizar) · [`avisar`](#avisar) · [`mostrar`](#mostrar) |
 | [Sincronizar e consultar](#sincronizar-e-consultar) | [`mudancas`](#mudancas) · [`sql`](#sql) |
@@ -1488,15 +1489,15 @@ Os números da aba Evolução e o relatório dos agentes ([conteudo/observacoes.
 
 ### `evolucao`
 
-*Leitura.* Os números da aba Evolução, em séries, pela mesma conta do app: `etapas`, `consistencia` (por semana: blocos, minutos de estudo, questões, respostas, dias com estudo), `sequencia`, `acerto` (por semana e matéria), `atividade`, `simulados` e `progresso`. Sem `--secao`, todas.
+*Leitura.* Os números da aba Evolução, em séries, pela mesma conta do app: `etapas` (as etapas declaradas, com quando), `plano_etapas` (o plano de etapas em vigor: cada etapa com o `inicio`, o `fim` e os `dias`, a trilha da Evolução), `consistencia` (por semana: blocos, minutos de estudo, questões, respostas, dias com estudo), `sequencia`, `acerto` (por semana e matéria), `atividade`, `simulados` e `progresso`. Sem `--secao`, todas.
 
 ```
-mentoria-agente evolucao [--secao etapas|consistencia|sequencia|acerto|atividade|simulados|progresso]
+mentoria-agente evolucao [--secao etapas|plano_etapas|consistencia|sequencia|acerto|atividade|simulados|progresso]
 ```
 
 | Parâmetro | Valores | O que faz |
 |---|---|---|
-| `--secao` | `etapas` · `consistencia` · `sequencia` · `acerto` · `atividade` · `simulados` · `progresso` | só esta seção |
+| `--secao` | `etapas` · `plano_etapas` · `consistencia` · `sequencia` · `acerto` · `atividade` · `simulados` · `progresso` | só esta seção |
 
 ```bash
 mentoria-agente evolucao --secao acerto
@@ -1742,7 +1743,7 @@ mentoria-agente pedido assumir 1 --mensagem "lendo o PDF"
 
 ### `pedido concluir`
 
-*Escrita.* Conclui o pedido, ligado ao edital importado (`--edital`). Nunca marque concluído sem ter importado o edital: o app só mostra o que está no banco.
+*Escrita.* Conclui o pedido, ligado ao edital importado (`--edital`). Nunca marque concluído sem ter importado o edital: o app só mostra o que está no banco. O resultado traz a [`conferir`](#conferir) desse edital, com o tipo do pedido, em `conferencia`: o que ainda falta para a entrega estar inteira, para uma última olhada. Concluir não depende dela; o que faltar, diga ao dono.
 
 ```
 mentoria-agente pedido concluir ID --edital CARGO [--mensagem "TEXTO"]
@@ -1761,7 +1762,8 @@ mentoria-agente pedido concluir 1 --edital concordia-2026/analista-gestao-admini
 ```json
 {
   "ok":true,"operacao":"pedido concluir","edital":"concordia-2026/analista-gestao-administrativa",
-  "revisao":323,"resultado":{"pedido":1,"estado":"concluido"}}
+  "revisao":323,"resultado":{"pedido":1,"estado":"concluido",
+  "conferencia":{"completo":true,"pendencias":[],"avisos":[],"edital":{…},"cronograma":{…},"topicos_fora_do_plano":{…},"etapa":"planejamento"}}}
 ```
 
 ### `pedido falhar`
@@ -1786,6 +1788,85 @@ mentoria-agente pedido falhar 1 --mensagem "o PDF não traz o conteúdo program�
   "ok":true,"operacao":"pedido falhar","edital":"concordia-2026/analista-gestao-administrativa",
   "revisao":322,"resultado":{"pedido":1,"estado":"erro"}}
 ```
+
+### `conferir`
+
+*Leitura.* O que falta para o planejamento do edital em estudo estar inteiro, lido no banco e não de memória: uma ajuda para reconferir o trabalho antes de dizer ao dono que a análise do edital ou a etapa está pronta, junto da ficha de conferência dele ([../fichas/README.md](../fichas/README.md)). Só informa: nada é recusado por ela. O `pedido concluir` devolve a mesma conferência no resultado. O planejamento vem um pedido de cada vez ([fluxos.md](fluxos.md#um-pedido-de-edital)): a análise do edital entrega o Edital, a ficha e o plano de etapas; cada pedido de etapa, os dias dela. Por isso o cronograma que ainda não existe é aviso, e os dias sem plano contam só dentro do que já foi montado.
+
+```
+mentoria-agente conferir [--pedido ID] [--dia AAAA-MM-DD]
+```
+
+| Parâmetro | Valores | O que faz |
+|---|---|---|
+| `--pedido` | número | o pedido de edital que a entrega atende: o tipo e o início dos estudos dele dizem a janela da preparação |
+| `--dia` | data | confere a preparação deste dia, em vez da entrega (os dois juntos: `uso`, 2) |
+
+As pendências (`pendencias`, cada uma com `codigo` e `mensagem`):
+
+| Código | O que falta |
+|---|---|
+| `sem_edital` | nenhum edital em estudo |
+| `edital_vazio` | o edital sem nenhum tópico |
+| `materia_sem_topicos` | uma matéria sem divisão em assuntos e tópicos (uma por matéria) |
+| `sem_ficha` | a ficha do edital ([conteudo/ficha.md](conteudo/ficha.md)) |
+| `sem_plano_de_etapas` | o plano de etapas na Evolução (observações com `etapas`, [conteudo/observacoes.md](conteudo/observacoes.md#o-plano-de-etapas)) |
+| `plano_de_etapas_incompleto` | as etapas não cobrem a janela inteira, do início dos estudos à véspera da prova |
+| `plano_de_etapas_com_buraco` | dias sem etapa entre uma etapa e a seguinte |
+| `dias_sem_plano` | dias sem plano entre o início da janela e o último dia planejado (folga é um dia com `"blocos": []`) |
+| `etapa_incompleta` | o cronograma acaba antes do fim da etapa atual: falta montá-la inteira (ou, se ela acabou, a próxima) |
+
+A **janela** da preparação vai do início dos estudos que o dono pediu (o `inicio` dos parâmetros do pedido, se ainda não passou; sem pedido, do primeiro dia planejado de hoje em diante, ou de hoje) até a véspera da prova; num pedido `plano_pre_edital`, até 24 semanas depois do início ou a véspera da previsão, o que vier antes. Sem `--pedido`, o tipo é o do pedido que importou o edital, ou o do pedido em andamento, ou o pós-edital. A **etapa atual** (`etapa_atual`) é a do plano de etapas que contém o início da janela, ou a primeira depois dele. Os avisos (`avisos`) pedem uma olhada: `sem_cronograma` (nenhum dia planejado de hoje em diante: o pedido de montar a etapa, depois da análise do edital), `materia_com_poucos_topicos` (1 ou 2 tópicos: confira contra o PDF se nada foi resumido), `topicos_fora_do_plano` (tópicos não estudados fora de todos os blocos, `v_nunca_planejado`: o estudo teórico passa por todos; confira se entram na etapa montada ou nas próximas) e `sem_nota_minima` (o cargo sem nota mínima num edital publicado: confira se o edital elimina abaixo de uma nota, no total ou numa matéria). O resto da qualidade (as horas por matéria, o tamanho dos tópicos, os blocos, as questões, as revisões) se reconfere pela ficha do trabalho e pelo método, contra o que o dono combinou.
+
+**Com `--dia`**, a conferência é a da preparação daquele dia (para reconferir com a ficha [`dia`](../fichas/dia.md)), pela mesma regra do app: as pendências são `dia_sem_plano`, `bloco_aguarda` (o bloco sem o que o tipo dele pede: teoria e leitura, os materiais e a bateria; questões, a bateria; revisão, as notas dos tópicos; simulado, o simulado; discursiva, as discursivas; o adicional, o retomado noutro dia e o descartado não esperam nada), `material_sem_duracao` e `video_indisponivel`; os avisos, `materiais_acima_do_bloco` (os materiais somam mais de 1,5 vez os minutos do bloco) e `materiais_abaixo_do_bloco` (na teoria e na leitura, menos de um quarto: uma duração que não é a do trecho inteiro, como um livro de 200 páginas com "10 minutos"); `dia` traz os blocos, os minutos, os que aguardam e os materiais.
+
+```bash
+mentoria-agente conferir --dia 2026-11-25
+```
+
+```json
+{
+  "ok":true,"operacao":"conferir","edital":"concordia-2026/analista-gestao-administrativa","revisao":321,
+  "dados":{
+    "completo":false,
+    "pendencias":[{"codigo":"bloco_aguarda","mensagem":"o bloco \"Crase\" (lp-crase, teoria) aguarda: os materiais e a bateria de questões"}],
+    "avisos":[],
+    "dia":{"data":"2026-11-25","blocos":3,"minutos":150,"blocos_aguardando":1,"materiais":2}}}
+```
+
+```bash
+mentoria-agente conferir     # a etapa teórica montada só nos dois primeiros dias
+```
+
+```json
+{
+  "ok":true,"operacao":"conferir","edital":"concordia-2026/analista-gestao-administrativa",
+  "revisao":217,
+  "dados":{
+    "completo":false,
+    "pendencias":[
+      {"codigo":"dias_sem_plano","mensagem":"1 dia(s) sem plano entre 2026-12-03 e 2026-12-05, dentro do que já foi montado (o primeiro: 2026-12-04): planeje cada um (folga é um dia com \"blocos\": [])"},
+      {"codigo":"etapa_incompleta","mensagem":"o cronograma vai até 2026-12-05, e a etapa \"teoria\" vai até 2027-01-01: monte-a inteira (ou, se ela acabou, a próxima)"}],
+    "avisos":[
+      {"codigo":"topicos_fora_do_plano","mensagem":"163 tópico(s) ainda não estudado(s) fora de todos os blocos do cronograma (v_nunca_planejado): o estudo teórico passa por todos eles; confira se entram na etapa montada ou nas próximas"}],
+    "edital":{"chave":"concordia-2026/analista-gestao-administrativa","materias":4,"topicos":164,"ficha":true},
+    "plano_etapas":[
+      {"etapa":"teoria","inicio":"2026-12-03","fim":"2027-01-01","dias":30},
+      {"etapa":"revisao","inicio":"2027-01-02","fim":"2027-01-15","dias":14},
+      {"etapa":"simulados","inicio":"2027-01-16","fim":"2027-01-23","dias":8},
+      {"etapa":"reta-final","inicio":"2027-01-24","fim":"2027-01-30","dias":7}],
+    "etapa_atual":{"etapa":"teoria","inicio":"2026-12-03","fim":"2027-01-01"},
+    "cronograma":{
+      "tipo":"analise_edital","hoje":"2026-12-03","prova_em":"2027-01-31","inicio":"2026-12-03",
+      "ate":"2027-01-30","planejado_ate":"2026-12-05","dias_sem_plano":1,
+      "primeiros_sem_plano":["2026-12-04"]},
+    "topicos_fora_do_plano":{
+      "total":163,
+      "exemplos":["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-financeira/lei-diretrizes-orcamentarias",…]},
+    "etapa":"teoria"}}
+```
+
+Logo depois da análise do edital (o Edital, a ficha e o plano de etapas importados, nenhum dia planejado), a mesma chamada dá `"completo":true`, sem pendências, e só o aviso `sem_cronograma`.
 
 ## Gravar arquivos
 
@@ -2269,4 +2350,4 @@ mentoria-agente assistente historico --turnos 3
 
 ### `brain preparar`
 
-Copia o brain do programa para a pasta do banco (`<pasta do banco>/brain`): o README, a API, as metodologias e as regras da memória trocam quando mudaram, e o que saiu do programa em `API/` e `metodologias/` sai também da pasta do banco; a memória e o diário não são tocados (os modelos entram só quando faltam). Saída: `{"brain":"...","aviso":null}`. Uma pasta do brain que é um link para fora dele não é atravessada: o aviso diz qual (`a pasta ... do brain é um link que sai dele`), e nada é gravado fora.
+Copia o brain do programa para a pasta do banco (`<pasta do banco>/brain`): o README, a API, as metodologias, as fichas de conferência e as regras da memória trocam quando mudaram, e o que saiu do programa em `API/`, `metodologias/` e `fichas/` sai também da pasta do banco; a memória e o diário não são tocados (os modelos entram só quando faltam). Saída: `{"brain":"...","aviso":null}`. Uma pasta do brain que é um link para fora dele não é atravessada: o aviso diz qual (`a pasta ... do brain é um link que sai dele`), e nada é gravado fora.

@@ -1546,16 +1546,268 @@ TEST(test_requests)
     CHECK_STR8(jq(arena, t.out, "$.dados.estado"), S8("erro"));
     CHECK_EQ_INT(RUN(&t, "pedido", "assumir", sid), 0); // tenta de novo
     CHECK_EQ_INT(RUN(&t, "pedido", "concluir", sid, "--edital", "nao/existe"), 1);
+    // Concluído com a entrega pela metade: a conferência dela vem junto, só para o agente ver
+    // (test_conferir).
     CHECK_EQ_INT(RUN(&t, "pedido", "concluir", sid, "--edital", C, "--mensagem", "feito"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.conferencia.completo"), S8("0"));
     CHECK_EQ_INT(RUN(&t, "pedido", sid), 0);
     CHECK_STR8(jq(arena, t.out, "$.dados.estado"), S8("concluido"));
     CHECK_STR8(jq(arena, t.out, "$.dados.cargo"), S8(C));
     CHECK_EQ_INT(RUN(&t, "editais"), 0);
     CHECK_STR8(jq(arena, t.out, "$.dados[0].origem"), S8("pedido"));
     CHECK_EQ_INT(RUN(&t, "pedido", "assumir", "999"), 5);
+    CHECK_EQ_INT(RUN(&t, "pedido", "concluir", "999", "--edital", C), 5);
     CHECK_EQ_INT(RUN(&t, "mudancas", "--desde", "0", "--dominio", "pedido"), 0);
     CHECK(jq_int(arena, t.out, "$.total") >= 4);
     CHECK_STR8(jq(arena, t.out, "$.dados[1].ator"), S8("agente"));
+    test_remove_tree(arena, test_temp_dir(arena));
+    arena_destroy(t.io.arena);
+    arena_destroy(arena);
+}
+
+// Grava `text` em <pasta do teste>/<name> e devolve o caminho.
+static const char *test_file(Arena *arena, const char *name, Str8 text)
+{
+    Str8 dir = test_temp_dir(arena);
+    Str8 path = str8_fmt(arena, "%.*s/%s", (int) dir.len, (const char *) dir.data, name);
+    Str8 error = {};
+    CHECK(file_write_atomic(arena, path, text, &error));
+    return str8_to_cstr(arena, path);
+}
+
+// Os códigos das pendências (ou dos avisos) no caminho `path` da última saída, em ordem, separados
+// por vírgula.
+static Str8 test_pending_codes(Test *t, const char *path)
+{
+    return jsql(
+        t->arena,
+        str8_to_cstr(t->arena, str8_fmt(t->arena,
+                                        "SELECT group_concat(json_extract(value, '$.codigo'), ',') "
+                                        "FROM json_each(?1, '%s')",
+                                        path)),
+        t->out);
+}
+
+// Um arquivo de observações com o plano de etapas `etapas` (o JSON da lista) e uma observação de
+// chave `key`, escrito em <pasta do teste>/<name>.
+static const char *test_stage_plan(Arena *arena, const char *name, const char *key, Str8 etapas)
+{
+    return test_file(
+        arena, name,
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-observacoes\",\"versao\":1,\"etapa\":\"teoria\","
+                 "\"etapas\":%.*s,\"lote\":{\"chave\":\"%s\",\"autor\":\"claude\","
+                 "\"escrito_em\":\"2026-11-01 00:00:00\"},\"observacoes\":[{\"chave\":\"%s\","
+                 "\"tipo\":\"situacao\",\"data\":\"2026-11-01\",\"texto\":\"O plano das etapas.\","
+                 "\"base\":\"o edital e a rotina\"}]}",
+                 (int) etapas.len, (const char *) etapas.data, key, key));
+}
+
+// O que falta no planejamento (conferir) e o pedido concluir, com as datas contadas do dia de hoje
+// (o do banco) e a prova daqui a 4 dias: o edital sem nada; a análise do edital (o Edital, a ficha
+// e o plano de etapas, primeiro com um buraco, depois inteiro), que conclui sem cronograma; a etapa
+// montada pela metade, inteira e com um buraco; a preparação de um dia; e o pré-edital. A
+// conferência só informa: o pedido conclui com ela no resultado.
+TEST(test_conferir)
+{
+    Arena *arena = arena_create(MB(32));
+    Test t = test_begin(arena, "conferir");
+    Str8 day[5];
+    for (u32 i = 0; i < ARRAY_COUNT(day); i++) {
+        day[i] = jsql(arena, "SELECT date('now', 'localtime', ?1)", str8_fmt(arena, "+%u days", i));
+    }
+    CHECK_EQ_INT(RUN(&t, "conferir"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.completo"), S8("0"));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"), S8("sem_edital"));
+
+    // O edital: Raciocínio sem tópicos (a matéria inteira como um item só), sem a ficha nem o plano
+    // de etapas. O cronograma que falta é aviso: ele é o pedido seguinte.
+    const char *edital = test_file(
+        arena, "edital-conferir.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-edital\",\"versao\":1,\"edital\":{\"chave\":"
+                 "\"conferir-2026\",\"orgao\":\"Órgão\",\"numero\":\"1/2026\",\"banca\":\"Banca\","
+                 "\"publicado_em\":\"2026-01-02\",\"prova_em\":\"%.*s\",\"fonte\":\"e.pdf\"},"
+                 "\"cargo\":{\"chave\":\"cargo\",\"nome\":\"Cargo\"},\"materias\":["
+                 "{\"chave\":\"pt\",\"nome\":\"Português\",\"questoes\":10,\"valor_centesimos\":"
+                 "100,\"itens\":[{\"chave\":\"crase\",\"nome\":\"Crase\"},{\"chave\":\"virgula\","
+                 "\"nome\":\"Vírgula\"},{\"chave\":\"regencia\",\"nome\":\"Regência\"}]},"
+                 "{\"chave\":\"rl\",\"nome\":\"Raciocínio\",\"questoes\":10,"
+                 "\"valor_centesimos\":100}]}",
+                 (int) day[4].len, (const char *) day[4].data));
+    CHECK_EQ_INT(RUN(&t, "importar", edital), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir"), 0);
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"),
+               S8("materia_sem_topicos,sem_ficha,sem_plano_de_etapas"));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.avisos"), S8("sem_cronograma,sem_nota_minima"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.ate"), day[3]); // a véspera da prova
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.dias_sem_plano"), S8("0"));
+
+    // A análise do edital: o edital dividido, com a nota mínima, a ficha e o plano de etapas com
+    // um dia sem etapa entre a teoria e a revisão final.
+    const char *divided = test_file(
+        arena, "edital-conferir-2.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-edital\",\"versao\":1,\"edital\":{\"chave\":"
+                 "\"conferir-2026\",\"orgao\":\"Órgão\",\"numero\":\"1/2026\",\"banca\":\"Banca\","
+                 "\"publicado_em\":\"2026-01-02\",\"prova_em\":\"%.*s\",\"fonte\":\"e.pdf\"},"
+                 "\"cargo\":{\"chave\":\"cargo\",\"nome\":\"Cargo\",\"nota_minima_centesimos\":"
+                 "1000},\"materias\":["
+                 "{\"chave\":\"pt\",\"nome\":\"Português\",\"questoes\":10,\"valor_centesimos\":"
+                 "100,\"itens\":[{\"chave\":\"crase\",\"nome\":\"Crase\"},{\"chave\":\"virgula\","
+                 "\"nome\":\"Vírgula\"},{\"chave\":\"regencia\",\"nome\":\"Regência\"}]},"
+                 "{\"chave\":\"rl\",\"nome\":\"Raciocínio\",\"questoes\":10,"
+                 "\"valor_centesimos\":100,\"itens\":[{\"chave\":\"logica\",\"nome\":"
+                 "\"Lógica\"}]}]}",
+                 (int) day[4].len, (const char *) day[4].data));
+    const char *sheet = test_file(
+        arena, "ficha-conferir.json",
+        S8("{\"formato\":\"concurseiro-ficha\",\"versao\":1,\"cargo\":\"conferir-2026/cargo\","
+           "\"autor\":\"claude\",\"colunas\":[{\"titulo\":\"Dados\",\"linhas\":[{\"rotulo\":"
+           "\"Cargo\",\"valor\":\"Cargo\"}]}]}"));
+    const char *gap = test_stage_plan(
+        arena, "etapas-buraco.json", "etapas-buraco",
+        str8_fmt(arena,
+                 "[{\"etapa\":\"teoria\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"},"
+                 "{\"etapa\":\"reta-final\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"}]",
+                 (int) day[0].len, (const char *) day[0].data, (int) day[1].len,
+                 (const char *) day[1].data, (int) day[3].len, (const char *) day[3].data,
+                 (int) day[3].len, (const char *) day[3].data));
+    CHECK_EQ_INT(RUN(&t, "importar", divided, sheet, gap), 0);
+    Db *db = test_open_app(&t);
+    Str8 error = {};
+    i64 id = 0;
+    Db_RequestNew request = {
+        .file = S8("arquivos/editais/"
+                   "0000000000000000000000000000000000000000000000000000000000000002.pdf"),
+        .sha256 = S8("0000000000000000000000000000000000000000000000000000000000000002"),
+        .original_name = S8("edital.pdf"),
+        .params = S8("{\"cargo\":\"Cargo\"}"),
+    };
+    CHECK(db_request_create(db, arena, &request, S8("2026-11-22 09:00:00"), &id, &error));
+    db_close(db);
+    const char *sid = str8_to_cstr(arena, str8_fmt(arena, "%lld", (long long) id));
+    CHECK_EQ_INT(RUN(&t, "pedido", "assumir", sid), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir", "--pedido", sid), 0);
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"), S8("plano_de_etapas_com_buraco"));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.avisos"),
+               S8("sem_cronograma,materia_com_poucos_topicos"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.etapa_atual.etapa"), S8("teoria"));
+    // O plano de etapas inteiro: a teoria até amanhã e a revisão até a véspera. A análise do edital
+    // está completa sem cronograma, e o pedido conclui com a conferência no resultado.
+    const char *whole = test_stage_plan(
+        arena, "etapas-inteiro.json", "etapas-inteiro",
+        str8_fmt(arena,
+                 "[{\"etapa\":\"teoria\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"},"
+                 "{\"etapa\":\"revisao\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"}]",
+                 (int) day[0].len, (const char *) day[0].data, (int) day[1].len,
+                 (const char *) day[1].data, (int) day[2].len, (const char *) day[2].data,
+                 (int) day[3].len, (const char *) day[3].data));
+    CHECK_EQ_INT(RUN(&t, "importar", whole), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir", "--pedido", sid), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.completo"), S8("1"));
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.dados.plano_etapas[1].dias"), 2);
+    CHECK_EQ_INT(RUN(&t, "evolucao", "--secao", "plano_etapas"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.plano_etapas[0].etapa"), S8("teoria"));
+    CHECK_EQ_INT(RUN(&t, "pedido", "concluir", sid, "--edital", "conferir-2026/cargo"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.estado"), S8("concluido"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.conferencia.completo"), S8("1"));
+    CHECK_EQ_INT(RUN(&t, "pedido", sid), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.cargo"), S8("conferir-2026/cargo"));
+    CHECK_EQ_INT(RUN(&t, "editais"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados[0].origem"), S8("pedido"));
+    // Um plano de etapas fora de ordem, ou com uma etapa que acaba antes de começar, é recusado.
+    const char *backwards = test_stage_plan(
+        arena, "etapas-ao-contrario.json", "etapas-ao-contrario",
+        str8_fmt(arena,
+                 "[{\"etapa\":\"revisao\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"},"
+                 "{\"etapa\":\"teoria\",\"inicio\":\"%.*s\",\"fim\":\"%.*s\"}]",
+                 (int) day[0].len, (const char *) day[0].data, (int) day[1].len,
+                 (const char *) day[1].data, (int) day[3].len, (const char *) day[3].data,
+                 (int) day[2].len, (const char *) day[2].data));
+    CHECK_EQ_INT(RUN(&t, "validar", backwards), 1);
+    CHECK_STR8(jq(arena, t.out, "$.erro.falhas[0].caminho"), S8("etapas[1].fim"));
+    CHECK_STR8(jq(arena, t.out, "$.erro.falhas[1].caminho"), S8("etapas[1]"));
+
+    // Montar a etapa: o cronograma só de hoje deixa a teoria pela metade (ela vai até amanhã); com
+    // amanhã, a etapa está inteira, e a revisão é o pedido seguinte. Um dia pulado dentro do que
+    // foi montado é buraco.
+    const char *today_only = test_file(
+        arena, "plano-hoje.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{\"chave\":"
+                 "\"conferir\",\"autor\":\"claude\",\"escrito_em\":\"2026-11-01 00:00:00\"},"
+                 "\"dias\":[{\"data\":\"%.*s\",\"blocos\":[{\"chave\":\"b1\",\"tipo\":\"teoria\","
+                 "\"titulo\":\"Crase\",\"minutos\":60,\"edital\":[\"conferir-2026/cargo/pt/"
+                 "crase\"]}]}]}",
+                 (int) day[0].len, (const char *) day[0].data));
+    CHECK_EQ_INT(RUN(&t, "importar", today_only), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir"), 0);
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"), S8("etapa_incompleta"));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.avisos"),
+               S8("materia_com_poucos_topicos,topicos_fora_do_plano"));
+    const char *tomorrow = test_file(
+        arena, "plano-amanha.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{\"chave\":"
+                 "\"conferir\",\"autor\":\"claude\",\"escrito_em\":\"2026-11-01 00:00:00\"},"
+                 "\"dias\":[{\"data\":\"%.*s\",\"blocos\":[{\"chave\":\"b2\",\"tipo\":\"teoria\","
+                 "\"titulo\":\"Vírgula e regência\",\"minutos\":60,\"edital\":["
+                 "\"conferir-2026/cargo/pt/virgula\",\"conferir-2026/cargo/pt/regencia\"]}]}]}",
+                 (int) day[1].len, (const char *) day[1].data));
+    CHECK_EQ_INT(RUN(&t, "importar", tomorrow), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.completo"), S8("1"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.planejado_ate"), day[1]);
+    const char *skip = test_file(
+        arena, "plano-pula.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{\"chave\":"
+                 "\"conferir\",\"autor\":\"claude\",\"escrito_em\":\"2026-11-01 00:00:00\"},"
+                 "\"dias\":[{\"data\":\"%.*s\",\"blocos\":[{\"chave\":\"b3\",\"tipo\":\"teoria\","
+                 "\"titulo\":\"Lógica\",\"minutos\":60,\"edital\":[\"conferir-2026/cargo/rl/"
+                 "logica\"]}]}]}",
+                 (int) day[3].len, (const char *) day[3].data));
+    CHECK_EQ_INT(RUN(&t, "importar", skip), 0);
+    CHECK_EQ_INT(RUN(&t, "conferir"), 0);
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"), S8("dias_sem_plano"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.primeiros_sem_plano[0]"), day[2]);
+
+    // A preparação de um dia: o bloco de teoria de hoje ainda sem os materiais e a bateria.
+    CHECK_EQ_INT(RUN(&t, "conferir", "--dia", str8_to_cstr(arena, day[0])), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.pendencias[0].codigo"), S8("bloco_aguarda"));
+    CHECK(ag_find(jq(arena, t.out, "$.dados.pendencias[0].mensagem"),
+                  S8("aguarda: os materiais e a bateria de questões")) != UINT64_MAX);
+    CHECK_EQ_INT(RUN(&t, "conferir", "--dia", str8_to_cstr(arena, day[0]), "--pedido", sid), 2);
+
+    // O pré-edital com a prova longe: a janela para em hoje + 167 dias, sem a ficha nem o plano de
+    // etapas ainda, e sem o aviso da nota mínima (o edital ainda não saiu).
+    Str8 far = jsql(arena, "SELECT date('now', 'localtime', ?1)", S8("+400 days"));
+    const char *pre = test_file(
+        arena, "edital-pre.json",
+        str8_fmt(arena,
+                 "{\"formato\":\"concurseiro-edital\",\"versao\":1,\"edital\":{\"chave\":"
+                 "\"pre-2027\",\"orgao\":\"Órgão\",\"numero\":\"previsto\",\"banca\":\"Banca\","
+                 "\"publicado_em\":\"2026-01-02\",\"prova_em\":\"%.*s\",\"fonte\":\"e.pdf\"},"
+                 "\"cargo\":{\"chave\":\"cargo\",\"nome\":\"Cargo\"},\"materias\":["
+                 "{\"chave\":\"pt\",\"nome\":\"Português\",\"questoes\":10,\"valor_centesimos\":"
+                 "100,\"itens\":[{\"chave\":\"crase\",\"nome\":\"Crase\"}]}]}",
+                 (int) far.len, (const char *) far.data));
+    CHECK_EQ_INT(RUN(&t, "importar", pre), 0);
+    db = test_open_app(&t);
+    request = (Db_RequestNew) {.kind = DB_REQUEST_PRE_EDITAL,
+                               .params = S8("{\"objetivo\":\"Cargo\",\"previsao_prova\":null}")};
+    CHECK(db_request_create(db, arena, &request, S8("2026-11-22 09:00:00"), &id, &error));
+    db_close(db);
+    sid = str8_to_cstr(arena, str8_fmt(arena, "%lld", (long long) id));
+    CHECK_EQ_INT(RUN(&t, "conferir", "--pedido", sid, "--edital", "pre-2027/cargo"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.tipo"), S8("plano_pre_edital"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.cronograma.ate"),
+               jsql(arena, "SELECT date('now', 'localtime', ?1)", S8("+167 days")));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.pendencias"), S8("sem_ficha,sem_plano_de_etapas"));
+    CHECK_STR8(test_pending_codes(&t, "$.dados.avisos"),
+               S8("sem_cronograma,materia_com_poucos_topicos"));
+    CHECK_EQ_INT(RUN(&t, "conferir", "--pedido", "x"), 2); // uso: o número
     test_remove_tree(arena, test_temp_dir(arena));
     arena_destroy(t.io.arena);
     arena_destroy(arena);
@@ -3000,6 +3252,7 @@ int main(void)
     RUN_TEST(test_topic_marks);
     RUN_TEST(test_show);
     RUN_TEST(test_requests);
+    RUN_TEST(test_conferir);
     RUN_TEST(test_schedule);
     RUN_TEST(test_antecipar);
     RUN_TEST(test_maintenance);

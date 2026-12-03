@@ -1455,12 +1455,13 @@ TEST(test_nucleo_config_pre_edital)
     app_modal_close(t.app, &p->modal);
     test_frame(&t);
 
-    // A máscara das datas: só algarismos, as barras sozinhas, a barra digitada completa com zero.
+    // A máscara das datas: só algarismos, as barras sozinhas (o texto colado de uma vez, com o
+    // cursor no fim: só a barra que acabou de ser digitada completa com zero).
     UI_TextEdit *day = &p->start;
     const char *const day_cases[][2] = {
         {"24112026", "24/11/2026"},
         {"5465465", "54/65/465"},
-        {"1/5/2027", "01/05/2027"},
+        {"1/5/2027", "1/5/2027"},
         {"24/", "24/"},
         {"2a4-1", "24/1"},
         {"241120261999", "24/11/2026"},
@@ -1477,12 +1478,43 @@ TEST(test_nucleo_config_pre_edital)
     CHECK_STR8(ui_text_edit_text(&p->exam), S8("03/2027"));
     ui_text_edit_set(&p->exam, S8("3/2027"));
     config_mask_month(&p->exam);
-    CHECK_STR8(ui_text_edit_text(&p->exam), S8("03/2027"));
+    CHECK_STR8(ui_text_edit_text(&p->exam), S8("3/2027"));
     // O cursor no meio fica depois do mesmo algarismo: "24|112026" vira "24|/11/2026".
     ui_text_edit_set(day, S8("24112026"));
     day->cursor = day->anchor = 2;
     config_mask_day(day);
     CHECK_EQ_INT(day->cursor, 2);
+    // A edição no meio, tecla a tecla (o texto e o cursor logo depois da tecla, a barra "|"): a
+    // barra digitada completa com zero; apagar deixa o grupo curto, sem zero, e o algarismo novo
+    // entra nele; num grupo cheio, o digitado sobrescreve o seguinte (no fim do grupo, o primeiro
+    // do próximo); no fim da data inteira, nada entra.
+    const char *const edits[][2] = {
+        {"1/|", "01/|"},
+        {"02/1|/2026", "02/1|/2026"},
+        {"02/15|/2026", "02/15|/2026"},
+        {"02/15|2/2026", "02/15|/2026"},
+        {"025|/12/2026", "02/5|2/2026"},
+        {"0|/12/2026", "0|/12/2026"},
+        {"0/12/20261|", "0/12/2026|"},
+        {"02/12/20267|", "02/12/2026|"},
+        {"5|02/12/2026", "5|2/12/2026"},
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(edits); i++) {
+        Str8 typed = str8_cstr(edits[i][0]);
+        Str8 want = str8_cstr(edits[i][1]);
+        u64 at = str8_find(typed, S8("|"), 0);
+        u64 want_at = str8_find(want, S8("|"), 0);
+        ui_text_edit_set(day, str8_fmt(t.arena, "%.*s%.*s", (int) at, (const char *) typed.data,
+                                       (int) (typed.len - at - 1u),
+                                       (const char *) typed.data + at + 1u));
+        day->cursor = day->anchor = (u32) at;
+        config_mask_day(day);
+        CHECK_STR8(ui_text_edit_text(day),
+                   str8_fmt(t.arena, "%.*s%.*s", (int) want_at, (const char *) want.data,
+                            (int) (want.len - want_at - 1u),
+                            (const char *) want.data + want_at + 1u));
+        CHECK_EQ_INT(day->cursor, want_at);
+    }
 
     // Pré-edital: a previsão inválida e antes do início; depois, o pedido sem PDF.
     config_popup_open(t.app, APP_CONFIG_PRE, 0);

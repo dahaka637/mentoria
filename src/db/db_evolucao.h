@@ -140,6 +140,15 @@ typedef struct Db_EvoDay {
     u8 level;              // o nível do calendário: 0 sem estudo; 1 a 4, do pouco ao dia cheio
 } Db_EvoDay;
 
+// Uma etapa do plano de etapas em vigor (v_etapa_plano), que o agente define ao analisar o edital:
+// a etapa real do estudo ("teoria", "revisao", "simulados" ou "reta-final") e as datas.
+typedef struct Db_EvoStage {
+    Str8 key;   // a chave da etapa
+    Str8 start; // o primeiro dia, AAAA-MM-DD
+    Str8 end;   // o último dia, AAAA-MM-DD (o mesmo ou depois de start)
+    u32 days;   // os dias da etapa, contando os dois
+} Db_EvoStage;
+
 // Uma sessão de simulado entregue (e não descartada), para a evolução da nota.
 typedef struct Db_EvoScore {
     Str8 title;
@@ -201,6 +210,8 @@ typedef struct Db_Evolution {
     u32 observation_count;
     Str8 stage; // a etapa que o relatório mais recente declarou (v_etapa: "teoria"...); vazia
                 // = não declarada
+    Db_EvoStage *plan; // o plano de etapas em vigor (v_etapa_plano), de 0 a 4, na ordem
+    u32 plan_count;
     Db_EvoScore *scores; // os simulados entregues do cargo (os 64 últimos), do mais antigo
     u32 score_count;
     Db_EvoScoreSummary score_summary; // as definitivas de todas as sessões entregues

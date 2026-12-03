@@ -46,6 +46,23 @@ static void app_test_evolucao_example(App *app)
                    : today + 73;
     s->exam_date = app_test_evo_date(arena, exam);
     s->stage = S8("teoria");
+    // O plano de etapas: o estudo teórico até dois quintos do que falta, depois a revisão, os
+    // simulados e a revisão final em partes iguais; cada etapa com ao menos um dia, qualquer que
+    // seja a distância até a prova.
+    i64 span = exam - today;
+    i64 cuts[5] = {first, today + span * 2 / 5, today + span * 3 / 5, today + span * 4 / 5, exam};
+    for (u32 i = 1; i < 5; i++) {
+        cuts[i] = cuts[i] > cuts[i - 1] ? cuts[i] : cuts[i - 1] + 1;
+    }
+    static const char *const keys[4] = {"teoria", "revisao", "simulados", "reta-final"};
+    s->plan = PUSH_ARRAY(arena, Db_EvoStage, 4);
+    s->plan_count = 4;
+    for (u32 i = 0; i < 4; i++) {
+        s->plan[i] = (Db_EvoStage) {.key = str8_cstr(keys[i]),
+                                    .start = app_test_evo_date(arena, cuts[i]),
+                                    .end = app_test_evo_date(arena, cuts[i + 1] - 1),
+                                    .days = (u32) (cuts[i + 1] - cuts[i])};
+    }
     s->full_seconds = 3LL * 3600; // o dia cheio sem ajuste (db_evolucao.h)
 
     // As matérias do edital ativo: completude, revisão, acervo e o último simulado.

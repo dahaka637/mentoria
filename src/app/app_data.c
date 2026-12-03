@@ -1284,8 +1284,33 @@ static bool app_cargo_switched(App *app)
 static void app_db_poll(App *app)
 {
     app->poll_due = false;
-    if (app->db == nullptr || (!db_changed_elsewhere(app->db) && !app->journal_pending)) {
+    if (app->db == nullptr) {
         return;
+    }
+    // A conferência barata é o PRAGMA data_version. Por redundância, no máximo a cada
+    // APP_POLL_PERIOD_US (o vigia, o foco, a troca de tela), o banco mesmo: o edital em estudo
+    // trocado por fora (o primeiro que um agente importa) e uma gravação de agente no diário depois
+    // do último id visto. Um aviso perdido nunca deixa a tela velha até reabrir o app.
+    bool deep = app->time_us >= app->poll_deep_at_us;
+    if (deep) {
+        app->poll_deep_at_us = app->time_us + APP_POLL_PERIOD_US;
+        if (!app->cargo_due && app->cargo_error.len == 0 && app_cargo_switched(app)) {
+            app->cargo_due = true;
+        }
+    }
+    bool agent = false;
+    if (!db_changed_elsewhere(app->db) && !app->journal_pending) {
+        if (!deep) {
+            return;
+        }
+        Str8 error = {0};
+        if (!db_agent_changed_since(app->db, app->frame_arena, app->journal_seen, &agent, &error)) {
+            LOG_WARN("%.*s", (int) error.len, (const char *) error.data);
+        }
+        if (!agent) {
+            return;
+        }
+        LOG_INFO("gravação de agente achada pelo diário, sem o aviso do banco");
     }
     u32 domains = 0;
     i64 last = 0;

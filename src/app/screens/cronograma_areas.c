@@ -1193,9 +1193,13 @@ static Str8 crono_obj_prompt(App *app, Str8 date, Str8 day, const Db_CronoBlock 
                                "brain. ",
                                (int) head.len, (const char *) head.data);
     return str8_fmt(arena,
-                    "%.*sO bloco inteiro está na operação dia %.*s. Quando terminar, conclua o "
-                    "objetivo no plano (a operação objetivo concluir: data %.*s, bloco %.*s, "
-                    "tarefa %.*s), com uma nota curta do que fizeram.",
+                    "%.*sO bloco inteiro está na operação dia %.*s. Ao terminar, reconfira o "
+                    "trabalho com a ficha de conferência dele (brain/fichas/analise.md numa "
+                    "análise de desempenho, que lê os boletins anteriores; "
+                    "brain/fichas/correcao.md numa correção) e conclua o objetivo no plano (a "
+                    "operação objetivo "
+                    "concluir: data %.*s, bloco %.*s, tarefa %.*s), com uma nota curta do que "
+                    "fizeram.",
                     (int) body.len, (const char *) body.data, (int) date.len,
                     (const char *) date.data, (int) date.len, (const char *) date.data,
                     (int) block->key.len, (const char *) block->key.data, (int) task->key.len,

@@ -467,6 +467,7 @@ struct App {
     bool poll_due;        // conferir o banco neste quadro (vigia, foco, tela nova)
     bool db_watched;      // a plataforma vigia o -wal (App_FrameInput.db_watched)
     u64 poll_at_us;       // sem vigia: a próxima conferência periódica
+    u64 poll_deep_at_us;  // a próxima conferência pelo banco mesmo (app_db_poll), sem o PRAGMA
     bool settings_due; // reler as preferências (outro processo gravou; adiado: fila de gravações)
     bool cargo_due;    // reler o edital assim que der (adiado: popup aberto, banco ocupado)
     bool deliver_due;  // entregar os simulados vencidos com o app fechado (o banco, outro edital)
@@ -651,6 +652,12 @@ typedef struct App_EmptyOffer {
 // nada) e o ícone da tela atual na régua. true no clique da ação.
 static bool app_empty_module(App *app, Str8 title, Str8 text, const App_EmptyOffer *offer);
 static void app_assistant_propose(App *app, const App_AssistSuggestion *p);
+// Os pedidos prontos de planejamento (app_assistente.c), com a conferência antes de terminar
+// (brain/API/fluxos.md, "Um pedido de edital" e "Montar a etapa"): a análise do pedido de edital
+// `request` (0: o mais novo na fila), de Configurações e do fim do tutorial, sem o cronograma; e a
+// etapa do cronograma que falta (`complete`: os dias sem plano no meio dela), do Cronograma.
+static void app_assistant_propose_analysis(App *app, i64 request);
+static Str8 app_assistant_plan_prompt(App *app, bool complete);
 // O botão "Pedir ao agente" das telas (app_assistente_desenho.c): a estrela e o rótulo, no fluxo, o
 // id fixo pela chave ("pedir-agente/<key>"). Quem chama abre o pedido pronto no clique
 // (app_assistant_propose).

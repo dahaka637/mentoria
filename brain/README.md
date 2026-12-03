@@ -4,18 +4,21 @@ A base de conhecimento do agente de IA (Claude Code, Codex ou Gemini CLI) que co
 
 ## Comece aqui
 
+**O método é o norte, e cada trabalho tem uma ficha de conferência** ([`fichas/`](fichas/README.md)): analisar o edital, montar a etapa, preparar o dia, corrigir um simulado ou uma discursiva, analisar o desempenho. A ficha traz, em perguntas, o que uma entrega completa e fiel ao método tem: leia-a no começo, se ajudar, e reconfira o trabalho por ela no fim, na fonte (o banco, o PDF, o link), antes de dizer ao dono que terminou. Se o dono combinar outro jeito, vale o combinado, com o motivo em `memoria/decisoes.md`. Leia um arquivo por vez: uma leitura grande volta cortada da CLI, e o que foi cortado não chega a você.
+
 1. **A memória**: leia [`memoria/README.md`](memoria/README.md) e os arquivos da memória (o estudante, o edital, o plano em curso, as decisões abertas e onde a última sessão parou).
 2. **O estado do app**: `mentoria-agente estado` e `mentoria-agente resumo`. Os números vêm do banco, nunca da memória.
 3. **O que a ferramenta faz**: as regras e o mapa em [`API/README.md`](API/README.md); cada operação, com os parâmetros e uma saída real, em [`API/operacoes.md`](API/operacoes.md). A própria ferramenta responde: `mentoria-agente ajuda`, `mentoria-agente operacoes` (todas, com o esquema JSON de cada uma) e `mentoria-agente esquema` (o modelo do domínio).
-4. **O método**: o que o trabalho do dia pede, pela tabela "O que ler para cada trabalho" do [README do método](metodologias/README.md#o-que-ler-para-cada-trabalho) ou pelo [índice](INDICE.md).
+4. **O método**: o que o trabalho do dia pede, pela tabela "O caminho, um pedido de cada vez" do [README do método](metodologias/README.md#o-caminho-um-pedido-de-cada-vez) ou pelo [índice](INDICE.md).
 5. **No fim**, atualize a memória: a entrada no diário do edital (`memoria/editais/<chave do edital>/diario/`, obrigatória) e o que mudou nos outros arquivos.
 
 Pelo chat do app (o assistente integrado), cada pedido do dono é uma sessão destas, com a conversa retomada: como os pedidos chegam e como responder está em [`API/assistente.md`](API/assistente.md).
 
-## As três partes
+## As quatro partes
 
-- **[`metodologias/`](metodologias/README.md)**: o método MentorIA de preparação, o **o que fazer e por quê**: entender o alvo, diagnosticar, planejar pela densidade de cada tópico, preparar cada dia, revisar, treinar questões e simulados, medir com boletins e replanejar, com as evidências e as fontes. Serve a qualquer seleção (concursos de qualquer área e banca, pré-edital, OAB, objetivos sem edital). É a base do agente, não uma trava. Só muda se o dono pedir.
+- **[`metodologias/`](metodologias/README.md)**: o método MentorIA de preparação, o **o que fazer e por quê**: ler o edital e dividir as etapas, montar a etapa, preparar cada dia, acompanhar (as análises, as correções, o replanejamento) e os números de referência. Serve a concursos de qualquer área e banca, inclusive antes do edital. É a base do agente, não uma trava. Só muda se o dono pedir.
 - **[`API/`](API/README.md)**: o **como**: a ferramenta `mentoria-agente`, todas as operações com saídas reais, as regras de gravação, os fluxos, o que escrever em cada formato do app (com os campos e os limites), o markdown das notas e as fórmulas, as visões para análise, o MCP, o banco de dados e o software por dentro.
+- **[`fichas/`](fichas/README.md)**: as fichas de conferência, uma por trabalho: as perguntas do que uma entrega completa tem, com a seção do método que explica cada ponto e a operação que mostra a resposta no banco, para o agente reconferir o próprio trabalho. Só muda junto com o método e a API.
 - **[`memoria/`](memoria/README.md)**: o que o agente guarda para si entre as sessões: o estudante, o edital, o plano e as razões dele, as decisões e o diário. O agente escreve aqui, no brain da pasta de dados; o programa traz só as regras e os modelos vazios.
 
 Quando o método e a API divergem, a pedagogia segue o método; o formato e as regras de gravação seguem a API: o método se cumpre dentro dos contratos do app.
@@ -26,20 +29,9 @@ Quando o método e a API divergem, a pedagogia segue o método; o formato e as r
 
 | | Documento | O que resolve |
 |---|---|---|
-| — | [README](metodologias/README.md) | Base, não trava; a primeira configuração; os princípios, o percurso e o grau de certeza |
-| 01 | [O alvo](metodologias/01-o-alvo.md) | Tipos de seleção, ficha de regras, extração de 100% do edital com a segunda verificação, pré-edital, OAB, objetivo sem edital |
-| 02 | [Bancas e regras da prova](metodologias/02-bancas-e-regras-da-prova.md) | Perfil da banca, pontuação, Certo/Errado, tempo e estratégia de prova |
-| 03 | [O aluno e o diagnóstico](metodologias/03-o-aluno-e-o-diagnostico.md) | O que perguntar, a capacidade real, a linha de base |
-| 04 | [O plano](metodologias/04-o-plano.md) | Densidade de cada tópico e partes, etapas do estudo, o cronograma até a prova pela rotina do aluno, os pedidos do agente |
-| 05 | [Preparar o dia](metodologias/05-preparar-o-dia.md) | O trabalho sob demanda, o estudo de um tópico novo, reconhecer material bom, cada tipo de conteúdo |
-| 06 | [Notas de revisão](metodologias/06-notas-de-revisao.md) | Estudar a fundo, escrever para recuperar, fechar com o que a banca cobra, a nota que evolui a cada revisão |
-| 07 | [Questões e erros](metodologias/07-questoes-e-erros.md) | A cascata de origem (da mesma banca e cargo até as escritas pelo agente), validação, baterias, correção, erros |
-| 08 | [Revisões](metodologias/08-revisoes.md) | Intervalos pelo resultado e pelo prazo, domínio, a carga de revisão |
-| 09 | [Simulados](metodologias/09-simulados.md) | Calendário, condições, análise, evolução, estratégia treinada |
-| 10 | [Discursivas e outras etapas](metodologias/10-discursivas-e-outras-etapas.md) | O estudo da correção da banca, treino e correção da escrita, discursiva diagnóstica, peça, oral, TAF, títulos |
-| 11 | [Desempenho e boletins](metodologias/11-desempenho-e-boletins.md) | Métricas, status dos tópicos, a análise semanal e a profunda, o relatório e os boletins por edital |
-| 12 | [Replanejamento e reta final](metodologias/12-replanejamento-e-reta-final.md) | Sinais, atrasos, edital novo, fases, as últimas semanas, a prova e o depois |
-| 13 | [O agente como mentor](metodologias/13-o-agente-como-mentor.md) | A sessão, a conversa, a verificação, a rotina e o ânimo |
-| 14 | [Fundamentos](metodologias/14-fundamentos.md) | O que a pesquisa sustenta, com os tamanhos de efeito e os limites |
-| 15 | [Fontes](metodologias/15-fontes.md) | As referências |
-| 16 | [Exemplos](metodologias/16-exemplos.md) | O método em oito seleções diferentes |
+| — | [README](metodologias/README.md) | O caminho, um pedido de cada vez; as etapas; as regras que valem em tudo |
+| 01 | [Edital e etapas](metodologias/01-edital-e-etapas.md) | Ler o edital, montar o Edital no app com a segunda verificação, a ficha de regras e a do edital, o plano de etapas com as datas, pré-edital |
+| 02 | [Montar a etapa](metodologias/02-montar-a-etapa.md) | O tempo real do aluno, as horas por matéria e a ordem, o tamanho dos tópicos, os dias, o que cada etapa tem, quando o tempo não cobre |
+| 03 | [Preparar o dia](metodologias/03-preparar-o-dia.md) | Os materiais, as questões e baterias, as notas de revisão, o simulado, as discursivas, conferir o dia |
+| 04 | [Acompanhar](metodologias/04-acompanhar.md) | A análise da semana e a profunda com o boletim, a correção do simulado e da discursiva, replanejar, passar de etapa, falar com o aluno |
+| 05 | [Referências](metodologias/05-referencias.md) | Os números do método num lugar só: velocidades, blocos, revisões, etapas por horizonte, amostras e sinais |

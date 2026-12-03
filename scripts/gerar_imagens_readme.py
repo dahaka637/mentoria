@@ -194,7 +194,7 @@ def titulo(tema, slug, nome_icone, texto):
 # Na ordem do menu do app, com o ícone e o estilo dele; o assistente, que não é uma tela, por último.
 MODULOS = [
     ("calendar-days", "Regular", "Cronograma",
-     "Os dias até a prova em blocos, com tópicos, materiais, questões, discursivas e simulados. "
+     "Os dias de cada etapa em blocos, com tópicos, materiais, questões, discursivas e simulados. "
      "O bloco conclui sozinho quando tudo foi feito."),
     ("file-lines", "Regular", "Edital",
      "Matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto "
@@ -210,8 +210,8 @@ MODULOS = [
     ("clipboard", "Regular", "Simulados",
      "A prova inteira com relógio, o gabarito e o resultado por matéria."),
     ("chart-line", "Solid", "Evolução",
-     "O tempo de estudo estimado, o acerto por matéria e por semana, a constância e o relatório "
-     "do agente."),
+     "As etapas com os dias de cada uma, o tempo de estudo, o acerto por matéria e por semana e "
+     "o relatório do agente."),
     ("wand-magic-sparkles", "Solid", "Assistente",
      "O chat com o agente no canto do app: pedidos, dúvidas e a preparação do dia sem sair da tela."),
 ]
@@ -299,11 +299,12 @@ PASSOS = [
      "Copia as instruções em Configurações e cola no Claude Code, no Codex ou no Gemini CLI.", None),
     ("voce", "Envia o edital",
      "O PDF oficial, os dias em que estuda e o tempo que tem.", "PDF e rotina"),
-    ("agente", "Organiza o edital",
-     "Extrai matérias, assuntos e tópicos com os pesos da prova e confere a extração.", None),
-    ("agente", "Monta o cronograma",
-     "Distribui os tópicos até a prova pelo conteúdo, pela sua rotina e pelo método do brain.",
-     "Edital e cronograma"),
+    ("agente", "Analisa o edital",
+     "Extrai matérias, assuntos e tópicos com os pesos da prova e divide o tempo em etapas.",
+     None),
+    ("agente", "Monta cada etapa",
+     "Distribui os tópicos da etapa pela sua rotina e pelo método; a seguinte, quando ela acabar.",
+     "Etapas e cronograma"),
     ("voce", "Pede o dia",
      "Abre no Cronograma o pedido de preparação, confere e envia ao agente.", "Pedido do dia"),
     ("agente", "Prepara o dia",
@@ -460,7 +461,6 @@ TELAS = {
 #    "estudar|ce-principios-video|…": --importar "$EDITAL" --screen materiais --importar
 #    MATERIAIS.json --roteiro ROTEIRO.txt --date 2026-11-19 --hora 15:00
 #    --abrir concordia-2026/analista-gestao-administrativa/conhecimentos-especificos
-# A capa do vídeo (video-capa.jpg) é um quadro da abertura do vídeo de apresentação, com o play.
 
 
 def capturas():

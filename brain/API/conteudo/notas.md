@@ -2,7 +2,7 @@
 
 A aba Notas mostra as notas de revisão que vocês escrevem: texto em markdown ligado aos itens do edital, para o dono reler, tentar as perguntas de recuperação antes de abrir a resposta e marcar "Revisada". O dono lê, marca revisada e favorita; quem escreve e corrige é o agente. Todos os campos, os limites e as mensagens estão em [O formato](#o-formato), abaixo; o dialeto do markdown (chamadas, perguntas recolhíveis, fórmulas, gráficos, imagens com legenda), em [markdown.md](markdown.md). Na leitura, o título da nota (o `# Título` do começo, se houver, não é desenhado de novo) vem com a linha fina do front matter (`subtitulo: …`, opcional), o caminho no edital e a linha com o tipo, o tempo de leitura (as palavras a 200 por minuto), a data e o autor (a versão e o porquê dela, a `nota` do lote, ficam no painel); o sumário lateral sai dos títulos `##` e `###`.
 
-O porquê das escolhas está no método: [06 — Notas de revisão](../../metodologias/06-notas-de-revisao.md) e [08 — Revisões](../../metodologias/08-revisoes.md).
+O porquê das escolhas está no método: [03 — Preparar o dia](../../metodologias/03-preparar-o-dia.md), §4, e, para as revisões, [02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md), §5, e [05 — Referências](../../metodologias/05-referencias.md), §3.
 
 ```json
 {
@@ -33,7 +33,7 @@ Guarde o arquivo em `dados/notas/<chave-do-lote>.json` e o texto de cada nota nu
 | `simulado` | a correção comentada e as dificuldades de um simulado |
 | `vespera` | síntese curta e prioritária para os últimos dias |
 
-**Como escrever uma boa nota** (a anatomia de uma nota no método, [06](../../metodologias/06-notas-de-revisao.md), §3; use as partes que o tema pede):
+**Como escrever uma boa nota** (a anatomia de uma nota no método, [03](../../metodologias/03-preparar-o-dia.md), §4; use as partes que o tema pede):
 
 1. **Título e itens.** O título é o assunto como um nome ("Modalidades de licitação na Lei 14.133/2021"); o item principal é o mais estreito de que a nota trata (o lugar dela na lista) e leva `"principal": true` (com um item só, ele já é o principal; com vários, exatamente um leva a marca, ou a nota é recusada); os outros são os que ela também cobre. Ligue um assunto só se a nota cobre o assunto inteiro.
 2. **Objetivo:** uma linha com o que o dono deve conseguir recuperar no fim ("dizer, para cada objeto, qual modalidade a lei manda usar e com que critério").
@@ -46,7 +46,7 @@ Guarde o arquivo em `dados/notas/<chave-do-lote>.json` e o texto de cada nota nu
 9. **Recuperação ativa:** 2 a 5 perguntas curtas, cada uma recolhível, com a resposta e a explicação dentro (`> [!pergunta]- A pergunta` e, nas linhas seguintes, `> a resposta`): o dono tenta antes de abrir.
 10. **Referências e data:** a norma com os artigos e o link oficial, a gramática de referência e a data em que você conferiu ("conferido em 19/11/2026").
 
-**Qualidade** (método 06, §8 e §11): regra, exceção e exemplo separados; conteúdo jurídico com a base normativa e a data; valor atualizado por decreto com o decreto (os da dispensa mudam todo 1º de janeiro); nada que você não conferiu (abra a lei no Planalto, como nos materiais, e refaça as contas); a nota não cresce sem fim: ao acrescentar um erro, reescreva a seção, porque a versão anterior fica no histórico (`nota_versao`). Tamanho de referência: uma nota-base de tópico cabe em 3 a 6 mil caracteres, uma de véspera em menos de 2 mil.
+**Qualidade** (método 03, §4): regra, exceção e exemplo separados; conteúdo jurídico com a base normativa e a data; valor atualizado por decreto com o decreto (os da dispensa mudam todo 1º de janeiro); nada que você não conferiu (abra a lei no Planalto, como nos materiais, e refaça as contas); a nota não cresce sem fim: ao acrescentar um erro, reescreva a seção, porque a versão anterior fica no histórico (`nota_versao`). Tamanho de referência: uma nota-base de tópico cabe em 3 a 6 mil caracteres, uma de véspera em menos de 2 mil.
 
 **Figuras, fórmulas e ênfase** (a leitura é no tema escuro ou no claro, numa coluna de 760 a 1160 dp que encolhe na janela estreita):
 - **Figura:** fundo transparente ou neutro, sem grandes áreas de branco puro (no escuro, a figura branca vira a coisa mais clara da página e o assunto fica atrás dela); traços e textos com contraste nos dois temas. Dentro dela, só as grandezas, os valores e as setas; o título e a explicação vão na legenda (`![Máquinas, dias e peças: as três setas no mesmo sentido](setas.png)`), sem repetir a mesma frase em três lugares. O texto de dentro precisa continuar legível quando a figura encolhe (letra de 14 px ou mais na largura em que ela aparece).

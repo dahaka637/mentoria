@@ -196,8 +196,9 @@ static void app_brand_name(App *app, f32 x, f32 baseline, f32 width)
     }
 }
 
-// Prefixos genéricos de órgão que não cabem no menu: "Município de Concórdia (SC)" vira
-// "Concórdia (SC)" (o nome completo continua no banco e no rodapé de quem o mostrar).
+// O órgão curto, para o menu e os cartões: sem o prefixo genérico ("Município de Concórdia (SC)"
+// vira "Concórdia (SC)") e sem a unidade depois do travessão ("Abelardo Luz (SC) — Secretaria
+// Municipal de Educação" vira "Abelardo Luz (SC)"). O nome completo continua no banco.
 static Str8 app_orgao_short(Str8 orgao)
 {
     static const char *const prefixes[] = {"Município de ", "Prefeitura Municipal de ",
@@ -205,14 +206,25 @@ static Str8 app_orgao_short(Str8 orgao)
     for (u32 i = 0; i < ARRAY_COUNT(prefixes); i++) {
         Str8 prefix = str8_cstr(prefixes[i]);
         if (str8_starts_with(orgao, prefix) && orgao.len > prefix.len) {
-            return str8_skip(orgao, prefix.len);
+            orgao = str8_skip(orgao, prefix.len);
+            break;
+        }
+    }
+    static const char *const cuts[] = {" — ", " – ", " - "};
+    for (u32 i = 0; i < ARRAY_COUNT(cuts); i++) {
+        for (u64 at = 1; at + 1 < orgao.len; at++) {
+            if (str8_starts_with(str8_skip(orgao, at), str8_cstr(cuts[i]))) {
+                orgao.len = at;
+                break;
+            }
         }
     }
     return orgao;
 }
 
-// Contexto do edital ativo sob a marca: "Concórdia (SC) · 001/2026".
-static Str8 app_edital_context(App *app)
+// Contexto do edital ativo sob a marca: "Concórdia (SC) · 001/2026"; sem o número quando os dois
+// não cabem em `width`.
+static Str8 app_edital_context(App *app, f32 width)
 {
     if (!app->has_cargo) {
         return S8("Nenhum edital em estudo");
@@ -222,8 +234,9 @@ static Str8 app_edital_context(App *app)
     if (numero.len == 0) {
         return orgao;
     }
-    return str8_fmt(app->frame_arena, "%.*s · %.*s", (int) orgao.len, (const char *) orgao.data,
-                    (int) numero.len, (const char *) numero.data);
+    Str8 both = str8_fmt(app->frame_arena, "%.*s · %.*s", (int) orgao.len,
+                         (const char *) orgao.data, (int) numero.len, (const char *) numero.data);
+    return app_measure(&app->text.context, both) <= width ? both : orgao;
 }
 
 // A contagem até a prova sob o edital, sempre de hoje: "Prova em 73 dias", "Prova amanhã", "Prova
@@ -344,8 +357,8 @@ static void app_sidebar_wide(App *app, f32 height)
     app_menu_fold_button(app, fold_x, name_y - APP_MENU_FOLD_SIZE * 0.5f,
                          APP_MENU_WIDTH - fold_x - APP_MENU_FOLD_SIZE + 6.0f);
     app_brand_name(app, brand_x, 40.0f, fold_x - 6.0f - brand_x);
-    app_text_box(app, app_edital_context(app), &app->text.context, brand_x, 58.0f, 228.0f - brand_x,
-                 UI_ALIGN_START);
+    app_text_box(app, app_edital_context(app, 228.0f - brand_x), &app->text.context, brand_x, 58.0f,
+                 228.0f - brand_x, UI_ALIGN_START);
     Str8 countdown = app_exam_countdown(app);
     if (countdown.len > 0) {
         UI_TextStyle faint = app->text.context;

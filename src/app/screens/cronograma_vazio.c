@@ -282,19 +282,15 @@ static void crono_empty_no_plan(App *app)
         app_request_screen(app, APP_SCREEN_CONFIGURACOES);
     }
     if (asked) {
-        Str8 today = app_date_format_long(app->frame_arena, app->local, true);
         app_assistant_propose(
             app, &(App_AssistSuggestion) {
                      // O que o dono autoriza, sem o mecanismo.
-                     .title = S8("Montar o seu cronograma?"),
-                     .text = S8("O agente organiza os dias até a prova, com os materiais e as "
-                                "questões. O cronograma aparece aqui quando estiver pronto."),
-                     .action = S8("Montar cronograma"),
-                     .prompt = str8_fmt(app->frame_arena,
-                                        "Monte o meu cronograma de estudos para o edital em "
-                                        "estudo, começando hoje (%.*s). Siga o método do brain e "
-                                        "importe o plano no app.",
-                                        (int) today.len, (const char *) today.data),
+                     .title = S8("Montar a primeira etapa?"),
+                     .text = S8("O agente monta os dias da primeira etapa do estudo, pelo "
+                                "edital, pelo seu tempo e pelas datas das etapas. O cronograma "
+                                "aparece aqui quando estiver pronto."),
+                     .action = S8("Montar etapa"),
+                     .prompt = app_assistant_plan_prompt(app, false),
                      .icon = APP_ICON_WAND,
                  });
     }
@@ -348,22 +344,23 @@ static void crono_empty_day(Crono_Build *b)
         crono_go_to(app, next, true);
     }
     if (asked) {
-        Str8 near = crono_day_name(app, day);
+        // O cronograma é montado uma etapa por vez (método 02): um dia sem plano depois do último
+        // planejado pede a próxima etapa; um no meio dele, completar a etapa. Nunca um dia solto.
+        bool hole = next >= 0;
         Str8 full = app_date_format_long(arena, date, true);
+        Str8 plan = app_assistant_plan_prompt(app, hole);
         app_assistant_propose(
             app, &(App_AssistSuggestion) {
-                     .title = str8_fmt(arena, "Elaborar o plano de %.*s?", (int) near.len,
-                                       (const char *) near.data),
-                     .text = S8("O agente monta os blocos do dia a partir do seu andamento, das "
-                                "revisões que vencem e do que falta do edital, com os materiais "
-                                "e as questões."),
-                     .action = S8("Elaborar agora"),
-                     .prompt = str8_fmt(
-                         arena,
-                         "Prepare o plano de estudos de %.*s, que está vazio no cronograma: veja "
-                         "o meu andamento, as revisões que vencem e o que falta do edital, monte "
-                         "os blocos com os materiais e as questões e importe o plano no app.",
-                         (int) full.len, (const char *) full.data),
+                     .title = hole ? S8("Completar a etapa?") : S8("Montar a próxima etapa?"),
+                     .text = hole ? S8("Este dia ficou sem plano. O agente completa os dias que "
+                                       "faltam na etapa, pelo seu andamento.")
+                                  : S8("Este dia ainda não tem plano. O agente monta a próxima "
+                                       "etapa do estudo, pelo seu desempenho até aqui e pelo que "
+                                       "falta do edital."),
+                     .action = hole ? S8("Completar agora") : S8("Montar agora"),
+                     .prompt = str8_fmt(arena, "%.*s\n(Um dos dias sem plano: %.*s.)",
+                                        (int) plan.len, (const char *) plan.data, (int) full.len,
+                                        (const char *) full.data),
                      .icon = APP_ICON_CALENDAR_DAYS,
                  });
     }

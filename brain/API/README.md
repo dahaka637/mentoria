@@ -13,6 +13,7 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 | a operação que responde a uma pergunta, com os parâmetros e uma saída real | [operacoes.md](operacoes.md) |
 | responder ao dono pelo chat do app (o assistente integrado): como o pedido chega, o contexto, a sessão, as sugestões | [assistente.md](assistente.md) |
 | chamadas de ponta a ponta: uma sessão, a análise, importar, planejar, sincronizar, um pedido | [fluxos.md](fluxos.md) |
+| reconferir um trabalho no fim (o edital, o plano, o dia, a nota, as questões, o simulado, a correção, a análise) | [../fichas/README.md](../fichas/README.md) |
 | o que cada nome e cada número quer dizer | [glossario.md](glossario.md) |
 | os formatos de arquivo, as chaves, a ordem de importação e o que ela devolve | [conteudo/README.md](conteudo/README.md) |
 | montar o edital a partir do PDF | [conteudo/edital.md](conteudo/edital.md) |
@@ -40,7 +41,8 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 4. **Um cargo por vez.** Tudo pertence a um edital/cargo. Leia e escreva em outro sem trocar o ativo com `--edital CARGO`; `edital ativar` troca o que o app mostra.
 5. **Escreva só pela ferramenta.** `importar`, `dia definir`, `bloco mover`... validam o arquivo inteiro e gravam numa transação: tudo entra ou nada entra. O `sql` é só leitura (recusa escrita, `ATTACH`, `PRAGMA` que escreve e funções que tocam arquivo). Nunca abra o banco do dono em modo de escrita, nem com o `sqlite3`.
 6. **Ensaie num banco temporário.** `--banco /tmp/ensaio.db` abre outro arquivo; para ter dados reais, `mentoria-agente copia` e trabalhe na cópia (`<pasta do banco>/backup/…-manual-….db`).
-7. **Textos de gente.** Curtos e com informação (o que fazer, qual lei, quantas questões); sem slogan, incentivo nem emoji. **Nenhum emoji em nada que o app mostra** (o chat, as notas, as questões, os planos, as notificações, as observações): as fontes do app não os têm, e cada um aparece como um quadrado vazio. Para dar ênfase, use o markdown (negrito, listas, chamadas).
+7. **Reconfira pela ficha.** Cada trabalho tem a ficha de conferência dele ([../fichas/README.md](../fichas/README.md)): as perguntas do que uma entrega completa tem, para reconferir no fim, na fonte. Ela é guia, não trava: nada se preenche nem se marca. A `conferir` mostra o que falta na entrega do edital e na preparação de um dia, só como informação. Leia um arquivo por vez: a CLI corta a saída grande, e o cortado não chega a você.
+8. **Textos de gente.** Curtos e com informação (o que fazer, qual lei, quantas questões); sem slogan, incentivo nem emoji. **Nenhum emoji em nada que o app mostra** (o chat, as notas, as questões, os planos, as notificações, as observações): as fontes do app não os têm, e cada um aparece como um quadrado vazio. Para dar ênfase, use o markdown (negrito, listas, chamadas).
 
 **Sem `--banco`, toda operação age no banco do dono.** Ensaios, testes e exemplos levam sempre `--banco` com um arquivo temporário ou com a cópia que o `copia` devolve.
 

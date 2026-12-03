@@ -189,7 +189,8 @@ static void config_submit(App *app)
                              .sha256 = pdf.sha256,
                              .original_name = pdf.original_name,
                              .params = params};
-    if (!db_request_create(app->db, frame, &request, now, nullptr, &error)) {
+    i64 id = 0;
+    if (!db_request_create(app->db, frame, &request, now, &id, &error)) {
         if (db_last_failure(app->db) != DB_FAILURE_BUSY) {
             config_popup_fail_pdf(app, error); // o mesmo PDF já na fila, o arquivo recusado
             return;
@@ -207,7 +208,12 @@ static void config_submit(App *app)
     }
     app_wrote(app, DB_DOMAIN_PEDIDO, -1); // a fila relê
     app_modal_close(app, &p->modal);
-    app_notice_icon(app, S8("Pedido enviado. Aguardando a análise do agente."),
+    // O passo seguinte já pronto: o pedido de análise no assistente, que o dono só envia (o
+    // tutorial propõe o dele no fim, com o edital de verdade).
+    if (!app->tour.active) {
+        app_assistant_propose_analysis(app, id);
+    }
+    app_notice_icon(app, S8("Pedido guardado. Envie a análise ao agente pelo assistente."),
                     APP_ICON_CIRCLE_CHECK);
 }
 

@@ -823,6 +823,7 @@ static int ag_op_operacoes(Ag_Ctx *ctx);
 static int ag_op_ajuda(Ag_Ctx *ctx);
 static int ag_op_esquema(Ag_Ctx *ctx);
 static int ag_op_verificar(Ag_Ctx *ctx);
+static int ag_op_conferir(Ag_Ctx *ctx);
 static int ag_op_copia(Ag_Ctx *ctx);
 
 static int ag_run_list_op(Ag_Ctx *ctx) { return ag_run_list(ctx); }
@@ -906,7 +907,8 @@ static const Ag_Param AG_P_DESEMPENHO[] = {
 };
 static const Ag_Param AG_P_EVOLUCAO[] = {
     AG_P("secao", AG_P_ENUM, false,
-         "etapas|consistencia|sequencia|acerto|atividade|simulados|progresso", "só esta seção"),
+         "etapas|plano_etapas|consistencia|sequencia|acerto|atividade|simulados|progresso",
+         "só esta seção"),
 };
 static const Ag_Param AG_P_MUDANCAS[] = {
     AG_P("desde", AG_P_INT, true, nullptr, "o último id já visto (0: desde o começo)"),
@@ -937,6 +939,13 @@ static const Ag_Param AG_P_PEDIDO_CONCLUIR[] = {
 };
 static const Ag_Param AG_P_PEDIDO_FALHAR[] = {
     AG_P("mensagem", AG_P_STR, true, nullptr, "o motivo da falha"),
+};
+static const Ag_Param AG_P_CONFERIR[] = {
+    AG_P("pedido", AG_P_INT, false, nullptr,
+         "o pedido de edital que a entrega atende (o tipo dele diz até onde vai o plano)"),
+    AG_P("dia", AG_P_DATE, false, nullptr,
+         "confere a preparação deste dia (cada bloco com o conteúdo do tipo dele, os materiais "
+         "com duração) em vez da entrega do edital"),
 };
 static const Ag_Param AG_P_PEDIDO_ASSUMIR[] = {
     AG_P("mensagem", AG_P_STR, false, nullptr, "o andamento, em uma frase"),
@@ -1437,7 +1446,8 @@ static const Ag_Op AG_OPS[] = {
      .run = ag_op_pedido_assumir},
     {.name = "pedido concluir",
      .class = AG_ESCRITA,
-     .summary = "conclui o pedido, ligando-o ao edital importado",
+     .summary = "conclui o pedido, ligando-o ao edital importado (com a conferência da entrega, "
+                "para ver o que ficou faltando)",
      AG_PARAMS(AG_P_PEDIDO_CONCLUIR),
      .positional = "id",
      .positional_min = 1,
@@ -1455,6 +1465,15 @@ static const Ag_Op AG_OPS[] = {
      .example =
          "mentoria-agente pedido falhar 3 --mensagem \"o PDF não tem o conteúdo programático\"",
      .run = ag_op_pedido_falhar},
+    {.name = "conferir",
+     .class = AG_LEITURA,
+     .summary =
+         "mostra o que falta para a entrega do edital em estudo estar inteira (o edital com "
+         "tópicos, a ficha, o cronograma sem buraco até a prova, os tópicos no plano, a etapa "
+         "declarada) ou, com --dia, para a preparação de um dia; só informa",
+     AG_PARAMS(AG_P_CONFERIR),
+     .example = "mentoria-agente conferir --pedido 3",
+     .run = ag_op_conferir},
     // Sincronização, escrita genérica e o app aberto
     {.name = "mudancas",
      .class = AG_LEITURA,

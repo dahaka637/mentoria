@@ -77,6 +77,12 @@ typedef struct Db_ChangeList {
 // O id da última linha do diário (0: vazio).
 [[nodiscard]] bool db_last_change_id(Db *db, Arena *arena, i64 *id, Str8 *error);
 
+// Há no diário, depois do id `after`, uma linha gravada por um agente (ator "agente")? A
+// conferência do app aberto que não depende do PRAGMA data_version (docs/arquitetura.md, "App
+// aberto"): percorre só as linhas depois de `after`, pela chave.
+[[nodiscard]] bool db_agent_changed_since(Db *db, Arena *arena, i64 after, bool *changed,
+                                          Str8 *error);
+
 // Uma página do diário, de todos os cargos: as linhas com id maior que `after`, em ordem, até
 // `limit` (de 1 a DB_CHANGES_MAX; fora disso, erro). A próxima página começa no id da última.
 [[nodiscard]] bool db_load_changes(Db *db, Arena *arena, i64 after, u32 limit, Db_ChangeList *out,

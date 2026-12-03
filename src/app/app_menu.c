@@ -379,7 +379,7 @@ static void app_menu_build(App *app)
                 .height = ui_fixed(height),
                 .direction = UI_DIRECTION_COLUMN,
                 .padding = {APP_CONTEXT_PAD, APP_CONTEXT_PAD, APP_CONTEXT_PAD, APP_CONTEXT_PAD},
-                .background = theme->tip_bg,
+                .background = theme->card, // a superfície das listas suspensas: o texto é o do tema
                 .border_color = theme->border_strong,
                 .border_width = 1.0f,
                 .radius = ui_corners_all(12.0f),

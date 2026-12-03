@@ -14,20 +14,28 @@ static Color evo_materia_color(App *app, Str8 key)
 
 // ---- Etapas da preparação ----------------------------------------------------------------------
 
-// A trilha das seis etapas: o ladrilho de cada uma (as feitas e a atual em verde, a atual com o
-// halo; as próximas apagadas), a linha com os nós (✓ nas feitas, o anel com o miolo na atual) e o
-// nome embaixo.
+// A trilha das etapas reais (evo_trail): o ladrilho de cada uma (a atual com a borda), a linha com
+// os nós (✓ nas feitas, o anel com o miolo na atual), o nome embaixo e, com o plano de etapas, os
+// dias de cada etapa entre parênteses e, sobre cada ligação ainda não alcançada, os dias que faltam
+// para a etapa seguinte, com a linha enchendo como uma carga até ela.
 static void evolucao_stages(App *app, f32 width)
 {
     UI_State *ui = app->ui;
     const App_Theme *theme = app->theme;
     const Db_Evolution *e = &app->evolucao.source;
     Arena *frame = app->frame_arena;
-    u32 current = evo_stage(e); // EVO_STAGE_COUNT: o agente não declarou a etapa
-    bool declared = current < EVO_STAGE_COUNT;
+    Evo_Trail trail = evo_trail(e, app->today);
+    bool now_valid = trail.current >= 0 && trail.current < (i32) trail.count;
     f32 inner = app_panel_inner(width);
-    Str8 subtitle = declared ? str8_fmt(frame, "Etapa atual: %s", EVO_STAGES[current].label)
-                             : S8("Etapa ainda não definida pelo agente");
+    Str8 subtitle = S8("Etapas ainda não definidas pelo agente");
+    if (now_valid) {
+        subtitle = str8_fmt(frame, "Etapa atual: %s", EVO_STAGES[trail.stage[trail.current]].label);
+    } else if (trail.planned && trail.current < 0) {
+        App_DateTime first = app_date_from_days(trail.start[0]);
+        subtitle = str8_fmt(frame, "As etapas começam em %02d/%02d", first.day, first.month);
+    } else if (trail.planned) {
+        subtitle = S8("Todas as etapas cumpridas");
+    }
     // A prova: quantos dias faltam, "a prova é hoje" e, depois dela, a data ("0 dias até a prova",
     // e depois nada).
     i64 exam = evo_day(e->exam_date);
@@ -56,28 +64,48 @@ static void evolucao_stages(App *app, f32 width)
         constexpr f32 TILE = 48.0f;
         constexpr f32 NODE = 22.0f;
         constexpr f32 LINE_Y = TILE + 32.0f;
+        constexpr f32 ROW = 18.0f;
         Color surface = app_panel_surface(app);
-        // Os nomes quebram pela largura da coluna, em até três linhas medidas (a quebra era pelo
-        // meio dos bytes).
-        f32 col = inner / (f32) EVO_STAGE_COUNT;
+        // Os nomes quebram pela largura da coluna, em até três linhas medidas; com o plano, os dias
+        // da etapa vêm na linha de baixo.
+        f32 col = inner / (f32) trail.count;
         UI_TextStyle label_style = app_text_style(app->fonts.semibold, APP_TYPE_BODY, theme->text);
+        UI_TextStyle days_style =
+            app_text_style(app->fonts.regular, APP_TYPE_META, theme->text_muted);
         u32 most = 1;
-        for (u32 i = 0; i < EVO_STAGE_COUNT; i++) {
-            most = MAX(
-                most, app_wrap_count(&label_style, str8_cstr(EVO_STAGES[i].label), col - 8.0f, 3u));
+        for (u32 i = 0; i < trail.count; i++) {
+            most =
+                MAX(most, app_wrap_count(&label_style, str8_cstr(EVO_STAGES[trail.stage[i]].label),
+                                         col - 8.0f, 3u));
         }
-        f32 H = LINE_Y + 34.0f + 18.0f * (f32) (most - 1u) + 8.0f;
+        f32 H = LINE_Y + 34.0f + ROW * (f32) (most - 1u) + (trail.planned ? ROW : 0.0f) + 8.0f;
         UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(inner), .height = ui_fixed(H)})
         {
-            f32 first = col * 0.5f;
-            f32 last = inner - col * 0.5f;
-            f32 here = declared ? col * ((f32) current + 0.5f) : first;
-            app_rect(app, first, LINE_Y - 1.5f, last - first, 3.0f,
-                     app_alpha(theme->overlay, theme->dark ? 0.16f : 0.14f), 1.5f);
-            app_rect(app, first, LINE_Y - 1.5f, here - first, 3.0f, theme->accent, 1.5f);
-            for (u32 i = 0; i < EVO_STAGE_COUNT; i++) {
-                bool done = declared && i < current;
-                bool now = i == current;
+            // As ligações: o trilho apagado e, por cima, o quanto já andou; sobre a que ainda não
+            // chegou, os dias que faltam para a etapa seguinte.
+            Color rail = app_alpha(theme->overlay, theme->dark ? 0.16f : 0.14f);
+            for (u32 i = 0; i + 1 < trail.count; i++) {
+                f32 x0 = col * ((f32) i + 0.5f);
+                f32 x1 = col * ((f32) i + 1.5f);
+                app_rect(app, x0, LINE_Y - 1.5f, x1 - x0, 3.0f, rail, 1.5f);
+                f32 run = (x1 - x0) * CLAMP(trail.fill[i], 0.0f, 1.0f);
+                if (run > 0.5f) {
+                    app_rect(app, x0, LINE_Y - 1.5f, run, 3.0f, theme->accent, 1.5f);
+                }
+                if (trail.planned && trail.left[i] > 0) {
+                    Str8 left = trail.left[i] == 1 ? S8("falta 1 dia")
+                                                   : str8_fmt(frame, "faltam %lld dias",
+                                                              (long long) trail.left[i]);
+                    UI_TextStyle note = days_style;
+                    note.color = (i32) i == trail.current ? theme->text : theme->text_muted;
+                    app_text_box(app, left, &note, x0 + NODE * 0.5f, LINE_Y - 24.0f, x1 - x0 - NODE,
+                                 UI_ALIGN_CENTER);
+                }
+            }
+            for (u32 i = 0; i < trail.count; i++) {
+                bool done = (i32) i < trail.current;
+                bool now = (i32) i == trail.current;
+                const Evo_Stage *stage = &EVO_STAGES[trail.stage[i]];
                 f32 cx = col * ((f32) i + 0.5f);
                 f32 tx = cx - TILE * 0.5f;
                 // A etapa atual neutra e destacada pelo contraste (o ladrilho com a borda e o nó em
@@ -89,7 +117,7 @@ static void evolucao_stages(App *app, f32 width)
                     now ? theme->text : app_alpha(theme->overlay, theme->dark ? 0.14f : 0.16f);
                 app_outline_rect(app, tx, 0.0f, TILE, TILE, fill, border, 13.0f);
                 Color ink = now ? theme->text : theme->text_muted;
-                app_icon(app, app->icons[EVO_STAGES[i].icon], 19.0f, ink, cx, TILE * 0.5f);
+                app_icon(app, app->icons[stage->icon], 19.0f, ink, cx, TILE * 0.5f);
                 f32 ny = LINE_Y - NODE * 0.5f;
                 if (done) {
                     app_rect(app, cx - NODE * 0.5f, ny, NODE, NODE, theme->accent, NODE * 0.5f);
@@ -107,10 +135,17 @@ static void evolucao_stages(App *app, f32 width)
                 }
                 UI_TextStyle label = label_style;
                 label.color = done || now ? theme->text : theme->text_muted;
-                App_Lines lines = app_wrap(&label, str8_cstr(EVO_STAGES[i].label), col - 8.0f);
-                for (u32 l = 0; l < lines.count && l < 3u; l++) {
+                App_Lines lines = app_wrap(&label, str8_cstr(stage->label), col - 8.0f);
+                u32 shown = MIN(lines.count, 3u);
+                for (u32 l = 0; l < shown; l++) {
                     app_text_box(app, lines.line[l], &label, cx - col * 0.5f + 4.0f,
-                                 LINE_Y + 34.0f + 18.0f * (f32) l, col - 8.0f, UI_ALIGN_CENTER);
+                                 LINE_Y + 34.0f + ROW * (f32) l, col - 8.0f, UI_ALIGN_CENTER);
+                }
+                if (trail.planned) {
+                    Str8 days = trail.days[i] == 1 ? S8("(1 dia)")
+                                                   : str8_fmt(frame, "(%u dias)", trail.days[i]);
+                    app_text_box(app, days, &days_style, cx - col * 0.5f + 4.0f,
+                                 LINE_Y + 34.0f + ROW * (f32) shown, col - 8.0f, UI_ALIGN_CENTER);
                 }
             }
         }
@@ -119,8 +154,10 @@ static void evolucao_stages(App *app, f32 width)
 
 // ---- Radares -----------------------------------------------------------------------------------
 
+// Um radar no painel, sempre no tamanho inteiro: sem amostra, os eixos com "—" e o ponto no centro
+// (os dois radares lado a lado ficam iguais, com ou sem dados).
 static void evo_radar_card(App *app, UI_Id id, App_IconId icon, Str8 title, Str8 subtitle,
-                           const Evo_Radar *radar, Str8 empty, f32 width)
+                           const Evo_Radar *radar, f32 width)
 {
     UI_State *ui = app->ui;
     f32 inner = app_panel_inner(width);
@@ -134,14 +171,10 @@ static void evo_radar_card(App *app, UI_Id id, App_IconId icon, Str8 title, Str8
             app_panel_head(app, icon, app->theme->text_muted, title, (Str8) {0}, subtitle, inner);
         }
         app_space_y(app, 8.0f);
-        if (empty.len > 0) {
-            evo_empty(app, empty, inner, 80.0f); // sem os 360 dp do desenho
-        } else {
-            UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(inner), .height = ui_fixed(H)})
-            {
-                app_canvas(app, id, evo_radar_hash(radar), 0.0f, 0.0f, inner, H, evo_radar_paint,
-                           radar);
-            }
+        UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(inner), .height = ui_fixed(H)})
+        {
+            app_canvas(app, id, evo_radar_hash(radar), 0.0f, 0.0f, inner, H, evo_radar_paint,
+                       radar);
         }
     }
 }
@@ -172,7 +205,7 @@ static void evolucao_radars(App *app, f32 width)
     }
     bool side = width >= 1080.0f;
     f32 card_w = side ? floorf((width - EVO_GAP) * 0.5f) : width;
-    Str8 exam_sub = S8("Taxa de acerto por disciplina");
+    Str8 exam_sub = S8("Taxa de acerto por disciplina · nenhum simulado entregue ainda");
     if (e->simulado.has) {
         exam_sub = str8_fmt(frame, "Taxa de acerto por disciplina · %.*s, %.*s",
                             (int) e->simulado.title.len, (const char *) e->simulado.title.data,
@@ -186,13 +219,9 @@ static void evolucao_radars(App *app, f32 width)
     {
         evo_radar_card(app, ui_id(ui, S8("evo-radar-teoria")), APP_ICON_BOOK_OPEN,
                        S8("Estudo teórico"), S8("Taxa de completude por disciplina"), theory,
-                       (Str8) {0}, card_w);
-        evo_radar_card(app, ui_id(ui, S8("evo-radar-simulado")), APP_ICON_BULLSEYE,
-                       S8("Desempenho no último simulado"), exam_sub, exam,
-                       e->simulado.has
-                           ? (Str8) {0}
-                           : S8("Entregue um simulado para ver o desempenho por disciplina."),
                        card_w);
+        evo_radar_card(app, ui_id(ui, S8("evo-radar-simulado")), APP_ICON_BULLSEYE,
+                       S8("Desempenho no último simulado"), exam_sub, exam, card_w);
     }
 }
 

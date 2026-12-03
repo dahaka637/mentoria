@@ -14,7 +14,6 @@ static constexpr f32 CONFIG_INFO_MIN = 320.0f;  // a largura mínima de uma colu
 static constexpr f32 CONFIG_TITLE_LINE = 26.0f; // o título da ficha (20)
 static constexpr f32 CONFIG_SUB_LINE = 20.0f;   // o cargo embaixo dele (14)
 static constexpr f32 CONFIG_READ_MAX = 760.0f;  // a medida de leitura dos textos corridos
-static constexpr u32 CONFIG_HISTORY_SHOWN = 4u; // os pedidos encerrados à vista, sem "Mostrar"
 
 // ---- Os pedidos: dias e tempo de estudo (a fila e o popup) -----------------------------------
 
@@ -759,6 +758,12 @@ static f32 config_request_row(App *app, const Db_Request *r, f32 inner, bool dra
     f32 said_base = summary_base + CONFIG_REQ_META_LINE * (f32) summary_lines;
     f32 height = MAX(74.0f, said_base + CONFIG_REQ_META_LINE * (f32) said_lines -
                                 CONFIG_REQ_META_LINE + 18.0f);
+    // O pedido em aberto leva o pedido pronto ao agente embaixo do texto: sem ele, o dono não
+    // tinha como mandar analisar o que enviou.
+    f32 ask_y = height - 4.0f;
+    if (cancellable) {
+        height = ask_y + 36.0f + 16.0f;
+    }
     if (!draw) {
         return height;
     }
@@ -791,13 +796,25 @@ static f32 config_request_row(App *app, const Db_Request *r, f32 inner, bool dra
         if (app_button(app, id, &remove).clicked) {
             app_confirm_open(app, APP_CONFIRM_REQUEST_CANCEL, r->id, title, id);
         }
+        Str8 ask = r->state == DB_REQUEST_RECEBIDO       ? S8("Pedir a análise ao agente")
+                   : r->state == DB_REQUEST_EM_ANDAMENTO ? S8("Pedir para continuar")
+                                                         : S8("Pedir de novo");
+        UI_Style place = app_place(text_x, ask_y, inner - text_x, 36.0f);
+        UI_NODE(ui, 0, UI_NODE_ABSOLUTE, &place)
+        {
+            Str8 key = str8_fmt(frame, "pedido-analise-%lld", (long long) r->id);
+            if (app_assistant_ask_button(app, key, ask).clicked) {
+                app_assistant_propose_analysis(app, r->id);
+            }
+        }
     }
     return height;
 }
 
-// Os pedidos ao agente que estão no banco (os mais novos primeiro): todos os que esperam uma ação
-// (na fila, em análise, com erro) e o histórico encerrado recolhido nos CONFIG_HISTORY_SHOWN mais
-// novos, com "Mostrar os anteriores". A falha da leitura diz e relê, sem a lista sumir calada.
+// Os pedidos ao agente que esperam uma ação (na fila, em análise, com erro), os mais novos
+// primeiro. O concluído e o cancelado saem da lista: o concluído fica no selo "Analisado pelo
+// agente" do edital, e a lista não acumula o que já passou. A falha da leitura diz e relê, sem a
+// lista sumir calada.
 static void config_requests_list(App *app, f32 inner, u32 open)
 {
     UI_State *ui = app->ui;
@@ -830,21 +847,16 @@ static void config_requests_list(App *app, f32 inner, u32 open)
         {
             UI_TextStyle hint =
                 app_text_style(app->fonts.regular, APP_TYPE_META, theme->text_muted);
-            app_text_box(app, S8("O agente analisa os pedidos quando você o chama."), &hint, 30.0f,
-                         16.0f, inner - 30.0f, UI_ALIGN_START);
+            app_text_box(app, S8("O agente analisa cada pedido quando você pede pelo botão dele."),
+                         &hint, 30.0f, 16.0f, inner - 30.0f, UI_ALIGN_START);
         }
     }
     app_space_y(app, 8.0f);
-    u32 closed = 0;
-    u32 hidden = 0;
     u32 drawn = 0;
     for (u32 i = 0; i < c->request_count; i++) {
         const Db_Request *r = &c->requests[i];
         if (!config_request_open(r)) {
-            if (closed++ >= CONFIG_HISTORY_SHOWN && !c->history_all) {
-                hidden++;
-                continue;
-            }
+            continue;
         }
         if (drawn++ > 0) {
             app_divider(app);
@@ -856,27 +868,6 @@ static void config_requests_list(App *app, f32 inner, u32 open)
             (void) config_request_row(app, r, inner, true);
         }
     }
-    if (hidden > 0 || (c->history_all && closed > CONFIG_HISTORY_SHOWN)) {
-        app_space_y(app, 8.0f);
-        Str8 label = c->history_all ? S8("Mostrar menos")
-                                    : str8_fmt(frame, "Mostrar os %u pedidos anteriores", hidden);
-        f32 w = app_measure(&app->text.button_small, label) + 32.0f;
-        UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(inner), .height = ui_fixed(36.0f)})
-        {
-            App_Button more = {
-                .kind = APP_BUTTON_GHOST,
-                .label = label,
-                .text = &app->text.button_small,
-                .box = app_place(30.0f, 0.0f, w, 36.0f),
-                .flags = UI_NODE_ABSOLUTE,
-            };
-            more.box.radius = ui_corners_all(APP_BUTTON_RADIUS);
-            if (app_button(app, ui_id(ui, S8("pedidos-anteriores")), &more).clicked) {
-                c->history_all = !c->history_all;
-                app_request_frame(app);
-            }
-        }
-    }
 }
 
 // Os pedidos, depois dos dados do edital (o tutorial a destaca).
@@ -886,6 +877,9 @@ static void config_requests(App *app, f32 inner)
     u32 open = 0;
     for (u32 i = 0; i < c->request_count; i++) {
         open += config_request_open(&c->requests[i]) ? 1u : 0u;
+    }
+    if (open == 0 && c->requests_error.len == 0) {
+        return; // sem pedido em aberto, a seção não aparece
     }
     app_space_y(app, 18.0f);
     app_divider(app);

@@ -415,7 +415,7 @@ TEST(test_assistente_sugestao)
     test_click_id(&t, ask);
     test_frame(&t);
     CHECK(s->open && s->suggestion.active);
-    CHECK_STR8(s->suggestion.action, S8("Montar cronograma"));
+    CHECK_STR8(s->suggestion.action, S8("Montar etapa"));
     CHECK(test_assist_shown(&t));
     CHECK(rect_is_empty(ui_rect(t.app->ui, test_assist_button("expandir"))));
     CHECK(rect_is_empty(ui_rect(t.app->ui, app_assistant_edge_id(0))));
@@ -431,7 +431,7 @@ TEST(test_assistente_sugestao)
     CHECK_STR8(test_query(&t, "SELECT estado || '|' || origem FROM assistente_turno"),
                S8("fila|sugestao"));
     CHECK(test_contains(test_query(&t, "SELECT pedido FROM assistente_turno"),
-                        S8("Monte o meu cronograma")));
+                        S8("Monte a próxima etapa do meu cronograma")));
     CHECK(!s->suggestion.active);
     test_nucleo_free(&t, agent, "assistente-sugestao");
 }

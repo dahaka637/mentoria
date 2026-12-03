@@ -133,6 +133,26 @@ bool db_last_change_id(Db *db, Arena *arena, i64 *id, Str8 *error)
                         "erro ao ler o diário de mudanças", id, error);
 }
 
+bool db_agent_changed_since(Db *db, Arena *arena, i64 after, bool *changed, Str8 *error)
+{
+    ASSERT(db != nullptr && arena != nullptr && changed != nullptr && error != nullptr);
+    db_call_begin(db, error);
+    *changed = false;
+    const char *context = "erro ao ler o diário de mudanças";
+    sqlite3_stmt *stmt = db_prepare(
+        db->conn, arena, "SELECT EXISTS (SELECT 1 FROM mudanca WHERE id > ?1 AND ator = 'agente')",
+        context, error);
+    if (stmt == nullptr) {
+        return false;
+    }
+    db_bind_i64(stmt, 1, after);
+    int rc = sqlite3_step(stmt);
+    *changed = rc == SQLITE_ROW && sqlite3_column_int64(stmt, 0) != 0;
+    bool ok = rc == SQLITE_ROW || db_fail_sqlite(db->conn, arena, rc, context, error);
+    sqlite3_finalize(stmt);
+    return ok;
+}
+
 static bool db_change_row(sqlite3_stmt *stmt, Arena *arena, void *row)
 {
     Db_Change *c = row;

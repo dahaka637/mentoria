@@ -1049,9 +1049,15 @@ TEST(test_crono_discursivas)
     CHECK_STR8(test_plan_import(db, arena, test_plan(arena, "['cg-bioma-sc','cg-bioma-sc']")),
                S8("falhou: dias[0].blocos[1].discursivas[1]: \"cg-bioma-sc\" repete "
                   "dias[0].blocos[1].discursivas[0]"));
-    CHECK_STR8(
-        test_plan_import(db, arena, test_plan(arena, "['cg-bioma-sc','a','b','c','d','e','f']")),
-        S8("falhou: dias[0].blocos[1].discursivas: a lista tem 7 elementos (máximo 6)"));
+    // Sem limite de planejamento: a lista só para no teto técnico de 100.
+    char many[1024] = "[";
+    for (u32 i = 0; i < 101; i++) {
+        u64 at = strlen(many);
+        snprintf(many + at, sizeof many - at, "%s'd%u'%s", i > 0 ? "," : "", i,
+                 i == 100 ? "]" : "");
+    }
+    CHECK_STR8(test_plan_import(db, arena, test_plan(arena, many)),
+               S8("falhou: dias[0].blocos[1].discursivas: a lista tem 101 elementos (máximo 100)"));
     Str8 candidate = test_edit(arena, TEST_EMBED(test_discursivas_data),
                                "json_remove(json_set(?1, '$.discursivas[0].estado', 'candidata'), "
                                "'$.discursivas[0].validacao', '$.discursivas[0].validada_em')");

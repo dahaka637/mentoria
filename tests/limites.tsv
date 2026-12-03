@@ -76,9 +76,12 @@ grande	B.rolagem.notas_busca.pior	5	ms	# 2.18
 grande	B.rolagem.questoes_acervo.pior	5	ms	# 1.46
 grande	B.rolagem.simulados_lista.pior	20	ms	# 5.29
 grande	B.busca.edital.pior	5	ms	# 1.51
-grande	B.busca.materiais.pior	2	ms	# 0.614
-grande	B.busca.notas.pior	5	ms	# 1.44
-grande	B.busca.notas_gigantes.pior	5	ms	# 1.75
+# O pior caso da busca é a primeira letra: ela abre de uma vez os grupos que casam (a busca abre o
+# que casa) e mede as linhas que aparecem (os títulos inteiros, medidos por largura). Custo aceito em
+# 29/11, uma vez por busca; as teclas seguintes ficam na mediana (1 ms). Medidas de 03/12.
+grande	B.busca.materiais.pior	10	ms	# 4.19
+grande	B.busca.notas.pior	50	ms	# 15.4
+grande	B.busca.notas_gigantes.pior	100	ms	# 31.1
 grande	B.abertura.preparar	500	ms	# 125
 grande	B.abertura.rss	200	MB	# 76.4
 grande	B.processo.pico	200	MB	# 104

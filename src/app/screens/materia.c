@@ -9,8 +9,7 @@
 // estado do estudo (Não estudado, Em progresso · 2/5 ou Estudado), as questões feitas e o acerto;
 // no assunto, o andamento e "3 de 8". O estudado é do agente: a tela só mostra, e o tópico em
 // partes (migração 55) mostra quantas o agente já deu por estudadas. O tópico com notas, materiais
-// ou questões tem o menu de contexto (o clique ou o clique direito), com o sublinhado que cresce no
-// hover (app_menu.c).
+// ou questões tem o menu de contexto (o clique direito, ou o Enter pelo teclado; app_menu.c).
 //
 // Os cliques e o teclado do quadro são resolvidos antes de as árvores serem construídas, com a
 // tabela de linhas do quadro anterior (App.rows, as linhas de todas as matérias abertas, cada uma
@@ -51,7 +50,6 @@ static f32 materia_indent(const App *app) { return app->layout.compact ? 24.0f :
 enum : u32 {
     MATERIA_PROP_LABEL = 100, // fora das propriedades dos widgets
     MATERIA_PROP_CHEVRON,
-    MATERIA_PROP_UNDERLINE, // o sublinhado do nome do tópico com menu, no hover
 };
 
 typedef struct Materia_Build {
@@ -281,12 +279,12 @@ static void materia_handle_clicks(App *app)
             continue;
         }
         materia_activate(app, row);
-        if (row->item->child_count == 0 && !materia_note_body(row->item, row->parent)) {
-            // O tópico: o clique (ou Enter) abre o menu dele, onde o mouse está (pelo teclado,
-            // embaixo do nome).
+        if (row->item->child_count == 0 && !materia_note_body(row->item, row->parent) &&
+            signal.focus_visible) {
+            // O tópico pelo teclado: o Enter abre o menu dele, embaixo do nome. O mouse abre só
+            // com o botão direito (edital_input): o esquerdo num tópico não faz nada além do foco.
             Rect rect = ui_rect(ui, row->id);
-            V2 at = signal.focus_visible ? v2(rect.x0 + 48.0f * app->scale, rect.y1) : app->mouse;
-            (void) app_menu_open_item(app, row->item, at);
+            (void) app_menu_open_item(app, row->item, v2(rect.x0 + 48.0f * app->scale, rect.y1));
         }
         if (!signal.focused) {
             ui_focus_set(ui, row->id, false); // a parada do Tab vai para a linha clicada
@@ -716,9 +714,7 @@ static f32 materia_name_end(const Materia_Build *b, f32 gap)
 }
 
 // O nome do item de `x` até `end`, inteiro em Db_Item.lines linhas de MATERIA_LINE (a última
-// cortada com "…" se ainda não couber), os indicadores logo depois da última e, com o mouse na
-// linha de um tópico com menu, o sublinhado que cresce da esquerda (a dica de que ele abre um
-// menu). Rodada 12 de layout: o nome era cortado numa linha só.
+// cortada com "…" se ainda não couber) e os indicadores logo depois da última.
 static void materia_name(App *app, UI_Id id, const Db_Item *item, const UI_TextStyle *style, f32 x,
                          f32 baseline, f32 end, f32 cy, bool hover)
 {
@@ -743,13 +739,6 @@ static void materia_name(App *app, UI_Id id, const Db_Item *item, const UI_TextS
     }
     f32 last_y = MATERIA_LINE * (f32) (lines - 1u);
     materia_marks(app, item, x + widths[lines - 1u], cy + last_y, hover);
-    bool lit = hover && materia_has_menu(app, item);
-    f32 grow = ui_anim_f32(app->ui, id, MATERIA_PROP_UNDERLINE, lit ? 1.0f : 0.0f,
-                           ui_motion(lit ? UI_DURATION_MEDIUM : UI_DURATION_FAST));
-    for (u32 k = 0; grow > 0.0f && k < lines; k++) {
-        app_rect(app, x, baseline + MATERIA_LINE * (f32) k + 4.0f, widths[k] * grow, 1.0f,
-                 app_alpha(app->theme->text_muted, 0.7f), 0.5f);
-    }
 }
 
 // Uma linha de nível ≥ 2: folha (o marcador) ou tópico com subitens (a seta), as colunas e, se ele
@@ -769,8 +758,8 @@ static void materia_row(Materia_Build *b, Db_Item *item, Db_Item *parent, u32 le
     f32 label_x = materia_text_x(app, level);
     f32 control_x = label_x - APP_CHECK - 12.0f;
     f32 rx = b->rx;
-    // A folha só mostra o estado; com menu, o clique o abre (a seta, sem a mão: a linha não é um
-    // botão).
+    // A folha só mostra o estado; com menu, ela recebe o foco no clique (o menu é do clique direito
+    // e do Enter), com a seta, sem a mão: a linha não é um botão.
     bool menu = materia_has_menu(app, item);
     u32 flags = (item->child_count > 0 ? UI_NODE_CLICKABLE
                  : menu                ? UI_NODE_CLICKABLE | UI_NODE_ARROW

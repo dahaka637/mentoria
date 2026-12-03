@@ -714,7 +714,7 @@ static bool import_brain_copy(Arena *arena, Str8 from, Str8 to, Str8 real_to, St
 // As pastas do brain que são só do programa: o que nelas não existe mais no programa sai do brain
 // do banco (a metodologia reescrita não pode conviver com os arquivos velhos, que o agente leria
 // como método). A memória nunca entra aqui.
-static const char *const IMPORT_BRAIN_PROGRAM_DIRS[] = {"API", "metodologias"};
+static const char *const IMPORT_BRAIN_PROGRAM_DIRS[] = {"API", "metodologias", "fichas"};
 
 // Apaga de `to/rel` (recursiva) o que não existe em `from/rel`: arquivos (e links) com file_delete,
 // pastas esvaziadas com file_remove_dir. Uma pasta de destino que, com os links seguidos, sai de
@@ -817,8 +817,12 @@ bool import_brain_sync(Arena *arena, Str8 from, Str8 to, u32 *changed, Str8 *err
            "([as regras](memoria/diario/README.md)).\n"
            "2. **A ferramenta** `mentoria-agente` é como você lê e escreve tudo no app: o que ela "
            "faz está em [API/operacoes.md](API/operacoes.md) (ou `mentoria-agente operacoes`), e "
-           "as regras, em [API/README.md](API/README.md).\n"
-           "3. **O método** de estudo, em [metodologias/](metodologias/README.md).\n");
+           "as regras, em [API/README.md](API/README.md). Leia um arquivo por vez: uma leitura "
+           "grande volta cortada.\n"
+           "3. **O método** de estudo, em [metodologias/](metodologias/README.md), é o norte: se o "
+           "dono combinar outro jeito, vale o combinado, com o motivo em `memoria/decisoes.md`.\n"
+           "4. **As fichas de conferência** ([fichas/](fichas/README.md)): as perguntas do que uma "
+           "entrega completa tem, para reconferir o trabalho no fim, na fonte.\n");
     for (u32 i = 0; ok && i < ARRAY_COUNT(pointers); i++) {
         ok = import_brain_put(
             scratch.arena, str8_fmt(scratch.arena, "%.*s/%s", (int) to.len, to.data, pointers[i]),

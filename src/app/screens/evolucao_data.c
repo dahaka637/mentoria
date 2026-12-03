@@ -88,9 +88,10 @@ typedef struct Evo_Stage {
     App_IconId icon;
 } Evo_Stage;
 
+// As etapas reais do estudo, na ordem: as chaves do plano de etapas e da "etapa" das observações
+// (brain/API/conteudo/observacoes.md). A montagem do edital e o planejamento não entram na trilha:
+// a análise do edital os faz antes de a preparação começar.
 static const Evo_Stage EVO_STAGES[] = {
-    {"edital", "Montagem do edital", APP_ICON_FILE_LINES},
-    {"planejamento", "Planejamento do cronograma", APP_ICON_CALENDAR_DAYS},
     {"teoria", "Estudo teórico", APP_ICON_BOOK_OPEN},
     {"revisao", "Revisão e bateria de questões", APP_ICON_ARROWS_ROTATE},
     {"simulados", "Simulados", APP_ICON_CLIPBOARD_LIST},
@@ -99,17 +100,81 @@ static const Evo_Stage EVO_STAGES[] = {
 
 #define EVO_STAGE_COUNT ((u32) ARRAY_COUNT(EVO_STAGES))
 
-// A etapa atual (0 a 5): só a que o relatório mais recente do agente declarou
-// (brain/API/banco-de-dados.md, "As visões e os indicadores"); sem declaração (ou com uma que o app
-// não conhece), EVO_STAGE_COUNT: não declarada.
-static u32 evo_stage(const Db_Evolution *e)
+// O índice da etapa de chave `key` (0 a 3), ou EVO_STAGE_COUNT se não é uma etapa real.
+static u32 evo_stage_index(Str8 key)
 {
     for (u32 i = 0; i < EVO_STAGE_COUNT; i++) {
-        if (str8_equal(e->stage, str8_cstr(EVO_STAGES[i].key))) {
+        if (str8_equal(key, str8_cstr(EVO_STAGES[i].key))) {
             return i;
         }
     }
     return EVO_STAGE_COUNT;
+}
+
+// A etapa que o relatório mais recente do agente declarou (0 a 3) (brain/API/banco-de-dados.md,
+// "As visões e os indicadores"); sem declaração, com a montagem do edital ou o planejamento, ou com
+// uma que o app não conhece, EVO_STAGE_COUNT.
+static u32 evo_stage(const Db_Evolution *e) { return evo_stage_index(e->stage); }
+
+// A trilha das etapas como a tela a mostra. Com o plano de etapas (as datas que o agente definiu),
+// as etapas dele, os dias de cada uma, a de hoje e, em cada ligação ainda não alcançada, os dias
+// que faltam para a etapa seguinte e o avanço até ela (a etapa de antes, contada do começo dela ao
+// começo da seguinte). Sem o plano, as quatro etapas, com a atual pela declaração.
+#define EVO_TRAIL_MAX EVO_STAGE_COUNT
+
+typedef struct Evo_Trail {
+    u32 count;
+    bool planned;             // há plano de etapas
+    u32 stage[EVO_TRAIL_MAX]; // o índice em EVO_STAGES
+    u32 days[EVO_TRAIL_MAX];  // os dias de cada etapa (0 sem o plano)
+    i64 start[EVO_TRAIL_MAX]; // o primeiro dia de cada etapa (-1 sem o plano)
+    i32 current;              // a de hoje: -1 antes da primeira, count depois da última
+    f32 fill[EVO_TRAIL_MAX];  // o avanço da ligação i → i+1, de 0 a 1
+    i64 left[EVO_TRAIL_MAX];  // os dias até a etapa i+1 começar (0: já começou)
+} Evo_Trail;
+
+static Evo_Trail evo_trail(const Db_Evolution *e, i64 today)
+{
+    Evo_Trail t = {.current = -1};
+    i64 last_end = -1;
+    for (u32 i = 0; i < e->plan_count && t.count < EVO_TRAIL_MAX; i++) {
+        u32 k = evo_stage_index(e->plan[i].key);
+        i64 a = evo_day(e->plan[i].start);
+        i64 b = evo_day(e->plan[i].end);
+        if (k == EVO_STAGE_COUNT || a < 0 || b < a || (t.count > 0 && a <= last_end)) {
+            continue;
+        }
+        t.stage[t.count] = k;
+        t.days[t.count] = e->plan[i].days;
+        t.start[t.count] = a;
+        t.current = today >= a ? (i32) t.count : t.current;
+        last_end = b;
+        t.count++;
+    }
+    if (t.count > 0) {
+        t.planned = true;
+        if (today > last_end) {
+            t.current = (i32) t.count; // todas cumpridas: a prova
+        }
+        for (u32 i = 0; i + 1 < t.count; i++) {
+            i64 a = t.start[i];
+            i64 b = t.start[i + 1];
+            t.left[i] = today >= b ? 0 : b - today;
+            t.fill[i] = today >= b ? 1.0f : today <= a ? 0.0f : (f32) (today - a) / (f32) (b - a);
+        }
+        return t;
+    }
+    t.count = EVO_STAGE_COUNT;
+    for (u32 i = 0; i < t.count; i++) {
+        t.stage[i] = i;
+        t.start[i] = -1;
+    }
+    u32 declared = evo_stage(e);
+    t.current = declared < EVO_STAGE_COUNT ? (i32) declared : -1;
+    for (u32 i = 0; i + 1 < t.count; i++) {
+        t.fill[i] = (i32) i + 1 <= t.current ? 1.0f : 0.0f;
+    }
+    return t;
 }
 
 // ---- A consistência ----------------------------------------------------------------------------

@@ -782,7 +782,7 @@ TEST(test_tutorial_edital_request)
     test_tour_next(&t);
     test_frame(&t);
     CHECK(app->assistant.open && app->assistant.suggestion.active);
-    CHECK(str8_equal(app->assistant.suggestion.title, S8("Analisar o pedido?")));
+    CHECK(str8_equal(app->assistant.suggestion.title, S8("Analisar o edital?")));
     // Sair: o banco de verdade volta sem pedido nenhum, e as Configurações relidas dele. O
     // assistente fecha e não reabre com a análise: o pedido era do exemplo.
     test_key_frame(&t, KEY_ESCAPE, 0);
@@ -821,7 +821,7 @@ static bool test_tour_exit_proposes(TestApp *t)
     test_frame(t);
     CHECK(app->db == t->db);
     return app->assistant.open && app->assistant.suggestion.active &&
-           str8_equal(app->assistant.suggestion.title, S8("Analisar o pedido?"));
+           str8_equal(app->assistant.suggestion.title, S8("Analisar o edital?"));
 }
 
 // Um pedido de edital de verdade, na fila do agente.

@@ -5,13 +5,11 @@
   </picture>
 </p>
 
-O MentorIA é um app de estudo para concursos integrado ao Claude Code, ao Codex ou ao Gemini CLI. Você envia o edital; o agente organiza o conteúdo, divide o tempo até a prova em etapas e monta o cronograma de cada uma, e prepara o conteúdo de cada dia. Você estuda no app, e o agente acompanha os resultados e ajusta o plano.
+O MentorIA é um app de estudo para concursos que trabalha com um agente de IA no seu computador: o Claude Code, o Codex ou o Gemini CLI. Você envia o edital; o agente monta o plano até a prova, em etapas, e prepara o conteúdo de cada dia. Você estuda no app; o agente acompanha os resultados e ajusta o plano.
 
 Para Linux e Windows. A versão mais recente está em [Releases](https://github.com/dahaka637/mentoria/releases/latest).
 
-
 https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
-
 
 <h2>
   <picture>
@@ -20,14 +18,9 @@ https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
   </picture>
 </h2>
 
-O app reúne num lugar só o cronograma, os materiais, as notas, as questões e o registro do desempenho, e o agente trabalha sobre isso: lê o edital, planeja, escreve o conteúdo, corrige o que você escreve e revisa o plano pelos resultados. O app mostra o plano e o conteúdo e registra o progresso, as respostas e uma estimativa do tempo estudado.
+O app junta num lugar só o que a preparação usa: o cronograma, os materiais, as notas de revisão, as questões, os simulados e o registro do desempenho. Quem planeja, escreve o conteúdo e corrige é o agente; o app mostra o plano e registra o que você faz: o progresso, as respostas e uma estimativa do tempo estudado.
 
-Com o app vem o `brain/`, uma base escrita para o agente: o método de preparação, as fichas com que ele reconfere cada entrega, o manual de operação do app e a memória das sessões. Ela orienta o agente a montar e revisar o plano conforme o edital, a sua rotina e os resultados registrados.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
-  <img src="docs/readme/telas/cronograma-claro.png" alt="O Cronograma com um dia aberto: o simulado, a correção e o bloco de escrita com as discursivas">
-</picture>
+O agente trabalha a partir do `brain/`, que vem com o app: o método de preparação, as fichas com que ele confere cada entrega, o manual de operação do app e a memória entre as sessões. É por ele que o plano segue o edital, a sua rotina e os seus resultados.
 
 <h2>
   <picture>
@@ -36,20 +29,20 @@ Com o app vem o `brain/`, uma base escrita para o agente: o método de preparaç
   </picture>
 </h2>
 
-O app é nativo e escrito em C23, sem framework, e Linux e Windows saem do mesmo código. São dois programas sobre duas bibliotecas próprias: o app e a `mentoria-agente`, a ferramenta de linha de comando pela qual o agente consulta e atualiza o banco local. Os detalhes estão em [`docs/arquitetura.md`](docs/arquitetura.md).
+O app é nativo, escrito em C23 sem framework, e Linux e Windows saem do mesmo código. São dois programas sobre duas bibliotecas próprias: o app e a `mentoria-agente`, a ferramenta de linha de comando com que o agente lê e atualiza o banco local. Os detalhes estão em [`docs/arquitetura.md`](docs/arquitetura.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/camadas-escuro.png">
   <img src="docs/readme/camadas-claro.png" width="880" alt="As camadas: o app (mentoria) usa a biblioteca da interface (app, ui, render, font, raster, math), e as duas usam a biblioteca de dados (db, import, markdown, png, jpeg, base e o SQLite embutido); a ferramenta dos agentes (mentoria-agente) usa só a de dados. Do sistema vêm o SDL3, a libcurl ou o WinHTTP e a libc">
 </picture>
 
-- **Interface**: desenhada pelo programa num rasterizador em CPU, com UI imediata e layout no estilo flexbox. Em cada linha de ladrilhos, a repintura vai do primeiro ao último que mudou; o quadro igual nem chega à janela, e parado o app não desenha nada.
-- **Apresentação**: sem GPU por padrão: `wl_shm` no Wayland e a superfície de janela no X11 e no Windows.
+- **Interface**: desenhada pelo próprio programa, num rasterizador em CPU, com UI imediata e layout no estilo flexbox. A repintura cobre só o trecho que mudou, um quadro igual ao anterior nem chega à janela, e com a tela parada o app não desenha nada.
+- **Apresentação**: sem GPU por padrão: `wl_shm` no Wayland e a superfície da janela no X11 e no Windows.
 - **Texto**: motor TrueType próprio, com o kerning da GPOS e cache de glifos; Inter, Literata, JetBrains Mono e STIX Two Math vão embutidas.
 - **Notas**: leitor de Markdown próprio, com o CommonMark 0.31.2 (os 652 exemplos da especificação saem idênticos) e as extensões do GFM; as fórmulas em LaTeX são compostas pelas regras do TeXbook, com a tabela MATH da fonte.
 - **Imagens**: decodificadores de PNG e JPEG próprios; o JPEG dá os mesmos pixels da libjpeg-turbo.
-- **Dados**: SQLite embutido, com o esquema versionado por migrações e indicadores pré-calculados mantidos por gatilhos, para reduzir as consultas ao histórico de respostas.
-- **Código**: as alocações do código do projeto são por arenas; dado de fora vira erro com mensagem, nunca um `assert`.
+- **Dados**: SQLite embutido, com o esquema versionado por migrações; os indicadores ficam pré-calculados em tabelas mantidas por gatilhos, sem varrer o histórico de respostas a cada consulta.
+- **Código**: a memória do código próprio vem de arenas; um dado de fora inválido vira erro com mensagem, nunca um `assert`.
 - **Verificação**: compila sem avisos no GCC, no Clang e no mingw-w64; os testes rodam com o AddressSanitizer e o UndefinedBehaviorSanitizer; os leitores de dados de fora têm fuzzers; as capturas do Linux e do Windows são comparadas pixel a pixel.
 
 <h2>
@@ -65,36 +58,24 @@ O app é nativo e escrito em C23, sem framework, e Linux e Windows saem do mesmo
 </picture>
 
 <details>
-  <summary>Os módulos em texto</summary>
-
-- **Cronograma**: os dias de cada etapa até a prova, em blocos com os tópicos, os materiais, as baterias de questões, as discursivas e os simulados de cada um. Um bloco conclui sozinho quando tudo o que ele pede foi feito.
-- **Edital**: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto de cada um.
-- **Notas**: notas de revisão escritas pelo agente, com fórmulas, tabelas, gráficos e chamadas; cada revisão sua fica registrada.
-- **Questões**: baterias de treino com a explicação de cada alternativa, e discursivas numa folha pautada, corrigidas pelo agente com apontamentos no próprio texto.
-- **Materiais**: vídeos, PDFs e textos de lei ligados aos tópicos, com a duração e o que você já estudou.
-- **Simulados**: a prova inteira com relógio, o gabarito e o resultado por matéria.
-- **Evolução**: as etapas da preparação com os dias de cada uma, o tempo de estudo estimado, o acerto por matéria e por semana, a constância e o relatório que o agente escreve sobre o período.
-- **Assistente**: o chat com o agente no canto do app, para pedidos, dúvidas e a preparação do dia sem sair da tela.
-
-</details>
-
-As capturas abaixo usam dados de exemplo.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/nota-escuro.png">
-  <img src="docs/readme/telas/nota-claro.png" alt="Uma nota de revisão sobre regra de três, com fórmulas e o sumário">
-</picture>
-<p align="center">Uma nota de revisão escrita pelo agente</p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/questao-escuro.png">
-  <img src="docs/readme/telas/questao-claro.png" alt="A correção de uma questão, com a explicação de cada alternativa">
-</picture>
-<p align="center">A correção de uma questão, com o porquê de cada alternativa</p>
-
-<details>
-  <summary>Mais telas: Edital, Simulados, Evolução, discursiva corrigida e Materiais</summary>
+  <summary>Mais telas: Cronograma, nota de revisão, questão, Edital, Simulados, Evolução, discursiva corrigida e Materiais</summary>
   <br>
+  <p align="center">As capturas usam dados de exemplo.</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/cronograma-escuro.png">
+    <img src="docs/readme/telas/cronograma-claro.png" alt="O Cronograma com um dia aberto: o simulado, a correção e o bloco de escrita com as discursivas">
+  </picture>
+  <p align="center">Um dia do Cronograma, com o simulado, a correção e o bloco de escrita</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/nota-escuro.png">
+    <img src="docs/readme/telas/nota-claro.png" alt="Uma nota de revisão sobre regra de três, com fórmulas e o sumário">
+  </picture>
+  <p align="center">Uma nota de revisão escrita pelo agente</p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/questao-escuro.png">
+    <img src="docs/readme/telas/questao-claro.png" alt="A correção de uma questão, com a explicação de cada alternativa">
+  </picture>
+  <p align="center">A correção de uma questão, com o porquê de cada alternativa</p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/edital-escuro.png">
     <img src="docs/readme/telas/edital-claro.png" alt="O Edital, com Língua Portuguesa aberta e o andamento de cada tópico">
@@ -109,12 +90,12 @@ As capturas abaixo usam dados de exemplo.
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/evolucao-escuro.png">
     <img src="docs/readme/telas/evolucao-claro.png" alt="A Evolução: horas, questões, etapas da preparação e o desempenho por disciplina">
   </picture>
-  <p align="center">A Evolução da preparação</p>
+  <p align="center">A Evolução, com as etapas da preparação</p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/evolucao-graficos-escuro.png">
     <img src="docs/readme/telas/evolucao-graficos-claro.png" alt="A Evolução mais abaixo: o mapa de consistência, a taxa de acerto de cada matéria por semana e a atividade de estudo">
   </picture>
-  <p align="center">Mais abaixo na Evolução: a consistência, o acerto por semana e a atividade de estudo</p>
+  <p align="center">Mais abaixo na Evolução: a constância, o acerto por semana e a atividade de estudo</p>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/telas/discursiva-escuro.png">
     <img src="docs/readme/telas/discursiva-claro.png" alt="Uma redação corrigida pelo agente: a nota, os critérios, o texto com os grifos e os apontamentos ao lado">
@@ -139,7 +120,7 @@ As capturas abaixo usam dados de exemplo.
   <img src="docs/readme/fluxo-claro.png" width="880" alt="O fluxo. Configuração inicial: você conecta o agente. Para cada edital: você envia o edital, o agente o analisa e define as etapas com as datas, e monta o cronograma de uma etapa de cada vez. A cada dia de estudo: você pede o dia, o agente o prepara, você estuda e o agente corrige e ajusta o plano para o dia seguinte">
 </picture>
 
-O agente e o app não se comunicam pela rede: tudo passa pelo banco de dados local. O agente lê e grava pela `mentoria-agente` (que também funciona como servidor MCP), e cada importação é conferida e gravada numa transação. Com o app aberto, a tela se atualiza quando o agente grava. Você chama o agente pelo terminal ou pelo chat que fica no canto do app.
+O agente e o app não conversam pela rede: tudo passa pelo banco de dados local. O agente lê e grava pela `mentoria-agente`, que também funciona como servidor MCP, e cada importação é validada e gravada numa transação. Com o app aberto, a tela se atualiza quando o agente grava. Você chama o agente pelo chat no canto do app ou pelo terminal.
 
 <h2>
   <picture>
@@ -154,7 +135,7 @@ Baixe o arquivo do seu sistema em [Releases](https://github.com/dahaka637/mentor
 
 **Windows** (10 versão 1903 ou mais novo, x86-64): extraia o `.zip` e abra o `mentoria.exe`. A pasta já traz tudo o que ele precisa.
 
-Para o agente, instale e autentique uma das CLIs (Claude Code, Codex ou Gemini CLI). Depois, copie as instruções em Configurações › Agente de IA para conectá-la ao MentorIA.
+Para o agente, instale e entre na sua conta numa das CLIs (Claude Code, Codex ou Gemini CLI) e cole nela as instruções de Configurações › Agente de IA. Use o modelo mais forte da sua conta, no esforço alto: montar o plano e preparar os dias é trabalho pesado, e um modelo fraco faz pior.
 
 O app consulta o último release ao abrir e uma vez por dia e avisa quando sai uma versão nova, no rodapé do menu e numa notificação. Atualizar é instalar a nova do mesmo jeito: os dados ficam onde estão. A consulta desliga em Configurações › Procurar atualizações. O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md).
 

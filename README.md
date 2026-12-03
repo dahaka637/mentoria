@@ -9,7 +9,8 @@ O MentorIA é um app de estudo para concursos que trabalha com um agente de IA n
 
 Para Linux e Windows. A versão mais recente está em [Releases](https://github.com/dahaka637/mentoria/releases/latest).
 
-https://github.com/user-attachments/assets/31f8a21a-86d5-4e4e-88c5-0a6fafa2cebc
+
+https://github.com/user-attachments/assets/36ab23d5-a00c-43dd-8cb2-683a22874044
 
 <h2>
   <picture>

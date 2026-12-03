@@ -59,7 +59,9 @@ Antes de distribuir, meça cada tópico: quanto tempo leva a primeira passada (e
 
 **Sem o texto:** tópico simples, de 30 a 45 min; médio, de 45 a 90; lei ou assunto longo, por partes de 60 a 90 min cada.
 
-**Partes.** Tópico acima de 2 horas vai em partes, em dias diferentes, de 2 a 5 partes com recortes que fecham um sentido (um capítulo da lei, um grupo de regras), todas com o mesmo total. Cada bloco cita o tópico e diz a parte em `"partes"`; o título diz o recorte ("Lei 14.133: arts. 1 a 30"). O formato está em [conteudo/plano.md](../API/conteudo/plano.md) ("O estudo em partes"). Quem marca o tópico como estudado é o agente, depois do bloco, com `topico marcar` ([operacoes.md](../API/operacoes.md)).
+**Com tempo, a profundidade.** Essas medidas são a primeira passada essencial, a de um prazo curto. Num prazo longo (o pré-edital, meses até a prova), a teoria vai a fundo, e o tamanho do tópico sai do material de profundidade escolhido: a duração real do curso ou da playlist inteira, o capítulo da doutrina, a lei comentada. Um tópico pode levar dias ou semanas, em quantas partes precisar. Quando o tempo cobre, incentive a profundidade; o corte por profundidade (§7) é só para quando ele não cobre.
+
+**Partes.** Tópico acima de 2 horas vai em partes, em dias diferentes, quantas o tamanho pedir (de 2 a 5 num prazo curto; um curso longo, muitas mais), com recortes que fecham um sentido (um capítulo da lei, um grupo de regras), todas com o mesmo total. Cada bloco cita o tópico e diz a parte em `"partes"`; o título diz o recorte ("Lei 14.133: arts. 1 a 30"). O formato está em [conteudo/plano.md](../API/conteudo/plano.md) ("O estudo em partes"). Quem marca o tópico como estudado é o agente, depois do bloco, com `topico marcar` ([operacoes.md](../API/operacoes.md)).
 
 Some os tamanhos: é a **demanda** da etapa, para a comparação do §7.
 
@@ -118,6 +120,7 @@ As proporções são do tempo da etapa. A divisão de dias entre as etapas já f
 
 - **Proporção:** teoria 50% a 55%; questões de 25% a 35%; revisão o restante (10% a 15%).
 - **O que não pode faltar:** a linha de base nos primeiros dias; todos os tópicos do edital com a primeira passada na etapa; a bateria de cada tópico logo depois dele; a primeira revisão em 1 a 3 dias; Português e Raciocínio desde a primeira semana; a matéria de maior peso na frente.
+- **Num prazo longo,** a primeira passada é a fundo (§4): cursos completos e doutrina, com as questões e as revisões acompanhando cada parte.
 - **Termina quando** todos os tópicos tiveram a primeira passada.
 
 ### Revisão e bateria de questões

@@ -99,6 +99,7 @@ As ondas ficam dentro do estudo teórico: no app, a etapa continua uma só, e as
 Ajustes que valem:
 
 - Quem já domina parte do edital encurta a teoria e alonga a revisão; um edital muito denso alonga a teoria, dentro da capacidade.
+- Um prazo longo é a chance da teoria a fundo: cursos completos, doutrina, a lei comentada ([02](02-montar-a-etapa.md) §4). Não encurte a profundidade só porque o método de prazo curto pede o essencial.
 - Outras etapas da seleção (discursiva, prova prática) entram desde a teoria, em blocos próprios ([02](02-montar-a-etapa.md)).
 
 ### As datas
@@ -144,6 +145,7 @@ Sem edital publicado, o trabalho muda de fonte, não de forma:
 
 - **O Edital por temas:** monte-o a partir do último edital do mesmo cargo e órgão (ou, sem ele, de cargos irmãos da mesma banca e das atribuições do cargo), fiel ao edital de origem, marcado como **provável** e importado com a data da prova estimada. Os itens ficam em três grupos: núcleo (presentes nas duas últimas edições), provável (norma nova que afeta o órgão, matéria que entrou em cargo irmão) e incerto (itens que podem sair).
 - **O tempo:** uns 70% a 80% no núcleo, 15% a 25% no provável e até 10% no incerto.
+- **A profundidade:** o tempo é o maior trunfo do pré-edital. A teoria vai a fundo desde o começo (cursos completos, playlists inteiras de aulas, doutrina), e o essencial fica para a revisão da reta final.
 - **O plano de etapas:** até a previsão da prova, se há; sem previsão, estime uma pelo histórico do cargo (em geral uns 6 meses) e anote que é estimativa. O estudo teórico vai em ondas: cada onda cobre o núcleo e uma parte do provável, com revisão ao fim. A data é estimativa: não prometa prazo ao dono.
 - **Quando o edital sair:** em até 48 horas, compare item a item com o provisório (mantido, novo, saiu, movido, norma trocada, banca ou formato mudou), reimporte o Edital com as chaves dos itens que continuam, refaça a ficha de regras e a ficha do edital, e em até 7 dias revise o plano de etapas e peça "Montar a etapa" de novo. Primeiro os itens novos das matérias de peso alto; o que saiu deixa o plano e as marcações ficam guardadas. Se a estrutura mudou, vale o edital final.
 

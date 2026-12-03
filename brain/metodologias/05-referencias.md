@@ -18,6 +18,7 @@ Os números de referência do método, num lugar só. São o ponto de partida: o
 - **Com o texto em mãos:** palavras ÷ velocidade × 1,2 a 1,5 pela dificuldade, mais uns 15 a 20 minutos de questões.
 - **Sem o texto:** tópico simples, 30 a 45 min; médio, 45 a 90 min; lei ou assunto longo, por partes de 60 a 90 min cada.
 - **Acima de 2 horas**, o tópico vai em partes, em dias diferentes.
+- **Num prazo longo**, essas medidas valem só como piso: o tamanho sai do material de profundidade (a duração do curso ou da playlist inteira), sem limite de partes nem de materiais ([02](02-montar-a-etapa.md) §4).
 
 **Tempo por questão:** múltipla escolha, 2 a 3 min; Certo/Errado, 1 a 1,5 min.
 

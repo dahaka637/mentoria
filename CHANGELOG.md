@@ -2,6 +2,11 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.3.1 — 2026-12-03
+
+- As notas de revisão passam a ser a base completa de cada tópico, sem limite de tamanho: o agente confere se a nota dá o conhecimento para responder às últimas questões do tópico (as que você fez e as da banca) e, a cada atualização ou revisão, a completa com as questões feitas desde a versão anterior. A nota cresce e nunca encolhe.
+- Com tempo até a prova (o pré-edital, meses de estudo), o agente aprofunda a teoria: cursos completos e playlists inteiras de aulas, cadastrados aula por aula e espalhados pelos blocos do tópico, sem limite de materiais por tópico.
+
 ## 0.3.0 — 2026-12-03
 
 - O planejamento vem em etapas, um pedido de cada vez. A análise do edital monta o Edital, a ficha do edital e o plano de etapas com as datas (estudo teórico, revisão e questões, simulados, revisão final), sem o cronograma. O cronograma é montado pelo Cronograma, uma etapa por vez: "Montar a primeira etapa", "Montar a próxima etapa" (quando a anterior acaba, com o desempenho dela) e "Completar a etapa".

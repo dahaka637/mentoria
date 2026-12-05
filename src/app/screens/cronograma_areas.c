@@ -86,7 +86,9 @@ static UI_Signal crono_row_button(App *app, UI_Id id, App_ButtonKind kind, App_I
 // As colunas de uma linha de trabalho dentro da caixa da seção (a bateria, a discursiva, o
 // simulado, a revisão dele): o tipo num ladrilho de 44 dp (neutro; verde quando o item está feito),
 // o título e o apoio, o estado em texto à direita (200) e a ação (128, o botão na largura da
-// coluna), com 16 entre as colunas. Abaixo de 720 dp úteis, o estado encolhe antes do título.
+// coluna), com 16 entre as colunas. Abaixo de 720 dp úteis, o estado encolhe antes do título. O
+// simulado e a revisão dele vêm sem o ladrilho: a seção deles não tem título, e o nó da linha do
+// tempo, ao lado da caixa, já mostra o ícone e o progresso.
 #define CRONO_LINE_GLYPH       44.0f
 #define CRONO_LINE_STATE       200.0f
 #define CRONO_LINE_ACTION      128.0f
@@ -109,9 +111,10 @@ static void crono_tile(App *app, App_IconId glyph, bool done, f32 x, f32 y)
              x + tile * 0.5f, y + tile * 0.5f);
 }
 
-// Uma linha de trabalho em (x, y) com `width` e `height`: o ladrilho do tipo (verde em `done`), o
-// título e o apoio, o estado (em `state_color`; vazio, nada) e o botão `label` (cheio em
-// `primary`). Devolve true no clique do botão `id`.
+// Uma linha de trabalho em (x, y) com `width` e `height`: o ladrilho do tipo (verde em `done`;
+// nenhum com `APP_ICON_COUNT`, e o texto começa em x), o título e o apoio, o estado (em
+// `state_color`; vazio, nada) e o botão `label` (cheio em `primary`). Devolve true no clique do
+// botão `id`.
 static bool crono_work_line(App *app, UI_Id id, App_IconId glyph, bool done, Str8 title, Str8 meta,
                             Str8 state, Color state_color, Str8 label, bool primary, f32 x, f32 y,
                             f32 width, f32 height)
@@ -123,7 +126,10 @@ static bool crono_work_line(App *app, UI_Id id, App_IconId glyph, bool done, Str
     {
         ui_semantic(ui, &(UI_Semantic) {.role = UI_ROLE_LISTITEM, .name = title});
         f32 cy = height * 0.5f;
-        crono_tile(app, glyph, done, 0.0f, cy - CRONO_LINE_GLYPH * 0.5f);
+        bool tiled = glyph != APP_ICON_COUNT;
+        if (tiled) {
+            crono_tile(app, glyph, done, 0.0f, cy - CRONO_LINE_GLYPH * 0.5f);
+        }
         f32 action_x = width - CRONO_LINE_ACTION;
         if (label.len > 0) {
             clicked = crono_row_button(app, id, primary ? APP_BUTTON_PRIMARY : APP_BUTTON_SECONDARY,
@@ -131,7 +137,7 @@ static bool crono_work_line(App *app, UI_Id id, App_IconId glyph, bool done, Str
                                        CRONO_LINE_ACTION, nullptr)
                           .clicked;
         }
-        f32 tx = CRONO_LINE_GLYPH + CRONO_LINE_GAP;
+        f32 tx = tiled ? CRONO_LINE_GLYPH + CRONO_LINE_GAP : 0.0f;
         f32 state_right = action_x - CRONO_LINE_GAP;
         f32 state_w = MIN(CRONO_LINE_STATE, MAX(0.0f, (state_right - tx) * 0.4f));
         if (state.len > 0 && state_w > 0.0f) {
@@ -1435,9 +1441,9 @@ static void crono_simulado_card(Crono_Build *b, const Db_CronoBlockLinks *links,
     if (crono_tour_block(b)) {
         app_anchor_node(app, APP_ANCHOR_CRONO_GO, id);
     }
-    if (crono_work_line(app, id, APP_ICON_CLIPBOARD_LIST, false, sim->title,
-                        crono_simulado_meta(app, sim), state, theme->text_muted, label, !delivered,
-                        x, y, width, CRONO_SIM_CARD)) {
+    if (crono_work_line(app, id, APP_ICON_COUNT, false, sim->title, crono_simulado_meta(app, sim),
+                        state, theme->text_muted, label, !delivered, x + CRONO_LINE_INSET_LEFT, y,
+                        width - CRONO_LINE_INSET_LEFT - CRONO_LINE_INSET_RIGHT, CRONO_SIM_CARD)) {
         // Começar leva ao cartão do simulado, de onde o dono começa a prova; Continuar retoma a
         // sessão aberta.
         crono_open_simulado(app, sim->key,
@@ -1457,11 +1463,12 @@ static void crono_simulado_review(Crono_Build *b, const Db_CronoBlockLinks *link
     const App_Theme *theme = app->theme;
     bool ready = links != nullptr && links->has_simulado && links->simulado_session != 0;
     crono_box(app, x, y, width, CRONO_SIM_REVIEW);
-    if (crono_work_line(app, ui_id(ui, S8("simulado-revisao")), APP_ICON_ARROWS_ROTATE, false,
+    if (crono_work_line(app, ui_id(ui, S8("simulado-revisao")), APP_ICON_COUNT, false,
                         S8("Revisão do simulado"),
                         S8("Todas as questões: acertos, erros e dúvidas"),
                         ready ? (Str8) {0} : S8("Depois da entrega"), theme->text_muted,
-                        ready ? S8("Revisar") : (Str8) {0}, false, x, y, width, CRONO_SIM_REVIEW) &&
+                        ready ? S8("Revisar") : (Str8) {0}, false, x + CRONO_LINE_INSET_LEFT, y,
+                        width - CRONO_LINE_INSET_LEFT - CRONO_LINE_INSET_RIGHT, CRONO_SIM_REVIEW) &&
         ready) {
         crono_open_simulado(app, links->simulado.key, APP_SIMULADO_CORRECAO);
     }

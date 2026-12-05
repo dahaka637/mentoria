@@ -2,6 +2,10 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.3.3 — 2026-12-05
+
+- No Cronograma, o bloco de simulado aberto mostra cada ícone uma vez só: a prova e a revisão do simulado tinham o ícone repetido, na linha do tempo e no cartão, lado a lado. Os dois cartões também ganharam o recuo dos outros, e o botão não encosta mais na borda.
+
 ## 0.3.2 — 2026-12-04
 
 - O texto acompanha a largura da janela em todo o app, sem a coluna estreita de antes: as observações do agente na Evolução, a leitura das notas, as questões e os simulados, a correção das discursivas, o assistente expandido e os textos de Configurações ocupam o espaço que a tela tem, e as tabelas esticam junto.

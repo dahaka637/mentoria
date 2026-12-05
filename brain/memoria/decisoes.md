@@ -1,6 +1,6 @@
 # Decisões
 
-Uma entrada por decisão que muda o plano, a mais nova em cima, no modelo do método (13 §5). Se o registro não muda uma decisão nem ajuda a retomar o trabalho, não precisa existir.
+Uma entrada por decisão que muda o plano, a mais nova em cima, no modelo do método (04 §5). Se o registro não muda uma decisão nem ajuda a retomar o trabalho, não precisa existir.
 
 ```text
 ## DD/MM/AAAA: <título curto> (<agente>)

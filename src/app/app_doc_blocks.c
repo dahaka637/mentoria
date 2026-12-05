@@ -150,14 +150,21 @@ static App_DocStyle app_doc_style(const App_DocBuild *b, App_DocFamily family, u
     };
 }
 
+// O texto corrido: justificado (App_DocStyle.justify).
 static App_DocStyle app_doc_body_style(const App_DocBuild *b)
 {
-    return app_doc_style(b, APP_DOC_READ, 0, APP_DOC_BODY, APP_DOC_BODY_LINE, b->theme->read);
+    App_DocStyle style =
+        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_BODY, APP_DOC_BODY_LINE, b->theme->read);
+    style.justify = true;
+    return style;
 }
 
 static App_DocStyle app_doc_inner_style(const App_DocBuild *b)
 {
-    return app_doc_style(b, APP_DOC_READ, 0, APP_DOC_INNER, APP_DOC_INNER_LINE, b->theme->read);
+    App_DocStyle style =
+        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_INNER, APP_DOC_INNER_LINE, b->theme->read);
+    style.justify = true;
+    return style;
 }
 
 // Estilo de um título de nível `level` (1..6) e a fração da linha acima da base.
@@ -1013,6 +1020,7 @@ static App_DocBox *app_doc_question(App_DocBuild *b, const Md_Node *callout, f32
     }
     App_DocStyle question_style =
         app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, theme->text);
+    question_style.justify = true;
     App_DocBox *ask = app_doc_text_leaf(b, &question, &question_style, text_x, text_width);
     ask->height += app_doc_px(b, 18.0f);
     app_doc_append(box, ask, app_doc_px(b, 4.0f));
@@ -1036,6 +1044,7 @@ static App_DocBox *app_doc_question(App_DocBuild *b, const Md_Node *callout, f32
     app_doc_append(body, rule, 0.0f);
     App_DocStyle answer_style =
         app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, theme->read);
+    answer_style.justify = true;
     App_DocFlow flow = {.style = &answer_style, .inner = true};
     App_DocBox *answer = app_doc_new_box(b, APP_DOC_STACK, text_x, text_width);
     app_doc_blocks(b, answer, app_doc_callout_body(callout), 0.0f, text_width, &flow);

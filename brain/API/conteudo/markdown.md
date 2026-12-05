@@ -210,7 +210,7 @@ O conteúdo aceita **qualquer** Markdown (separado das tags por linhas em branco
 
 ## Como cada elemento aparece
 
-Na leitura, numa coluna de 760 a 1160 pontos:
+Na leitura, na largura que a tela der, com o texto corrido justificado:
 
 - **Texto:** Literata 19 sobre 31 (negrito em SemiBold, itálico, os dois); títulos `#` e `##` na Literata dos títulos do app, `###` em Literata SemiBold, `####` a `######` em Inter. A quebra de linha é nos espaços, depois de hífen entre letras (`pré-qualificação`), de barra antes de letra ou número e de travessão; não há hifenização (palavra maior que a linha quebra por letra); `R$ 100`, `§ 1º` e `nº 14.133` não separam o símbolo do número.
 - **Código** em JetBrains Mono, num fundo; o bloco não quebra linhas e rola na horizontal (roda horizontal, Shift + roda ou ← e → com o foco nele). Sem realce de sintaxe.

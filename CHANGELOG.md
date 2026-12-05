@@ -2,6 +2,12 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.3.2 — 2026-12-04
+
+- O texto acompanha a largura da janela em todo o app, sem a coluna estreita de antes: as observações do agente na Evolução, a leitura das notas, as questões e os simulados, a correção das discursivas, o assistente expandido e os textos de Configurações ocupam o espaço que a tela tem, e as tabelas esticam junto.
+- O texto corrido sai justificado: as notas, as observações, os enunciados e as explicações das questões, as mensagens do agente e os blocos da ficha do edital. Títulos, tabelas e legendas continuam alinhados à esquerda.
+- Numa janela larga, as observações do agente na Evolução ficam em duas colunas, cada caixa logo abaixo da anterior, sem espaço vazio.
+
 ## 0.3.1 — 2026-12-03
 
 - As notas de revisão passam a ser a base completa de cada tópico, sem limite de tamanho: o agente confere se a nota dá o conhecimento para responder às últimas questões do tópico (as que você fez e as da banca) e, a cada atualização ou revisão, a completa com as questões feitas desde a versão anterior. A nota cresce e nunca encolhe.

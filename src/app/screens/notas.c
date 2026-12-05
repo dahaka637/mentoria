@@ -14,10 +14,9 @@
 // não contam) a 200 por minuto, arredondado, no mínimo 1 min.
 
 static constexpr f32 APP_NOTE_MEASURE =
-    760.0f; // a medida mínima da leitura (~80 caracteres) e a do documento solto
-static constexpr f32 NOTES_MEASURE_MAX = 1160.0f; // a medida máxima: o texto não passa disso
-static constexpr f32 NOTES_GUTTER = 56.0f;        // do texto ao sumário e ao painel
-static constexpr f32 NOTES_LIST_WIDTH = 2400.0f;  // a lista ocupa a coluna inteira (até 2400)
+    760.0f; // o texto mínimo entre o sumário e o painel (abaixo dele, os dois vão para cima)
+static constexpr f32 NOTES_GUTTER = 56.0f;       // do texto ao sumário e ao painel
+static constexpr f32 NOTES_LIST_WIDTH = 2400.0f; // a lista ocupa a coluna inteira (até 2400)
 
 #define NOTES_WORDS_PER_MINUTE 200u
 #define NOTES_ROW              66.0f   // a linha da nota: ícone, título e uma linha de metadado
@@ -640,12 +639,12 @@ static void notes_star(App *app, UI_Id id, f32 x, f32 y, bool favorite, bool sho
 static void screen_notas(App *app)
 {
     if (app->preview != nullptr && app->state.note < 0) {
-        // Um documento solto (app_show_document), centrado numa coluna de leitura de 640 dp.
+        // Um documento solto (app_show_document), na coluna inteira.
         UI_State *ui = app->ui;
         UI_Style row = {.width = ui_grow(1.0f), .align_x = UI_ALIGN_CENTER};
         UI_NODE(ui, 0, 0, &row)
         {
-            f32 width = MIN(APP_NOTE_MEASURE, app->layout.column);
+            f32 width = app->layout.column;
             (void) app_doc_view(app, app->preview, ui_id(ui, S8("documento")), width,
                                 app->content_id); // o contêiner rolável desta tela
         }

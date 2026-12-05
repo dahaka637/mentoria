@@ -280,7 +280,7 @@ static void config_agent_missing(App *app, f32 inner)
         {
             app_icon_tile(app, app->icons[APP_ICON_ROBOT], 0.0f, 0.0f, 52.0f, 22.0f, t->text_muted);
         }
-        f32 column = MIN(inner - 52.0f - 18.0f, 720.0f); // a linha longa cansa a leitura
+        f32 column = inner - 52.0f - 18.0f; // o texto na largura do painel
         UI_NODE(ui, 0, 0,
                 &(UI_Style) {.width = ui_fixed(column),
                              .direction = UI_DIRECTION_COLUMN,
@@ -292,11 +292,12 @@ static void config_agent_missing(App *app, f32 inner)
             UI_TextStyle body = app_text_style(app->fonts.regular, APP_TYPE_BODY, t->text_muted);
             body.wrap = UI_WRAP_WORDS;
             body.ellipsis = false;
-            ui_text(ui,
-                    S8("O assistente do app precisa de um agente de IA. Copie as instruções e "
-                       "cole no Claude Code, no Codex ou no Gemini CLI: depois da configuração, o "
-                       "agente aparece aqui, com o modelo e o uso."),
-                    &body);
+            ui_rich_text(
+                ui, 0,
+                S8("O assistente do app precisa de um agente de IA. Copie as instruções e "
+                   "cole no Claude Code, no Codex ou no Gemini CLI: depois da configuração, "
+                   "o agente aparece aqui, com o modelo e o uso."),
+                &body, &(UI_RichText) {.first_paragraph = UI_RICH_ALIGN_JUSTIFY});
             app_space_y(app, 10.0f);
             Str8 label = S8("Copiar instruções de configuração");
             f32 w = MIN(app_measure(&app->text.button, label) + 32.0f + 22.0f, column);
@@ -540,10 +541,7 @@ static void config_agent_present(App *app, f32 inner)
         UI_TextStyle error = app_text_style(app->fonts.regular, APP_TYPE_META, t->danger);
         error.wrap = UI_WRAP_WORDS;
         error.ellipsis = false;
-        UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(MIN(inner, 760.0f))})
-        {
-            ui_text(ui, failure, &error);
-        }
+        UI_NODE(ui, 0, 0, &(UI_Style) {.width = ui_fixed(inner)}) { ui_text(ui, failure, &error); }
     }
     app_space_y(app, 18.0f);
     app_divider(app);

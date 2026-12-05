@@ -432,6 +432,9 @@ typedef struct App_DocStyle {
     Color color;  // texto
     Color strong; // negrito
     Md_Align align;
+    // O texto corrido (parágrafos, listas, citações, chamadas, perguntas e respostas) sai
+    // justificado; títulos, células de tabela, legendas e rodapés, não.
+    bool justify;
 } App_DocStyle;
 
 // A face de um estilo de texto.
@@ -1416,10 +1419,10 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
             u32 n = line->end - line->begin;
             f32 *xs = PUSH_ARRAY_NO_ZERO(scratch.arena, f32, n);
             // Justificada: o que sobra vai para os espaços; a última linha e as que terminam
-            // numa quebra forçada ficam como estão.
+            // numa quebra forçada ficam como estão (e a de folga acima de um em por espaço, uma
+            // palavra enorme que desceu, à esquerda, para não abrir buracos).
             f32 stretch = 0.0f;
-            if ((b->doc->flags & APP_DOC_JUSTIFY) != 0 && isfinite(width) && free > 0.0f &&
-                style->family == APP_DOC_READ &&
+            if (style->justify && isfinite(width) && free > 0.0f &&
                 (style->align == MD_ALIGN_LEFT || style->align == MD_ALIGN_NONE) &&
                 l + 1u < line_count) {
                 bool forced = false;
@@ -1430,7 +1433,7 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
                 for (u32 k = line->begin; k < line->end; k++) {
                     gaps += shaped.items[k].kind == APP_DOC_ITEM_SPACE ? 1u : 0u;
                 }
-                if (!forced && gaps > 0 && free / (f32) gaps <= 0.5f * size) {
+                if (!forced && gaps > 0 && free / (f32) gaps <= size) {
                     stretch = free / (f32) gaps;
                 }
             }

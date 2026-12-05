@@ -481,7 +481,7 @@ static void quest_end_body(App *app, f32 width)
 
 static void quest_end(App *app)
 {
-    f32 width = quest_column_width(app, QUEST_READ_WIDTH);
+    f32 width = quest_column_width(app);
     UI_Style outer = quest_outer(app);
     UI_Style inner = quest_inner(width);
     UI_NODE(app->ui, 0, 0, &outer)

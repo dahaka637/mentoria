@@ -5740,9 +5740,9 @@ TEST(test_doc_compose)
     CHECK_EQ_INT(doc->layout.link_count, 2);
     CHECK_EQ_INT(doc->layout.fold_count, 3); // a chamada, a pergunta e o gráfico ⇄ tabela
     CHECK_EQ_INT(doc->layout.note_count, 1);
-    // A figura: 50% da medida de 760 dp, na proporção da imagem.
+    // O documento solto na coluna inteira; a figura com 50% dela, na proporção da imagem.
     f32 measure = (f32) doc->width_px;
-    CHECK_NEAR(measure, floorf(APP_NOTE_MEASURE * t.app->scale + 0.5f), 0.01f);
+    CHECK_NEAR(measure, floorf(t.app->layout.column * t.app->scale + 0.5f), 0.01f);
     const App_DocOp *image = test_doc_find_op(doc->layout.root, APP_DOC_OP_IMAGE);
     CHECK(image != nullptr && rect_width(image->rect) == floorf(measure * 0.5f + 0.5f));
     CHECK(image != nullptr &&
@@ -6006,7 +6006,9 @@ TEST(test_doc_vitrine)
     TestApp keep = {0};
     for (u32 run = 0; run < 2; run++) {
         TestApp t;
-        test_app_init_ex(&t, 1600, 6000, 1.0f, false);
+        // A janela estreita: o documento solto ocupa a coluna inteira, e só numa coluna menor que a
+        // tabela larga, o código longo e as fórmulas compridas eles rolam na horizontal.
+        test_app_init_ex(&t, 840, 6000, 1.0f, false);
         app_set_theme(t.app, APP_THEME_DARK);
         app_set_reduce_motion(t.app, run == 0);
         app_show_document(t.app, S8("vitrine"), text, images, ARRAY_COUNT(images));

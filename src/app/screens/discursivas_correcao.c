@@ -415,7 +415,7 @@ static void disc_correction_doc(App *app, f32 width)
         return;
     }
     App_DocEvents events = app_doc_view(app, d->doc_correction, ui_id(app->ui, S8("correcao-doc")),
-                                        MIN(width, 900.0f), app->content_id);
+                                        width, app->content_id);
     if (events.anchor.len > 0) {
         (void) disc_pick_anchor(d, events.anchor);
     }
@@ -470,7 +470,7 @@ static void disc_standard(App *app, f32 width)
     }
     if (d->standard_open) {
         app_space_y(app, APP_SPACE_2);
-        (void) app_doc_view(app, d->doc_standard, ui_id(ui, S8("padrao-doc")), MIN(width, 860.0f),
+        (void) app_doc_view(app, d->doc_standard, ui_id(ui, S8("padrao-doc")), width,
                             app->content_id);
     }
 }

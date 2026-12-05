@@ -58,7 +58,7 @@ As observações do agente na Evolução: o que ele leu nos números, com a base
 | `.titulo` | não | texto | até 120: o título da seção que a caixa abre (sem ele, o do tipo) |
 | `.icone` | não | texto | o nome de um ícone do índice ([../icones.txt](../icones.txt), os sólidos: a-z, 0-9 e hífen, até 64); um nome fora do índice fica o ícone do tipo |
 | `.cor` | não | texto | `verde`, `azul`, `violeta`, `ambar`, `laranja`, `ciano`, `vermelho` ou `neutro` (o véu do tema, sem tom): os tons do tema, no claro e no escuro (sem ela, a do tipo) |
-| `.largura` | não | texto | `inteira` (o padrão), `metade`, `terco` ou `dois-tercos`: as caixas seguidas que cabem numa linha (a soma até 1) ficam lado a lado, da altura da maior; abaixo de 280 dp cada, uma embaixo da outra |
+| `.largura` | não | texto | `inteira` (o padrão), `metade`, `terco` ou `dois-tercos`: as caixas seguidas que cabem numa linha (a soma até 1) ficam lado a lado, da altura da maior; abaixo de 280 dp cada, uma embaixo da outra. O texto e as tabelas enchem a caixa, com o texto justificado; numa janela larga, a inteira vale meia linha, e um relatório só de meias vira duas colunas que empilham cada uma no seu ritmo (a caixa vai para a coluna mais baixa, na ordem do arquivo) |
 | `.data` | sim | data | o dia da análise; não depois da importação |
 | `.texto` | sim | markdown | até 8000, o dialeto inteiro das notas ([markdown.md](markdown.md): listas, tabelas, chamadas, recolhíveis, gráficos, fórmulas); **cada frase com número e de onde veio**: sem elogio solto |
 | `.base` | sim | texto | até 200: o que foi analisado ("412 questões, 5 simulados e 70 blocos"), com amostra |

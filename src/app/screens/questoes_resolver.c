@@ -981,7 +981,7 @@ static void quest_solve(App *app)
         q->scroll_top = false;
         return;
     }
-    f32 width = quest_column_width(app, QUEST_READ_WIDTH);
+    f32 width = quest_column_width(app);
     UI_Style inner = quest_inner(width);
     UI_NODE(ui, 0, 0, &outer)
     {

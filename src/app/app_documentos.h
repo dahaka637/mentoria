@@ -18,8 +18,12 @@
 //       Analisa o markdown e copia tudo (texto e imagens) para a arena do documento. `key`
 //       identifica o documento na sessão ("nota/versão": o aberto ou fechado de cada recolhível
 //       fica guardado por ela e pelo nó). flags: APP_DOC_SKIP_TITLE (o primeiro bloco, se é um
-//       título de nível 1, não é desenhado: a tela já mostra o título no cabeçalho dela) e
-//       APP_DOC_JUSTIFY (texto corrido justificado).
+//       título de nível 1, não é desenhado: a tela já mostra o título no cabeçalho dela),
+//       APP_DOC_SANS, APP_DOC_SMALL e APP_DOC_ANCHORS_OUT (abaixo). O texto corrido (parágrafos,
+//       listas, citações, chamadas, perguntas e respostas) sai sempre justificado, na largura
+//       inteira que a tela der: o espaço que sobra de uma linha, menos a última do parágrafo e as
+//       de quebra forçada, vai para os espaços entre as palavras (até um em; mais que isso, a
+//       linha de uma palavra enorme fica à esquerda).
 //   void app_doc_close(App_Doc *doc)
 //   App_DocEvents app_doc_view(App *app, App_Doc *doc, UI_Id id, f32 width, UI_Id scroll)
 //       Declara o documento no nó aberto: um nó `id` de `width` dp de largura e a altura do
@@ -42,10 +46,6 @@ typedef struct App_Doc App_Doc;
 
 enum : u32 {
     APP_DOC_SKIP_TITLE = 1u << 0u, // o título de nível 1 do começo não é desenhado
-    // O texto corrido (a família de leitura, alinhado à esquerda) sai justificado: o espaço que
-    // sobra de uma linha, menos a última do parágrafo e as de quebra forçada, vai para os espaços
-    // entre as palavras (até meio em; mais que isso a linha fica à esquerda, para não abrir rios).
-    APP_DOC_JUSTIFY = 1u << 1u,
     // O texto corrido sai na Inter (a família da interface) em 17 dp, à esquerda: o enunciado, o
     // texto-base e a explicação das questões.
     APP_DOC_SANS = 1u << 2u,

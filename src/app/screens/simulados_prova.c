@@ -18,13 +18,11 @@ static void sim_essays_section(App *app, f32 width);
 static void sim_essay_page(App *app);
 static u32 sim_essays_filled(const Db_SimuladoSession *session);
 
-static constexpr f32 SIM_PAGE_WIDTH = 1240.0f; // a coluna da prova e do resultado
-static constexpr f32 SIM_FOOTER_H = 52.0f;     // a linha presa ao pé da janela
-static constexpr f32 SIM_QUESTION_W = 960.0f;  // a medida de leitura de uma questão
-static f32 sim_footer_height(App *app);        // a altura do rodapé preso (uma ou duas linhas)
+static constexpr f32 SIM_FOOTER_H = 52.0f; // a linha presa ao pé da janela
+static f32 sim_footer_height(App *app);    // a altura do rodapé preso (uma ou duas linhas)
 
-// A largura da coluna da prova e do resultado.
-static f32 sim_page_width(const App *app) { return MIN(app->layout.column, SIM_PAGE_WIDTH); }
+// A largura da coluna da prova e do resultado: a da tela.
+static f32 sim_page_width(const App *app) { return app->layout.column; }
 
 // Um documento (texto-base, enunciado, explicação) de `width` dp no fluxo; `index` o distingue na
 // tela.
@@ -406,11 +404,10 @@ static void sim_questions(App *app, const Db_SimuladoSession *session, f32 width
         if (s->scroll_item == (i32) i) {
             s->scroll_item = sim_scroll_anchor(app, anchor, true) ? (i32) i : -1;
         }
-        // A questão numa medida de leitura de até 960 dp, centrada na coluna (o enunciado e a
-        // explicação corriam 1240 dp); o cabeçalho da prova, os separadores das disciplinas e o
-        // gabarito ficam na coluna inteira.
-        f32 measure = MIN(width, SIM_QUESTION_W);
-        f32 inset = (width - measure) * 0.5f;
+        // A questão na coluna inteira, como o cabeçalho, os separadores e o gabarito (o texto
+        // corrido sai justificado).
+        f32 measure = width;
+        f32 inset = 0.0f;
         UI_NODE(ui, anchor, 0,
                 &(UI_Style) {.width = ui_fixed(width),
                              .direction = UI_DIRECTION_COLUMN,

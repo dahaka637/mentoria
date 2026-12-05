@@ -1,13 +1,11 @@
 // questoes_componentes.c — as peças que as telas de Questões compartilham: estilos, textos (tempo,
-// origem, números, datas), a coluna centrada de leitura e as linhas quebradas à mão (as
+// origem, números, datas), a coluna da página e as linhas quebradas à mão (as
 // alternativas precisam saber onde cada linha termina para serem riscadas). Sem moldura; medidas em
 // dp; docs/design-visual.md, "Questões".
 
-// A medida da coluna do resolver (o texto-base, o enunciado, as alternativas e a correção, na Inter
-// de 17 dp): larga como as outras telas, até 1240 dp, centrada.
-static constexpr f32 QUEST_READ_WIDTH = 1240.0f;
-
-static f32 quest_column_width(const App *app, f32 width) { return MIN(width, app->layout.column); }
+// A coluna do resolver, do fim e da revisão (o texto-base, o enunciado, as alternativas e a
+// correção, na Inter de 17 dp): a da página inteira, como as outras telas.
+static f32 quest_column_width(const App *app) { return app->layout.column; }
 
 // O nó externo (a largura da coluna da página, filhos centrados) e o interno (a coluna de
 // `width` dp) de uma tela de Questões: `UI_NODE(ui, 0, 0, &outer) { UI_NODE(ui, 0, 0, &inner) {…}

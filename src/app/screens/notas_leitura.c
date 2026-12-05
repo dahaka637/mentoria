@@ -672,13 +672,12 @@ static void notes_reading_header(App *app, const Notes_Styles *st, f32 width, bo
     app_space_y(app, narrow ? 24.0f : 36.0f);
 }
 
-// A medida do texto da leitura (aproveitar a largura): o espaço entre o sumário e o painel, com
-// NOTES_GUTTER de cada lado, de 760 a NOTES_MEASURE_MAX dp; sem as margens (coluna estreita), a
-// coluna inteira até o máximo.
+// A largura do texto da leitura: todo o espaço entre o sumário e o painel, com NOTES_GUTTER de cada
+// lado (eles só aparecem com a coluna de NOTES_MEDIUM, que deixa ao texto ao menos
+// APP_NOTE_MEASURE); sem eles (coluna estreita), a coluna inteira. O texto enche e se justifica.
 static f32 notes_measure(f32 column, f32 rail)
 {
-    f32 room = rail > 0.0f ? column - 2.0f * (rail + NOTES_GUTTER) : column;
-    return MIN(column, f32_clamp(room, APP_NOTE_MEASURE, NOTES_MEASURE_MAX));
+    return rail > 0.0f ? column - 2.0f * (rail + NOTES_GUTTER) : column;
 }
 
 static void notes_reading(App *app)

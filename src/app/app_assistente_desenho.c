@@ -19,8 +19,7 @@
 #define APP_ASSIST_AVATAR  24.0f  // a estrela pequena ao lado da fala do agente
 #define APP_ASSIST_WIDTH   560.0f // o balão compacto (largura e altura máximas)
 #define APP_ASSIST_HEIGHT  520.0f
-#define APP_ASSIST_WIDE    1240.0f // o expandido, com a conversa numa coluna de leitura
-#define APP_ASSIST_READ    880.0f
+#define APP_ASSIST_WIDE    48.0f  // o expandido: a janela menos esta margem de cada lado
 #define APP_ASSIST_PULL    120.0f // dp: a esta distância de um canto, ele começa a puxar o balão
 #define APP_ASSIST_SNAP    170.0f // dp: solto até aqui de um canto, o balão vai para ele
 #define APP_ASSIST_IDLE    0.42f  // a opacidade do balão enquanto o dono usa o resto da tela
@@ -1452,13 +1451,13 @@ static void app_assistant_composer(App *app, f32 width)
     }
 }
 
-// O corpo do balão: a conversa (rolando), ou a sugestão, ou o bloqueio; e o campo. Expandido, a
-// conversa e o campo ficam numa coluna de leitura no meio.
+// O corpo do balão: a conversa (rolando), ou a sugestão, ou o bloqueio; e o campo, na largura do
+// balão (expandido, a da janela).
 static void app_assistant_body(App *app, f32 width, f32 height)
 {
     App_Assistant *s = &app->assistant;
     UI_State *ui = app->ui;
-    f32 side = MAX(APP_ASSIST_PAD, floorf((width - APP_ASSIST_READ) * 0.5f));
+    f32 side = APP_ASSIST_PAD;
     f32 inner = width - 2.0f * side;
     bool locked = app_assistant_locked(app);
     if (!s->loaded && s->load_error_len > 0) {
@@ -1981,8 +1980,8 @@ static void app_assistant_bubble(App *app, f32 lift, f32 shown, f32 wide, f32 fo
     } else {
         s->resizing = 0;
     }
-    V2 big = v2(MAX(MIN(APP_ASSIST_WIDE, window_w - 96.0f), compact.x),
-                MAX(window_h - 96.0f, compact.y));
+    V2 big =
+        v2(MAX(window_w - 2.0f * APP_ASSIST_WIDE, compact.x), MAX(window_h - 96.0f, compact.y));
     V2 at = app_assistant_place(app, compact, lift);
     f32 w = floorf(f32_lerp(compact.x, big.x, wide));
     f32 h = floorf(f32_lerp(compact.y, big.y, wide));

@@ -416,7 +416,7 @@ void app_set_reduce_motion(App *app, bool reduce);
 void app_edit_material(App *app, Str8 key);
 // Mostra na aba Notas o documento `markdown` (o dialeto de brain/API/conteudo/markdown.md) com as
 // imagens dele (Db_NoteImage: nome, tipo, largura, altura e bytes; tudo é copiado), pelo
-// renderizador de documento, numa coluna de leitura de 640 dp, no lugar da lista. `key` identifica
+// renderizador de documento, na coluna inteira, no lugar da lista. `key` identifica
 // o documento na sessão (o aberto dos recolhíveis). Para capturas e testes do renderizador (um
 // markdown solto, fora do banco). A vitrine dos componentes (app_vitrine.c): cada peça do app
 // sozinha, nos estados dela, no lugar do conteúdo da tela. Só para as capturas (o headless,

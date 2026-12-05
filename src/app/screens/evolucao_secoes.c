@@ -1353,9 +1353,9 @@ static void evo_obs_box_view(App *app, const Evo_ObsBox *box, const u32 *items, 
             for (u32 k = 0; k < count; k++) {
                 u32 i = items[k];
                 const Db_Observation *o = &ev->source.observations[i];
-                // O texto na medida da leitura (as linhas atravessavam a tela inteira).
+                // O texto na largura inteira da caixa, justificado.
                 (void) app_doc_view(app, ev->docs[i], ui_id_index(ui, S8("evo-observacao"), i),
-                                    MIN(inner, APP_NOTE_MEASURE), app->content_id);
+                                    inner, app->content_id);
                 if (o->action.len == 0) {
                     continue;
                 }
@@ -1388,10 +1388,16 @@ static void evo_obs_box_view(App *app, const Evo_ObsBox *box, const u32 *items, 
     }
 }
 
-// As caixas do relatório, na ordem do arquivo. Uma caixa de largura inteira abre a seção dela (o
-// título em cima) e leva as observações seguintes da mesma seção; as de metade, terço e dois terços
-// que cabem numa linha ficam lado a lado, cada uma com o título, todas da altura da maior (sem
-// largura, cada uma na linha dela).
+// A meia caixa mínima para as inteiras irem de duas em duas: num cartão largo, o relatório vira
+// duas colunas (o texto enche cada caixa, justificado, sem linhas de 200 caracteres na tela
+// inteira).
+static constexpr f32 EVO_OBS_COLUMN = 600.0f;
+
+// As caixas do relatório, na ordem do arquivo. A célula é uma caixa parcial (metade, terço, dois
+// terços) ou as inteiras seguidas da mesma seção, numa caixa só. As células parciais que cabem numa
+// linha ficam lado a lado, cada uma com o título, todas da altura da maior (abaixo de 280 dp cada,
+// uma embaixo da outra); a inteira abre a seção dela na largura do cartão ou, num cartão com
+// espaço para duas colunas de EVO_OBS_COLUMN, vale meia linha e vai lado a lado como as metades.
 static void evo_obs_report(App *app, f32 inner)
 {
     UI_State *ui = app->ui;
@@ -1410,58 +1416,114 @@ static void evo_obs_report(App *app, f32 inner)
             n++;
         }
     }
-    u32 k = 0;
-    while (k < n) {
-        // A linha: as caixas parciais seguidas que cabem (a soma das frações até 1).
-        u32 end = k + 1u;
-        f32 sum = boxes[k].fraction;
-        while (boxes[k].fraction < 0.999f && end < n && boxes[end].fraction < 0.999f &&
-               sum + boxes[end].fraction <= 1.001f) {
-            sum += boxes[end].fraction;
+    bool wide = (inner - GAP) * 0.5f >= EVO_OBS_COLUMN;
+    u32 cells = 0;
+    u32 first[APP_EVO_DOCS];
+    u32 count[APP_EVO_DOCS];
+    f32 fraction[APP_EVO_DOCS];
+    for (u32 k = 0; k < n;) {
+        u32 last = k + 1u;
+        while (boxes[k].fraction >= 0.999f && last < n && boxes[last].fraction >= 0.999f &&
+               evo_obs_same_section(&boxes[k], &boxes[last])) {
+            last++;
+        }
+        first[cells] = k;
+        count[cells] = last - k;
+        fraction[cells] = boxes[k].fraction >= 0.999f && wide ? 0.5f : boxes[k].fraction;
+        cells++;
+        k = last;
+    }
+    bool halves = wide && cells > 1u;
+    for (u32 j = 0; j < cells; j++) {
+        halves = halves && fraction[j] == 0.5f;
+    }
+    if (halves) {
+        // Só meias: duas colunas que empilham cada uma no seu ritmo (a célula vai para a coluna
+        // mais baixa, na ordem do arquivo), sem o vão que a linha da altura da maior deixava
+        // embaixo de uma caixa curta ao lado de uma longa. As alturas são as do quadro anterior.
+        f32 w = 0.5f * (inner - GAP);
+        f32 height[2] = {0.0f, 0.0f};
+        u8 column[APP_EVO_DOCS];
+        UI_TextStyle title = app_text_style(app->fonts.semibold, APP_TYPE_ROW, app->theme->text);
+        for (u32 j = 0; j < cells; j++) {
+            u32 k = first[j];
+            Rect r = ui_rect(ui, contents[k]);
+            u32 lines = app_wrap_count(&title, boxes[k].title, w - 30.0f, 3u);
+            column[j] = height[1] < height[0] ? 1u : 0u;
+            height[column[j]] += 16.0f + 26.0f + 22.0f * (f32) (lines - 1u) + 6.0f +
+                                 (r.y1 - r.y0) / app->scale + EVO_OBS_PAD_TOP + EVO_OBS_PAD_BOTTOM;
+        }
+        UI_NODE(ui, 0, 0,
+                &(UI_Style) {.width = ui_fixed(inner), .direction = UI_DIRECTION_ROW, .gap = GAP})
+        {
+            for (u8 side = 0; side < 2u; side++) {
+                UI_NODE(ui, 0, 0,
+                        &(UI_Style) {.width = ui_fixed(w), .direction = UI_DIRECTION_COLUMN})
+                {
+                    for (u32 j = 0; j < cells; j++) {
+                        if (column[j] != side) {
+                            continue;
+                        }
+                        u32 k = first[j];
+                        app_space_y(app, 16.0f);
+                        evo_obs_heading(app, &boxes[k], w);
+                        app_space_y(app, 6.0f);
+                        evo_obs_box_view(app, &boxes[k], &items[k], count[j], w, contents[k], 0.0f);
+                    }
+                }
+            }
+        }
+        return;
+    }
+    u32 c = 0;
+    while (c < cells) {
+        // A linha: as células parciais seguidas que cabem (a soma das frações até 1).
+        u32 end = c + 1u;
+        f32 sum = fraction[c];
+        while (fraction[c] < 0.999f && end < cells && fraction[end] < 0.999f &&
+               sum + fraction[end] <= 1.001f) {
+            sum += fraction[end];
             end++;
         }
         f32 narrowest = inner;
-        for (u32 j = k; j < end; j++) {
-            narrowest = MIN(narrowest, boxes[j].fraction * (inner + GAP) - GAP);
+        for (u32 j = c; j < end; j++) {
+            narrowest = MIN(narrowest, fraction[j] * (inner + GAP) - GAP);
         }
-        if (boxes[k].fraction >= 0.999f || narrowest < MIN_W) {
-            // Largura inteira: a seção leva as caixas inteiras seguintes iguais a ela (sem
-            // largura, a linha vira caixas inteiras, cada uma com o título).
-            u32 last = k + 1u;
-            while (boxes[k].fraction >= 0.999f && last < n && boxes[last].fraction >= 0.999f &&
-                   evo_obs_same_section(&boxes[k], &boxes[last])) {
-                last++;
-            }
+        if (fraction[c] >= 0.999f || narrowest < MIN_W) {
+            // Na largura do cartão: a célula com o título em cima (a linha estreita demais vira
+            // células inteiras, uma a uma).
+            u32 k = first[c];
             app_space_y(app, 16.0f);
             evo_obs_heading(app, &boxes[k], inner);
             app_space_y(app, 6.0f);
-            evo_obs_box_view(app, &boxes[k], &items[k], last - k, inner, contents[k], 0.0f);
-            k = last;
+            evo_obs_box_view(app, &boxes[k], &items[k], count[c], inner, contents[k], 0.0f);
+            c++;
             continue;
         }
         // Lado a lado: as caixas da linha na altura da maior (a do conteúdo no quadro anterior).
         f32 tallest = 0.0f;
-        for (u32 j = k; j < end; j++) {
-            tallest = MAX(tallest,
-                          (ui_rect(ui, contents[j]).y1 - ui_rect(ui, contents[j]).y0) / app->scale);
+        for (u32 j = c; j < end; j++) {
+            Rect r = ui_rect(ui, contents[first[j]]);
+            tallest = MAX(tallest, (r.y1 - r.y0) / app->scale);
         }
         f32 min_h = tallest > 0.0f ? tallest + EVO_OBS_PAD_TOP + EVO_OBS_PAD_BOTTOM + 2.0f : 0.0f;
         app_space_y(app, 16.0f);
         UI_NODE(ui, 0, 0,
                 &(UI_Style) {.width = ui_fixed(inner), .direction = UI_DIRECTION_ROW, .gap = GAP})
         {
-            for (u32 j = k; j < end; j++) {
-                f32 w = boxes[j].fraction * (inner + GAP) - GAP;
+            for (u32 j = c; j < end; j++) {
+                u32 k = first[j];
+                f32 w = fraction[j] * (inner + GAP) - GAP;
                 UI_NODE(ui, 0, 0,
                         &(UI_Style) {.width = ui_fixed(w), .direction = UI_DIRECTION_COLUMN})
                 {
-                    evo_obs_heading(app, &boxes[j], w);
+                    evo_obs_heading(app, &boxes[k], w);
                     app_space_y(app, 6.0f);
-                    evo_obs_box_view(app, &boxes[j], &items[j], 1, w, contents[j], min_h);
+                    evo_obs_box_view(app, &boxes[k], &items[k], count[j], w, contents[k], min_h);
                 }
             }
         }
-        k = end;
+        c = end;
     }
 }
 

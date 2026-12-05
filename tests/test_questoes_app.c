@@ -585,11 +585,10 @@ TEST(test_questoes_open_and_back)
     app_open_battery(t.app, S8(TQ_BATTERY));
     tq_settle(&t);
     CHECK_EQ_INT(q->view, APP_QUEST_SOLVE);
-    // O "voltar" no começo da coluna do resolver (até QUEST_READ_WIDTH, centrada na coluna).
+    // O "voltar" no começo da coluna do resolver (a coluna inteira da página).
     const App_Layout *l = &t.app->layout;
     f32 inner = l->width - l->menu - 2.0f * l->margin;
-    f32 column_x = l->menu + l->margin + (inner - l->column) * 0.5f;
-    f32 read_x = column_x + (l->column - MIN(QUEST_READ_WIDTH, l->column)) * 0.5f;
+    f32 read_x = l->menu + l->margin + (inner - l->column) * 0.5f;
     tq_click(&t, v2((read_x + 30.0f) * t.app->scale, 48.0f * t.app->scale), MOUSE_BUTTON_LEFT);
     CHECK_EQ_INT(app_screen(t.app), APP_SCREEN_CRONOGRAMA);
     tq_free(&t);

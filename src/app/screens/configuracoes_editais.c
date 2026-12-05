@@ -13,7 +13,6 @@ static constexpr f32 CONFIG_INFO_GAP = 48.0f;   // entre as colunas lado a lado
 static constexpr f32 CONFIG_INFO_MIN = 320.0f;  // a largura mínima de uma coluna
 static constexpr f32 CONFIG_TITLE_LINE = 26.0f; // o título da ficha (20)
 static constexpr f32 CONFIG_SUB_LINE = 20.0f;   // o cargo embaixo dele (14)
-static constexpr f32 CONFIG_READ_MAX = 760.0f;  // a medida de leitura dos textos corridos
 
 // ---- Os pedidos: dias e tempo de estudo (a fila e o popup) -----------------------------------
 
@@ -320,7 +319,7 @@ static App_Icon config_sheet_icon(const App *app, Str8 name, App_IconId fallback
 }
 
 // Um bloco de texto da ficha (ou o "Conteúdo do edital" de reserva): o título e o texto em várias
-// linhas, na medida de leitura (o painel continua largo; a linha de texto, não).
+// linhas, na largura do painel, justificado.
 static void config_info_block(App *app, App_Icon icon, Color tint, Str8 title, Str8 text, f32 inner)
 {
     UI_State *ui = app->ui;
@@ -335,11 +334,9 @@ static void config_info_block(App *app, App_Icon icon, Color tint, Str8 title, S
     body.wrap = UI_WRAP_WORDS;
     body.ellipsis = false;
     UI_NODE(ui, 0, 0,
-            &(UI_Style) {.width = ui_fixed(MIN(inner, CONFIG_READ_MAX + 30.0f)),
-                         .height = ui_fit(),
-                         .padding = {.left = 30.0f}})
+            &(UI_Style) {.width = ui_fixed(inner), .height = ui_fit(), .padding = {.left = 30.0f}})
     {
-        ui_text(ui, text, &body);
+        ui_rich_text(ui, 0, text, &body, &(UI_RichText) {.first_paragraph = UI_RICH_ALIGN_JUSTIFY});
     }
 }
 
@@ -707,7 +704,7 @@ static constexpr f32 CONFIG_REQ_TITLE_LINE = 22.0f;
 static constexpr f32 CONFIG_REQ_META_LINE = 19.0f;
 
 // Um pedido numa linha de altura medida: o ícone, o título inteiro, "enviado em … · o PDF", os
-// parâmetros e o que o agente disse (o motivo de um erro em vermelho, na medida de leitura); o
+// parâmetros e o que o agente disse (o motivo de um erro em vermelho, na largura da linha); o
 // selo do estado e o × que desiste dos que não acabaram. Devolve a altura.
 static f32 config_request_row(App *app, const Db_Request *r, f32 inner, bool draw)
 {
@@ -724,7 +721,7 @@ static f32 config_request_row(App *app, const Db_Request *r, f32 inner, bool dra
     f32 seal_x = right - app_seal_width(app, label);
     f32 text_x = 40.0f;
     f32 title_w = seal_x - 24.0f - text_x;
-    f32 text_w = MIN(inner - text_x - 16.0f, CONFIG_READ_MAX);
+    f32 text_w = inner - text_x - 16.0f;
     const UI_TextStyle *title_style = &app->text.row_title;
     UI_TextStyle meta = app_text_style(app->fonts.regular, APP_TYPE_META, theme->text_muted);
     UI_TextStyle said = meta;

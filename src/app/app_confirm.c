@@ -43,6 +43,22 @@ static App_ConfirmTexts app_confirm_texts(App *app, const App_Confirm *confirm)
                                 (int) subject.len, (const char *) subject.data),
             .action = S8("Desistir do pedido"),
         };
+    case APP_CONFIRM_INK_CLEAR:
+        return (App_ConfirmTexts) {
+            .icon = APP_ICON_TRASH_CAN,
+            .title = S8("Limpar todas as marcações?"),
+            .message = confirm->target == 1
+                           ? str8_fmt(app->frame_arena,
+                                      "A marcação %.*s sai. Logo depois, Ctrl+Z a traz de volta.",
+                                      (int) subject.len, (const char *) subject.data)
+                           : str8_fmt(app->frame_arena,
+                                      "As %lld marcações %.*s saem, de todas as questões: o "
+                                      "marca-texto e o lápis. Logo depois, Ctrl+Z as traz de "
+                                      "volta.",
+                                      (long long) confirm->target, (int) subject.len,
+                                      (const char *) subject.data),
+            .action = S8("Limpar tudo"),
+        };
     case APP_CONFIRM_AGENT_UNREGISTER:
         return (App_ConfirmTexts) {
             .icon = APP_ICON_XMARK,
@@ -91,6 +107,9 @@ static void app_confirm_run(App *app)
     case APP_CONFIRM_AGENT_UNREGISTER:
         app->assistant.unregister = true; // app_assistant_tick, no quadro seguinte
         app_request_frame(app);
+        break;
+    case APP_CONFIRM_INK_CLEAR:
+        app_ink_clear_all(app);
         break;
     }
     app_modal_close(app, &c->modal);

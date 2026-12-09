@@ -85,7 +85,25 @@ mentoria-agente objetivo concluir --data 2026-11-23 --bloco conversa --tarefa di
 mentoria-agente topico marcar concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratacao-direta --parte 2 --de 3
 ```
 
-O `bloco mover` e o `remover` leem o dia (o mesmo JSON de `v_crono_dia_json`), mudam e reimportam os dias afetados numa transação; o passado continua registro. Escrevem como `--autor claude` (ou `codex`).
+O `bloco mover` e o `remover` leem o dia (o mesmo JSON de `v_crono_dia_json`), mudam e reimportam os dias afetados numa transação; o passado continua registro (o atrasado de um dia que passou, o `bloco mover` retoma no destino). Escrevem como `--autor claude` (ou `codex`). Para mexer em muitos blocos ou dias de uma vez, veja [Replanejar o atraso](#replanejar-o-atraso).
+
+## Replanejar o atraso
+
+O dono perdeu dias, ou o plano ficou para trás. Leia o que ficou e o que vem, decida pelo método ([04 — Acompanhar](../metodologias/04-acompanhar.md) §5) e deixe a parte mecânica com a ferramenta ([conteudo/plano.md](conteudo/plano.md#replanejar-e-realocar)):
+
+```bash
+mentoria-agente sql "SELECT data, bloco, titulo, minutos FROM v_atrasado WHERE situacao = 'atrasado'"
+mentoria-agente cronograma --de 2026-11-19 --ate 2026-12-20
+# a fila anda: o que ficou de 19/11 em diante recomeça hoje (22/11); ensaie primeiro
+mentoria-agente cronograma deslocar --de 2026-11-19 --para 2026-11-22 --nota "Dias perdidos em 19 e 20/11" --simular
+mentoria-agente cronograma deslocar --de 2026-11-19 --para 2026-11-22 --nota "Dias perdidos em 19 e 20/11"
+# o relatório apontou a véspera pesada: o arranjo fino pela referência de cada bloco
+mentoria-agente cronograma realocar ajuste.json --simular
+mentoria-agente cronograma realocar ajuste.json
+mentoria-agente conferir
+```
+
+Cada aviso do `relatorio` recebe uma decisão antes de gravar (arrumar, aceitar ou levar ao dono), e no fim nenhum atrasado fica sem decisão. Um bloco só: `bloco mover` (o atrasado de um dia que passou é retomado no destino).
 
 ## Sincronizar sem reler tudo
 

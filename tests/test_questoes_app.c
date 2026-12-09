@@ -175,6 +175,866 @@ static void tq_answer(TQ *t, Key choice)
     tq_key(t, KEY_ENTER);
 }
 
+// ---- As marcações (app_tinta.c)
+// ------------------------------------------------------------------
+
+// Uma tecla com modificadores (o Ctrl+Z das marcações).
+static void tq_key_mods(TQ *t, Key key, u32 mods)
+{
+    ASSERT(t->event_count + 2u <= TQ_MAX_EVENTS);
+    t->events[t->event_count++] =
+        (InputEvent) {.kind = INPUT_EVENT_KEY_DOWN, .key = key, .mods = mods};
+    t->events[t->event_count++] =
+        (InputEvent) {.kind = INPUT_EVENT_KEY_UP, .key = key, .mods = mods};
+    t->input.mods = 0;
+    tq_frame(t);
+    tq_settle(t);
+}
+
+// Um arrasto com `button` pelos `count` pontos (px), um quadro por ponto, como a mão: aperta no
+// primeiro, anda pelos outros e solta no último.
+static void tq_drag(TQ *t, const V2 *points, u32 count, MouseButton button)
+{
+    for (u32 i = 0; i < count; i++) {
+        t->input.mouse_position = points[i];
+        t->input.mouse_inside = true;
+        t->events[t->event_count++] =
+            (InputEvent) {.kind = INPUT_EVENT_MOUSE_MOVE, .position = points[i]};
+        if (i == 0) {
+            t->input.mouse_buttons |= 1u << button;
+            t->events[t->event_count++] = (InputEvent) {
+                .kind = INPUT_EVENT_MOUSE_DOWN, .button = button, .position = points[i]};
+        }
+        if (i + 1u == count) {
+            t->input.mouse_buttons &= ~(1u << button);
+            t->events[t->event_count++] = (InputEvent) {
+                .kind = INPUT_EVENT_MOUSE_UP, .button = button, .position = points[i]};
+        }
+        tq_frame(t);
+    }
+    tq_settle(t);
+}
+
+// O lugar `kind` (com a chave `key`) do último quadro desenhado; nullptr se não está.
+static const App_InkSpot *tq_spot(TQ *t, App_InkAt kind, Str8 key)
+{
+    const App_InkFrame *f = app_ink_shown(&t->app->ink);
+    for (u32 i = 0; i < f->count; i++) {
+        if (f->spots[i].kind == kind && str8_equal(f->spots[i].key, key)) {
+            return &f->spots[i];
+        }
+    }
+    return nullptr;
+}
+
+static u32 tq_ink_rows(TQ *t)
+{
+    Db_InkStrokes rows = {0};
+    Str8 error = {0};
+    CHECK(db_ink_load(t->db, t->arena, S8("bateria:" TQ_BATTERY), &rows, &error));
+    return rows.count;
+}
+
+// As marcações na bateria: o marca-texto no enunciado e o lápis numa alternativa (G e L), cada um
+// preso ao texto em que foi feito e gravado ao soltar (o toque sem arrasto, com a ferramenta na
+// mão, continua escolhendo a alternativa); depois de responder (o veredito e o porquê entram no
+// meio), o traço da alternativa continua sobre ela; a borracha (O) apaga o traço que toca, Ctrl+Z o
+// traz de volta e Ctrl+Shift+Z apaga de novo; o "Limpar tudo" apaga o escopo e o desfazer o
+// devolve; o Esc volta ao mouse sem sair da questão.
+TEST(test_questoes_marcacoes)
+{
+    TQ t;
+    tq_init(&t, true, 1280, 800);
+    tq_open(&t);
+    App_Ink *ink = &t.app->ink;
+    const Db_Question *first = quest_current(&t.app->quest);
+    CHECK(first != nullptr);
+    if (first == nullptr) {
+        tq_free(&t);
+        return;
+    }
+    Str8 question = str8_copy(t.arena, first->key);
+    CHECK(ink->active || ink->was_active);
+    // Sem traços e sem ferramenta, a tela não registra lugar nenhum (nem mede as palavras).
+    CHECK_EQ_INT(app_ink_shown(ink)->count, 0);
+    // O marca-texto, de lado a lado na primeira linha do enunciado.
+    tq_key(&t, KEY_G);
+    CHECK_EQ_INT(ink->tool, APP_INK_MARKER);
+    const App_InkSpot *statement = tq_spot(&t, APP_INK_AT_STATEMENT, question);
+    CHECK(statement != nullptr);
+    if (statement == nullptr) {
+        tq_free(&t);
+        return;
+    }
+    f32 y = statement->rect.y0 + 10.0f;
+    V2 mark[] = {{statement->rect.x0 + 8.0f, y},
+                 {statement->rect.x0 + 60.0f, y},
+                 {statement->rect.x0 + 140.0f, y + 1.0f},
+                 {statement->rect.x0 + 220.0f, y}};
+    tq_drag(&t, mark, ARRAY_COUNT(mark), MOUSE_BUTTON_LEFT);
+    CHECK_EQ_INT(ink->count, 1);
+    CHECK(ink->strokes[0].marker);
+    CHECK_EQ_INT(ink->strokes[0].anchors[0].kind, APP_INK_AT_STATEMENT);
+    CHECK(ink->strokes[0].point_count >= 4); // os do meio entram a cada 6 dp, no máximo
+    CHECK_EQ_INT(tq_ink_rows(&t), 1);
+    // O lápis, um risco sobre o começo da alternativa C (a terceira).
+    tq_key(&t, KEY_L);
+    CHECK_EQ_INT(ink->tool, APP_INK_PENCIL);
+    Str8 option = str8_fmt(t.arena, "%.*s#2", (int) question.len, (const char *) question.data);
+    const App_InkSpot *c = tq_spot(&t, APP_INK_AT_OPTION, option);
+    CHECK(c != nullptr);
+    if (c == nullptr) {
+        tq_free(&t);
+        return;
+    }
+    f32 cy = (c->rect.y0 + c->rect.y1) * 0.5f;
+    V2 line[] = {{c->rect.x0 + 2.0f, cy}, {c->rect.x0 + 40.0f, cy}, {c->rect.x0 + 80.0f, cy}};
+    tq_drag(&t, line, ARRAY_COUNT(line), MOUSE_BUTTON_LEFT);
+    CHECK_EQ_INT(ink->count, 2);
+    CHECK(!ink->strokes[1].marker);
+    CHECK_EQ_INT(ink->strokes[1].anchors[0].kind, APP_INK_AT_OPTION);
+    CHECK_EQ_INT(tq_ink_rows(&t), 2);
+    // O arrasto com a ferramenta não escolhe a alternativa: o traço é que fica. O toque sem arrasto
+    // é o clique de sempre: escolhe a alternativa A e não deixa traço.
+    CHECK_EQ_INT(t.app->quest.slots[t.app->quest.current].chosen, -1);
+    Str8 option_a = str8_fmt(t.arena, "%.*s#0", (int) question.len, (const char *) question.data);
+    const App_InkSpot *a = tq_spot(&t, APP_INK_AT_OPTION, option_a);
+    CHECK(a != nullptr);
+    if (a != nullptr) {
+        V2 tap = v2(a->rect.x0 + 20.0f, (a->rect.y0 + a->rect.y1) * 0.5f);
+        CHECK(app_ink_on_sheet(app_ink_shown(ink), tap));
+        tq_click(&t, tap, MOUSE_BUTTON_LEFT);
+        CHECK_EQ_INT(t.app->quest.slots[t.app->quest.current].chosen, 0);
+        CHECK_EQ_INT(ink->count, 2);
+        CHECK_EQ_INT(ink->tool, APP_INK_PENCIL);
+    }
+    // Um risco na margem, à esquerda da alternativa C (longe do texto dela): ele se prende à C.
+    c = tq_spot(&t, APP_INK_AT_OPTION, option);
+    V2 margin_at = {0};
+    if (c != nullptr) {
+        f32 mx = c->rect.x0 - 50.0f;
+        f32 my = (c->rect.y0 + c->rect.y1) * 0.5f;
+        CHECK(app_ink_on_sheet(app_ink_shown(ink), v2(mx, my - 8.0f)));
+        V2 tick[] = {{mx, my - 8.0f}, {mx, my}, {mx, my + 8.0f}};
+        tq_drag(&t, tick, ARRAY_COUNT(tick), MOUSE_BUTTON_LEFT);
+        CHECK_EQ_INT(ink->count, 3);
+        c = tq_spot(&t, APP_INK_AT_OPTION, option);
+        if (ink->count == 3 && c != nullptr) {
+            CHECK_EQ_INT(ink->strokes[2].anchors[0].kind, APP_INK_AT_OPTION);
+            margin_at = v2_sub(ink->strokes[2].shown[0], v2(c->rect.x0, c->rect.y0));
+        }
+    }
+    // Responder: o veredito entra antes das alternativas e elas ganham o porquê; o traço do lápis
+    // continua sobre a alternativa C (o lugar dela desceu), e o risco da margem desceu com ela.
+    tq_key(&t, KEY_ESCAPE);
+    CHECK_EQ_INT(ink->tool, APP_INK_NONE);
+    CHECK_EQ_INT(app_screen(t.app), APP_SCREEN_QUESTOES); // o Esc foi das marcações
+    tq_key(&t, KEY_B);
+    tq_key(&t, KEY_ENTER);
+    tq_settle(&t);
+    c = tq_spot(&t, APP_INK_AT_OPTION, option);
+    CHECK(c != nullptr && ink->strokes[1].shown_count > 0);
+    if (c != nullptr && ink->strokes[1].shown_count > 0) {
+        V2 p = ink->strokes[1].shown[0];
+        CHECK(p.x >= c->rect.x0 - 1.0f && p.x <= c->rect.x1 && p.y >= c->rect.y0 &&
+              p.y <= c->rect.y1);
+    }
+    if (c != nullptr && ink->count == 3 && ink->strokes[2].shown_count > 0) {
+        V2 now = v2_sub(ink->strokes[2].shown[0], v2(c->rect.x0, c->rect.y0));
+        CHECK(fabsf(now.x - margin_at.x) < 0.5f && fabsf(now.y - margin_at.y) < 0.5f);
+    }
+    // O risco da margem sai pelo desfazer (o último traço feito).
+    tq_key_mods(&t, KEY_Z, MOD_CTRL);
+    CHECK(ink->count == 3 && ink->strokes[2].erased);
+    CHECK_EQ_INT(tq_ink_rows(&t), 2);
+    // A borracha apaga o traço que toca e grava ao soltar.
+    tq_key(&t, KEY_O);
+    CHECK_EQ_INT(ink->tool, APP_INK_ERASER);
+    V2 at = ink->strokes[1].shown_count > 0 ? ink->strokes[1].shown[0] : v2(0.0f, 0.0f);
+    V2 rub[] = {at, v2(at.x + 4.0f, at.y)};
+    tq_drag(&t, rub, ARRAY_COUNT(rub), MOUSE_BUTTON_LEFT);
+    CHECK(ink->strokes[1].erased && !ink->strokes[0].erased);
+    CHECK_EQ_INT(tq_ink_rows(&t), 1);
+    // Ctrl+Z traz de volta; Ctrl+Shift+Z apaga de novo.
+    tq_key_mods(&t, KEY_Z, MOD_CTRL);
+    CHECK(!ink->strokes[1].erased);
+    CHECK_EQ_INT(tq_ink_rows(&t), 2);
+    tq_key_mods(&t, KEY_Z, MOD_CTRL | MOD_SHIFT);
+    CHECK(ink->strokes[1].erased);
+    CHECK_EQ_INT(tq_ink_rows(&t), 1);
+    // "Limpar tudo" (pela confirmação): o escopo fica vazio; o desfazer devolve o que estava à
+    // vista.
+    app_confirm_open(t.app, APP_CONFIRM_INK_CLEAR, 1, S8("desta bateria"), 0);
+    app_confirm_run(t.app);
+    tq_settle(&t);
+    CHECK_EQ_INT(tq_ink_rows(&t), 0);
+    tq_key_mods(&t, KEY_Z, MOD_CTRL);
+    CHECK_EQ_INT(tq_ink_rows(&t), 1);
+    CHECK(!ink->strokes[0].erased && ink->strokes[1].erased);
+    tq_free(&t);
+}
+
+// A roda sobre a página, `lines` linhas (> 0 sobe), com a animação até o fim.
+static void tq_wheel(TQ *t, f32 lines)
+{
+    V2 p = v2(640.0f, 300.0f);
+    t->input.mouse_position = p;
+    t->input.mouse_inside = true;
+    t->events[t->event_count++] =
+        (InputEvent) {.kind = INPUT_EVENT_MOUSE_WHEEL, .position = p, .wheel = {0.0f, lines}};
+    tq_frame(t);
+    for (u32 i = 0; i < 40 && t->output.animating; i++) {
+        tq_frame(t);
+    }
+}
+
+// Os bytes das máscaras guardadas dos traços (a conta de app_ink_mask).
+static u64 tq_mask_bytes(const App_Ink *ink)
+{
+    u64 total = 0;
+    for (u32 i = 0; i < ink->count; i++) {
+        const App_InkStroke *s = &ink->strokes[i];
+        if (s->mask != nullptr) {
+            total += (u64) s->mask_w * (u64) s->mask_h + (u64) s->mask_count * (sizeof(V2) + 1u);
+        }
+    }
+    return total;
+}
+
+// Rolar a página com traços (a animação, quadro a quadro) não refaz máscara nenhuma: a rolagem só
+// as desloca, e o traço continua sobre a palavra. O traço em curso, refeito a cada ponto, não deixa
+// lixo nas máscaras guardadas. Passado o limite delas, todas saem no começo da pintura seguinte e
+// só as à vista são refeitas: a do traço fora da área fica para quando ele voltar (e, se só as à
+// vista já passam do limite, ele cresce, sem refazer tudo a cada quadro).
+TEST(test_marcacoes_rolagem)
+{
+    TQ t;
+    tq_init(&t, true, 1280, 560);
+    app_set_reduce_motion(t.app, false);
+    tq_open(&t);
+    App_Ink *ink = &t.app->ink;
+    const Db_Question *first = quest_current(&t.app->quest);
+    CHECK(first != nullptr);
+    if (first == nullptr) {
+        tq_free(&t);
+        return;
+    }
+    tq_key(&t, KEY_G);
+    // O texto-base da primeira questão, no alto da página (o enunciado vem depois dele).
+    const App_InkFrame *shown = app_ink_shown(ink);
+    Str8 text = {0};
+    for (u32 i = 0; i < shown->count; i++) {
+        if (shown->spots[i].kind == APP_INK_AT_TEXT) {
+            text = str8_copy(t.arena, shown->spots[i].key);
+            break;
+        }
+    }
+    const App_InkSpot *base = tq_spot(&t, APP_INK_AT_TEXT, text);
+    CHECK(base != nullptr);
+    if (base == nullptr) {
+        tq_free(&t);
+        return;
+    }
+    f32 x0 = base->rect.x0;
+    f32 y = base->rect.y0 + 10.0f;
+    V2 mark[] = {{x0 + 8.0f, y}, {x0 + 160.0f, y}, {x0 + 320.0f, y + 1.0f}, {x0 + 480.0f, y}};
+    tq_drag(&t, mark, ARRAY_COUNT(mark), MOUSE_BUTTON_LEFT);
+    tq_key(&t, KEY_L);
+    V2 squiggle[48];
+    for (u32 i = 0; i < ARRAY_COUNT(squiggle); i++) {
+        squiggle[i] = v2(x0 + 20.0f + (f32) i * 12.0f, y + 30.0f + 14.0f * sinf((f32) i * 0.6f));
+    }
+    tq_drag(&t, squiggle, ARRAY_COUNT(squiggle), MOUSE_BUTTON_LEFT);
+    CHECK_EQ_INT(ink->count, 2);
+    if (ink->count != 2) {
+        tq_free(&t);
+        return;
+    }
+    // Só as máscaras dos dois traços: as do traço em curso (uma por ponto) ficaram de fora.
+    CHECK(ink->strokes[0].mask != nullptr && ink->strokes[1].mask != nullptr);
+    CHECK(ink->mask_bytes == tq_mask_bytes(ink));
+    // Descer e subir rolando, quadro a quadro: nenhuma máscara refeita, o traço no mesmo lugar do
+    // texto-base.
+    base = tq_spot(&t, APP_INK_AT_TEXT, text); // o registro é do último quadro
+    CHECK(base != nullptr && ink->strokes[0].shown_count > 0);
+    if (base == nullptr || ink->strokes[0].shown_count == 0) {
+        tq_free(&t);
+        return;
+    }
+    V2 at = v2_sub(ink->strokes[0].shown[0], v2(base->rect.x0, base->rect.y0));
+    u64 serial = ink->mask_serial;
+    tq_wheel(&t, -1.0f);
+    tq_wheel(&t, -1.0f);
+    UI_Scroll down = ui_scroll(t.app->ui, t.app->content_id);
+    CHECK(down.offset > 0.0f);
+    base = tq_spot(&t, APP_INK_AT_TEXT, text);
+    if (base != nullptr && ink->strokes[0].shown_count > 0) {
+        V2 now = v2_sub(ink->strokes[0].shown[0], v2(base->rect.x0, base->rect.y0));
+        CHECK(fabsf(now.x - at.x) < 0.01f && fabsf(now.y - at.y) < 0.01f);
+    }
+    tq_wheel(&t, 1.0f);
+    tq_wheel(&t, 1.0f);
+    CHECK(ui_scroll(t.app->ui, t.app->content_id).offset == 0.0f);
+    CHECK(ink->mask_serial == serial);
+    // No fim da página, o marca-texto do começo do texto-base sai da área que desenha.
+    for (u32 i = 0; i < 12 && ui_scroll(t.app->ui, t.app->content_id).offset <
+                                  ui_scroll(t.app->ui, t.app->content_id).max;
+         i++) {
+        tq_wheel(&t, -1.0f);
+    }
+    const App_InkFrame *f = app_ink_shown(ink);
+    f32 reach = app_ink_reach(&ink->strokes[0], f->scale);
+    CHECK(ink->strokes[0].shown_box.y1 + reach < f->canvas.y0);
+    // O limite das máscaras passou: a pintura seguinte tira todas e refaz só a do lápis, que
+    // continua à vista; a do marca-texto volta quando ele volta.
+    bool pencil_shown =
+        ink->strokes[1].shown_box.y1 + app_ink_reach(&ink->strokes[1], f->scale) >= f->canvas.y0;
+    ink->mask_budget = 1;
+    tq_frame(&t);
+    CHECK(ink->strokes[0].mask == nullptr);
+    CHECK((ink->strokes[1].mask != nullptr) == pencil_shown);
+    // Se só as à vista já passam do limite, ele cresce: o quadro seguinte não refaz nada.
+    CHECK(ink->mask_budget >= ink->mask_bytes);
+    u64 after = ink->mask_serial;
+    tq_frame(&t);
+    CHECK(ink->mask_serial == after);
+    ink->mask_budget = APP_INK_MASK_BUDGET;
+    for (u32 i = 0; i < 12 && ui_scroll(t.app->ui, t.app->content_id).offset > 0.0f; i++) {
+        tq_wheel(&t, 1.0f);
+    }
+    CHECK(ink->strokes[0].mask != nullptr && ink->strokes[1].mask != nullptr);
+    CHECK(ink->mask_bytes == tq_mask_bytes(ink));
+    tq_free(&t);
+}
+
+// O traço em curso é rasterizado aos pedaços: a cada ponto novo, o que já está na máscara continua
+// lá (os suavizados até 4n − 4 dos n pontos assentados; o resto é a ponta, pintada na camada do
+// quadro), sem refazer o traço inteiro. O que aparece enquanto ele é desenhado é o que fica depois
+// de solto (rasterizado inteiro): os mesmos pixels, a menos do arredondamento.
+static void tq_live_matches(TQ *t, Key tool, bool marker)
+{
+    App_Ink *ink = &t->app->ink;
+    tq_key(t, tool);
+    const App_InkFrame *shown = app_ink_shown(ink);
+    Str8 text = {0};
+    for (u32 i = 0; i < shown->count; i++) {
+        if (shown->spots[i].kind == APP_INK_AT_TEXT) {
+            text = str8_copy(t->arena, shown->spots[i].key);
+            break;
+        }
+    }
+    const App_InkSpot *base = tq_spot(t, APP_INK_AT_TEXT, text);
+    CHECK(base != nullptr);
+    if (base == nullptr) {
+        return;
+    }
+    V2 at = v2(base->rect.x0 + 40.0f, base->rect.y0 + 30.0f);
+    u32 before = ink->count;
+    enum {
+        POINTS = 40
+    };
+    V2 points[POINTS];
+    for (u32 i = 0; i < POINTS; i++) {
+        f32 k = (f32) i;
+        points[i] = v2(at.x + k * 11.0f, at.y + (marker ? 2.0f : 26.0f) * sinf(k * 0.45f));
+    }
+    t->input.mouse_inside = true;
+    bool steady = true;
+    for (u32 i = 0; i < POINTS; i++) {
+        t->input.mouse_position = points[i];
+        t->events[t->event_count++] =
+            (InputEvent) {.kind = INPUT_EVENT_MOUSE_MOVE, .position = points[i]};
+        if (i == 0) {
+            t->input.mouse_buttons |= 1u << MOUSE_BUTTON_LEFT;
+            t->events[t->event_count++] = (InputEvent) {
+                .kind = INPUT_EVENT_MOUSE_DOWN, .button = MOUSE_BUTTON_LEFT, .position = points[i]};
+        }
+        tq_frame(t);
+        u32 settled = ink->live_settled;
+        if (ink->drawing && settled > 0) {
+            steady = steady && ink->live.mask_count == settled && !ink->live_full;
+            if (settled >= 3) {
+                steady = steady && ink->live_smooth_done == 4u * settled - 4u;
+            }
+        }
+    }
+    CHECK(ink->drawing && ink->live.shown_count > 10);
+    CHECK(steady);
+    // O quadro do traço em curso, inteiro, e o retângulo dele.
+    RectI box = {(i32) ink->live.shown_box.x0 - 24, (i32) ink->live.shown_box.y0 - 24,
+                 (i32) ink->live.shown_box.x1 + 24, (i32) ink->live.shown_box.y1 + 24};
+    box = recti_intersect(box, (RectI) {0, 0, t->target.width, t->target.height});
+    u64 pixels = (u64) t->target.width * (u64) t->target.height;
+    u32 *drawing = PUSH_ARRAY_NO_ZERO(t->arena, u32, pixels);
+    memcpy(drawing, t->target.pixels, sizeof(u32) * pixels);
+    // Solta no mesmo ponto: o traço feito, rasterizado inteiro.
+    t->input.mouse_buttons = 0;
+    t->events[t->event_count++] = (InputEvent) {
+        .kind = INPUT_EVENT_MOUSE_UP, .button = MOUSE_BUTTON_LEFT, .position = points[POINTS - 1]};
+    tq_frame(t);
+    tq_settle(t);
+    CHECK_EQ_INT(ink->count, before + 1u);
+    u32 off = 0;
+    for (i32 y = box.y0; y < box.y1; y++) {
+        for (i32 x = box.x0; x < box.x1; x++) {
+            u64 at_px = (u64) y * (u64) t->target.width + (u64) x;
+            u32 a = drawing[at_px];
+            u32 b = t->target.pixels[at_px];
+            u32 worst = 0;
+            for (u32 shift = 0; shift < 24; shift += 8) {
+                i32 d = (i32) ((a >> shift) & 0xFFu) - (i32) ((b >> shift) & 0xFFu);
+                worst = MAX(worst, (u32) (d < 0 ? -d : d));
+            }
+            off += worst > 48u ? 1u : 0u;
+        }
+    }
+    // Quase nada além da borda: menos de 0,2% dos pixels em volta do traço.
+    CHECK((u64) off * 500u <= (u64) (box.x1 - box.x0) * (u64) (box.y1 - box.y0));
+    tq_key(t, KEY_ESCAPE);
+}
+
+TEST(test_marcacoes_traco_em_curso)
+{
+    TQ t;
+    tq_init(&t, true, 1280, 800);
+    tq_open(&t);
+    tq_live_matches(&t, KEY_L, false);
+    tq_live_matches(&t, KEY_G, true);
+    tq_free(&t);
+}
+
+// ---- A pintura das marcações ------------------------------------------------------------------
+
+// A distância de `p` à poligonal `pts` (n), na força bruta (a referência das contas de cobertura).
+static f32 tq_polyline_distance(V2 p, const V2 *pts, u32 n)
+{
+    f32 best = 1e30f;
+    for (u32 k = 0; k < n; k++) {
+        V2 b = k + 1u < n ? pts[k + 1u] : pts[k];
+        best = MIN(best, sqrtf(app_ink_segment_distance2(p, pts[k], b)));
+    }
+    return best;
+}
+
+// Um traço pelos `count` pontos (px), com até `per_frame` movimentos por quadro (o mouse manda
+// vários entre dois quadros): aperta no primeiro, solta no último.
+static void tq_stroke(TQ *t, const V2 *points, u32 count, MouseButton button, u32 per_frame)
+{
+    t->input.mouse_inside = true;
+    for (u32 i = 0; i < count;) {
+        for (u32 k = 0; k < per_frame && i < count; k++, i++) {
+            t->input.mouse_position = points[i];
+            t->events[t->event_count++] =
+                (InputEvent) {.kind = INPUT_EVENT_MOUSE_MOVE, .position = points[i]};
+            if (i == 0) {
+                t->input.mouse_buttons |= 1u << button;
+                t->events[t->event_count++] = (InputEvent) {
+                    .kind = INPUT_EVENT_MOUSE_DOWN, .button = button, .position = points[i]};
+            }
+        }
+        if (i == count) {
+            t->input.mouse_buttons &= ~(1u << button);
+            t->events[t->event_count++] = (InputEvent) {
+                .kind = INPUT_EVENT_MOUSE_UP, .button = button, .position = points[count - 1u]};
+        }
+        tq_frame(t);
+    }
+    tq_settle(t);
+}
+
+// O canto de um quadrado de side × side px no fim da área que desenha (embaixo, à direita, antes da
+// barra de rolagem), onde os testes da pintura desenham.
+static V2 tq_ink_corner(TQ *t, f32 side)
+{
+    const App_InkFrame *f = app_ink_shown(&t->app->ink);
+    return v2(floorf(f->canvas.x1 - f->bar - side - 24.0f), floorf(f->canvas.y1 - side - 24.0f));
+}
+
+static u32 tq_pixel(TQ *t, V2 p)
+{
+    return t->target.pixels[(i64) floorf(p.y) * t->target.stride + (i64) floorf(p.x)];
+}
+
+// Grava a tela em <pasta de TEST_INK_PNG>/<name>.png (sem a variável, nada).
+static void tq_ink_png(TQ *t, const char *name)
+{
+    const char *dir = getenv("TEST_INK_PNG");
+    if (dir == nullptr) {
+        return;
+    }
+    Str8 error = {0};
+    Str8 path = str8_fmt(t->arena, "%s/%s.png", dir, name);
+    if (!file_write_atomic(t->arena, path, png_encode(t->arena, t->target), &error)) {
+        fprintf(stderr, "    %.*s\n", (int) error.len, (const char *) error.data);
+    }
+}
+
+// A cobertura da tinta: a cápsula tem a borda de 1 px no lugar exato (clamp(r + 0,5 − d)); a
+// união de um zigue-zague de dobras fechadas para os dois lados é a da distância à poligonal, pixel
+// a pixel (nenhum furo nas dobras, as pontas e as dobras redondas), e não depende da ordem dos
+// trechos.
+static void tq_ink_coverage(void)
+{
+    Arena *arena = arena_create(0);
+    enum {
+        SIDE = 96
+    };
+    u8 *m = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    app_ink_capsule(m, SIDE, SIDE, SIDE, v2(20.5f, 48.5f), v2(76.5f, 48.5f), 6.0f);
+    CHECK_EQ_INT(m[48 * SIDE + 48], 255);
+    CHECK_EQ_INT(m[(48 - 5) * SIDE + 48], 255); // d = 5: dentro da borda
+    CHECK_EQ_INT(m[(48 + 6) * SIDE + 48], 128); // d = 6: o meio da borda
+    CHECK_EQ_INT(m[(48 - 7) * SIDE + 48], 0);   // d = 7: fora
+    CHECK_EQ_INT(m[48 * SIDE + 13], 0);         // além da ponta redonda (d = 7)
+    CHECK_EQ_INT(m[48 * SIDE + 14], 128);       // a ponta: d = 6
+    // O zigue-zague: dobras de 120° para os dois lados, e um ponto que volta sobre o caminho.
+    V2 zig[] = {{12.0f, 20.0f}, {30.0f, 70.0f}, {48.0f, 22.0f}, {50.0f, 80.0f},
+                {70.0f, 30.0f}, {84.0f, 76.0f}, {60.0f, 60.0f}};
+    u32 n = ARRAY_COUNT(zig);
+    f32 r = 4.5f;
+    u8 *a = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    u8 *b = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    for (u32 k = 0; k + 1u < n; k++) {
+        app_ink_capsule(a, SIDE, SIDE, SIDE, zig[k], zig[k + 1u], r);
+        app_ink_capsule(b, SIDE, SIDE, SIDE, zig[n - 2u - k], zig[n - 1u - k], r);
+    }
+    u32 worst = 0;
+    for (i32 y = 0; y < SIDE; y++) {
+        for (i32 x = 0; x < SIDE; x++) {
+            f32 d = tq_polyline_distance(v2((f32) x + 0.5f, (f32) y + 0.5f), zig, n);
+            f32 want = f32_clamp(r + 0.5f - d, 0.0f, 1.0f) * 255.0f;
+            f32 diff = fabsf((f32) a[y * SIDE + x] - want);
+            worst = MAX(worst, (u32) (diff + 0.5f));
+        }
+    }
+    CHECK(worst <= 1u); // o arredondamento de 1/255
+    CHECK(memcmp(a, b, (u64) SIDE * SIDE) == 0);
+    arena_destroy(arena);
+}
+
+// O traço na tela: os marca-textos da mesma cor que se cruzam pintados uma vez só (o cruzamento
+// tem a cor de um traço sozinho sobre o mesmo fundo); o lápis em zigue-zague sem furo (o centro é a
+// cor cheia em cada vértice da poligonal desenhada); e a borracha que acerta um traço apaga o
+// conjunto ligado a ele (os da mesma ferramenta e cor que se tocam), não o que só encosta noutro de
+// outra ferramenta nem o da mesma cor longe deles; o desfazer traz o conjunto inteiro.
+static void tq_ink_screen(bool dark)
+{
+    TQ t;
+    tq_init(&t, true, 1280, 800);
+    app_set_theme(t.app, dark ? APP_THEME_DARK : APP_THEME_LIGHT);
+    tq_open(&t);
+    App_Ink *ink = &t.app->ink;
+    tq_key(&t, KEY_G);
+    CHECK_EQ_INT(ink->tool, APP_INK_MARKER);
+    V2 at = tq_ink_corner(&t, 400.0f);
+    V2 center = v2(at.x + 100.5f, at.y + 100.5f);
+    u32 before = tq_pixel(&t, center);
+    // O X do marca-texto: dois traços da mesma cor. O cruzamento, com o segundo por cima, continua
+    // da cor que tinha só com o primeiro (a tinta não dobra), e o fundo mudou com o primeiro.
+    V2 one[24];
+    V2 two[24];
+    for (u32 i = 0; i < 24; i++) {
+        f32 k = (f32) i / 23.0f;
+        one[i] = v2(at.x + 20.0f + 160.0f * k, at.y + 20.0f + 160.0f * k);
+        two[i] = v2(at.x + 180.0f - 160.0f * k, at.y + 20.0f + 160.0f * k);
+    }
+    tq_stroke(&t, one, 24, MOUSE_BUTTON_LEFT, 6);
+    u32 single = tq_pixel(&t, center);
+    CHECK(single != before);
+    tq_stroke(&t, two, 24, MOUSE_BUTTON_LEFT, 6);
+    CHECK_EQ_INT(ink->count, 2);
+    CHECK_EQ_INT(tq_pixel(&t, center), single);
+    // O lápis em zigue-zague, de dobras fechadas para os dois lados, ao lado do X (4 dp: o centro
+    // cheio a 0,71 px de cada vértice, na escala da janela do teste).
+    tq_key(&t, KEY_L);
+    ink->prefs.pencil_size = 4.0f;
+    V2 zig[] = {{at.x + 10.0f, at.y + 190.0f},  {at.x + 40.0f, at.y + 120.0f},
+                {at.x + 70.0f, at.y + 190.0f},  {at.x + 100.0f, at.y + 125.0f},
+                {at.x + 130.0f, at.y + 195.0f}, {at.x + 160.0f, at.y + 120.0f},
+                {at.x + 190.0f, at.y + 190.0f}};
+    tq_stroke(&t, zig, ARRAY_COUNT(zig), MOUSE_BUTTON_LEFT, 2);
+    CHECK_EQ_INT(ink->count, 3);
+    if (ink->count == 3) {
+        const App_InkStroke *s = &ink->strokes[2];
+        App_InkPolyline poly = app_ink_polyline(t.arena, s->shown, s->shown_break, s->shown_count);
+        u32 pencil = ink->prefs.pencil_color & 0x00FFFFFFu;
+        u32 holes = 0;
+        for (u32 k = 0; k < poly.count; k++) {
+            holes += (tq_pixel(&t, poly.points[k]) & 0x00FFFFFFu) != pencil; // a tela é XRGB
+        }
+        CHECK_EQ_INT(holes, 0);
+    }
+    tq_ink_png(&t, dark ? "marcacoes-desenho-escuro" : "marcacoes-desenho-claro");
+    // A borracha: um toque no primeiro marca-texto, longe do lápis.
+    tq_key(&t, KEY_G);
+    V2 far[] = {{at.x + 300.0f, at.y + 20.0f},
+                {at.x + 300.0f, at.y + 60.0f},
+                {at.x + 300.0f, at.y + 100.0f}};
+    if (at.x + 320.0f < app_ink_shown(ink)->canvas.x1) {
+        tq_stroke(&t, far, ARRAY_COUNT(far), MOUSE_BUTTON_LEFT, 3);
+    }
+    u32 strokes = ink->count;
+    tq_key(&t, KEY_O);
+    tq_click(&t, v2(at.x + 30.0f, at.y + 30.0f), MOUSE_BUTTON_LEFT);
+    CHECK(ink->count >= 3 && ink->strokes[0].erased && ink->strokes[1].erased);
+    CHECK(ink->count >= 3 && !ink->strokes[2].erased); // o lápis só encosta: outra ferramenta
+    if (strokes == 4) {
+        CHECK(!ink->strokes[3].erased); // o da mesma cor, longe deles
+    }
+    tq_key_mods(&t, KEY_Z, MOD_CTRL);
+    CHECK(ink->count >= 3 && !ink->strokes[0].erased && !ink->strokes[1].erased);
+    tq_free(&t);
+}
+
+// A escada dos pixels do mouse (o movimento lento numa curva suave: cada ponto um pixel inteiro) e
+// a volta rápida (poucos pontos, longe um do outro) saem lisas: grava as telas para ver (com
+// TEST_INK_PNG) e confere que o traço do marca-texto lento ficou sobre o caminho.
+static void tq_ink_smoothness(void)
+{
+    TQ t;
+    tq_init(&t, true, 1280, 800);
+    app_set_theme(t.app, APP_THEME_DARK);
+    tq_open(&t);
+    App_Ink *ink = &t.app->ink;
+    tq_key(&t, KEY_G);
+    V2 at = tq_ink_corner(&t, 400.0f);
+    enum {
+        SLOW = 180
+    };
+    V2 slow[SLOW];
+    for (u32 i = 0; i < SLOW; i++) {
+        f32 x = (f32) i;
+        slow[i] = v2(floorf(at.x + 10.0f + x), floorf(at.y + 40.0f + 14.0f * sinf(x / 40.0f)));
+    }
+    tq_stroke(&t, slow, SLOW, MOUSE_BUTTON_LEFT, 12);
+    tq_key(&t, KEY_L);
+    V2 fast[13];
+    for (u32 i = 0; i < 13; i++) {
+        f32 angle = (f32) i * 6.2831853f / 12.0f;
+        fast[i] = v2(floorf(at.x + 100.0f + 60.0f * cosf(angle)),
+                     floorf(at.y + 130.0f + 50.0f * sinf(angle)));
+    }
+    tq_stroke(&t, fast, 13, MOUSE_BUTTON_LEFT, 1);
+    CHECK_EQ_INT(ink->count, 2);
+    tq_ink_png(&t, "marcacoes-suavidade");
+    tq_free(&t);
+}
+
+// O rabisco longo e a rolagem com traços: o traço em curso só acrescenta à máscara dele (nada é
+// refeito a cada ponto: o que fica pronto vai crescendo junto com o traço) e, solto, entra inteiro.
+// Com TEST_INK_BENCH=1, mede o tempo de cada quadro (compilado em release: o tempo de um quadro com
+// os sanitizers não diz nada), desenhando e rolando, com e sem traços.
+static f64 tq_bench_ms(TQ *t, u32 frames, f64 *worst)
+{
+    u64 total = 0;
+    *worst = 0.0;
+    for (u32 i = 0; i < frames; i++) {
+        u64 start = process_clock_us();
+        tq_frame(t);
+        u64 took = process_clock_us() - start;
+        total += took;
+        *worst = MAX(*worst, (f64) took / 1000.0);
+    }
+    return (f64) total / 1000.0 / (f64) frames;
+}
+
+static void tq_ink_long(Key tool, const char *name, bool bench)
+{
+    TQ t;
+    tq_init(&t, true, bench ? 1920 : 1280, bench ? 1040 : 800);
+    app_set_theme(t.app, APP_THEME_DARK);
+    tq_open(&t);
+    App_Ink *ink = &t.app->ink;
+    tq_key(&t, tool);
+    V2 at = tq_ink_corner(&t, 600.0f);
+    enum {
+        PER_FRAME = 12
+    };
+    u32 POINTS = bench ? 1700u : 300u; // o longo só na medição: com os sanitizers, demora
+    V2 *path = PUSH_ARRAY_NO_ZERO(t.arena, V2, POINTS);
+    for (u32 i = 0; i < POINTS; i++) {
+        f32 k = (f32) i;
+        path[i] =
+            v2(floorf(at.x + 300.0f + 260.0f * sinf(k * 0.011f) + 20.0f * sinf(k * 0.13f)),
+               floorf(at.y + 300.0f + 240.0f * sinf(k * 0.0073f + 1.0f) + 15.0f * cosf(k * 0.17f)));
+    }
+    t.input.mouse_inside = true;
+    u64 total = 0;
+    f64 worst = 0.0;
+    u32 frames = 0;
+    u32 resets = 0;
+    u32 done = 0;
+    for (u32 i = 0; i < POINTS;) {
+        for (u32 k = 0; k < PER_FRAME && i < POINTS; k++, i++) {
+            t.input.mouse_position = path[i];
+            t.events[t.event_count++] =
+                (InputEvent) {.kind = INPUT_EVENT_MOUSE_MOVE, .position = path[i]};
+            if (i == 0) {
+                t.input.mouse_buttons |= 1u << MOUSE_BUTTON_LEFT;
+                t.events[t.event_count++] = (InputEvent) {.kind = INPUT_EVENT_MOUSE_DOWN,
+                                                          .button = MOUSE_BUTTON_LEFT,
+                                                          .position = path[i]};
+            }
+        }
+        u64 start = process_clock_us();
+        tq_frame(&t);
+        u64 took = process_clock_us() - start;
+        total += took;
+        worst = MAX(worst, (f64) took / 1000.0);
+        frames++;
+        // O que fica pronto só cresce: um recomeço da máscara no meio do traço seria um bug.
+        resets += ink->live_smooth_done < done;
+        done = ink->live_smooth_done;
+    }
+    CHECK(ink->drawing && ink->live_settled > POINTS / 10u);
+    CHECK_EQ_INT(resets, 0);
+    t.input.mouse_buttons = 0;
+    t.events[t.event_count++] = (InputEvent) {
+        .kind = INPUT_EVENT_MOUSE_UP, .button = MOUSE_BUTTON_LEFT, .position = path[POINTS - 1]};
+    u64 start = process_clock_us();
+    tq_frame(&t);
+    f64 release_ms = (f64) (process_clock_us() - start) / 1000.0;
+    tq_settle(&t);
+    CHECK_EQ_INT(ink->count, 1);
+    if (bench) {
+        fprintf(stderr,
+                "    %s: desenhando %.2f ms por quadro (pior %.2f), %u quadros; o de soltar %.2f\n",
+                name, (f64) total / 1000.0 / (f64) frames, worst, frames, release_ms);
+        // As partes do traço feito: a geometria (suavizar e simplificar) e a pintura das cápsulas.
+        App_InkStroke *s = &ink->strokes[0];
+        f32 scale = app_ink_shown(ink)->scale;
+        u64 geometry = 0;
+        u64 stamping = 0;
+        u32 vertices = 0;
+        for (u32 k = 0; k < 10; k++) {
+            TempArena temp = temp_begin(t.arena);
+            u64 t0 = process_clock_us();
+            App_InkPolyline poly =
+                app_ink_polyline(temp.arena, s->shown, s->shown_break, s->shown_count);
+            u64 t1 = process_clock_us();
+            u8 *m = PUSH_ARRAY(temp.arena, u8, (u64) s->mask_w * (u64) s->mask_h);
+            app_ink_polyline_stamp(m, s->mask_w, s->mask_h, v2((f32) s->mask_x, (f32) s->mask_y),
+                                   &poly, app_ink_radius(s, scale));
+            u64 t2 = process_clock_us();
+            geometry += t1 - t0;
+            stamping += t2 - t1;
+            vertices = poly.count;
+            temp_end(temp);
+        }
+        fprintf(
+            stderr,
+            "    %s: %u pontos, %u vértices; geometria %.2f ms, cápsulas %.2f ms, máscara %dx%d\n",
+            name, s->shown_count, vertices, (f64) geometry / 10000.0, (f64) stamping / 10000.0,
+            s->mask_w, s->mask_h);
+        // Todas as máscaras refeitas (o limite delas passou, como numa mudança de largura).
+        ink->mask_budget = 1;
+        start = process_clock_us();
+        tq_frame(&t);
+        fprintf(stderr, "    %s: o quadro que refaz a máscara %.2f ms\n", name,
+                (f64) (process_clock_us() - start) / 1000.0);
+        ink->mask_budget = APP_INK_MASK_BUDGET;
+        // A rolagem, com o rabisco e com 24 traços espalhados, e sem nenhum.
+        f64 worst_scroll = 0.0;
+        for (u32 r = 0; r < 2; r++) {
+            t.events[t.event_count++] = (InputEvent) {.kind = INPUT_EVENT_MOUSE_WHEEL,
+                                                      .position = v2(900.0f, 500.0f),
+                                                      .wheel = {0.0f, r == 0 ? -1.0f : 1.0f}};
+            f64 ms = tq_bench_ms(&t, 30, &worst_scroll);
+            fprintf(stderr, "    %s: rolando com o rabisco %.2f ms por quadro (pior %.2f)\n", name,
+                    ms, worst_scroll);
+        }
+    }
+    tq_free(&t);
+}
+
+static void tq_ink_scroll_bench(bool strokes)
+{
+    TQ t;
+    tq_init(&t, true, 1920, 1040);
+    app_set_reduce_motion(t.app, false);
+    app_set_theme(t.app, APP_THEME_DARK);
+    tq_open(&t);
+    if (strokes) {
+        V2 at = tq_ink_corner(&t, 700.0f);
+        for (u32 k = 0; k < 24; k++) {
+            tq_key(&t, k % 2 == 0 ? KEY_G : KEY_L);
+            V2 line[8];
+            for (u32 i = 0; i < 8; i++) {
+                line[i] = v2(at.x + 20.0f + (f32) i * 70.0f,
+                             at.y + 20.0f + (f32) k * 26.0f + 8.0f * sinf((f32) (i + k)));
+            }
+            tq_stroke(&t, line, 8, MOUSE_BUTTON_LEFT, 4);
+        }
+        tq_key(&t, KEY_ESCAPE);
+    }
+    f64 worst = 0.0;
+    f64 sum = 0.0;
+    for (u32 r = 0; r < 4; r++) {
+        t.events[t.event_count++] = (InputEvent) {.kind = INPUT_EVENT_MOUSE_WHEEL,
+                                                  .position = v2(900.0f, 500.0f),
+                                                  .wheel = {0.0f, r < 2 ? -1.0f : 1.0f}};
+        f64 w = 0.0;
+        sum += tq_bench_ms(&t, 20, &w);
+        worst = MAX(worst, w);
+    }
+    fprintf(stderr, "    rolando %s: %.2f ms por quadro (pior %.2f)\n",
+            strokes ? "com 24 traços" : "sem traços", sum / 4.0, worst);
+    tq_free(&t);
+}
+
+TEST(test_marcacoes_rabisco_longo)
+{
+    bool bench = getenv("TEST_INK_BENCH") != nullptr;
+    tq_ink_long(KEY_L, "lápis", bench);
+    tq_ink_long(KEY_G, "marca-texto", bench);
+    if (bench) {
+        tq_ink_scroll_bench(false);
+        tq_ink_scroll_bench(true);
+    }
+}
+
+TEST(test_marcacoes_desenho)
+{
+    tq_ink_coverage();
+    tq_ink_screen(true);
+    tq_ink_screen(false);
+    tq_ink_smoothness();
+}
+
+// O formato gravado de um traço volta igual (as âncoras, os bytes e os deslocamentos com sinal);
+// bytes truncados ou fora do formato são recusados. As preferências vêm do banco (a cor em
+// "#rrggbb", o tamanho dentro dos limites; o resto fica no padrão).
+TEST(test_marcacoes_formato)
+{
+    Arena *arena = arena_create(0);
+    App_InkAnchor anchors[] = {{APP_INK_AT_TEXT, S8("tb-1")}, {APP_INK_AT_OPTION, S8("q-1#2")}};
+    App_InkPoint points[] = {{0, 12, 3, -40}, {1, 0x01020304u, -32760, 32760}, {0, 7, 0, 0}};
+    App_InkStroke s = {.anchors = anchors, .anchor_count = 2, .points = points, .point_count = 3};
+    Str8 bytes = app_ink_encode(arena, &s);
+    App_InkStroke back = {0};
+    CHECK(app_ink_decode(arena, bytes, &back));
+    CHECK_EQ_INT(back.anchor_count, 2);
+    CHECK_EQ_INT(back.point_count, 3);
+    CHECK(back.anchor_count == 2 && str8_equal(back.anchors[1].key, S8("q-1#2")) &&
+          back.anchors[1].kind == APP_INK_AT_OPTION);
+    CHECK(back.point_count == 3 && back.points[1].offset == 0x01020304u &&
+          back.points[1].dx == -32760 && back.points[1].dy == 32760 && back.points[0].dy == -40);
+    CHECK(!app_ink_decode(arena, str8_prefix(bytes, bytes.len - 1u), &back));
+    CHECK(!app_ink_decode(arena, S8("\x02\x01"), &back));
+    TQ t;
+    tq_init(&t, false, 800, 600);
+    Str8 error = {0};
+    CHECK(db_set_setting(t.db, t.arena, S8("tinta_lapis_cor"), S8("#e5484d"), &error));
+    CHECK(db_set_setting(t.db, t.arena, S8("tinta_marca_altura"), S8("30"), &error));
+    CHECK(db_set_setting(t.db, t.arena, S8("tinta_borracha_tamanho"), S8("999"), &error));
+    app_ink_load_prefs(t.app);
+    CHECK_EQ_INT(t.app->ink.prefs.pencil_color, 0xE5484D);
+    CHECK(t.app->ink.prefs.marker_size == 30.0f);
+    CHECK(t.app->ink.prefs.eraser_size == APP_INK_DEFAULTS.eraser_size); // fora dos limites
+    tq_free(&t);
+    arena_destroy(arena);
+}
+
 // Fechar o app com uma resposta na fila (o banco estava preso por outro processo, que soltou): a
 // fila grava antes de as telas devolverem a memória delas (a bateria aberta é atualizada pela
 // gravação), e a resposta está no banco depois.
@@ -963,6 +1823,18 @@ TEST(test_questoes_right_click_strikes)
     tq_click(&t, center, MOUSE_BUTTON_RIGHT);
     CHECK((q->slots[0].struck & 8u) != 0);
     CHECK_EQ_INT(q->slots[0].chosen, -1);
+    // Com o lápis na mão, o toque direito sem traço embaixo continua riscando a alternativa (a
+    // borracha do botão direito só apaga o que toca) e não deixa traço.
+    tq_key(&t, KEY_L);
+    CHECK_EQ_INT(t.app->ink.tool, APP_INK_PENCIL);
+    Rect first = ui_rect(t.app->ui, q->alt_ids[0]);
+    V2 first_center = v2((first.x0 + first.x1) * 0.5f, (first.y0 + first.y1) * 0.5f);
+    CHECK(app_ink_on_sheet(app_ink_shown(&t.app->ink), first_center));
+    tq_click(&t, first_center, MOUSE_BUTTON_RIGHT);
+    CHECK((q->slots[0].struck & 1u) != 0);
+    CHECK_EQ_INT(t.app->ink.count, 0);
+    tq_key(&t, KEY_ESCAPE);
+    CHECK_EQ_INT(t.app->ink.tool, APP_INK_NONE);
     // O clique esquerdo escolhe a alternativa sob o ponteiro.
     Rect other = ui_rect(t.app->ui, q->alt_ids[1]);
     tq_click(&t, v2((other.x0 + other.x1) * 0.5f, (other.y0 + other.y1) * 0.5f), MOUSE_BUTTON_LEFT);
@@ -970,7 +1842,7 @@ TEST(test_questoes_right_click_strikes)
     // Depois de responder, o clique direito não risca.
     tq_key(&t, KEY_ENTER);
     tq_click(&t, center, MOUSE_BUTTON_RIGHT);
-    CHECK_EQ_INT(q->slots[0].struck & ~8u, 0);
+    CHECK_EQ_INT(q->slots[0].struck & ~9u, 0);
     tq_free(&t);
 }
 
@@ -1268,6 +2140,12 @@ int main(void)
     RUN_TEST(test_questoes_subtopics);
     RUN_TEST(test_questoes_empty);
     RUN_TEST(test_questoes_screens_sizes);
+    RUN_TEST(test_questoes_marcacoes);
+    RUN_TEST(test_marcacoes_formato);
+    RUN_TEST(test_marcacoes_rolagem);
+    RUN_TEST(test_marcacoes_traco_em_curso);
+    RUN_TEST(test_marcacoes_desenho);
+    RUN_TEST(test_marcacoes_rabisco_longo);
     scratch_release_thread();
     return test_finish("questoes_app");
 }

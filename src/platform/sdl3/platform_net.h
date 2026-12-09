@@ -16,15 +16,23 @@
 //
 // Memória: cada busca tem a própria arena (URL e corpo), devolvida quando o resultado é
 // entregue por net_take. As bibliotecas do sistema alocam por conta própria (como o SQLite).
+//
+// Download (a atualização automática): o corpo vai direto para um arquivo, em pedaços, com o
+// andamento consultável (net_progress) e outro tempo-limite (a conexão parada por
+// NET_DOWNLOAD_STALL_MS, ou NET_DOWNLOAD_TIMEOUT_MS no total). Também sem seguir
+// redirecionamentos: com um 3xx, Net_Result.location traz o destino, que quem chama confere
+// (platform_fetch_allowed) e pede de novo.
 
 #ifndef PLATFORM_NET_H
 #define PLATFORM_NET_H
 
 #include "base/base.h"
 
-#define NET_MAX_ACTIVE 3u     // buscas ao mesmo tempo
-#define NET_TIMEOUT_MS 10000u // por busca, do começo ao fim
-#define NET_USER_AGENT "MentorIA (app de estudo)"
+#define NET_MAX_ACTIVE          3u      // buscas ao mesmo tempo
+#define NET_TIMEOUT_MS          10000u  // por busca, do começo ao fim
+#define NET_DOWNLOAD_STALL_MS   30000u  // download: sem chegar nada por isso, cai
+#define NET_DOWNLOAD_TIMEOUT_MS 900000u // download: do começo ao fim (15 min)
+#define NET_USER_AGENT          "MentorIA (app de estudo)"
 
 typedef enum : u8 {
     NET_OK,        // houve resposta HTTP: http_status e o corpo
@@ -32,13 +40,16 @@ typedef enum : u8 {
     NET_TIMEOUT,   // passou de NET_TIMEOUT_MS
     NET_TOO_LARGE, // o corpo passou de max_bytes
     NET_CANCELLED, // net_destroy
+    NET_DISK,      // download: o arquivo não abriu ou não gravou
 } Net_Status;
 
 typedef struct Net_Result {
     u64 id;
     Net_Status status;
     i32 http_status; // com NET_OK
-    Str8 body;       // com NET_OK, na arena de net_take
+    Str8 body;       // com NET_OK, na arena de net_take (num download, vazio: está no arquivo)
+    Str8 location;   // com NET_OK e um 3xx: o destino do redirecionamento (não seguido)
+    u64 received;    // download: os bytes gravados no arquivo
 } Net_Result;
 
 typedef struct Net Net;
@@ -52,6 +63,14 @@ void net_destroy(Net *net);
 // Enfileira a busca `id` de https://host/path (ASCII, já conferidos; copiados). Corpo de até
 // `max_bytes`.
 void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes);
+
+// Baixa https://host/path (já conferidos; copiados) para o arquivo `file` (criado, ou zerado, na
+// thread da rede; UTF-8), até `max_bytes`. O resultado chega por net_take, como o das buscas.
+void net_download(Net *net, u64 id, Str8 host, Str8 path, Str8 file, u64 max_bytes);
+
+// O andamento do download `id`: os bytes já gravados e o total que o servidor anunciou (0 se não
+// anunciou). false se ele não está na rede (já terminou, ou nunca foi pedido).
+[[nodiscard]] bool net_progress(Net *net, u64 id, u64 *received, u64 *total);
 
 // As buscas terminadas desde a chamada anterior, até `capacity`, com os corpos copiados para
 // `arena`. Devolve quantas.

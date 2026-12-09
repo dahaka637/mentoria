@@ -19,7 +19,8 @@ mesmos, e as telas, pixel a pixel. Este script, rodado uma vez por atualização
    subscritos, moedas, símbolos de letras, frações e algarismos romanos, setas, operadores,
    técnicos, formas geométricas, símbolos e dingbats, as ligaduras prontas e o U+FFFD que o
    markdown põe no lugar de UTF-8 inválido); o que faltar numa fonte o app busca na Inter e
-   depois na fonte de matemática (app_doc_text.c); as da interface ficam com todos os caracteres;
+   depois na de matemática, na de emoji e nas de símbolos (a cadeia de reserva de app_fonts.c); as
+   da interface ficam com todos os caracteres;
 3. tira as instruções de hinting (o app as ignora) e todo recurso de layout menos o kerning;
 4. escreve as fontes em <saída> com o mesmo nome do arquivo original (a OFL destas três não
    reserva nome: a versão recortada pode manter o da família) e a licença da JetBrains Mono (as

@@ -22,6 +22,10 @@ typedef struct App_Fonts {
     const Font_Face *read_semibold_italic; // Literata SemiBold Italic
     const Font_Face *mono;                 // JetBrains Mono Regular: código
     const Font_Face *math;                 // Concurseiro Matematica (STIX Two Math recortado)
+    // O fim da cadeia de reserva de todo texto (app_fonts.c): os emoji e os símbolos.
+    const Font_Face *emoji;    // Noto Emoji (em preto e branco: na cor do texto)
+    const Font_Face *symbols2; // Noto Sans Symbols 2, recortada
+    const Font_Face *symbols;  // Noto Sans Symbols, recortada
 } App_Fonts;
 
 // ---- Ícones --------------------------------------------------------------------------
@@ -130,7 +134,10 @@ typedef enum : u8 {
     APP_ICON_ALIGN_LEFT,           // Discursivas: a discursiva
     APP_ICON_PEN_NIB,              // Discursivas: a redação
     APP_ICON_SCALE_BALANCED,       // Discursivas: a peça
-    APP_ICON_HIGHLIGHTER,          // Discursivas: os apontamentos da correção
+    APP_ICON_HIGHLIGHTER,          // Discursivas: os apontamentos da correção; o marca-texto
+    APP_ICON_PENCIL,               // Marcações: o lápis
+    APP_ICON_ERASER,               // Marcações: a borracha
+    APP_ICON_SLIDERS,              // Marcações: os ajustes
     APP_ICON_FLOPPY_DISK,          // Simulados: o rascunho da discursiva salvo (regular)
     APP_ICON_EYE,                  // Discursivas: mostrar as marcações da correção (regular)
     APP_ICON_EYE_SLASH,            // e ocultá-las (regular)

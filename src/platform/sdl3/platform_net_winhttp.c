@@ -1,9 +1,11 @@
 // platform_net_winhttp.c — platform_net.h com o WinHTTP do Windows (nenhuma DLL nova): até
 // NET_MAX_ACTIVE threads de trabalho, cada uma fazendo uma busca síncrona de cada vez, com o
 // proxy do sistema (WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY), TLS verificado (o padrão), sem
-// redirecionamento e com gzip/deflate quando o sistema descompacta. Para cancelar na saída,
-// net_destroy fecha os pedidos em andamento de outra thread (o jeito documentado de interromper
-// uma chamada síncrona do WinHTTP), e a busca volta na hora com ERROR_WINHTTP_OPERATION_CANCELLED.
+// redirecionamento e com gzip/deflate quando o sistema descompacta. Um download grava o corpo no
+// arquivo dele em pedaços de 64 KiB, com o andamento em contadores atômicos. Para cancelar na
+// saída, net_destroy fecha os pedidos em andamento de outra thread (o jeito documentado de
+// interromper uma chamada síncrona do WinHTTP), e a busca volta na hora com
+// ERROR_WINHTTP_OPERATION_CANCELLED.
 //
 // Sob demanda e só do sistema: o .exe não importa a winhttp.dll (que não é uma KnownDLL: importada,
 // o carregador a procuraria primeiro na pasta do .exe, onde alguém poderia plantar outra). A
@@ -29,6 +31,7 @@
 #include <windows.h>
 #include <winhttp.h>
 
+#include <stdatomic.h>
 #include <stddef.h> // offsetof
 
 // As funções do WinHTTP que a rede usa, achadas por nome na DLL do sistema; os tipos são os das
@@ -82,6 +85,13 @@ struct Net_Job {
     u32 body_capacity;
     Net_Status status;
     i32 http_status;
+    // Um download: o arquivo (criado na thread de trabalho), o teto e o andamento.
+    bool download;
+    wchar_t *file_path;
+    u64 max_download;
+    _Atomic u64 received;
+    _Atomic u64 expected;
+    Str8 location; // o destino de um 3xx, na arena da busca
 };
 
 typedef struct Net_Worker {
@@ -106,6 +116,7 @@ struct Net {
     Net_Job *queue_last;
     Net_Job *done;
     Net_Worker workers[NET_MAX_ACTIVE];
+    Net_Job *running[NET_MAX_ACTIVE]; // a busca de cada thread (net_progress)
 };
 
 // Carrega a winhttp.dll do System32 e acha as funções. false (com o motivo no log) se falhar. Uma
@@ -165,6 +176,63 @@ static bool net_body_reserve(Net_Job *job, u32 needed)
     return true;
 }
 
+// O cabeçalho `query` (WINHTTP_QUERY_LOCATION) do pedido em UTF-8, na arena; vazio se não há.
+static Str8 net_header_text(Arena *arena, HINTERNET request, DWORD query)
+{
+    wchar_t buffer[2048];
+    DWORD size = sizeof buffer;
+    if (!net_http.query_headers(request, query, WINHTTP_HEADER_NAME_BY_INDEX, buffer, &size,
+                                WINHTTP_NO_HEADER_INDEX)) {
+        return (Str8) {0};
+    }
+    int chars = (int) (size / sizeof(wchar_t));
+    int bytes = WideCharToMultiByte(CP_UTF8, 0, buffer, chars, nullptr, 0, nullptr, nullptr);
+    if (bytes <= 0) {
+        return (Str8) {0};
+    }
+    u8 *out = PUSH_ARRAY_NO_ZERO(arena, u8, (u64) bytes);
+    (void) WideCharToMultiByte(CP_UTF8, 0, buffer, chars, (char *) out, bytes, nullptr, nullptr);
+    return str8(out, (u64) bytes);
+}
+
+// O corpo de um download, do pedido para o arquivo, em pedaços. false (com o status em `job`) se a
+// rede, o disco, o teto ou o tempo pararem no meio.
+static bool net_download_body(Net_Job *job, HINTERNET request, HANDLE file, ULONGLONG deadline)
+{
+    u64 length = 0;
+    DWORD size = sizeof length;
+    if (net_http.query_headers(request, WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER64,
+                               WINHTTP_HEADER_NAME_BY_INDEX, &length, &size,
+                               WINHTTP_NO_HEADER_INDEX)) {
+        atomic_store(&job->expected, length);
+    }
+    u8 *chunk = PUSH_ARRAY_NO_ZERO(job->arena, u8, 64u * 1024u);
+    for (;;) {
+        if (GetTickCount64() > deadline) {
+            job->status = NET_TIMEOUT;
+            return false;
+        }
+        DWORD got = 0;
+        if (!net_http.read_data(request, chunk, 64u * 1024u, &got)) {
+            return false; // o motivo fica no GetLastError
+        }
+        if (got == 0) {
+            return true; // fim do corpo
+        }
+        u64 received = atomic_load(&job->received);
+        if (received + got > job->max_download) {
+            job->status = NET_TOO_LARGE;
+            return false;
+        }
+        DWORD written = 0;
+        if (!WriteFile(file, chunk, got, &written, nullptr) || written != got) {
+            job->status = NET_DISK;
+            return false;
+        }
+        atomic_store(&job->received, received + got);
+    }
+}
+
 // Uma busca do começo ao fim, na thread `worker`.
 static void net_run(Net_Worker *worker, Net_Job *job)
 {
@@ -172,7 +240,8 @@ static void net_run(Net_Worker *worker, Net_Job *job)
     // shortcut: no Windows o tempo-limite vale por fase (nome, conexão, envio, resposta: 10 s
     // cada) e é conferido de novo entre as leituras do corpo; um servidor que trava no meio de
     // uma fase pode levar mais que 10 s no total. Resolver com WinHTTP assíncrono se incomodar.
-    ULONGLONG deadline = GetTickCount64() + NET_TIMEOUT_MS;
+    ULONGLONG deadline =
+        GetTickCount64() + (job->download ? NET_DOWNLOAD_TIMEOUT_MS : NET_TIMEOUT_MS);
     job->status = NET_OK;
     HINTERNET connect = net_http.connect(net->session, job->host, INTERNET_DEFAULT_HTTPS_PORT, 0);
     if (connect == nullptr) {
@@ -197,6 +266,12 @@ static void net_run(Net_Worker *worker, Net_Job *job)
         DWORD disable = WINHTTP_DISABLE_REDIRECTS;
         (void) net_http.set_option(request, WINHTTP_OPTION_DISABLE_FEATURE, &disable,
                                    sizeof disable);
+        if (job->download) {
+            // A leitura parada por NET_DOWNLOAD_STALL_MS cai (o total vai por `deadline`).
+            int stall = (int) NET_DOWNLOAD_STALL_MS;
+            int phase = (int) NET_TIMEOUT_MS;
+            (void) net_http.set_timeouts(request, phase, phase, phase, stall);
+        }
         ok = net_http.send_request(request, WINHTTP_NO_ADDITIONAL_HEADERS, 0,
                                    WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
              net_http.receive_response(request, nullptr);
@@ -208,8 +283,23 @@ static void net_run(Net_Worker *worker, Net_Job *job)
                                     WINHTTP_HEADER_NAME_BY_INDEX, &status, &size,
                                     WINHTTP_NO_HEADER_INDEX);
         job->http_status = (i32) status;
+        if (status >= 300 && status < 400) {
+            job->location = net_header_text(job->arena, request, WINHTTP_QUERY_LOCATION);
+        }
     }
-    while (ok) {
+    if (ok && job->download) {
+        HANDLE file = CreateFileW(job->file_path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                                  FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (file == INVALID_HANDLE_VALUE) {
+            job->status = NET_DISK;
+        } else {
+            ok = net_download_body(job, request, file, deadline) || job->status != NET_OK;
+            if (!CloseHandle(file) && job->status == NET_OK) {
+                job->status = NET_DISK;
+            }
+        }
+    }
+    while (ok && !job->download) {
         if (GetTickCount64() > deadline) {
             job->status = NET_TIMEOUT;
             break;
@@ -248,7 +338,7 @@ static void net_run(Net_Worker *worker, Net_Job *job)
     net_http.close_handle(connect);
     if (quit || closed || error == ERROR_WINHTTP_OPERATION_CANCELLED) {
         job->status = NET_CANCELLED;
-    } else if (!ok) {
+    } else if (!ok && job->status == NET_OK) {
         job->status = error == ERROR_WINHTTP_TIMEOUT ? NET_TIMEOUT : NET_OFFLINE;
     }
 }
@@ -279,9 +369,22 @@ static DWORD WINAPI net_worker(LPVOID param)
         Net_Job *job = net->queue;
         net->queue = job->next;
         net->queue_last = net->queue != nullptr ? net->queue_last : nullptr;
+        job->next = nullptr;
+        for (u32 i = 0; i < NET_MAX_ACTIVE; i++) {
+            if (&net->workers[i] == worker) {
+                net->running[i] = job;
+            }
+        }
         ReleaseSRWLockExclusive(&net->lock);
 
         net_run(worker, job);
+        AcquireSRWLockExclusive(&net->lock);
+        for (u32 i = 0; i < NET_MAX_ACTIVE; i++) {
+            if (net->running[i] == job) {
+                net->running[i] = nullptr;
+            }
+        }
+        ReleaseSRWLockExclusive(&net->lock);
         net_job_deliver(net, job);
     }
     scratch_release_thread();
@@ -398,12 +501,9 @@ void net_destroy(Net *net)
     arena_destroy(net->arena);
 }
 
-void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
+// Uma busca nova (de net_get ou net_download) na arena dela.
+static Net_Job *net_job_new(u64 id, Str8 host, Str8 path)
 {
-    ASSERT(net != nullptr && max_bytes > 0);
-    if (!net->started) {
-        net_start(net);
-    }
     Arena *arena = arena_create(KB(64));
     Net_Job *job = PUSH_STRUCT(arena, Net_Job);
     *job = (Net_Job) {
@@ -411,8 +511,13 @@ void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
         .id = id,
         .host = net_wide(arena, host),
         .path = net_wide(arena, path),
-        .max_bytes = max_bytes,
     };
+    return job;
+}
+
+// Para a fila (ou, sem o WinHTTP, já respondida como sem rede).
+static void net_enqueue(Net *net, Net_Job *job)
+{
     if (net->failed) {
         job->status = NET_OFFLINE; // sem o WinHTTP: a resposta sai no próximo quadro
         net_job_deliver(net, job);
@@ -427,6 +532,54 @@ void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
     net->queue_last = job;
     WakeConditionVariable(&net->more);
     ReleaseSRWLockExclusive(&net->lock);
+}
+
+void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
+{
+    ASSERT(net != nullptr && max_bytes > 0);
+    if (!net->started) {
+        net_start(net);
+    }
+    Net_Job *job = net_job_new(id, host, path);
+    job->max_bytes = max_bytes;
+    net_enqueue(net, job);
+}
+
+void net_download(Net *net, u64 id, Str8 host, Str8 path, Str8 file, u64 max_bytes)
+{
+    ASSERT(net != nullptr && max_bytes > 0 && file.len > 0);
+    if (!net->started) {
+        net_start(net);
+    }
+    Net_Job *job = net_job_new(id, host, path);
+    job->download = true;
+    job->file_path = net_wide(job->arena, file);
+    job->max_download = max_bytes;
+    net_enqueue(net, job);
+}
+
+bool net_progress(Net *net, u64 id, u64 *received, u64 *total)
+{
+    ASSERT(net != nullptr && received != nullptr && total != nullptr);
+    bool found = false;
+    AcquireSRWLockExclusive(&net->lock);
+    for (u32 i = 0; i < NET_MAX_ACTIVE && !found; i++) {
+        Net_Job *job = net->running[i];
+        if (job != nullptr && job->id == id) {
+            *received = atomic_load(&job->received);
+            *total = atomic_load(&job->expected);
+            found = true;
+        }
+    }
+    for (Net_Job *job = net->queue; job != nullptr && !found; job = job->next) {
+        if (job->id == id) {
+            *received = 0;
+            *total = 0;
+            found = true;
+        }
+    }
+    ReleaseSRWLockExclusive(&net->lock);
+    return found;
 }
 
 u32 net_take(Net *net, Arena *arena, Net_Result *out, u32 capacity)
@@ -449,7 +602,10 @@ u32 net_take(Net *net, Arena *arena, Net_Result *out, u32 capacity)
             .id = job->id,
             .status = job->status,
             .http_status = ok ? job->http_status : 0,
-            .body = ok ? str8_copy(arena, str8(job->body, job->body_len)) : (Str8) {0},
+            .body = ok && !job->download ? str8_copy(arena, str8(job->body, job->body_len))
+                                         : (Str8) {0},
+            .location = ok ? str8_copy(arena, job->location) : (Str8) {0},
+            .received = atomic_load(&job->received),
         };
         arena_destroy(job->arena);
     }

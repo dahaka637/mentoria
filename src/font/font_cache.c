@@ -184,6 +184,7 @@ Font_GlyphBitmap font_cache_glyph(Font_Cache *cache, const Font_Face *face, u32 
 {
     ASSERT(cache != nullptr && face != nullptr);
     ASSERT(subpixel_x < FONT_SUBPIXEL_STEPS);
+    face = font_resolve(face, &glyph); // a chave é a face que tem o glifo
     if (glyph >= face->glyph_count || !(size_px > 0.0f && size_px <= FONT_MAX_SIZE_PX)) {
         return (Font_GlyphBitmap) {0};
     }

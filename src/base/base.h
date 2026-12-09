@@ -10,6 +10,8 @@
 #include "base/base_arena.h"
 #include "base/base_string.h"
 #include "base/base_sha256.h"
+#include "base/base_sha512.h"
+#include "base/base_ed25519.h"
 #include "base/base_input.h"
 #include "base/base_file.h"
 #include "base/base_process.h"

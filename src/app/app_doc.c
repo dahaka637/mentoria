@@ -461,42 +461,6 @@ static const Font_Face *app_doc_face(const App_Fonts *fonts, App_DocFamily famil
     UNREACHABLE();
 }
 
-// A Inter que substitui `face` num caractere que ela não tem: a do mesmo peso e inclinação.
-static const Font_Face *app_doc_face_reserve(const App_Fonts *fonts, const Font_Face *face)
-{
-    if (face == fonts->read_italic || face == fonts->italic) {
-        return fonts->italic;
-    }
-    if (face == fonts->read_semibold_italic || face == fonts->semibold_italic) {
-        return fonts->semibold_italic;
-    }
-    if (face == fonts->read_semibold || face == fonts->serif || face == fonts->semibold) {
-        return fonts->semibold;
-    }
-    return face == fonts->medium ? fonts->medium : fonts->regular;
-}
-
-// O glifo de `codepoint` em `face` ou, se ela não o tem, na Inter equivalente e depois na fonte de
-// matemática (o "tofu", o glifo 0 de `face`, só quando nenhuma das três tem o caractere).
-static const Font_Face *app_doc_glyph(const App_Fonts *fonts, const Font_Face *face, u32 codepoint,
-                                      u32 *glyph)
-{
-    *glyph = font_glyph_index(face, codepoint);
-    if (*glyph != 0) {
-        return face;
-    }
-    const Font_Face *reserve = app_doc_face_reserve(fonts, face);
-    *glyph = font_glyph_index(reserve, codepoint);
-    if (*glyph != 0) {
-        return reserve;
-    }
-    *glyph = font_glyph_index(fonts->math, codepoint);
-    if (*glyph != 0) {
-        return fonts->math;
-    }
-    return face;
-}
-
 // Ícone (glifo da fonte de ícones) centrado em (cx, cy) num quadrado de `size` dp, como ui_icon:
 // tamanho em px inteiros, o avanço centrado na horizontal e a caixa do em na vertical.
 static void app_doc_icon(App_DocBuild *b, App_DocOps *ops, App_Icon icon, f32 size, Color color,
@@ -546,32 +510,36 @@ static App_DocOp *app_doc_box(App_DocBuild *b, App_DocOps *ops, Rect rect, Color
 static f32 app_doc_label(App_DocBuild *b, App_DocOps *ops, Str8 text, const Font_Face *face,
                          f32 size, Color color, f32 x, f32 baseline, Md_Align align, u32 flags)
 {
-    const App_Fonts *fonts = &b->app->fonts;
     f32 size_px = app_doc_px(b, size);
     TempArena scratch = scratch_begin(&b->arena, 1);
     u64 capacity = text.len;
     App_DocGlyph *glyphs = PUSH_ARRAY_NO_ZERO(scratch.arena, App_DocGlyph, capacity + 1u);
-    const Font_Face **faces = PUSH_ARRAY_NO_ZERO(scratch.arena, const Font_Face *, capacity + 1u);
     u32 *cps = PUSH_ARRAY_NO_ZERO(scratch.arena, u32, capacity + 1u);
+    Str8 *sources = PUSH_ARRAY_NO_ZERO(scratch.arena, Str8, capacity + 1u); // as sequências
     u32 count = 0;
     f32 pen = 0.0f;
     for (u64 at = 0; at < text.len;) {
         UTF8Decode decoded = utf8_decode(text.data + at, text.len - at);
-        at += decoded.size;
-        u32 codepoint = decoded.codepoint == '\t' ? ' ' : decoded.codepoint;
-        if (codepoint < 0x20u || (codepoint >= 0x7Fu && codepoint < 0xA0u)) {
+        u32 codepoint = decoded.codepoint;
+        if (codepoint == '\t') {
+            codepoint = ' ';
+        } else if (codepoint < 0x20u || (codepoint >= 0x7Fu && codepoint < 0xA0u) ||
+                   font_is_ignorable(codepoint)) {
+            at += decoded.size;
             continue;
         }
-        u32 glyph = 0;
-        const Font_Face *used = app_doc_glyph(fonts, face, codepoint, &glyph);
-        if (count > 0 && faces[count - 1] == used) {
-            pen += font_kerning(used, glyphs[count - 1].glyph, glyph, size_px);
+        u64 size_bytes = decoded.size;
+        u32 glyph = codepoint == ' ' ? font_glyph_index(face, ' ')
+                                     : font_glyph_at(face, str8_skip(text, at), &size_bytes);
+        if (count > 0) {
+            pen += font_kerning(face, glyphs[count - 1].glyph, glyph, size_px);
         }
         glyphs[count] = (App_DocGlyph) {glyph, pen};
-        faces[count] = used;
         cps[count] = codepoint;
-        pen += font_glyph_advance(used, glyph, size_px);
+        sources[count] = size_bytes > decoded.size ? str8(text.data + at, size_bytes) : (Str8) {0};
+        pen += font_glyph_advance(face, glyph, size_px);
         count++;
+        at += size_bytes;
     }
     f32 width = pen;
     f32 left =
@@ -584,31 +552,29 @@ static f32 app_doc_label(App_DocBuild *b, App_DocOps *ops, Str8 text, const Font
                              (flags & APP_DOC_OP_SCROLLS) != 0, true);
         for (u32 i = 0; i < count; i++) {
             f32 next = i + 1 < count ? glyphs[i + 1].x : width;
-            app_doc_sel_codepoint(b, line, left + glyphs[i].x, left + next, cps[i]);
+            if (sources[i].len > 0) {
+                app_doc_sel_atom(b, line, left + glyphs[i].x, left + next, sources[i].data,
+                                 (u32) sources[i].len);
+            } else {
+                app_doc_sel_codepoint(b, line, left + glyphs[i].x, left + next, cps[i]);
+            }
         }
     }
     if (ops != nullptr && count > 0) {
-        for (u32 begin = 0; begin < count;) {
-            u32 end = begin + 1;
-            while (end < count && faces[end] == faces[begin]) {
-                end++;
-            }
-            App_DocGlyph *run = PUSH_ARRAY_NO_ZERO(b->arena, App_DocGlyph, end - begin);
-            for (u32 i = begin; i < end; i++) {
-                run[i - begin] = (App_DocGlyph) {glyphs[i].glyph, left + glyphs[i].x};
-            }
-            App_DocOp *op = app_doc_op(b->arena, ops, APP_DOC_OP_GLYPHS);
-            op->flags = flags;
-            op->rect =
-                (Rect) {left, baseline - size_px * 1.2f, left + width, baseline + size_px * 0.5f};
-            op->color = color;
-            op->text.face = faces[begin];
-            op->text.size = size_px;
-            op->text.baseline = app_doc_round(baseline);
-            op->text.glyphs = run;
-            op->text.count = end - begin;
-            begin = end;
+        App_DocGlyph *run = PUSH_ARRAY_NO_ZERO(b->arena, App_DocGlyph, count);
+        for (u32 i = 0; i < count; i++) {
+            run[i] = (App_DocGlyph) {glyphs[i].glyph, left + glyphs[i].x};
         }
+        App_DocOp *op = app_doc_op(b->arena, ops, APP_DOC_OP_GLYPHS);
+        op->flags = flags;
+        op->rect =
+            (Rect) {left, baseline - size_px * 1.2f, left + width, baseline + size_px * 0.5f};
+        op->color = color;
+        op->text.face = face;
+        op->text.size = size_px;
+        op->text.baseline = app_doc_round(baseline);
+        op->text.glyphs = run;
+        op->text.count = count;
     }
     scratch_end(scratch);
     return width;
@@ -795,6 +761,7 @@ typedef struct App_DocItem {
     u32 glyph;
     u32 atom;    // ATOM: índice
     u32 cp;      // GLYPH e SPACE: o ponto de código (a cópia do texto)
+    Str8 source; // GLYPH de uma sequência de emoji: os bytes dela (a cópia); vazio nos outros
     f32 size;    // px do glifo
     f32 shift;   // px somados à linha de base (negativo: sobe)
     f32 advance; // px
@@ -908,17 +875,17 @@ static V2 app_doc_image_size(const App_DocBuild *b, const Db_NoteImage *image,
 
 // Os itens de um glifo de texto com a cadeia de reserva, o kerning com o anterior da mesma face e
 // as oportunidades de quebra (docs/arquitetura.md, "Documentos": UAX #14 simplificado).
-static void app_doc_shape_text(App_DocBuild *b, Arena *arena, App_DocShaped *shaped, Str8 text,
+static void app_doc_shape_text(Arena *arena, App_DocShaped *shaped, Str8 text,
                                const Font_Face *face, f32 size, f32 shift, Color color, u32 flags,
                                u32 link)
 {
-    const App_Fonts *fonts = &b->app->fonts;
     bool breakable = (flags & (APP_DOC_KBD | APP_DOC_NOTE)) == 0;
     u32 previous = 0; // o ponto de código anterior nesta peça
     u32 prior = 0;    // o anterior ao último espaço
     u32 first = shaped->count;
     for (u64 at = 0; at < text.len;) {
         UTF8Decode decoded = utf8_decode(text.data + at, text.len - at);
+        u64 begin = at;
         at += decoded.size;
         u32 c = decoded.codepoint;
         // Hífen, barra e travessão viram oportunidade quando o que vem depois é letra (ou dígito,
@@ -950,6 +917,9 @@ static void app_doc_shape_text(App_DocBuild *b, Arena *arena, App_DocShaped *sha
             }
             continue;
         }
+        if (font_is_ignorable(c)) {
+            continue; // seletores de variação, ZWJ fora de uma sequência, marcas de direção...
+        }
         if (c == ' ') {
             App_DocItem *item = app_doc_item(arena, shaped, APP_DOC_ITEM_SPACE);
             u32 glyph = font_glyph_index(face, ' ');
@@ -970,12 +940,14 @@ static void app_doc_shape_text(App_DocBuild *b, Arena *arena, App_DocShaped *sha
             previous = c;
             continue;
         }
-        u32 glyph = 0;
-        const Font_Face *used = app_doc_glyph(fonts, face, c, &glyph);
+        // O glifo na face ou nas reservas dela; uma sequência de emoji é um glifo só.
+        u64 bytes = 0;
+        u32 glyph = font_glyph_at(face, str8_skip(text, begin), &bytes);
+        at = begin + bytes;
         if (shaped->count > first) {
             App_DocItem *last = &shaped->items[shaped->count - 1];
-            if (last->kind == APP_DOC_ITEM_GLYPH && last->face == used) {
-                last->advance += font_kerning(used, last->glyph, glyph, size);
+            if (last->kind == APP_DOC_ITEM_GLYPH && last->face == face) {
+                last->advance += font_kerning(face, last->glyph, glyph, size);
             }
         }
         App_DocItem *item = app_doc_item(arena, shaped, APP_DOC_ITEM_GLYPH);
@@ -983,12 +955,13 @@ static void app_doc_shape_text(App_DocBuild *b, Arena *arena, App_DocShaped *sha
             .kind = APP_DOC_ITEM_GLYPH,
             .flags = flags,
             .link = link,
-            .face = used,
+            .face = face,
             .glyph = glyph,
             .cp = c,
+            .source = bytes > decoded.size ? str8(text.data + begin, bytes) : (Str8) {0},
             .size = size,
             .shift = shift,
-            .advance = font_glyph_advance(used, glyph, size),
+            .advance = font_glyph_advance(face, glyph, size),
             .color = color,
         };
         previous = c;
@@ -1021,8 +994,8 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
                 f32 code_size = size * APP_DOC_CODE_SCALE;
                 Color color = app_doc_piece_color(b, style, flags);
                 app_doc_spacer(arena, &shaped, app_doc_px(b, APP_DOC_CODE_PAD), flags, link);
-                app_doc_shape_text(b, arena, &shaped, piece->text, fonts->mono, code_size, 0.0f,
-                                   color, flags, link);
+                app_doc_shape_text(arena, &shaped, piece->text, fonts->mono, code_size, 0.0f, color,
+                                   flags, link);
                 app_doc_spacer(arena, &shaped, app_doc_px(b, APP_DOC_CODE_PAD), flags, link);
                 continue;
             }
@@ -1057,9 +1030,8 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
                 // Imagem que não veio com a nota (ou remota): o texto alternativo, apagado.
                 Str8 alt = app_doc_plain(arena, piece->node);
                 const Font_Face *face = app_doc_face(fonts, style->family, style->weight, true);
-                app_doc_shape_text(b, arena, &shaped, alt.len > 0 ? alt : piece->node->link.url,
-                                   face, size, 0.0f, b->theme->text_muted, flags | APP_DOC_MUTED,
-                                   link);
+                app_doc_shape_text(arena, &shaped, alt.len > 0 ? alt : piece->node->link.url, face,
+                                   size, 0.0f, b->theme->text_muted, flags | APP_DOC_MUTED, link);
                 continue;
             }
             V2 dims = app_doc_image_size(b, image, &piece->node->link.attrs, available);
@@ -1080,15 +1052,15 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
             // A referência de rodapé: o número pequeno, alto, na cor de link.
             const Font_Face *face = app_doc_face(fonts, style->family, style->weight, false);
             app_doc_spacer(arena, &shaped, app_doc_px(b, 1.0f), flags, link);
-            app_doc_shape_text(b, arena, &shaped, piece->text, face, size * APP_DOC_NOTE_SCALE,
+            app_doc_shape_text(arena, &shaped, piece->text, face, size * APP_DOC_NOTE_SCALE,
                                -app_doc_round(size * 0.40f), color, flags, link);
             continue;
         }
         if ((flags & APP_DOC_CODE) != 0) {
             f32 pad = app_doc_px(b, APP_DOC_CODE_PAD);
             app_doc_spacer(arena, &shaped, pad, flags, link);
-            app_doc_shape_text(b, arena, &shaped, piece->text, fonts->mono,
-                               size * APP_DOC_CODE_SCALE, 0.0f, color, flags, link);
+            app_doc_shape_text(arena, &shaped, piece->text, fonts->mono, size * APP_DOC_CODE_SCALE,
+                               0.0f, color, flags, link);
             app_doc_spacer(arena, &shaped, pad, flags, link);
             continue;
         }
@@ -1096,9 +1068,8 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
             // Uma tecla por peça: as folgas só em volta do texto todo dela.
             f32 pad = app_doc_px(b, APP_DOC_KBD_PAD);
             app_doc_spacer(arena, &shaped, pad, flags, link);
-            app_doc_shape_text(b, arena, &shaped, piece->text, fonts->medium,
-                               size * APP_DOC_KBD_SCALE, -app_doc_round(size * 0.04f), color, flags,
-                               link);
+            app_doc_shape_text(arena, &shaped, piece->text, fonts->medium, size * APP_DOC_KBD_SCALE,
+                               -app_doc_round(size * 0.04f), color, flags, link);
             app_doc_spacer(arena, &shaped, pad, flags, link);
             continue;
         }
@@ -1112,7 +1083,7 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
             glyph_size = size * APP_DOC_SCRIPT_SCALE;
             shift = app_doc_round(size * 0.18f);
         }
-        app_doc_shape_text(b, arena, &shaped, piece->text, face, glyph_size, shift, color, flags,
+        app_doc_shape_text(arena, &shaped, piece->text, face, glyph_size, shift, color, flags,
                            link);
     }
     return shaped;
@@ -1451,7 +1422,10 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
             for (u32 i = line->begin; i < line->end; i++) {
                 const App_DocItem *item = &shaped.items[i];
                 f32 x0 = xs[i - line->begin];
-                if (item->kind == APP_DOC_ITEM_GLYPH || item->kind == APP_DOC_ITEM_SPACE) {
+                if (item->source.len > 0) {
+                    app_doc_sel_atom(b, sel, x0, x0 + item->advance, item->source.data,
+                                     (u32) item->source.len);
+                } else if (item->kind == APP_DOC_ITEM_GLYPH || item->kind == APP_DOC_ITEM_SPACE) {
                     app_doc_sel_codepoint(b, sel, x0, x0 + item->advance, item->cp);
                 } else if (item->kind == APP_DOC_ITEM_ATOM) {
                     Str8 source = shaped.atoms[item->atom].source;

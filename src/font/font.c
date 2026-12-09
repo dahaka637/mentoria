@@ -4,7 +4,8 @@
 //   font_ttf.c    diretório de tabelas, validação e carga da face, métricas, cmap
 //   font_glyf.c   contornos dos glifos (simples e compostos) da tabela glyf
 //   font_gpos.c   kerning de pares da tabela GPOS
-//   font_shape.c  texto em uma linha: font_shape e font_measure
+//   font_gsub.c   ligaduras da tabela GSUB (as sequências de emoji)
+//   font_shape.c  o glifo de cada trecho (reserva, sequências) e o texto em uma linha
 //   font_cache.c  rasterização dos glifos e cache das máscaras
 //   font_math.c   tabela MATH (fórmulas) e caixa dos glifos
 
@@ -108,11 +109,12 @@ typedef struct Font_KernSubtable {
     u16 class2_count;  // formato 2
 } Font_KernSubtable;
 
-// Lookup de kerning: as subtabelas [first_subtable, first_subtable + subtable_count).
-typedef struct Font_KernLookup {
+// Lookup (de kerning ou de ligaduras): as subtabelas [first_subtable, first_subtable +
+// subtable_count) da lista da face.
+typedef struct Font_Lookup {
     u32 first_subtable;
     u32 subtable_count;
-} Font_KernLookup;
+} Font_Lookup;
 
 struct Font_Face {
     Str8 name;
@@ -141,10 +143,21 @@ struct Font_Face {
     u32 max_contours;
 
     // Kerning: lookups em ordem crescente de índice na LookupList.
-    Font_KernLookup *kern_lookups;
+    Font_Lookup *kern_lookups;
     u32 kern_lookup_count;
     Font_KernSubtable *kern_subtables;
     u32 kern_subtable_count;
+
+    // Ligaduras (font_gsub.c): lookups em ordem crescente de índice na LookupList; cada subtabela
+    // é uma LigatureSubst de formato 1 com o cabeçalho conferido.
+    Font_Lookup *lig_lookups;
+    u32 lig_lookup_count;
+    Str8 *lig_subtables;
+    u32 lig_subtable_count;
+
+    // Reservas (font_face_set_fallbacks), na ordem da consulta.
+    const Font_Face *fallbacks[FONT_FALLBACK_MAX];
+    u32 fallback_count;
 
     // Tabela MATH (font_math.c): fatias das subtabelas usadas, vazias se ausentes ou inválidas.
     Str8 math_constants;
@@ -160,12 +173,22 @@ struct Font_Face {
 // Estruturas inválidas dentro dela são ignoradas: a face fica com o kerning que sobrou.
 static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos);
 
+// font_gsub.c: guarda as ligaduras da GSUB (nada se ausente; o que for inválido fica de fora).
+static void font_gsub_load(Font_Face *face, Arena *arena, Str8 gsub);
+
+// font_gsub.c: reduz `glyphs` (da própria face) pelas ligaduras dela; devolve quantos sobram.
+static u32 font_gsub_ligate(const Font_Face *face, u32 *glyphs, u32 count);
+
 // font_math.c: guarda as subtabelas da MATH (nada se ausente ou inválida).
 static void font_math_load(Font_Face *face, Str8 math);
+
+// font_math.c: o índice de `glyph` numa tabela Coverage (formatos 1 e 2); false se não está.
+static bool font_coverage_find(Str8 coverage, u32 glyph, u32 *index);
 
 #include "font/font_ttf.c"
 #include "font/font_glyf.c"
 #include "font/font_gpos.c"
+#include "font/font_gsub.c"
 #include "font/font_shape.c"
 #include "font/font_cache.c"
 #include "font/font_math.c"

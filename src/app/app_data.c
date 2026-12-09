@@ -156,6 +156,38 @@ static bool app_write_exec(App *app, const App_Write *w, Db_Attempt *attempt, St
         return db_set_note_favorite(db, arena, w->text[0], w->flag, w->text[1], error);
     case APP_WRITE_QUESTION_MARKED:
         return db_set_question_marked(db, arena, w->text[0], w->flag, w->text[1], error);
+    case APP_WRITE_INK_ADD: {
+        f64 size = 0.0;
+        u32 color = 0;
+        Str8 hex = w->text[4];
+        for (u64 i = 1; i < hex.len; i++) {
+            u8 c = hex.data[i];
+            color = color * 16u + (c >= 'a' ? (u32) (c - 'a' + 10) : (u32) (c - '0'));
+        }
+        (void) str8_to_f64(w->text[5], &size);
+        Db_InkStroke stroke = {.id = w->number,
+                               .question = w->text[1],
+                               .marker = w->flag,
+                               .color = color & 0x00FFFFFFu,
+                               .size = (f32) size,
+                               .points = w->text[2],
+                               .created = w->text[3]};
+        return db_ink_add(db, arena, w->text[0], &stroke, error);
+    }
+    case APP_WRITE_INK_DELETE: {
+        u32 count = (u32) (w->text[0].len / 8u);
+        i64 *ids = PUSH_ARRAY_NO_ZERO(arena, i64, MAX(count, 1u));
+        for (u32 i = 0; i < count; i++) {
+            u64 v = 0;
+            for (u32 b = 0; b < 8; b++) {
+                v |= (u64) w->text[0].data[i * 8u + b] << (8u * b);
+            }
+            ids[i] = (i64) v;
+        }
+        return db_ink_delete(db, arena, ids, count, error);
+    }
+    case APP_WRITE_INK_CLEAR:
+        return db_ink_clear(db, arena, w->text[0], error);
     case APP_WRITE_ATTEMPT: {
         Db_Attempt out = {0};
         return db_add_attempt(db, arena, &w->attempt, attempt != nullptr ? attempt : &out, error);

@@ -82,6 +82,38 @@ static bool app_update_tag(Str8 json, u32 out[3])
 // Abre a página da versão mais nova no navegador (o aviso diz se o sistema não abriu).
 static void app_update_open(App *app) { app->io.link_open = app_open(app, S8(APP_UPDATE_PAGE)); }
 
+void app_update_protected(App *app, Str8 folder, Str8 hint, bool installer)
+{
+    ASSERT(app != nullptr);
+    App_Update *u = &app->update;
+    u->protected_install = true;
+    u->installer = installer;
+    u->folder_len = app_notif_copy(u->folder, sizeof u->folder, folder);
+    u->hint_len = app_notif_copy(u->hint, sizeof u->hint, hint);
+}
+
+// O que diz que esta instalação não se atualiza sozinha e o que fazer (vazio se ela pode).
+static Str8 app_update_protected_text(Arena *arena, const App_Update *u)
+{
+    if (!u->protected_install) {
+        return (Str8) {0};
+    }
+    if (u->installer) {
+        return str8_fmt(arena,
+                        "O MentorIA está em %.*s, uma pasta que só o administrador altera, e por "
+                        "isso não se atualiza sozinho. Instale a versão nova pelo instalador do "
+                        "GitHub, que o põe em %.*s, só para você: os seus dados ficam onde estão.",
+                        (int) u->folder_len, (const char *) u->folder, (int) u->hint_len,
+                        (const char *) u->hint);
+    }
+    return str8_fmt(arena,
+                    "O MentorIA foi instalado para todos os usuários, em %.*s, que só o "
+                    "administrador altera, e por isso não se atualiza sozinho. Instale de novo só "
+                    "para você (o instalar.sh sem sudo, em %.*s): os seus dados ficam onde estão.",
+                    (int) u->folder_len, (const char *) u->folder, (int) u->hint_len,
+                    (const char *) u->hint);
+}
+
 // O GitHub respondeu com `latest`: mais nova que esta, ela aparece no menu e, a primeira vez nesta
 // sessão, numa notificação.
 static void app_update_found(App *app, const u32 latest[3])
@@ -101,13 +133,35 @@ static void app_update_found(App *app, const u32 latest[3])
     n->title_len = app_notif_copy(
         n->title, APP_NOTIF_TITLE_BYTES,
         str8_fmt(a, "A versão %u.%u.%u do MentorIA saiu", latest[0], latest[1], latest[2]));
-    n->text_len =
-        app_notif_copy(n->text, APP_NOTIF_TEXT_BYTES,
-                       S8("Você usa a " MENTORIA_VERSAO ". O link no pé do menu abre a página "
-                          "dela no GitHub, com o que mudou e os arquivos."));
+    Str8 text = S8("Você usa a " MENTORIA_VERSAO ". O link no pé do menu abre a página dela no "
+                   "GitHub, com o que mudou e os arquivos.");
+    if (u->pending && app_version_compare(latest, u->pending_version) == 0) {
+        text = S8("Ela está sendo baixada e entra sozinha na próxima vez que o MentorIA abrir.");
+    }
+    Str8 protected_text = app_update_protected_text(a, u);
+    if (protected_text.len > 0) {
+        text = protected_text; // a pasta protegida explica por que ela não veio sozinha
+    }
+    n->text_len = app_notif_copy(n->text, APP_NOTIF_TEXT_BYTES, text);
     n->label_len = app_notif_copy(n->label, APP_NOTIF_LABEL_BYTES, S8("Ver no GitHub"));
     n->icon = APP_ICON_ARROWS_ROTATE;
     n->update = true;
+}
+
+void app_update_pending(App *app, Str8 version)
+{
+    ASSERT(app != nullptr);
+    App_Update *u = &app->update;
+    u->pending = app_version_parse(version, u->pending_version);
+}
+
+void app_update_announce(App *app, Str8 version)
+{
+    ASSERT(app != nullptr);
+    u32 latest[3] = {0};
+    if (app_version_parse(version, latest)) {
+        app_update_found(app, latest);
+    }
 }
 
 // Todo quadro, antes da interface: a resposta da consulta em andamento e, na hora marcada, a
@@ -145,4 +199,39 @@ static void app_update_step(App *app)
         u->next_us = app->time_us + APP_UPDATE_FIRST_US; // sem vaga na rede: daqui a pouco
     }
     app_wake_at(app, u->next_us);
+}
+
+// ---- O que a atualização da abertura fez --------------------------------------------------------
+
+void app_update_report(App *app, Str8 previous, Str8 failed)
+{
+    ASSERT(app != nullptr);
+    Arena *a = app->frame_arena;
+    if (previous.len > 0) {
+        // Sucinto: a versão nova e que nada se perdeu; o que mudou fica na página dela (o botão).
+        App_Notif *n = app_notif_push(app, --app->notifs.next_system, APP_NOTIF_SUCCESS);
+        n->title_len = app_notif_copy(n->title, APP_NOTIF_TITLE_BYTES,
+                                      S8("O MentorIA foi atualizado para a " APP_VERSION));
+        n->text_len =
+            app_notif_copy(n->text, APP_NOTIF_TEXT_BYTES, S8("Seus dados continuam como estavam."));
+        n->label_len = app_notif_copy(n->label, APP_NOTIF_LABEL_BYTES, S8("Ver o que mudou"));
+        n->icon = APP_ICON_ARROWS_ROTATE;
+        n->update = true;
+        LOG_INFO("atualização: de %.*s para " APP_VERSION, (int) previous.len,
+                 (const char *) previous.data);
+    }
+    if (failed.len > 0) {
+        App_Notif *n = app_notif_push(app, --app->notifs.next_system, APP_NOTIF_WARNING);
+        n->title_len = app_notif_copy(n->title, APP_NOTIF_TITLE_BYTES,
+                                      str8_fmt(a, "A atualização para a %.*s foi desfeita",
+                                               (int) failed.len, (const char *) failed.data));
+        n->text_len = app_notif_copy(
+            n->text, APP_NOTIF_TEXT_BYTES,
+            S8("A versão nova não abriu neste computador, e o MentorIA voltou à " APP_VERSION
+               ", com os seus dados como estavam. Ela não é instalada de novo sozinha."));
+        n->label_len = app_notif_copy(n->label, APP_NOTIF_LABEL_BYTES, S8("Ver no GitHub"));
+        n->icon = APP_ICON_ARROWS_ROTATE;
+        n->update = true;
+    }
+    app_request_frame(app);
 }

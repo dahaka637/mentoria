@@ -51,4 +51,12 @@ typedef struct PNG_Decoded {
 // português, ou vazio.
 [[nodiscard]] Str8 png_zlib_inflate(Str8 in, u8 *out, u64 out_len);
 
+// Descomprime o fluxo deflate cru `in` (RFC 1951, sem o envelope do zlib: o do gzip e o do zip) em
+// exatamente `out_len` bytes de `out`, com as mesmas conferências. `consumed` recebe os bytes do
+// fluxo (o que vem depois, como o rodapé do gzip, é de quem chama). Devolve o erro, ou vazio.
+[[nodiscard]] Str8 png_deflate_inflate(Str8 in, u8 *out, u64 out_len, u64 *consumed);
+
+// O CRC-32 de `data` (o do PNG, que é também o do gzip e o do zip).
+[[nodiscard]] u32 png_crc32_of(Str8 data);
+
 #endif // PNG_H

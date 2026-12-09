@@ -90,6 +90,8 @@
 #include "app/app_notificacoes_desenho.c"
 #include "app/app_assistente_desenho.c"
 #include "app/app_discursivas.c"
+#include "app/app_tinta.c"
+#include "app/app_tinta_painel.c"
 #include "app/screens/cronograma.c"
 #include "app/screens/materia.c"
 #include "app/screens/edital.c"
@@ -196,7 +198,9 @@ App *app_create(const App_Config *config)
     app->view_built = APP_VIEW_NONE;
     app->day_turn = APP_DAY_TURN_DEFAULT;
     app->crono_built_week = -1;
+    app_ink_init(app);
     app_settings_load(app);
+    app_ink_load_prefs(app);
     app_cargo_load(app);
     app_writes_load_pending(app); // o que o banco ocupado segurou da última vez
     return app;
@@ -215,6 +219,7 @@ void app_attach_db(App *app, Db *db, Str8 db_error)
     }
     app->mat.queue_due = db != nullptr; // o cache retoma ao abrir o app
     app_settings_load(app);
+    app_ink_load_prefs(app);
     app_cargo_load(app);
     app_writes_load_pending(app); // o que o banco ocupado segurou da última vez
 }
@@ -233,6 +238,7 @@ void app_destroy(App *app)
     app_chart_close_all(app);
     app_doc_close(app->preview);
     app_assistant_destroy(app);
+    app_ink_destroy(app);
     for (u32 s = 0; s < APP_SCREEN_COUNT; s++) {
         if (APP_SCREENS[s].destroy != nullptr) {
             APP_SCREENS[s].destroy(app);
@@ -619,10 +625,35 @@ static Input app_handle_input(App *app, const Input *input, App_FrameOutput *out
     app->pasted = false;
     app->escape_pressed = false;
     Input filtered = *input;
-    InputEvent *events = PUSH_ARRAY(app->frame_arena, InputEvent, input->event_count + 1u);
-    u32 kept = 0;
+    // Primeiro as marcações, com o mouse: ficam com os arrastos sobre a folha (nem o app nem a UI
+    // veem a seleção de texto ou a alternativa), e o clique sem arrasto volta inteiro, aperto e
+    // solto juntos no lugar do solto, para o app (o clique direito que risca a alternativa, o menu
+    // de contexto, o começo da seleção) e para a UI, como qualquer clique. Um a mais na lista: o
+    // aperto de um clique do mesmo quadro não entrou, então só o primeiro do quadro soma um.
+    InputEvent *routed = PUSH_ARRAY(app->frame_arena, InputEvent, input->event_count + 2u);
+    u32 routed_count = 0;
+    app->ink.mods = input->mods;
     for (u32 i = 0; i < input->event_count; i++) {
         const InputEvent *event = &input->events[i];
+        if (!modal && !typing) {
+            InputEvent replay[2];
+            App_InkMouse ink = app_ink_mouse(app, event, replay);
+            if (ink == APP_INK_REPLAY) {
+                routed[routed_count++] = replay[0];
+                routed[routed_count++] = replay[1];
+            }
+            if (ink != APP_INK_PASS) {
+                continue;
+            }
+        } else if (app->ink.pending || app->ink.drawing || app->ink.erasing) {
+            app_ink_finish(app); // um modal ou um campo no meio do traço: ele acaba ali
+        }
+        routed[routed_count++] = *event;
+    }
+    InputEvent *events = PUSH_ARRAY(app->frame_arena, InputEvent, routed_count + 1u);
+    u32 kept = 0;
+    for (u32 i = 0; i < routed_count; i++) {
+        const InputEvent *event = &routed[i];
         bool used = false;
         switch (event->kind) {
         case INPUT_EVENT_KEY_DOWN: {
@@ -668,6 +699,8 @@ static Input app_handle_input(App *app, const Input *input, App_FrameOutput *out
                        (disc_sheet_select_all(app, true) || app_doc_select_all(app) ||
                         disc_sheet_select_all(app, false))) {
                 used = true;
+            } else if (app_ink_key(app, event)) {
+                used = true; // as marcações (G, L, O, Esc, Ctrl+Z) antes dos atalhos e da tela
             } else if (app_handle_shortcut(app, event, output)) {
                 used = true;
             } else if (mods == MOD_ALT && event->key == KEY_LEFT) {
@@ -899,6 +932,7 @@ void app_frame(App *app, const App_FrameInput *input, Bitmap target, App_FrameOu
     app->disc.sheet_shown = app->disc.sheet_next;
     app->disc.sheet_next = false;
     app->disc.sheet_cursor = UI_CURSOR_DEFAULT;
+    app_ink_frame_begin(app); // o registro das marcações do quadro anterior vira o mostrado
 
     app->db_watched = input->db_watched;
     app->poll_due = app->poll_due || input->db_changed;
@@ -1002,6 +1036,7 @@ void app_frame(App *app, const App_FrameInput *input, Bitmap target, App_FrameOu
     // 6. Saída: os pedidos da UI e os do app.
     output->cursor =
         app_assistant_cursor(app, disc_sheet_cursor(app, app_doc_cursor(app, result.cursor)));
+    app_ink_cursor_output(app, output);
     output->animating = result.animating || app->animating || changed;
     output->wake_at_us = app_wake_earliest(result.wake_at_us, app->wake_at_us);
     output->text_input = result.text_input;

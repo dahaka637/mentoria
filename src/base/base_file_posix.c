@@ -512,6 +512,15 @@ bool file_remove_dir(Arena *arena, Str8 path, Str8 *error)
     return true;
 }
 
+bool file_set_executable(Arena *arena, Str8 path, Str8 *error)
+{
+    if (chmod(str8_to_cstr(arena, path), 0755) != 0) {
+        *error = file_failure(arena, "não foi possível tornar o arquivo executável", errno);
+        return false;
+    }
+    return true;
+}
+
 bool file_list_dir(Arena *arena, Str8 path, Str8List *names, Str8 *error)
 {
     DIR *dir = opendir(str8_to_cstr(arena, path));

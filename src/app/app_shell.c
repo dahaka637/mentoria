@@ -617,6 +617,9 @@ static void app_content(App *app)
             }
         }
         app->footer_h = 0.0f;
+        if (app->showcase == nullptr) {
+            app_ink_layer(app); // as marcações, por cima da tela e por baixo do rodapé preso
+        }
         if (screen->overlay != nullptr && app->showcase == nullptr) {
             screen->overlay(app); // o rodapé preso ao pé da tela (Edital, resolver, prova)
         }

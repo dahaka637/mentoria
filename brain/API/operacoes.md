@@ -55,7 +55,7 @@ O que cada chamada leva, de ponta a ponta (o processo inteiro, release), num ban
 | [Orientar-se](#orientar-se) | [`estado`](#estado) · [`resumo`](#resumo) · [`operacoes`](#operacoes) · [`ajuda`](#ajuda) · [`esquema`](#esquema) |
 | [Editais](#editais) | [`editais`](#editais) · [`edital`](#edital) · [`edital ativar`](#edital-ativar) |
 | [Tópicos](#tópicos) | [`topicos`](#topicos) · [`topico`](#topico) · [`topico marcar`](#topico-marcar) · [`topico desmarcar`](#topico-desmarcar) |
-| [Cronograma](#cronograma) | [`cronograma`](#cronograma) · [`dia`](#dia) · [`dia definir`](#dia-definir) · [`dia antecipar`](#dia-antecipar) · [`bloco mover`](#bloco-mover) · [`bloco remover`](#bloco-remover) · [`objetivo concluir`](#objetivo-concluir) |
+| [Cronograma](#cronograma) | [`cronograma`](#cronograma) · [`dia`](#dia) · [`dia definir`](#dia-definir) · [`dia antecipar`](#dia-antecipar) · [`cronograma deslocar`](#cronograma-deslocar) · [`cronograma realocar`](#cronograma-realocar) · [`bloco mover`](#bloco-mover) · [`bloco remover`](#bloco-remover) · [`objetivo concluir`](#objetivo-concluir) |
 | [Materiais](#materiais) | [`materiais`](#materiais) · [`material`](#material) |
 | [Notas](#notas) | [`notas`](#notas) · [`nota`](#nota) |
 | [Questões e desempenho](#questões-e-desempenho) | [`questoes`](#questoes) · [`questao`](#questao) · [`tentativas`](#tentativas) · [`desempenho`](#desempenho) · [`erros`](#erros) |
@@ -680,14 +680,195 @@ mentoria-agente dia antecipar --data 2026-11-27
     "resumo":"Importado: cronograma agente-20261126-200152 de claude — 0 dias novos, 2 alterados, 0 iguais, 0 apagados, 0 blocos descartados",
     "novos":{"n":0,"chaves":[]},"alterados":{"n":2,"chaves":[{"tipo":"dia","chave":"2026-11-26"},{"tipo":"dia","chave":"2026-11-27"}]},
     "iguais":{"n":0,"chaves":[]},"apagados":{"n":0,"chaves":[]},"concluidos":{"n":0,"chaves":[]},
-    "reabertos":{"n":0,"chaves":[]}}}
+    "reabertos":{"n":0,"chaves":[]},"renomeados":[{"chave":"rev-ce-2","era":"rev-ce"}]}}
 ```
 
-Recusas: o dia sem plano (`nao_encontrado`), hoje ou um dia que passou, um dia de folga e um dia cujos blocos já têm todos progresso (`dado_invalido`), e uma chave que hoje já tem (`conflito`: mova um a um com `bloco mover`).
+A chave que hoje já tem (a revisão de cada dia, `rev-ce`) chega com um sufixo, o primeiro livre (`rev-ce-2`), e `renomeados` lista as trocadas. Recusas: o dia sem plano (`nao_encontrado`), hoje ou um dia que passou, um dia de folga e um dia cujos blocos já têm todos progresso (`dado_invalido`).
+
+### `cronograma deslocar`
+
+*Escrita.* A fila do plano anda (ou volta): o conteúdo de cada dia de estudo, de `--de` em diante, vai para os dias de estudo de `--para` em diante, na mesma ordem. Serve ao dia perdido (`--de` o primeiro dia que ficou para trás, `--para` o dia em que o estudo recomeça), à folga a mais ou à viagem (`--de` o primeiro dia sem estudo, `--para` o dia da volta: os do meio viram folga) e a puxar a fila de volta depois de "Antecipar o dia" (`--para` o dia que ficou sem plano). Como anda:
+
+- **De hoje em diante** anda todo bloco sem progresso (concluído, tarefa feita, sessão de foco). **De um dia que passou**, só o atrasado: ele fica no dia dele como registro (`replanejado`), e o destino ganha um bloco igual com a `origem` apontando ele.
+- **O que fica:** `--manter` segura tipos de bloco, dias inteiros (o dia fica como está e não recebe nada: uma véspera leve) e blocos. O padrão segura `simulado`, `correcao` e `outro`, o que tem data certa (o simulado do domingo, a análise da semana). Num destino, o que fica vem antes do que chega.
+- **Os destinos** são, de `--para` em diante, os dias que também levam blocos e os dias sem plano (um buraco, ou depois do fim do plano: a fila termina em dias novos). A folga, o dia segurado e o dia só com o que fica não recebem nada, e o dia de hoje em diante que fica vazio vira folga.
+- **O título e a nota do dia** ficam com a data (a véspera, a volta ao trabalho); a conferência avisa do dia com texto que mudou.
+- A chave que o dia de destino já tem ganha um sufixo (`rev-ce-2`); com dois principais num dia, fica o primeiro.
+
+Uma transação, pela importação de sempre (o passado e o progresso protegidos). Rode primeiro com `--simular`: mostra tudo sem gravar. O resultado traz o `mapa` (cada dia que levou blocos e para onde), os `mantidos` (o que `--manter` segurou no caminho) e o `relatorio`, a conferência do plano como ficou ([o guia do plano, "Replanejar e realocar"](conteudo/plano.md#replanejar-e-realocar)).
+
+```
+mentoria-agente cronograma deslocar [--autor claude|codex|gemini] --de AAAA-MM-DD --para AAAA-MM-DD [--manter LISTA] [--nota "TEXTO"] [--simular]
+```
+
+| Parâmetro | Valores | O que faz |
+|---|---|---|
+| `--autor` | `claude` · `codex` · `gemini` | quem escreve (padrão: claude) |
+| `--de` | data | o primeiro dia cujo conteúdo anda (de um dia que passou, só os blocos atrasados) (obrigatório) |
+| `--para` | data | o dia (hoje ou depois) que recebe o conteúdo de `--de`; os outros vêm atrás, na ordem (obrigatório) |
+| `--manter` | texto | o que fica onde está, separado por vírgulas: tipos de bloco, dias `AAAA-MM-DD` e blocos `AAAA-MM-DD/chave` (padrão: `simulado,correcao,outro`; `nada`: tudo anda) |
+| `--nota` | texto | o porquê, na nota do plano (até 2000) |
+| `--simular` | sem valor | ensaia: mostra o resultado e a conferência sem gravar nada |
+
+O dono perdeu 19 e 20/11 e recomeça hoje (22/11); o simulado de 23/11 e a análise de 24/11 ficam:
+
+```bash
+mentoria-agente cronograma deslocar --de 2026-11-19 --para 2026-11-22 --simular
+```
+
+```json
+{
+  "ok":true,"operacao":"cronograma deslocar","edital":"concordia-2026/analista-gestao-administrativa",
+  "revisao":298,
+  "resultado":{
+    "feito":"ensaio: nada foi gravado","gravado":false,
+    "resumo":"Importado: cronograma agente-20261122-100000 de claude — 2 dias novos, 3 alterados, 0 iguais, 0 apagados, 0 blocos descartados",
+    "novos":{"n":2,"chaves":[{"tipo":"dia","chave":"2026-11-26"},…]},
+    "alterados":{"n":3,"chaves":[{"tipo":"dia","chave":"2026-11-22"},…]},
+    "iguais":{"n":0,"chaves":[]},"apagados":{"n":0,"chaves":[]},"concluidos":{"n":0,"chaves":[]},
+    "reabertos":{"n":0,"chaves":[]},
+    "mapa":[{"de":"2026-11-19","para":"2026-11-22"},{"de":"2026-11-20","para":"2026-11-24"},…],
+    "mantidos":["2026-11-23/simulado-1","2026-11-24/analise"],
+    "relatorio":{
+      "dias":[
+        {
+          "data":"2026-11-22","minutos":105,"antes":75,
+          "blocos":[{"chave":"rev-lp","de":"2026-11-19/rev-lp"},{"chave":"lp-tipologia","de":"2026-11-19/lp-tipologia"}]},
+        {
+          "data":"2026-11-24","minutos":110,"antes":75,
+          "blocos":[{"chave":"analise","de":null},{"chave":"rev-lp","de":"2026-11-20/rev-lp"},…]},
+        …],
+      "vagos":[],"novos":["2026-11-26","2026-11-27"],"fim":{"antes":"2026-11-25","depois":"2026-11-27"},
+      "etapa":null,"renomeados":[],"atrasados":{"blocos":0,"minutos":0,"lista":[]},
+      "avisos":[
+        {
+          "tipo":"revisao_longe","data":"2026-11-18",
+          "mensagem":"a primeira revisão do estudo 2026-11-18/lp-crase só vem em 2026-11-22, 4 dias depois"},
+        {"tipo":"carga","data":"2026-11-22","mensagem":"2026-11-22 fica com 105 min; tinha 75"},
+        …,
+        {
+          "tipo":"nota","data":"2026-11-24",
+          "mensagem":"2026-11-24 mudou, e o título (\"Análise da semana\") do dia ficou com a data: confira se ainda vale"}]}}}
+```
+
+Recusas (`dado_invalido`, com todas as `falhas`): `--para` antes de hoje, `--de` igual a `--para`, nada que ande de `--de` em diante, nada que mude (sem um dia sem plano de `--para` em diante, a fila não volta: a folga não recebe nada) e um elemento de `--manter` que não é tipo, dia nem bloco. Uma recusa da importação (um dia que mudou enquanto isso, `conflito`) vem com as `falhas` e o `documento` gerado, os dias reescritos em ordem.
+
+### `cronograma realocar`
+
+*Escrita.* A realocação livre: você diz quais blocos vão em cada dia, pela referência `"AAAA-MM-DD/chave"` de cada bloco do plano (a mesma da `origem`), e a ferramenta monta os dias inteiros e grava numa transação, pela importação de sempre. Serve para o que o deslocamento não faz: espalhar os atrasados, aliviar um dia pesado, trocar dias, juntar blocos do mesmo assunto num só, tirar ou descartar. O arquivo (ou o stdin, com `-`):
+
+```json
+{
+  "nota": "O porquê, na nota do plano",
+  "dias": [
+    { "data": "2026-11-22",
+      "blocos": [
+        "2026-11-19/lp-tipologia",
+        { "de": "2026-11-24/lp-tipologia-2", "minutos": 50, "inicio": null },
+        { "juntar": ["2026-11-25/rev-lp", "2026-11-20/rev-lp"], "titulo": "Revisão de Português" },
+        { "chave": "conversa", "tipo": "outro", "titulo": "Combinar a semana", "minutos": 15 } ] },
+    { "data": "2026-11-27", "titulo": "Viagem", "blocos": [] }
+  ],
+  "remover": ["2026-11-26/lp-treino"],
+  "descartar": [{ "data": "2026-11-20", "bloco": "lp-figuras", "motivo": "Figuras caiu bem na triagem: 4 de 4." }]
+}
+```
+
+- **Cada dia de `dias`** (de hoje em diante) é reescrito inteiro, com os blocos na ordem dada; o `titulo` e a `nota` do dia, se vierem (`null` tira), senão os que ele tinha. O bloco dele com progresso, ou descartado na mesma realocação, fica mesmo sem ser citado, na frente.
+- **A referência** a um bloco de hoje em diante o **move**: o dia de onde ele sai é reescrito sem ele (sem nenhum bloco, vira folga). A um bloco **atrasado** de um dia que passou o **retoma**: ele fica no dia dele como registro (`replanejado`) e vai um bloco igual, com a `origem` apontando ele. O bloco feito, o já retomado e o descartado não se retomam.
+- **`{"de": ref, ...}`** é o bloco citado com campos trocados: os do formato do bloco ([conteudo/plano.md](conteudo/plano.md#o-formato)); `null` tira o campo (`"inicio": null`).
+- **`{"juntar": [ref, ref, ...], ...}`** junta blocos num só (um assunto, um bloco): o primeiro é a base (a chave, o tipo, o título e o horário), os minutos somam, a nota e o simulado são os do primeiro que tem, e as listas (`edital`, `partes`, `materiais`, `baterias`, `discursivas`, `objetivo`, `origem` e `tarefas`) se unem na ordem. Os campos ao lado trocam o resultado.
+- **Um objeto sem `de` nem `juntar`** é um bloco novo, como no arquivo de cronograma.
+- **`remover`** tira do plano blocos de hoje em diante (o de um dia que passou se descarta); **`descartar`**, como no arquivo de cronograma, registra a decisão de não fazer um bloco de hoje ou de um dia que passou.
+- **Nada se perde:** cada bloco de um dia de `dias` precisa ir para algum lugar (um dia, uma junção ou `remover`), e cada bloco vai para um lugar só.
+- A chave que o dia já tem ganha um sufixo (`rev-ce-2`); com dois principais num dia, fica o primeiro.
+
+Rode primeiro com `--simular`. O resultado é o da importação com o `relatorio`, a mesma conferência do `cronograma deslocar`.
+
+```
+mentoria-agente cronograma realocar [--autor claude|codex|gemini] ARQUIVO|- [--simular]
+```
+
+| Parâmetro | Valores | O que faz |
+|---|---|---|
+| `--autor` | `claude` · `codex` · `gemini` | quem escreve (padrão: claude) |
+| `--simular` | sem valor | ensaia: mostra o resultado e a conferência sem gravar nada |
+| `ARQUIVO\|-` | posicional | obrigatório |
+
+O dono perdeu 19 e 20/11: a tipologia vem hoje (22/11), e as figuras, num bloco só em 25/11, com a revisão de tipologia junto da de 25/11; a revisão de figuras de 22/11 vai para depois do estudo delas.
+
+```json
+{
+  "nota": "Perdi 19 e 20/11: a tipologia vem hoje; as figuras, num bloco só em 25/11",
+  "dias": [
+    { "data": "2026-11-22",
+      "blocos": ["2026-11-19/rev-lp", "2026-11-19/lp-tipologia", "2026-11-22/lp-crase-2"] },
+    { "data": "2026-11-25",
+      "blocos": [
+        { "juntar": ["2026-11-25/rev-lp", "2026-11-20/rev-lp"], "minutos": 25 },
+        { "juntar": ["2026-11-20/lp-figuras", "2026-11-25/lp-figuras-2"], "titulo": "Figuras de linguagem" } ] },
+    { "data": "2026-11-26", "blocos": ["2026-11-22/rev-lp"] }
+  ]
+}
+```
+
+```bash
+mentoria-agente cronograma realocar realocacao.json --simular
+```
+
+```json
+{
+  "ok":true,"operacao":"cronograma realocar","edital":"concordia-2026/analista-gestao-administrativa",
+  "revisao":298,
+  "resultado":{
+    "feito":"ensaio: nada foi gravado","gravado":false,
+    "resumo":"Importado: cronograma agente-20261122-100000 de claude — 1 dia novo, 2 alterados, 0 iguais, 0 apagados, 0 blocos descartados",
+    "novos":{"n":1,"chaves":[{"tipo":"dia","chave":"2026-11-26"}]},
+    "alterados":{"n":2,"chaves":[{"tipo":"dia","chave":"2026-11-22"},…]},
+    "iguais":{"n":0,"chaves":[]},"apagados":{"n":0,"chaves":[]},"concluidos":{"n":0,"chaves":[]},
+    "reabertos":{"n":0,"chaves":[]},
+    "relatorio":{
+      "dias":[
+        {
+          "data":"2026-11-22","minutos":165,"antes":75,
+          "blocos":[{"chave":"rev-lp","de":"2026-11-19/rev-lp"},{"chave":"lp-tipologia","de":"2026-11-19/lp-tipologia"},{"chave":"lp-crase-2","de":null}]},
+        {
+          "data":"2026-11-25","minutos":165,"antes":75,
+          "blocos":[{"chave":"rev-lp","de":["2026-11-25/rev-lp","2026-11-20/rev-lp"]},{"chave":"lp-figuras","de":["2026-11-20/lp-figuras","2026-11-25/lp-figuras-2"]}]},
+        {"data":"2026-11-26","minutos":15,"antes":null,"blocos":[{"chave":"rev-lp","de":"2026-11-22/rev-lp"}]}],
+      "vagos":[],"novos":["2026-11-26"],"fim":{"antes":"2026-11-25","depois":"2026-11-26"},"etapa":null,
+      "renomeados":[],"atrasados":{"blocos":0,"minutos":0,"lista":[]},
+      "avisos":[
+        {
+          "tipo":"revisao_longe","data":"2026-11-18",
+          "mensagem":"a primeira revisão do estudo 2026-11-18/lp-crase só vem em 2026-11-22, 4 dias depois"},
+        {"tipo":"carga","data":"2026-11-22","mensagem":"2026-11-22 fica com 165 min; tinha 75"},
+        {"tipo":"carga","data":"2026-11-25","mensagem":"2026-11-25 fica com 165 min; tinha 75"}]}}}
+```
+
+Uma recusa traz todas as falhas de uma vez, com o caminho na realocação (até 51); nada é gravado:
+
+```json
+{
+  "ok":false,"operacao":"cronograma realocar",
+  "erro":{
+    "codigo":"dado_invalido",
+    "mensagem":"realocação recusada, nada foi gravado: \"2026-11-19/lp-tipologia\" aparece mais de uma vez: cada bloco vai para um lugar só",
+    "falhas":[
+      {
+        "caminho":"dias[0].blocos[1]","codigo":"regra",
+        "mensagem":"\"2026-11-19/lp-tipologia\" aparece mais de uma vez: cada bloco vai para um lugar só"},
+      {
+        "caminho":"dias[0].blocos","codigo":"regra",
+        "mensagem":"o bloco \"2026-11-22/lp-crase-2\" ficaria sem lugar: ponha a referência dele num dia ou em \"remover\""},
+      …]}}
+```
+
+Os códigos das falhas: `formato` (a realocação, um dia ou um bloco fora da forma), `campo` (um campo desconhecido), `passado` (um dia que passou em `dias`, ou um bloco dele em `remover`), `referencia` (um bloco que não está no plano), `regra` (a referência repetida, o bloco que não se retoma, o que ficaria sem lugar) e `protegido` (um bloco com progresso fora do dia dele). Uma recusa da importação (um campo trocado fora do formato, um dia que mudou enquanto isso) vem com as `falhas` e o `documento` gerado, os dias reescritos em ordem.
 
 ### `bloco mover`
 
-*Escrita.* Move um bloco para outro dia (e a posição nele) sem reescrever o arquivo: lê os dias, muda e reimporta os afetados numa transação. O passado não muda.
+*Escrita.* Move um bloco para outro dia (e a posição nele) sem reescrever o arquivo: lê os dias, muda e reimporta os afetados numa transação. O passado não muda: um bloco **atrasado** de um dia que passou é **retomado**, ele fica no dia dele como registro (`replanejado`) e o destino ganha um bloco igual, com a `origem` apontando ele (o mesmo de [`cronograma realocar`](#cronograma-realocar), com o `relatorio` no resultado; o destino pode ser um dia sem plano). O bloco feito, o retomado e o descartado não se retomam.
 
 ```
 mentoria-agente bloco mover [--autor claude|codex|gemini] --data AAAA-MM-DD --bloco CHAVE --para AAAA-MM-DD [--posicao N]

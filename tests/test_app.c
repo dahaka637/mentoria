@@ -4454,6 +4454,64 @@ TEST(test_atualizacao_busca)
     test_app_free(&t);
 }
 
+// O relato da atualização automática da abertura (app_update_report): instalada sozinha, a
+// notificação diz só a versão e que os dados ficaram (sucinta: o que mudou fica na página, pelo
+// botão); desfeita, ela avisa que a versão não abriu. Em Configurações, um interruptor só, o
+// "Procurar atualizações", procura e instala.
+TEST(test_atualizacao_relato)
+{
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    t.semantics = true;
+    App *app = t.app;
+    test_frame(&t);
+    u32 before = app->notifs.count;
+    app_update_report(app, S8("0.0.1"), (Str8) {0});
+    test_frame(&t);
+    CHECK_EQ_INT(app->notifs.count, before + 1u);
+    App_Notif *n = &app->notifs.items[app->notifs.count - 1u];
+    CHECK(n->update && n->kind == APP_NOTIF_SUCCESS);
+    CHECK_STR8(str8(n->title, n->title_len),
+               S8("O MentorIA foi atualizado para a " MENTORIA_VERSAO));
+    CHECK_STR8(str8(n->text, n->text_len), S8("Seus dados continuam como estavam."));
+    CHECK_STR8(str8(n->label, n->label_len), S8("Ver o que mudou"));
+    // A versão que segue baixando em segundo plano: o aviso dela diz que entra na próxima abertura.
+    app_update_pending(app, S8("998.0.0"));
+    u32 pending[3] = {998, 0, 0};
+    app_update_found(app, pending);
+    n = &app->notifs.items[app->notifs.count - 1u];
+    CHECK_STR8(str8(n->text, n->text_len),
+               S8("Ela está sendo baixada e entra sozinha na próxima vez que o MentorIA abrir."));
+    app->update.pending = false;
+    app_update_report(app, (Str8) {0}, S8("9.9.9"));
+    test_frame(&t);
+    n = &app->notifs.items[app->notifs.count - 1u];
+    CHECK(n->kind == APP_NOTIF_WARNING && n->update);
+    CHECK_STR8(str8(n->title, n->title_len), S8("A atualização para a 9.9.9 foi desfeita"));
+    app_set_screen(app, APP_SCREEN_CONFIGURACOES);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(test_semantic_find(&t, UI_ROLE_SWITCH, "Procurar atualizações") != nullptr);
+    CHECK(test_semantic_find(&t, UI_ROLE_SWITCH, "Instalar as versões novas sozinho") == nullptr);
+    // A instalação numa pasta protegida: o aviso da versão nova diz por que ela não vem sozinha e
+    // como instalar na pasta do usuário (no Windows, pelo instalador; no Linux, de novo sem sudo).
+    app->state.skip_updates = false;
+    app_update_protected(app, S8("C:\\Program Files\\MentorIA"),
+                         S8("C:\\Users\\voce\\AppData\\Local\\Programs\\MentorIA"), true);
+    Str8 warning = app_update_protected_text(t.arena, &app->update);
+    CHECK(str8_find(warning, S8("C:\\Program Files\\MentorIA"), 0) < warning.len);
+    CHECK(str8_find(warning, S8("pelo instalador do GitHub, que o põe em C:\\Users"), 0) <
+          warning.len);
+    u32 latest[3] = {999, 0, 0};
+    app_update_found(app, latest);
+    n = &app->notifs.items[app->notifs.count - 1u];
+    CHECK(str8_starts_with(str8(n->text, n->text_len), S8("O MentorIA está em C:\\Program Files")));
+    app_update_protected(app, S8("/usr/local"), S8("/home/voce/.local"), false);
+    warning = app_update_protected_text(t.arena, &app->update);
+    CHECK(str8_find(warning, S8("instalado para todos os usuários"), 0) < warning.len);
+    test_app_free(&t);
+}
+
 TEST(test_materiais_youtube_portal)
 {
     TestApp t;
@@ -5631,13 +5689,34 @@ TEST(test_doc_line_breaks)
     // Fórmula em linha alta faz a linha crescer; uma baixa, não.
     CHECK_NEAR(test_doc_measure(&c, "$x^2$", INFINITY).height, 31.0f, 0.01f);
     CHECK(test_doc_measure(&c, "$\\frac{n(A)}{n(\\Omega)}$", INFINITY).height > 31.0f);
-    // Glifo que a Literata não tem cai na Inter, depois na fonte de matemática.
-    u32 glyph = 0;
+    // A cadeia de reserva (app_fonts.c): o que a Literata não tem cai na Inter do mesmo peso,
+    // depois na de matemática, na de emoji e nas de símbolos; a Inter, direto na de matemática. A
+    // reserva vai nos bits altos do glifo (font.h, "Reserva").
     const App_Fonts *fonts = &t.app->fonts;
-    CHECK(app_doc_glyph(fonts, fonts->read, 'a', &glyph) == fonts->read && glyph != 0);
-    CHECK(app_doc_glyph(fonts, fonts->read, 0x2713u, &glyph) == fonts->regular && glyph != 0);
-    CHECK(app_doc_glyph(fonts, fonts->read_semibold, 0x2713u, &glyph) == fonts->semibold);
-    CHECK(app_doc_glyph(fonts, fonts->read, 0x2234u, &glyph) == fonts->math && glyph != 0);
+    const u32 shift = FONT_GLYPH_FALLBACK_SHIFT;
+    const struct {
+        const Font_Face *face;
+        u32 codepoint;
+        u32 slot;
+        const Font_Face *owner;
+    } chain[] = {
+        {fonts->read, 'a', 0, fonts->read},
+        {fonts->read, 0x2713u, 1, fonts->regular},           // ✓
+        {fonts->read_semibold, 0x2713u, 1, fonts->semibold}, // ✓
+        {fonts->read, 0x2234u, 2, fonts->math},              // ∴
+        {fonts->read, 0x2714u, 3, fonts->emoji},             // ✔
+        {fonts->read, 0x2718u, 4, fonts->symbols2},          // ✘
+        {fonts->read, 0x2469u, 5, fonts->symbols},           // ⑩
+        {fonts->regular, 0x2714u, 2, fonts->emoji},          // ✔ na interface
+        {fonts->mono, 0x1F4A1u, 3, fonts->emoji},            // 💡 no código
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(chain); i++) {
+        u32 glyph = font_glyph_index(chain[i].face, chain[i].codepoint);
+        CHECK_EQ_INT(glyph >> shift, chain[i].slot);
+        CHECK_EQ_INT(glyph & ((1u << shift) - 1u),
+                     font_glyph_index(chain[i].owner, chain[i].codepoint));
+        CHECK(glyph != 0);
+    }
     arena_destroy(c.arena);
     test_app_free(&t);
 }
@@ -5864,6 +5943,33 @@ TEST(test_doc_links_and_notes)
     doc = test_doc_show(&t, S8("teste-5"), "[x](#nada)\n", nullptr, 0);
     test_doc_click(&t, doc, test_doc_target(doc, APP_DOC_TARGET_LINK, 0));
     CHECK(t.app->notice.len > 0);
+    test_app_free(&t);
+}
+
+// Uma nota longa com 120 rodapés: o texto de cada um começa depois do número dele ("120."), com o
+// vão; o de um algarismo só fica no recuo de sempre.
+TEST(test_doc_many_notes)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1280, 720, 1.0f, false);
+    Str8List parts = {0};
+    for (u32 i = 1; i <= 120; i++) {
+        str8_list_push(t.arena, &parts, str8_fmt(t.arena, "Frase %u.[^n%u]\n\n", i, i));
+    }
+    for (u32 i = 1; i <= 120; i++) {
+        str8_list_push(t.arena, &parts, str8_fmt(t.arena, "[^n%u]: O rodapé %u.\n", i, i));
+    }
+    Str8 text = str8_list_join(t.arena, &parts, (Str8) {0});
+    App_Doc *doc = test_doc_show(&t, S8("teste-rodapes"), str8_to_cstr(t.arena, text), nullptr, 0);
+    u32 last = test_doc_target(doc, APP_DOC_TARGET_NOTE, 120);
+    u32 nine = test_doc_target(doc, APP_DOC_TARGET_NOTE, 9);
+    CHECK(last != UINT32_MAX && nine != UINT32_MAX);
+    const App_DocTarget *target = &doc->layout.targets[last];
+    CHECK(target->leaf->first != nullptr);
+    f32 scale = t.app->scale;
+    f32 number_end = target->rect.x1 - 3.0f * scale; // o alvo passa 3 dp do número
+    CHECK(target->leaf->first->x >= number_end + 7.5f * scale);
+    CHECK_NEAR(doc->layout.targets[nine].leaf->first->x, target->leaf->first->x, 0.01f);
     test_app_free(&t);
 }
 
@@ -6707,6 +6813,7 @@ int main(void)
     RUN_TEST(test_notif_database);
     RUN_TEST(test_notif_expired_update);
     RUN_TEST(test_notif_fit_measured);
+    RUN_TEST(test_notif_first_frame);
     RUN_TEST(test_notif_undo_paused);
     RUN_TEST(test_notif_ended_pending);
     RUN_TEST(test_assistente_bloqueado);
@@ -6819,6 +6926,7 @@ int main(void)
     RUN_TEST(test_materiais_youtube);
     RUN_TEST(test_atualizacao_versoes);
     RUN_TEST(test_atualizacao_busca);
+    RUN_TEST(test_atualizacao_relato);
     RUN_TEST(test_prompt_configuracao);
     RUN_TEST(test_materiais_miniatura_sob_demanda);
     RUN_TEST(test_materiais_youtube_portal);
@@ -6847,10 +6955,12 @@ int main(void)
     RUN_TEST(test_doc_visible_text);
     RUN_TEST(test_doc_folds);
     RUN_TEST(test_doc_links_and_notes);
+    RUN_TEST(test_doc_many_notes);
     RUN_TEST(test_doc_paint_visible);
     RUN_TEST(test_doc_chart_format);
     RUN_TEST(test_doc_vitrine);
     RUN_TEST(test_doc_select_stream);
+    RUN_TEST(test_doc_emoji);
     RUN_TEST(test_doc_select_table_heads);
     RUN_TEST(test_doc_select_drag_across_blocks);
     RUN_TEST(test_doc_select_word_paragraph_shift);

@@ -85,6 +85,8 @@ typedef struct R_MaskCommand {
     i32 x, y;
     i32 width, height, stride;
     Color color;
+    R_Blend blend;
+    u64 id; // R_Mask.id: o resumo do quadro usa o id no lugar dos bytes (0 = os bytes)
 } R_MaskCommand;
 
 typedef struct R_ImageCommand {
@@ -784,6 +786,89 @@ static void r_mask_row(u32 *pixels, const u8 *coverage, i32 count, u32 rgb, u32 
     }
 }
 
+// A cor que a fonte `rgb` e o fundo `dst` dão juntos na mistura `blend` (SCREEN ou MULTIPLY),
+// canal a canal, arredondada como r_mul255.
+static inline u32 r_blend_mode_color(u32 dst, u32 rgb, R_Blend blend)
+{
+    u32 out = 0;
+    for (u32 shift = 0; shift < 24; shift += 8) {
+        u32 d = (dst >> shift) & 0xFFu;
+        u32 s = (rgb >> shift) & 0xFFu;
+        u32 c = blend == R_BLEND_SCREEN ? 255u - r_mul255(255u - d, 255u - s) : r_mul255(d, s);
+        out |= c << shift;
+    }
+    return out;
+}
+
+// Uma linha de máscara numa mistura que não é OVER (o marca-texto): a cor da mistura
+// (r_blend_mode_color) entra com alfa = cobertura × alfa da cor, como em r_mask_row. No SSE2,
+// grupos de 4 (um grupo de coberturas zero é pulado; num grupo misto, o pixel de cobertura zero sai
+// igual: α = 0 devolve o destino exato), com as mesmas contas do escalar, que faz o resto.
+static void r_mask_row_mode(u32 *pixels, const u8 *coverage, i32 count, u32 rgb, u32 alpha,
+                            R_Blend blend)
+{
+    i32 i = 0;
+#if R_SSE2
+    if (count >= 4) {
+        __m128i zero = _mm_setzero_si128();
+        __m128i k128 = _mm_set1_epi16(128);
+        __m128i k255 = _mm_set1_epi16(255);
+        __m128i source = r_sse2_channels(rgb);
+        __m128i source_inverse = _mm_sub_epi16(k255, source);
+        __m128i color_alpha = _mm_set1_epi16((i16) alpha);
+        __m128i rgb_mask = _mm_set1_epi32(0x00FFFFFF);
+        bool screen = blend == R_BLEND_SCREEN;
+        for (; i + 4 <= count; i += 4) {
+            __m128i group = _mm_loadu_si32(coverage + i);
+            if (_mm_cvtsi128_si32(group) == 0) {
+                continue;
+            }
+            __m128i a = _mm_unpacklo_epi8(group, zero);
+            if (alpha != 255) {
+                a = r_sse2_div255(_mm_add_epi16(_mm_mullo_epi16(a, color_alpha), k128));
+            }
+            __m128i pairs = _mm_unpacklo_epi16(a, a);
+            __m128i alpha_lo = _mm_unpacklo_epi32(pairs, pairs);
+            __m128i alpha_hi = _mm_unpackhi_epi32(pairs, pairs);
+            __m128i dst = _mm_loadu_si128((const __m128i *) (pixels + i));
+            __m128i dst_lo = _mm_unpacklo_epi8(dst, zero);
+            __m128i dst_hi = _mm_unpackhi_epi8(dst, zero);
+            // A cor da mistura por canal: na tela, 255 − (255 − d)(255 − s)/255; na
+            // multiplicação, d·s/255 (os dois arredondados como r_mul255).
+            __m128i mixed_lo;
+            __m128i mixed_hi;
+            if (screen) {
+                mixed_lo = _mm_sub_epi16(
+                    k255, r_sse2_div255(_mm_add_epi16(
+                              _mm_mullo_epi16(_mm_sub_epi16(k255, dst_lo), source_inverse), k128)));
+                mixed_hi = _mm_sub_epi16(
+                    k255, r_sse2_div255(_mm_add_epi16(
+                              _mm_mullo_epi16(_mm_sub_epi16(k255, dst_hi), source_inverse), k128)));
+            } else {
+                mixed_lo = r_sse2_div255(_mm_add_epi16(_mm_mullo_epi16(dst_lo, source), k128));
+                mixed_hi = r_sse2_div255(_mm_add_epi16(_mm_mullo_epi16(dst_hi, source), k128));
+            }
+            __m128i lo = _mm_add_epi16(_mm_mullo_epi16(mixed_lo, alpha_lo),
+                                       _mm_mullo_epi16(dst_lo, _mm_sub_epi16(k255, alpha_lo)));
+            __m128i hi = _mm_add_epi16(_mm_mullo_epi16(mixed_hi, alpha_hi),
+                                       _mm_mullo_epi16(dst_hi, _mm_sub_epi16(k255, alpha_hi)));
+            lo = r_sse2_div255(_mm_add_epi16(lo, k128));
+            hi = r_sse2_div255(_mm_add_epi16(hi, k128));
+            __m128i result = _mm_and_si128(_mm_packus_epi16(lo, hi), rgb_mask);
+            _mm_storeu_si128((__m128i *) (pixels + i), result);
+        }
+    }
+#endif
+    for (; i < count; i++) {
+        u32 a = alpha == 255 ? coverage[i] : r_mul255(coverage[i], alpha);
+        if (a == 0) {
+            continue;
+        }
+        u32 mixed = r_blend_mode_color(pixels[i] & 0x00FFFFFFu, rgb, blend);
+        pixels[i] = a == 255 ? mixed : r_blend(pixels[i], mixed, a);
+    }
+}
+
 static void r_draw_mask(const Bitmap *target, RectI clip, const R_MaskCommand *mask)
 {
     RectI visible;
@@ -797,7 +882,12 @@ static void r_draw_mask(const Bitmap *target, RectI clip, const R_MaskCommand *m
     i32 source_x = visible.x0 - mask->x;
     for (i32 y = visible.y0; y < visible.y1; y++) {
         const u8 *coverage = mask->coverage + (i64) (y - mask->y) * mask->stride + source_x;
-        r_mask_row(r_row(target, y) + visible.x0, coverage, count, rgb, alpha);
+        if (mask->blend == R_BLEND_OVER) {
+            r_mask_row(r_row(target, y) + visible.x0, coverage, count, rgb, alpha);
+        } else {
+            r_mask_row_mode(r_row(target, y) + visible.x0, coverage, count, rgb, alpha,
+                            mask->blend);
+        }
     }
 }
 
@@ -1314,8 +1404,14 @@ static void r_digest_command(R_Digest *d, const R_Command *command)
         const R_MaskCommand *mask = &command->mask;
         r_digest_word(d, r_pack((u32) mask->x, (u32) mask->y));
         r_digest_word(d, r_pack((u32) mask->width, (u32) mask->height));
-        r_digest_word(d, mask->color);
-        r_digest_rows(d, mask->coverage, mask->height, (u64) mask->width, (u64) mask->stride);
+        r_digest_word(d, r_pack(mask->color, mask->blend));
+        if (mask->id != 0) {
+            r_digest_word(d, mask->id);
+            r_digest_word(d, (u64) (uintptr_t) mask->coverage);
+            r_digest_word(d, (u64) mask->stride);
+        } else {
+            r_digest_rows(d, mask->coverage, mask->height, (u64) mask->width, (u64) mask->stride);
+        }
         break;
     }
     case R_COMMAND_IMAGE: {
@@ -1457,14 +1553,24 @@ void r_rect(R_Frame *frame, Rect rect, Color color)
 void r_mask(R_Frame *frame, i32 x, i32 y, const u8 *coverage, i32 width, i32 height, i32 stride,
             Color color)
 {
+    r_mask_blend(
+        frame, x, y,
+        (R_Mask) {.coverage = coverage, .width = width, .height = height, .stride = stride}, color,
+        R_BLEND_OVER);
+}
+
+void r_mask_blend(R_Frame *frame, i32 x, i32 y, R_Mask source, Color color, R_Blend blend)
+{
     r_frame_check(frame);
-    ASSERT(width >= 0 && height >= 0);
+    ASSERT(source.width >= 0 && source.height >= 0);
+    ASSERT(blend <= R_BLEND_MULTIPLY);
     color = r_group_color(frame, color);
-    if (width == 0 || height == 0 || color_a(color) == 0) {
+    if (source.width == 0 || source.height == 0 || color_a(color) == 0) {
         return;
     }
-    ASSERT(coverage != nullptr && stride >= width);
-    R_MaskCommand mask = {coverage, x, y, width, height, stride, color};
+    ASSERT(source.coverage != nullptr && source.stride >= source.width);
+    R_MaskCommand mask = {source.coverage, x,     y,     source.width, source.height,
+                          source.stride,   color, blend, source.id};
     RectI visible;
     if (!r_mask_visible(&mask, frame->clip, &visible)) {
         return;

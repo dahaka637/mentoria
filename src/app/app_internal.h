@@ -98,7 +98,7 @@ typedef struct App_State {
     // Edital: as colunas das questões feitas e do acerto escondidas (a opção do rodapé).
     bool hide_questions;
     bool menu_collapsed; // o dono recolheu o menu no botão do canto (ou Ctrl+B): o trilho
-    bool skip_updates;   // "Procurar atualizações" desligado (o rodapé de Configurações)
+    bool skip_updates;   // "Procurar atualizações" desligado: nem busca nem instalação sozinha
 } App_State;
 
 // ---- Ações desfazíveis --------------------------------------------------------------------
@@ -171,9 +171,13 @@ typedef enum : u8 {
                               // number (o tipo), text[0..4] (o arquivo, o sha256, o nome original,
                               // os parâmetros, agora); o REQUEST_CREATE de antes fica para o
                               // arquivo de recuperação antigo e o pedido sem PDF
-    APP_WRITE_NOTIF_END, // db_notification_finish: number (a notificação), text[0] (o
-                         // Db_NotifState em decimal), text[1] (agora), text[2] (a versão
-                         // em decimal; "0": qualquer)
+    APP_WRITE_NOTIF_END,  // db_notification_finish: number (a notificação), text[0] (o
+                          // Db_NotifState em decimal), text[1] (agora), text[2] (a versão
+                          // em decimal; "0": qualquer)
+    APP_WRITE_INK_ADD,    // db_ink_add: number (o id), flag (o marca-texto), text[0..5] (o escopo,
+                          // a questão, os pontos, o instante, a cor "#rrggbb", a espessura)
+    APP_WRITE_INK_DELETE, // db_ink_delete: text[0] (os ids, 8 bytes cada, little-endian)
+    APP_WRITE_INK_CLEAR,  // db_ink_clear: text[0] (o escopo)
     APP_WRITE_KIND_COUNT,
 } App_WriteKind;
 
@@ -301,6 +305,18 @@ typedef struct App_Update {
     u32 latest[3];  // a mais nova publicada (X.Y.Z), com `available`
     u64 fetch;      // o pedido em andamento (0: nenhum)
     u64 next_us;    // a próxima consulta (0: ainda por marcar, na primeira)
+    // A instalação está numa pasta que só o administrador altera (app_update_protected): as
+    // versões novas não vêm sozinhas, e o aviso diz para onde mover.
+    bool protected_install;
+    bool installer; // pelo instalador (Windows); senão, instalar de novo só para o usuário (Linux)
+    // A versão que a abertura segue baixando em segundo plano (app_update_pending): entra na
+    // próxima abertura.
+    bool pending;
+    u32 pending_version[3];
+    u8 folder[512];
+    u16 folder_len;
+    u8 hint[512];
+    u16 hint_len;
 } App_Update;
 
 #define APP_IMAGE_SLOTS  96u    // imagens no cache, no máximo
@@ -344,6 +360,7 @@ typedef enum : u8 {
     APP_CONFIRM_SIM_RESET,        // resetar o simulado entregue (a sessão `target`)
     APP_CONFIRM_REQUEST_CANCEL,   // desistir do pedido de análise `target` (Configurações)
     APP_CONFIRM_AGENT_UNREGISTER, // desvincular o agente de IA (Configurações)
+    APP_CONFIRM_INK_CLEAR,        // apagar as marcações do escopo (`target` é quantas)
 } App_ConfirmAction;
 
 typedef struct App_Confirm {
@@ -393,6 +410,7 @@ typedef struct App_ChartCache App_ChartCache;
 #include "app_questoes.h"
 #include "app_discursivas.h"
 #include "app_tutorial.h"
+#include "app_tinta.h"
 
 // ---- App ----------------------------------------------------------------------------------
 
@@ -581,6 +599,7 @@ struct App {
     App_Backdrop backdrop;           // o fundo da janela e a versão fosca (app_fundo.c)
     App_Quest quest;                 // a aba Questões
     App_Disc disc;                   // as discursivas da aba Questões
+    App_Ink ink;                     // as marcações nas questões (app_tinta.c)
 
     // Documentos (app_doc*.c).
     Arena *doc_keep_arena;             // vale a sessão inteira: o aberto ou fechado dos recolhíveis
@@ -662,6 +681,10 @@ static Str8 app_assistant_plan_prompt(App *app, bool complete);
 // id fixo pela chave ("pedir-agente/<key>"). Quem chama abre o pedido pronto no clique
 // (app_assistant_propose).
 static UI_Signal app_assistant_ask_button(App *app, Str8 key, Str8 label);
+// A confirmação de `action` sobre `target` (app_confirm.c): `subject` é o nome citado na mensagem e
+// `opener` recebe o foco de volta ao fechar.
+static void app_confirm_open(App *app, App_ConfirmAction action, i64 target, Str8 subject,
+                             UI_Id opener);
 
 // ---- Telas ---------------------------------------------------------------------------
 

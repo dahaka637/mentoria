@@ -870,6 +870,78 @@ TEST(test_entregar_ctrl_enter_duas_vezes)
     test_app_free(&t);
 }
 
+// As marcações na prova (app_tinta.c): o lápis no enunciado da primeira questão fica gravado no
+// escopo da tentativa e, depois da entrega, aparece sobre o mesmo enunciado na revisão do
+// resultado (a página é outra, com o veredito e o porquê no meio).
+TEST(test_marcacoes_na_prova_e_no_resultado)
+{
+    TestApp t;
+    test_app_init(&t, 1920, 1040);
+    test_start(&t, S8(TEST_SIM));
+    App_Sim *s = &t.app->sim;
+    App_Ink *ink = &t.app->ink;
+    Str8 question = str8_copy(t.arena, s->prova.items[0].question.key);
+    Str8 scope = str8_fmt(t.arena, "simulado:%lld", (long long) s->prova.id);
+    test_key(&t, KEY_L, 0);
+    CHECK_EQ_INT(ink->tool, APP_INK_PENCIL);
+    const App_InkFrame *f = app_ink_shown(ink);
+    const App_InkSpot *spot = nullptr;
+    for (u32 i = 0; i < f->count; i++) {
+        if (f->spots[i].kind == APP_INK_AT_STATEMENT && str8_equal(f->spots[i].key, question)) {
+            spot = &f->spots[i];
+        }
+    }
+    CHECK(spot != nullptr);
+    if (spot == nullptr) {
+        test_app_free(&t);
+        return;
+    }
+    f32 y = spot->rect.y0 + 10.0f;
+    V2 points[] = {
+        {spot->rect.x0 + 4.0f, y}, {spot->rect.x0 + 50.0f, y}, {spot->rect.x0 + 90.0f, y}};
+    for (u32 i = 0; i < ARRAY_COUNT(points); i++) {
+        t.input.mouse_position = points[i];
+        t.input.mouse_inside = true;
+        t.events[t.event_count++] =
+            (InputEvent) {.kind = INPUT_EVENT_MOUSE_MOVE, .position = points[i]};
+        t.events[t.event_count++] =
+            (InputEvent) {.kind = i == 0 ? INPUT_EVENT_MOUSE_DOWN
+                                         : (i + 1u == ARRAY_COUNT(points) ? INPUT_EVENT_MOUSE_UP
+                                                                          : INPUT_EVENT_MOUSE_MOVE),
+                          .button = MOUSE_BUTTON_LEFT,
+                          .position = points[i]};
+        test_frame(&t);
+    }
+    test_settle(&t);
+    CHECK_EQ_INT(ink->count, 1);
+    Db_InkStrokes rows = {0};
+    Str8 error = {0};
+    CHECK(db_ink_load(t.db, t.arena, scope, &rows, &error));
+    CHECK_EQ_INT(rows.count, 1);
+    // A entrega: o resultado mostra a revisão de todas, com o traço no mesmo enunciado.
+    test_key(&t, KEY_ESCAPE, 0);
+    test_key(&t, KEY_ENTER, MOD_CTRL);
+    test_key(&t, KEY_ENTER, MOD_CTRL);
+    CHECK_EQ_INT(s->view, APP_SIM_RESULT);
+    test_settle(&t);
+    CHECK(str8_equal(ink->scope, scope));
+    CHECK_EQ_INT(ink->count, 1);
+    f = app_ink_shown(ink);
+    spot = nullptr;
+    for (u32 i = 0; i < f->count; i++) {
+        if (f->spots[i].kind == APP_INK_AT_STATEMENT && str8_equal(f->spots[i].key, question)) {
+            spot = &f->spots[i];
+        }
+    }
+    CHECK(spot != nullptr && ink->count == 1 && ink->strokes[0].shown_count > 0);
+    if (spot != nullptr && ink->count == 1 && ink->strokes[0].shown_count > 0) {
+        V2 p = ink->strokes[0].shown[0];
+        CHECK(p.x >= spot->rect.x0 && p.x <= spot->rect.x1 && p.y >= spot->rect.y0 &&
+              p.y <= spot->rect.y1);
+    }
+    test_app_free(&t);
+}
+
 TEST(test_entregar_pelo_tempo)
 {
     TestApp t;
@@ -1191,6 +1263,7 @@ int main(void)
     RUN_TEST(test_prova_pausa);
     RUN_TEST(test_entregar_por_botao);
     RUN_TEST(test_entregar_ctrl_enter_duas_vezes);
+    RUN_TEST(test_marcacoes_na_prova_e_no_resultado);
     RUN_TEST(test_entregar_pelo_tempo);
     RUN_TEST(test_entregar_pelo_tempo_fora_da_aba);
     RUN_TEST(test_entregar_vencido_ao_abrir);

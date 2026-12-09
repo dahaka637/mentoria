@@ -118,6 +118,10 @@ void file_preload(Arena *arena, Str8 path);
 // em cascata).
 [[nodiscard]] bool file_remove_dir(Arena *arena, Str8 path, Str8 *error);
 
+// Deixa o arquivo `path` executável pelo dono e legível por todos (0755 no POSIX: o que o pacote
+// do Linux instala nos programas). No Windows, onde executar não depende de um bit, não faz nada.
+[[nodiscard]] bool file_set_executable(Arena *arena, Str8 path, Str8 *error);
+
 // Os bytes livres para quem escreve no disco da pasta `path` (o que um usuário comum pode usar);
 // false com o motivo se o sistema não disse.
 [[nodiscard]] bool file_disk_free(Arena *arena, Str8 path, u64 *bytes, Str8 *error);

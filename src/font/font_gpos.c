@@ -17,10 +17,10 @@
 // limite segura a memória dos vetores por glifo.
 #define FONT_KERN_MAX_SUBTABLES 64u
 
-// Trabalho máximo da carga: referências a lookups lidas nos recursos mais subtabelas
-// examinadas. Fontes reais ficam em dezenas; o limite impede que uma GPOS maliciosa com
-// referências repetidas torne a carga lenta.
-#define FONT_GPOS_MAX_VISITS 4096u
+// Trabalho máximo da carga (da GPOS e da GSUB): referências a lookups lidas nos recursos mais
+// subtabelas examinadas. Fontes reais ficam em dezenas; o limite impede que uma tabela maliciosa
+// com referências repetidas torne a carga lenta.
+#define FONT_LAYOUT_MAX_VISITS 4096u
 
 // Tipos de lookup usados.
 enum {
@@ -209,8 +209,9 @@ static bool font_kern_subtable_build(Font_KernSubtable *subtable, Str8 data, u32
     return valid;
 }
 
-// LangSys padrão do script `tag`; vazio se o script não existe ou não tem LangSys padrão.
-static Str8 font_gpos_lang_sys(Str8 scripts, u32 tag)
+// LangSys padrão do script `tag` (na ScriptList da GPOS ou da GSUB); vazio se o script não existe
+// ou não tem LangSys padrão.
+static Str8 font_layout_lang_sys(Str8 scripts, u32 tag)
 {
     u32 count = font_u16(scripts, 0);
     for (u32 i = 0; i < count; i++) {
@@ -227,10 +228,10 @@ static Str8 font_gpos_lang_sys(Str8 scripts, u32 tag)
     return (Str8) {nullptr, 0};
 }
 
-// Marca em wanted[] os lookups dos recursos 'kern' do LangSys (inclusive o obrigatório).
-// Devolve false se o limite de trabalho estourou.
-static bool font_gpos_mark_kern_lookups(Str8 lang_sys, Str8 features, u32 lookup_count,
-                                        bool *wanted, u32 *visits)
+// Marca em wanted[] os lookups dos recursos do LangSys (inclusive o obrigatório) cuja etiqueta
+// está em `tags`. Devolve false se o limite de trabalho estourou.
+static bool font_layout_mark_lookups(Str8 lang_sys, Str8 features, const u32 *tags, u32 tag_count,
+                                     u32 lookup_count, bool *wanted, u32 *visits)
 {
     u32 feature_count = font_u16(features, 0);
     u32 required = font_u16(lang_sys, 2); // 0xFFFF: nenhum
@@ -238,14 +239,17 @@ static bool font_gpos_mark_kern_lookups(Str8 lang_sys, Str8 features, u32 lookup
     for (u32 i = 0; i <= index_count; i++) {
         u32 feature_index = i < index_count ? font_u16(lang_sys, 6 + 2 * (u64) i) : required;
         u64 record = 2 + 6 * (u64) feature_index;
-        if (feature_index >= feature_count ||
-            font_u32(features, record) != FONT_TAG('k', 'e', 'r', 'n')) {
+        bool listed = false;
+        for (u32 t = 0; t < tag_count && !listed; t++) {
+            listed = font_u32(features, record) == tags[t];
+        }
+        if (feature_index >= feature_count || !listed) {
             continue;
         }
         Str8 feature = font_tail(features, font_u16(features, record + 4));
         u32 count = font_u16(feature, 2);
         for (u32 k = 0; k < count; k++) {
-            if (++*visits > FONT_GPOS_MAX_VISITS) {
+            if (++*visits > FONT_LAYOUT_MAX_VISITS) {
                 return false;
             }
             u32 lookup = font_u16(feature, 4 + 2 * (u64) k);
@@ -266,9 +270,9 @@ static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos)
     Str8 scripts = font_tail(gpos, font_u16(gpos, 4));
     Str8 features = font_tail(gpos, font_u16(gpos, 6));
     Str8 lookups = font_tail(gpos, font_u16(gpos, 8));
-    Str8 lang_sys = font_gpos_lang_sys(scripts, FONT_TAG('l', 'a', 't', 'n'));
+    Str8 lang_sys = font_layout_lang_sys(scripts, FONT_TAG('l', 'a', 't', 'n'));
     if (lang_sys.len == 0) {
-        lang_sys = font_gpos_lang_sys(scripts, FONT_TAG('D', 'F', 'L', 'T'));
+        lang_sys = font_layout_lang_sys(scripts, FONT_TAG('D', 'F', 'L', 'T'));
     }
     u32 lookup_count = font_u16(lookups, 0);
     if (lang_sys.len == 0 || lookup_count == 0 || !font_fits(lookups, 2, 2 * (u64) lookup_count)) {
@@ -278,11 +282,12 @@ static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos)
     TempArena scratch = scratch_begin(&arena, 1);
     bool *wanted = PUSH_ARRAY(scratch.arena, bool, lookup_count);
     u32 visits = 0;
-    bool within_limits =
-        font_gpos_mark_kern_lookups(lang_sys, features, lookup_count, wanted, &visits);
+    static const u32 kern[] = {FONT_TAG('k', 'e', 'r', 'n')};
+    bool within_limits = font_layout_mark_lookups(lang_sys, features, kern, ARRAY_COUNT(kern),
+                                                  lookup_count, wanted, &visits);
 
     Font_KernSubtable subtables[FONT_KERN_MAX_SUBTABLES];
-    Font_KernLookup kern_lookups[FONT_KERN_MAX_SUBTABLES];
+    Font_Lookup kern_lookups[FONT_KERN_MAX_SUBTABLES];
     u32 subtable_count = 0;
     u32 kern_lookup_count = 0;
     u64 start = arena_pos(arena);
@@ -300,7 +305,7 @@ static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos)
         }
         u32 first_subtable = subtable_count;
         for (u32 s = 0; s < count && within_limits; s++) {
-            if (++visits > FONT_GPOS_MAX_VISITS) {
+            if (++visits > FONT_LAYOUT_MAX_VISITS) {
                 within_limits = false;
                 break;
             }
@@ -325,7 +330,7 @@ static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos)
             }
         }
         if (subtable_count > first_subtable) {
-            kern_lookups[kern_lookup_count++] = (Font_KernLookup) {
+            kern_lookups[kern_lookup_count++] = (Font_Lookup) {
                 .first_subtable = first_subtable,
                 .subtable_count = subtable_count - first_subtable,
             };
@@ -344,8 +349,8 @@ static void font_gpos_load(Font_Face *face, Arena *arena, Str8 gpos)
     face->kern_subtables = PUSH_ARRAY_NO_ZERO(arena, Font_KernSubtable, subtable_count);
     memcpy(face->kern_subtables, subtables, sizeof(Font_KernSubtable) * subtable_count);
     face->kern_subtable_count = subtable_count;
-    face->kern_lookups = PUSH_ARRAY_NO_ZERO(arena, Font_KernLookup, kern_lookup_count);
-    memcpy(face->kern_lookups, kern_lookups, sizeof(Font_KernLookup) * kern_lookup_count);
+    face->kern_lookups = PUSH_ARRAY_NO_ZERO(arena, Font_Lookup, kern_lookup_count);
+    memcpy(face->kern_lookups, kern_lookups, sizeof(Font_Lookup) * kern_lookup_count);
     face->kern_lookup_count = kern_lookup_count;
 }
 
@@ -403,7 +408,7 @@ static i32 font_kerning_units(const Font_Face *face, u32 left, u32 right)
     }
     i32 total = 0;
     for (u32 l = 0; l < face->kern_lookup_count; l++) {
-        const Font_KernLookup *lookup = &face->kern_lookups[l];
+        const Font_Lookup *lookup = &face->kern_lookups[l];
         for (u32 s = 0; s < lookup->subtable_count; s++) {
             i32 value = 0;
             if (font_kern_subtable_apply(&face->kern_subtables[lookup->first_subtable + s], left,
@@ -419,5 +424,11 @@ static i32 font_kerning_units(const Font_Face *face, u32 left, u32 right)
 f32 font_kerning(const Font_Face *face, u32 left_glyph, u32 right_glyph, f32 size_px)
 {
     ASSERT(face != nullptr);
-    return (f32) font_kerning_units(face, left_glyph, right_glyph) * font_scale(face, size_px);
+    // Só entre glifos da mesma face (a principal ou a mesma reserva).
+    if (left_glyph >> FONT_GLYPH_FALLBACK_SHIFT != right_glyph >> FONT_GLYPH_FALLBACK_SHIFT) {
+        return 0.0f;
+    }
+    const Font_Face *used = font_resolve(face, &left_glyph);
+    (void) font_resolve(face, &right_glyph);
+    return (f32) font_kerning_units(used, left_glyph, right_glyph) * font_scale(used, size_px);
 }

@@ -55,7 +55,7 @@ O app é nativo, escrito em C23 sem framework, e Linux e Windows saem do mesmo c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/modulos-escuro.png">
-  <img src="docs/readme/modulos-claro.png" width="880" alt="Os módulos. Cronograma: os dias de cada etapa em blocos, com tópicos, materiais, questões, discursivas e simulados. Edital: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto. Notas: notas de revisão escritas pelo agente, com fórmulas, tabelas e gráficos. Questões: baterias com a explicação de cada alternativa e discursivas corrigidas com apontamentos no texto. Materiais: vídeos, PDFs e textos de lei ligados aos tópicos. Simulados: a prova inteira com relógio, o gabarito e o resultado por matéria. Evolução: as etapas com os dias de cada uma, o tempo de estudo, o acerto e o relatório do agente. Assistente: o chat com o agente no canto do app">
+  <img src="docs/readme/modulos-claro.png" width="880" alt="Os módulos. Cronograma: os dias de cada etapa em blocos, com tópicos, materiais, questões, discursivas e simulados. Edital: matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto. Notas: notas de revisão escritas pelo agente, com fórmulas, tabelas e gráficos. Questões: baterias com a explicação de cada alternativa, com marca-texto e lápis, e discursivas corrigidas com apontamentos no texto. Materiais: vídeos, PDFs e textos de lei ligados aos tópicos. Simulados: a prova inteira com relógio, o gabarito e o resultado por matéria. Evolução: as etapas com os dias de cada uma, o tempo de estudo, o acerto e o relatório do agente. Assistente: o chat com o agente no canto do app">
 </picture>
 
 <details>
@@ -134,11 +134,11 @@ Baixe o arquivo do seu sistema em [Releases](https://github.com/dahaka637/mentor
 
 **Linux** (x86-64-v2): extraia o `.tar.gz` e rode `./instalar.sh` dentro da pasta. Ele confere a glibc mínima (2.34) e tenta instalar as dependências que faltarem (SDL3 3.2, libcurl 8, `xdg-open` e um seletor de arquivos) pelo gerenciador de pacotes da distribuição: pacman, apt, dnf ou zypper, pedindo a senha pelo `sudo`. Depois instala o MentorIA em `~/.local`, com o atalho no menu. `./instalar.sh --desinstalar` remove o app e mantém os seus dados.
 
-**Windows** (10 versão 1903 ou mais novo, x86-64): extraia o `.zip` e abra o `mentoria.exe`. A pasta já traz tudo o que ele precisa.
+**Windows** (10 versão 1903 ou mais novo, x86-64): baixe e abra o `instalador.exe`. Ele instala o MentorIA só para o seu usuário, sem pedir administrador, com o atalho no menu Iniciar, e o registra em Aplicativos instalados, de onde ele é desinstalado. O instalador ainda não tem a assinatura de código da Microsoft: na primeira vez, o Windows pode avisar que protegeu o computador; clique em "Mais informações" e em "Executar assim mesmo". Sem instalar: extraia o `.zip` e abra o `mentoria.exe`.
 
 Para o agente, instale e entre na sua conta numa das CLIs (Claude Code, Codex ou Gemini CLI) e cole nela as instruções de Configurações › Agente de IA. Use o modelo mais forte da sua conta, no esforço alto: montar o plano e preparar os dias é trabalho pesado, e um modelo fraco faz pior.
 
-O app consulta o último release ao abrir e uma vez por dia e avisa quando sai uma versão nova, no rodapé do menu e numa notificação. Atualizar é instalar a nova do mesmo jeito: os dados ficam onde estão. A consulta desliga em Configurações › Procurar atualizações. O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md).
+O app se atualiza sozinho: ao abrir, ele procura a versão nova, baixa, confere a assinatura dos arquivos e a instala; se ela não abrir, ele volta à anterior, com os dados como estavam. Aberto, ele procura uma vez por dia e avisa no rodapé do menu. A busca e a instalação sozinha desligam em Configurações. O que mudou em cada versão está em [`CHANGELOG.md`](CHANGELOG.md).
 
 <h2>
   <picture>

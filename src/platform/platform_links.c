@@ -178,21 +178,34 @@ static App_OpenStatus platform_open_target(Arena *arena, Str8 target, Str8 *uri)
 
 // ---- Rede -------------------------------------------------------------------------------------
 
-// Os únicos destinos da rede: host e começo do caminho (o oEmbed do YouTube, as miniaturas e o
-// último release do MentorIA, a busca de atualizações).
-static const struct {
+typedef struct Platform_Destination {
     const char *host;
     const char *path;
-} PLATFORM_FETCH_ALLOWED[] = {
+} Platform_Destination;
+
+// Os únicos destinos da rede que o app pede: host e começo do caminho (o oEmbed do YouTube, as
+// miniaturas e o último release do MentorIA, a busca de atualizações).
+static const Platform_Destination PLATFORM_FETCH_ALLOWED[] = {
     {"www.youtube.com", "/oembed?"},
     {"i.ytimg.com", "/vi/"},
     {"api.github.com", "/repos/dahaka637/mentoria/releases/latest"},
 };
 
-// Confere `url` para um GET: "https://" + host permitido (exato, em minúsculas, sem usuário nem
-// porta) + caminho permitido, sem espaço nem caractere de controle. true com o host e o caminho
-// (fatias de `url`).
-static bool platform_fetch_allowed(Str8 url, Str8 *host, Str8 *path)
+// Os da atualização automática, só da plataforma (o app não os pede): o último release, os arquivos
+// dos releases e os dois hosts para onde o GitHub os redireciona (a URL assinada e temporária do
+// armazenamento dele; a confiança não vem do host, e sim da assinatura do SHA256SUMS).
+static const Platform_Destination PLATFORM_UPDATE_ALLOWED[] = {
+    {"api.github.com", "/repos/dahaka637/mentoria/releases/latest"},
+    {"github.com", "/dahaka637/mentoria/releases/download/"},
+    {"release-assets.githubusercontent.com", "/github-production-release-asset/"},
+    {"objects.githubusercontent.com", "/github-production-release-asset-"},
+};
+
+// Confere `url` contra a lista `allowed`: "https://" + host da lista (exato, em minúsculas, sem
+// usuário nem porta) + caminho começando pelo dela, sem espaço nem caractere de controle. true com
+// o host e o caminho (fatias de `url`).
+static bool platform_destination_allowed(Str8 url, const Platform_Destination *allowed, u32 count,
+                                         Str8 *host, Str8 *path)
 {
     Str8 scheme = S8("https://");
     if (!str8_starts_with(url, scheme) || url.len > 4096) {
@@ -207,11 +220,27 @@ static bool platform_fetch_allowed(Str8 url, Str8 *host, Str8 *path)
     u64 slash = str8_find(rest, S8("/"), 0);
     *host = str8_prefix(rest, slash);
     *path = str8_skip(rest, slash);
-    for (u32 i = 0; i < ARRAY_COUNT(PLATFORM_FETCH_ALLOWED); i++) {
-        if (str8_equal(*host, str8_cstr(PLATFORM_FETCH_ALLOWED[i].host)) &&
-            str8_starts_with(*path, str8_cstr(PLATFORM_FETCH_ALLOWED[i].path))) {
+    for (u32 i = 0; i < count; i++) {
+        if (str8_equal(*host, str8_cstr(allowed[i].host)) &&
+            str8_starts_with(*path, str8_cstr(allowed[i].path))) {
             return true;
         }
     }
     return false;
+}
+
+// Um GET que o app pede (PLATFORM_FETCH_ALLOWED).
+static bool platform_fetch_allowed(Str8 url, Str8 *host, Str8 *path)
+{
+    return platform_destination_allowed(url, PLATFORM_FETCH_ALLOWED,
+                                        ARRAY_COUNT(PLATFORM_FETCH_ALLOWED), host, path);
+}
+
+// Um pedido da atualização automática, inclusive o destino de um redirecionamento
+// (PLATFORM_UPDATE_ALLOWED). Só o app com janela atualiza; o headless inclui este arquivo pelos
+// links e não a usa.
+[[maybe_unused]] static bool platform_update_allowed(Str8 url, Str8 *host, Str8 *path)
+{
+    return platform_destination_allowed(url, PLATFORM_UPDATE_ALLOWED,
+                                        ARRAY_COUNT(PLATFORM_UPDATE_ALLOWED), host, path);
 }

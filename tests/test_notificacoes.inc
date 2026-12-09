@@ -492,6 +492,22 @@ TEST(test_notif_fit_measured)
     test_app_free(&t);
 }
 
+// Duas na fila antes do primeiro quadro (o relato da atualização da abertura), sem a abertura
+// desenhada (um app aberto minimizado, o passeio): a primeira entra nele, e a outra no seguinte,
+// já com o tema e a coluna para medir (a segunda media a primeira com o tema nulo).
+TEST(test_notif_first_frame)
+{
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    app_update_report(t.app, S8("0.0.1"), S8("9.9.9"));
+    test_frame(&t);
+    CHECK_EQ_INT(test_notif_count(t.app, APP_NOTIF_INSIDE, APP_NOTIF_WAITING), 1);
+    test_frame(&t);
+    CHECK_EQ_INT(test_notif_count(t.app, APP_NOTIF_INSIDE, APP_NOTIF_WAITING), 0);
+    CHECK_EQ_INT(t.app->notifs.count, 2);
+    test_app_free(&t);
+}
+
 // O "Desfazer" de um aviso parado (a janela longe, sem pilha de fora) não vence num intervalo sem
 // quadros maior que o prazo: a pausa anda o prazo antes da expiração. O nascimento fica: a idade do
 // cartão continua certa.

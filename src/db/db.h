@@ -269,5 +269,6 @@ typedef struct Db_ImportStats {
 #include "db/db_discursiva.h"
 #include "db/db_assistente.h"
 #include "db/db_personalizacao.h"
+#include "db/db_tinta.h"
 
 #endif // DB_H

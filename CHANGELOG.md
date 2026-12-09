@@ -2,6 +2,15 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.4.0 — 2026-12-09
+
+- O MentorIA se atualiza sozinho. Ao abrir, ele baixa a versão nova, confere que ela é mesmo do MentorIA (os arquivos do release vêm assinados) e a instala; se a versão nova não abrir, ele volta à de antes, com o estudo como estava. Numa conexão lenta, a abertura não espera: o download continua com o app aberto, e a versão entra na abertura seguinte. Depois, uma notificação curta avisa que ele foi atualizado. Desliga em Configurações, em "Procurar atualizações". Esta versão ainda se instala à mão, uma vez; dela em diante, as novas chegam sozinhas.
+- O Windows ganhou um instalador: ele põe o MentorIA só para o seu usuário, sem pedir administrador, com o atalho no menu Iniciar (e, se quiser, na área de trabalho), e o registra em Aplicativos instalados, de onde ele é desinstalado. Desinstalar não apaga o estudo, que fica na pasta de dados.
+- Marcações nas questões e nos simulados: o marca-texto, o lápis e a borracha, no rodapé das baterias (ao resolver, na correção, na revisão e na prática) e dos simulados (na prova e no resultado), com as cores e os tamanhos no painel de cada ferramenta. Cada marcação fica presa ao texto e o acompanha quando ele muda de lugar (depois de responder, numa janela de outra largura). Os traços da mesma ferramenta e cor que se tocam viram uma marcação só, sem tinta dobrada onde se cruzam, e a borracha a apaga inteira. O Ctrl+Z desfaz, e "Limpar tudo" tira todas de uma vez.
+- Emoji e símbolos aparecem em todo o app: nas notas, nas questões, nas mensagens do agente e nos títulos, o ✔, o ✅, o 💡, o 1️⃣, o ☐, o ➜ e os demais, que viravam um quadrado vazio, saem desenhados em preto e branco, na cor do texto, como o resto da tela. A bandeira sai como as duas letras dela.
+- Numa nota longa, com cem notas de rodapé ou mais, o número de cada uma não encosta mais no texto.
+- O agente replaneja o cronograma quando o estudo atrasa ou adianta: anda com a fila de blocos pelos dias de estudo (segurando no lugar os simulados e as correções, se for o caso), retoma os blocos atrasados e rearranja os dias, ensaiando antes e conferindo a carga de cada dia, as etapas e as revisões. A ferramenta dos agentes ganhou as operações `cronograma deslocar` e `cronograma realocar` (com `--simular` e o relatório); o `bloco mover` retoma um bloco atrasado, e o `dia antecipar` aceita a chave repetida, com um nome novo para ela.
+
 ## 0.3.3 — 2026-12-05
 
 - No Cronograma, o bloco de simulado aberto mostra cada ícone uma vez só: a prova e a revisão do simulado tinham o ícone repetido, na linha do tempo e no cartão, lado a lado. Os dois cartões também ganharam o recuo dos outros, e o botão não encosta mais na borda.

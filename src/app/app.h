@@ -224,6 +224,12 @@ typedef struct App_FrameInput {
 
 typedef struct App_FrameOutput {
     UI_Cursor cursor;
+    // O cursor desenhado pelo app (a ponta da ferramenta das marcações) no lugar de `cursor`: ARGB
+    // não pré-multiplicado, com o ponto quente em px; vazio = o do sistema. `cursor_key` muda com a
+    // imagem (a plataforma guarda o cursor feito). A imagem vale até o próximo app_frame.
+    Bitmap cursor_image;
+    i32 cursor_hot_x, cursor_hot_y;
+    u64 cursor_key;
     // O quadro mudou pixels do alvo, só em `dirty` (px): apresente-o. false com o alvo vazio ou
     // quando ele já mostrava este quadro (App_FrameInput.canvas): os pixels ficaram como estavam.
     bool drawn;
@@ -277,6 +283,26 @@ typedef struct App_Config {
 // Uma vez só, com o app ainda sem banco; `db` nulo com `db_error` = o banco não abriu (o app
 // mostra o motivo).
 void app_attach_db(App *app, Db *db, Str8 db_error);
+
+// O que a atualização automática da abertura fez (docs/versoes.md, "A atualização automática"),
+// dito uma vez, numa notificação sucinta, depois do primeiro quadro: esta versão acabou de ser
+// instalada por cima da `previous` ("X.Y.Z"; vazio = não), com o botão para a página do que mudou;
+// ou a versão `failed` foi instalada, não abriu e foi desfeita (vazio = não).
+void app_update_report(App *app, Str8 previous, Str8 failed);
+
+// A versão `version` ("X.Y.Z") saiu, mas a rede é lenta: o download dela segue com o app aberto, e
+// ela é instalada na próxima abertura. O aviso da versão nova diz isso, em vez de mandar à página.
+void app_update_pending(App *app, Str8 version);
+
+// A instalação está em `folder`, uma pasta que só o administrador altera, e por isso as versões
+// novas não vêm sozinhas: o aviso da versão nova e Configurações dizem isso e sugerem `hint` (a
+// pasta do usuário). `installer`: instalar pelo instalador do release, que usa a pasta do usuário
+// (o Windows); senão, instalar de novo só para o usuário (o Linux, instalado como root).
+void app_update_protected(App *app, Str8 folder, Str8 hint, bool installer);
+
+// O que a busca de atualizações faz ao achar a versão `version` ("X.Y.Z"; outra coisa é ignorada),
+// sem a rede: as capturas do headless (o aviso da versão nova).
+void app_update_announce(App *app, Str8 version);
 
 // Os tutoriais (docs/arquitetura.md, "Tutoriais"): passeios pelas telas de verdade com um concurso
 // de exemplo (um banco embutido, só em memória: o banco de quem usa não recebe nada dele). O da

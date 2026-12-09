@@ -25,6 +25,10 @@ typedef struct Quest_AltLine {
     bool mine;        // depois de responder: foi a que o dono marcou
     bool interactive; // clica e foca (antes de responder)
     f32 width;
+    // As marcações (app_tinta.c): a questão e o índice da alternativa, que prendem os traços às
+    // palavras dela; vazia = a alternativa não aceita marcações.
+    Str8 ink_question;
+    u32 ink_option;
 } Quest_AltLine;
 
 // O enunciado (o documento já aberto) na largura da coluna, justificado; `index` separa os ids
@@ -114,7 +118,8 @@ static UI_Signal quest_alt_line(App *app, const Quest_Styles *st, const Quest_Al
     f32 right_w = (mark != APP_ICON_COUNT ? 36.0f : 0.0f) +
                   (tag.len > 0 ? app_measure(&tag_style, tag) + 12.0f : 0.0f);
     f32 text_w = MAX(120.0f, alt->width - text_x - PAD - right_w);
-    App_Lines lines = app_wrap(&text, quest_plain(app->frame_arena, alt->text), text_w);
+    Str8 alt_text = quest_plain(app->frame_arena, alt->text);
+    App_Lines lines = app_wrap(&text, alt_text, text_w);
     App_Lines why = {0};
     UI_TextStyle why_style = st->alt_why;
     why_style.color = theme->text;
@@ -175,7 +180,15 @@ static UI_Signal quest_alt_line(App *app, const Quest_Styles *st, const Quest_Al
             f32 lines_y =
                 lines.count == 1 && why.count == 0 ? (height - QUEST_ALT_LINE) * 0.5f : pad_y;
             UI_Style lines_box = app_place(text_x, lines_y, text_w, text_h);
-            UI_NODE(ui, 0, UI_NODE_ABSOLUTE, &lines_box)
+            UI_Id lines_id = 0;
+            if (alt->ink_question.len > 0) {
+                lines_id = ui_id(
+                    ui, str8_fmt(app->frame_arena, "tinta-alt:%.*s#%u", (int) alt->ink_question.len,
+                                 (const char *) alt->ink_question.data, alt->ink_option));
+                app_ink_lines(app, alt->ink_question, alt->ink_option, lines_id, &lines, alt_text,
+                              &text, QUEST_ALT_LINE);
+            }
+            UI_NODE(ui, lines_id, UI_NODE_ABSOLUTE, &lines_box)
             {
                 app_lines_draw(app, &lines, &text, 0.0f, QUEST_ALT_LINE,
                                alt->state == QUEST_ALT_STRUCK);

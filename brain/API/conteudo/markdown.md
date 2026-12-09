@@ -28,6 +28,7 @@ Em uma linha: **CommonMark 0.31.2 + GitHub (GFM) + algumas extensões no estilo 
 | Front matter | `---` na primeira linha, YAML, `---` | **dialeto** |
 | Gráficos | bloco ```` ```grafico ```` com linhas `chave: valor` (barras, linhas, pizza, rosca, radar) | **dialeto** |
 | HTML seguro | `<br>`, `<sub>`, `<sup>`, `<mark>`, `<kbd>`, `<u>`, `<img>`, `<details>`/`<summary>` | **dialeto** |
+| Emoji e símbolos | o caractere direto: `✔ ✘ ☐ ➜ ⑩ 💡 📌 1️⃣ 👨‍⚖️` | Unicode |
 
 ## Blocos
 
@@ -226,6 +227,7 @@ Na leitura, na largura que a tela der, com o texto corrido justificado:
 ## O que não existe
 
 - HTML fora da lista acima (`<div>`, `<span style>`, `<script>`, `<table>`, `<iframe>`…): fica como texto.
+- Emoji colorido: os emoji saem em preto e branco, na cor do texto, e as cores não aparecem (🔴, 🟡 e 🟢 só se distinguem pela hachura do desenho; para dizer bom e ruim, use palavras, ou ✔ e ✘); uma bandeira (🇧🇷) sai como as duas letras.
 - Diagramas (mermaid), emoji por código (`:smile:`), wikilinks (`[[nota]]`), listas de definição, abreviações, atributos de título (`# T {#id}`), índice automático, citações bibliográficas: ficam como texto ou bloco de código comum.
 - Imagens remotas (`![x](https://…)`): o link fica na nota, mas o app só desenha imagens que vieram com ela.
 - Tabelas sem a linha delimitadora, ou com cabeçalho de outro tamanho: viram parágrafo.

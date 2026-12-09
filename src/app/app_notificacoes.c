@@ -470,9 +470,14 @@ static f32 app_notifs_used(App *app, App_NotifPlace place, const App_Notif *skip
 
 // A notificação `n` cabe na pilha `place` agora: a altura das que estão nela, a dela e os vãos,
 // dentro da altura útil (quatro cartões ricos passavam da folha numa tela baixa e ficavam cortados,
-// com o tempo correndo). A primeira sempre cabe.
+// com o tempo correndo). A primeira sempre cabe. As alturas usam o tema e a coluna do quadro
+// anterior: antes do primeiro, sem a abertura desenhada (um app aberto minimizado), só a primeira
+// entra, e as outras esperam o quadro seguinte, que a entrada dela pede.
 static bool app_notifs_fit(App *app, App_Notif *n, App_NotifPlace place)
 {
+    if (app->theme == nullptr) {
+        return app_notifs_in(app, place) == 0;
+    }
     u32 count = 0;
     f32 used = app_notifs_used(app, place, n, true, &count);
     return count == 0 || used + app_notif_height(app, n, place) <= app_notifs_room(app, place);

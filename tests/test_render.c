@@ -182,6 +182,7 @@ TEST(test_spans_match_scalar)
     bool fill_ok = true;
     bool blend_ok = true;
     bool mask_ok = true;
+    bool mode_ok = true;
     for (i32 iteration = 0; iteration < 600; iteration++) {
         u32 rgb = test_random_u32(&rng) & 0x00FFFFFFu;
         i32 count = (i32) (test_random_u32(&rng) % MAX_COUNT);
@@ -223,10 +224,24 @@ TEST(test_spans_match_scalar)
         for (i32 i = 0; i < count; i++) {
             mask_ok = mask_ok && pixels[i] == expected[i];
         }
+
+        // A mesma máscara nas misturas do marca-texto (a tela e a multiplicação).
+        R_Blend blend = iteration % 2 == 0 ? R_BLEND_SCREEN : R_BLEND_MULTIPLY;
+        for (i32 i = 0; i < count; i++) {
+            pixels[i] = test_random_u32(&rng) & 0x00FFFFFFu;
+            u32 a = mask_alpha == 255 ? coverage[i] : r_mul255(coverage[i], mask_alpha);
+            u32 mixed = r_blend_mode_color(pixels[i], rgb, blend);
+            expected[i] = a == 0 ? pixels[i] : (a == 255 ? mixed : r_blend(pixels[i], mixed, a));
+        }
+        r_mask_row_mode(pixels, coverage, count, rgb, mask_alpha, blend);
+        for (i32 i = 0; i < count; i++) {
+            mode_ok = mode_ok && pixels[i] == expected[i];
+        }
     }
     CHECK(fill_ok);
     CHECK(blend_ok);
     CHECK(mask_ok);
+    CHECK(mode_ok);
 }
 
 // ---- Limpeza e retângulos -----------------------------------------------------------
@@ -993,6 +1008,42 @@ TEST(test_mask_values)
     r_end(frame);
     CHECK_PIXEL(bitmap, 2, 1, 0x00706050u);
     CHECK_PIXEL(bitmap, 3, 1, 0x00C08040u);
+    arena_destroy(arena);
+}
+
+// As misturas do marca-texto (r_mask_blend): SCREEN só clareia e MULTIPLY só escurece, canal a
+// canal, e a cobertura mistura o resultado com o fundo como a OVER.
+TEST(test_mask_blend_modes)
+{
+    static const u8 mask[3] = {255, 128, 0};
+    R_Mask line = {.coverage = mask, .width = 3, .height = 1, .stride = 3, .id = 7};
+    Arena *arena = arena_create(0);
+    Bitmap bitmap = test_bitmap(arena, 4, 2, 4);
+    // Tela: 0x204060 com 0xC08040: 255 − (255 − d)(255 − s)/255 por canal = 0xC8A088.
+    R_Frame *frame = r_begin(arena, bitmap, color_hex(0x204060));
+    r_mask_blend(frame, 0, 0, line, color_hex(0xC08040), R_BLEND_SCREEN);
+    r_end(frame);
+    CHECK_PIXEL(bitmap, 0, 0, 0x00C8A088u);
+    CHECK_PIXEL(bitmap, 1, 0, 0x00747074u); // cobertura 128: 0xC8A088 misturado como em r_blend
+    CHECK_PIXEL(bitmap, 2, 0, 0x00204060u); // cobertura zero
+    // O branco debaixo continua branco na tela; o preto continua preto na multiplicação.
+    frame = r_begin(arena, bitmap, TEST_WHITE);
+    r_mask_blend(frame, 0, 0, line, color_hex(0xC08040), R_BLEND_SCREEN);
+    r_end(frame);
+    CHECK_PIXEL(bitmap, 0, 0, TEST_WHITE);
+    frame = r_begin(arena, bitmap, TEST_BLACK);
+    r_mask_blend(frame, 0, 0, line, color_hex(0xC08040), R_BLEND_MULTIPLY);
+    r_end(frame);
+    CHECK_PIXEL(bitmap, 0, 0, TEST_BLACK);
+    // Multiplicação: 0xFFFFFF vira a própria cor; 0x204060 com 0xC08040: d·s/255 = 0x182018.
+    frame = r_begin(arena, bitmap, TEST_WHITE);
+    r_mask_blend(frame, 0, 0, line, color_hex(0xC08040), R_BLEND_MULTIPLY);
+    r_end(frame);
+    CHECK_PIXEL(bitmap, 0, 0, 0x00C08040u);
+    frame = r_begin(arena, bitmap, color_hex(0x204060));
+    r_mask_blend(frame, 0, 0, line, color_hex(0xC08040), R_BLEND_MULTIPLY);
+    r_end(frame);
+    CHECK_PIXEL(bitmap, 0, 0, 0x00182018u);
     arena_destroy(arena);
 }
 
@@ -2417,6 +2468,7 @@ int main(int argc, char *argv[])
     RUN_TEST(test_box_fast_paths_match_reference);
     RUN_TEST(test_box_wide_arcs);
     RUN_TEST(test_mask_values);
+    RUN_TEST(test_mask_blend_modes);
     RUN_TEST(test_mask_clipping);
     RUN_TEST(test_stride_untouched);
     RUN_TEST(test_absurd_inputs);

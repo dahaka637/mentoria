@@ -33,16 +33,27 @@
 #                      tests/limites.tsv, os fuzzers por tempo (QUAL_FUZZ s cada) e o passeio longo
 #                      (QUAL_PASSOS passos, semente QUAL_SEMENTE); os logs em $OUT/qualificacao/
 #                      (docs/arquitetura.md, "Qualificação de lançamento")
-#   windows            $OUT/windows/: mentoria.exe, mentoria-agente.exe e mentoria-headless.exe,
-#                      as DLLs mentoria-dados e mentoria-interface, com mingw-w64 e o SDL3 oficial
-#                      (o ícone e o manifesto nos .exe, a SDL3.dll e as licenças)
+#   windows            $OUT/windows/: mentoria.exe, mentoria-agente.exe, mentoria-headless.exe e
+#                      desinstalar.exe (o instalador, sem o pacote), as DLLs mentoria-dados e
+#                      mentoria-interface, com mingw-w64 e o SDL3 oficial (o ícone e o manifesto nos
+#                      .exe, a SDL3.dll e as licenças)
 #   dist               os pacotes, do release: $OUT/dist/linux-x86_64/ (bin/, lib/mentoria/,
 #                      share/ com o .desktop, os ícones e as licenças; os símbolos em
 #                      linux-x86_64-simbolos/) e $OUT/dist/windows-x86_64/ (os .exe e as DLLs; os
 #                      símbolos em windows-x86_64-simbolos/), despidos, com SHA256SUMS; sem o
 #                      headless (ferramenta de desenvolvimento); e, em $OUT/dist/github/, o que vai
 #                      para os releases: MentorIA-<versão>-linux-x86_64.tar.gz,
-#                      MentorIA-<versão>-windows-x86_64.zip e o SHA256SUMS deles
+#                      MentorIA-<versão>-windows-x86_64.zip, o instalador do Windows
+#                      MentorIA-<versão>-windows-x86_64-instalador.exe, o SHA256SUMS deles e a assinatura
+#                      dele, SHA256SUMS.sig (as chaves privadas em $ASSINATURA_DIR; ASSINAR=0
+#                      monta sem assinar, para um teste: esse release não atualiza ninguém sozinho)
+#   atualizacao        a atualização automática de ponta a ponta, sem sair do computador: três builds
+#                      de teste, uma instalada e as outras publicadas numa pasta no lugar do
+#                      GitHub; a que atualiza, a que cai e é desfeita (Linux e, com o Wine, Windows,
+#                      com o instalador: instalar, atualizar, reinstalar e desinstalar)
+#   chave [nome]       cria o par de chaves Ed25519 da assinatura dos releases (padrão: mentoria-1):
+#                      a privada em ~/.config/mentoria/assinatura/<nome>.der, só do dono, e a pública
+#                      em src/atualizacao/atualizacao_chaves.inc (docs/versoes.md, "A assinatura")
 #   install            o pacote do Linux em $PREFIX (padrão: ~/.local): bin/, lib/mentoria/,
 #                      share/applications/mentoria.desktop e os ícones; a pasta de dados (o banco)
 #                      não é tocada, e o que a instalação anterior pôs e a nova não traz sai
@@ -107,7 +118,11 @@ fi
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
 # recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
 # CHANGELOG.md.
-VERSAO="0.3.3"
+VERSAO="0.4.0"
+# Só o teste de ponta a ponta da atualização automática (check_atualizacao) muda estes dois: outra
+# versão, e a chave de teste que o programa passa a aceitar (atualizacao_chaves.inc). O dist recusa
+# montar um release com qualquer um deles.
+VERSAO="${ATUALIZACAO_TESTE_VERSAO:-$VERSAO}"
 if [[ ! "$VERSAO" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
     printf 'erro: VERSAO "%s" não é X.Y.Z (docs/versoes.md)\n' "$VERSAO" >&2
     exit 1
@@ -201,13 +216,15 @@ HEADLESS_TARGET="src/targets/mentoria_headless.c"
 mapfile -t BASE_HEADERS < <(printf '%s\n' src/base/*.h | LC_ALL=C sort)
 mapfile -t DB_HEADERS < <(printf '%s\n' src/db/*.h | LC_ALL=C sort) # db.h e os domínios dele
 DADOS_HEADERS=("${BASE_HEADERS[@]}" src/markdown/markdown.h src/png/png.h src/jpeg/jpeg.h
-               "${DB_HEADERS[@]}" src/import/import.h src/targets/mentoria_bibliotecas.h)
+               "${DB_HEADERS[@]}" src/import/import.h src/atualizacao/atualizacao.h
+               src/targets/mentoria_bibliotecas.h)
 INTERFACE_HEADERS=(src/app/app.h src/ui/ui.h src/render/render.h src/font/font.h
                    src/raster/raster.h src/math/math.h)
 DADOS_ABI="$(cat "${DADOS_HEADERS[@]}" | sha256sum | cut -c1-16)"
 INTERFACE_ABI="$({ echo "$DADOS_ABI"; cat "${INTERFACE_HEADERS[@]}"; } | sha256sum | cut -c1-16)"
 COMMON+=(-DMENTORIA_VERSAO=\"$VERSAO\" -DMENTORIA_DADOS_ABI=\"$DADOS_ABI\"
          -DMENTORIA_INTERFACE_ABI=\"$INTERFACE_ABI\")
+[[ -z "${ATUALIZACAO_TESTE_CHAVE:-}" ]] || COMMON+=("-DATU_CHAVE_DE_TESTE=$ATUALIZACAO_TESTE_CHAVE")
 # As bibliotecas no Linux: código independente de posição, só a API pública visível (o pragma das
 # unidades de src/targets/) e as chamadas de dentro da biblioteca diretas (nada de dentro dela pode
 # ser trocado por outro objeto com o mesmo nome).
@@ -295,6 +312,20 @@ QUESTOES_FIM=(--importar "$QUESTOES_TREINO" --roteiro tests/dados/roteiro-questo
               --date 2026-11-19 --hora 20:42 --bateria "$QUESTOES_BATERIA"
               --tecla c --tecla enter --tecla enter --tecla e --tecla enter --tecla enter)
 QUESTOES_REVISAO=("${QUESTOES_FIM[@]}" --tecla r)
+# As marcações (docs/design-visual.md, "Marcações"), na 1ª questão do treino (1920×1040): o
+# marca-texto em "prêmio em dinheiro" (texto-base) e num trecho do 3º parágrafo, o lápis em volta de
+# "Concurso" (a alternativa C) e sublinhando o enunciado, e o cursor do lápis; depois, a mesma
+# questão respondida (B, errada), com os traços sobre as mesmas palavras.
+QUESTOES_TRACOS=(--tecla g --apertar 681,366 --mover 700,366 --mover 740,365 --mover 780,366
+                 --mover 823,365 --soltar --apertar 1056,404 --mover 1100,404 --mover 1200,404
+                 --mover 1300,403 --mover 1330,404 --soltar
+                 --tecla l --apertar 309,671 --mover 318,659 --mover 347,654 --mover 378,658
+                 --mover 390,670 --mover 379,682 --mover 347,687 --mover 318,682 --mover 308,668
+                 --soltar --apertar 315,529 --mover 500,529 --mover 700,530 --mover 860,529 --soltar)
+QUESTOES_MARCACOES=("${QUESTOES_BASE[@]}" "${QUESTOES_TRACOS[@]}" --mover 1500,600
+                    --nome questoes-marcacoes)
+QUESTOES_MARCACOES_CORRECAO=("${QUESTOES_BASE[@]}" "${QUESTOES_TRACOS[@]}" --tecla esc --tecla b
+                             --tecla enter --nome questoes-marcacoes-correcao)
 # Os níveis da capa por clique (1920×1040, escala 1; o cabeçalho sem a nota média): o cartão da 1ª
 # matéria em y 255 (abre no lugar); o tópico misto, Licitações (as objetivas do treino e a peça),
 # no cartão de Conhecimentos Específicos (y 491), em y 595; a aba Histórico em (370, 118).
@@ -774,7 +805,7 @@ cmd_rapido() {
 
 # Os fuzzers (tests/fuzz_<módulo>.c): o check compila todos, para que nenhum fique para trás quando
 # uma interface muda.
-FUZZERS=(markdown math png jpeg font importar)
+FUZZERS=(markdown math png jpeg font importar pacote)
 # Os que usam o banco (o objeto do SQLite junto) e o tamanho máximo de uma entrada de cada um (o
 # padrão, 4 KB; um arquivo de importação passa disso).
 FUZZERS_DB=(importar)
@@ -1331,6 +1362,17 @@ cmd_windows() {
         -lmentoria-dados "${LIBS[@]}" "${HARDEN_WINDOWS_LINK[@]}"
     build_target "$MINGW_CC" release "$HEADLESS_TARGET" "$dir/mentoria-headless.exe" "${win[@]}" \
         "$headless_res"
+    # O instalador e desinstalador (docs/versoes.md, "O instalador do Windows"): à parte, sem as
+    # bibliotecas (ele roda antes de elas existirem no computador e depois de saírem), com a base, o
+    # png e a atualização dentro; a janela com os controles do sistema (comctl32), os atalhos (ole32,
+    # shell32) e o registro. O pacote leva o desinstalar.exe; o instalador é ele com o zip do
+    # release no fim (dist_instalador).
+    local instalador_res
+    instalador_res="$(win_resources desinstalar.exe "Instalador do MentorIA")"
+    "$MINGW_CC" "${COMMON[@]}" "${flags[@]}" "${win[@]}" src/targets/mentoria_instalador.c \
+        src/base/base_win32.c src/platform/platform_win32.c src/platform/instalador_win32.c \
+        "$instalador_res" -o "$dir/desinstalar.exe" -mwindows -lcomctl32 -lole32 -luuid -lshell32 \
+        "${LIBS[@]}" "${HARDEN_WINDOWS_LINK[@]}"
     cp "$SDL3_MINGW_DIR/bin/SDL3.dll" "$dir/"
     # As licenças vão junto do .exe: SDL3 (zlib) e as de terceiros embutidos (as fontes e os dados
     # do Markdown; docs/dependencias.md), por dist_licenses.
@@ -1444,7 +1486,8 @@ dist_windows() {
     log "pacote do Windows em $dist"
     rm -rf "$dist" "$debug"
     local f
-    for f in mentoria.exe mentoria-agente.exe mentoria-dados.dll mentoria-interface.dll; do
+    for f in mentoria.exe mentoria-agente.exe desinstalar.exe mentoria-dados.dll \
+        mentoria-interface.dll; do
         dist_strip x86_64-w64-mingw32-objcopy "$src/$f" "$dist/$f" "$debug/$f.debug"
     done
     cp "$src/SDL3.dll" "$dist/"
@@ -1471,12 +1514,88 @@ dist_github_notes() {
     cat <<NOTAS
 **Linux** (x86-64-v2, glibc 2.34 ou mais nova): baixe \`MentorIA-$VERSAO-linux-x86_64.tar.gz\`, extraia e rode \`./instalar.sh\` dentro da pasta. Ele confere o que o app precisa do sistema, tenta instalar o que faltar pelo gerenciador de pacotes (pacman, apt, dnf ou zypper) e instala o MentorIA em \`~/.local\`, com o atalho no menu. Para atualizar, o mesmo: o banco e o estudo ficam onde estão.
 
-**Windows** (10 versão 1903 ou mais novo): baixe \`MentorIA-$VERSAO-windows-x86_64.zip\`, extraia e abra o \`mentoria.exe\`. A pasta já traz tudo o que ele precisa. Para atualizar, extraia a nova no lugar da antiga: o banco e o estudo ficam na pasta de dados do usuário.
+**Windows** (10 versão 1903 ou mais novo): baixe \`MentorIA-$VERSAO-windows-x86_64-instalador.exe\` e abra. Ele instala o MentorIA só para o seu usuário, sem pedir administrador, com o atalho no menu Iniciar (e, se quiser, na área de trabalho), e o registra em Aplicativos instalados, de onde ele é desinstalado. O instalador ainda não tem a assinatura de código da Microsoft: na primeira vez, o Windows pode avisar que protegeu o computador; clique em "Mais informações" e em "Executar assim mesmo". Para quem prefere sem instalar, o \`MentorIA-$VERSAO-windows-x86_64.zip\`: extraia e abra o \`mentoria.exe\`. O banco e o estudo ficam na pasta de dados do usuário, e as versões novas chegam sozinhas na abertura.
 
 Para conferir os arquivos baixados: \`sha256sum -c SHA256SUMS\`.
 
 O agente de IA é uma CLI à parte: instale e autentique o Claude Code, o Codex ou o Gemini CLI e conecte-o ao app em Configurações › Agente de IA.
 NOTAS
+}
+
+# A assinatura dos releases (docs/versoes.md, "A assinatura"): as chaves privadas Ed25519 do dono,
+# fora do repositório, uma para cada nome das chaves em que o programa confia
+# (src/atualizacao/atualizacao_chaves.inc). Quem assina é o openssl; o programa só verifica.
+ASSINATURA_DIR="${ASSINATURA_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mentoria/assinatura}"
+CHAVES_INC="src/atualizacao/atualizacao_chaves.inc"
+
+# Os nomes das chaves em que o programa confia, um por linha (a de teste, que só as builds do teste
+# de ponta a ponta aceitam, fica de fora).
+signing_key_names() {
+    grep -v 'ATU_CHAVE_DE_TESTE' "$CHAVES_INC" | sed -nE 's/^ *\{"([a-z0-9-]+)",.*/\1/p'
+}
+
+# Os bytes de stdin em hexadecimal minúsculo, numa linha só (sem depender do xxd).
+hex_of() { od -An -tx1 -v | tr -d ' \n'; }
+
+# A chave pública `nome` do programa (os 32 bytes do .inc) em DER, num arquivo.
+signing_public_der() {
+    local name="$1" out="$2" hex
+    hex="$(awk -v n="\"$name\"" 'index($0, n) { on = 1 } on { print } on && /\}\},/ { exit }' \
+        "$CHAVES_INC" | grep -oE '0x[0-9a-f]{2}' | sed 's/0x//' | tr -d '\n')"
+    [[ ${#hex} -eq 64 ]] || die "a chave $name do $CHAVES_INC não tem 32 bytes"
+    printf '%b' "$(printf '302a300506032b6570032100%s' "$hex" | sed 's/../\\x&/g')" >"$out"
+}
+
+# O SHA256SUMS.sig da pasta `gh`: uma linha "<nome> <assinatura>" por chave do programa, cada
+# assinatura conferida em seguida pela pública dele (uma privada trocada não passa daqui).
+dist_github_sign() {
+    local gh="$1" names name key sig tmp
+    mapfile -t names < <(signing_key_names)
+    if [[ "${ASSINAR:-1}" == 0 ]]; then
+        log "ASSINAR=0: o release sai sem o SHA256SUMS.sig (não atualiza ninguém sozinho)"
+        return 0
+    fi
+    ((${#names[@]} > 0)) || die "o programa não confia em nenhuma chave: crie a sua com ./build.sh chave (ou ASSINAR=0, para um teste)"
+    command -v openssl >/dev/null || die "a assinatura precisa do openssl"
+    tmp="$(mktemp -d)"
+    : >"$gh/SHA256SUMS.sig"
+    for name in "${names[@]}"; do
+        key="$ASSINATURA_DIR/$name.der"
+        [[ -f "$key" ]] || die "a chave privada $key não está aqui: o release precisa dela (docs/versoes.md, \"A assinatura\")"
+        openssl pkeyutl -sign -rawin -keyform DER -inkey "$key" -in "$gh/SHA256SUMS" \
+            -out "$tmp/sig" || die "o openssl não assinou com $key"
+        signing_public_der "$name" "$tmp/pub.der"
+        openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey "$tmp/pub.der" \
+            -in "$gh/SHA256SUMS" -sigfile "$tmp/sig" >/dev/null ||
+            die "a chave privada $key não é a da chave $name do programa"
+        sig="$(hex_of <"$tmp/sig")"
+        printf '%s %s\n' "$name" "$sig" >>"$gh/SHA256SUMS.sig"
+    done
+    rm -rf "$tmp"
+    log "assinado: $gh/SHA256SUMS.sig (${names[*]})"
+}
+
+# ./build.sh chave [nome]: o par de chaves da assinatura. A privada nasce só do dono (0600, numa
+# pasta 0700) e nunca entra no repositório; a pública vai para o $CHAVES_INC, antes da sentinela.
+cmd_chave() {
+    local name="${1:-mentoria-1}" key hex line
+    [[ "$name" =~ ^[a-z0-9-]+$ ]] || die "o nome da chave é de letras minúsculas, algarismos e hífen"
+    command -v openssl >/dev/null || die "a chave precisa do openssl"
+    signing_key_names | grep -qx "$name" && die "o programa já confia numa chave $name"
+    key="$ASSINATURA_DIR/$name.der"
+    [[ -e "$key" ]] && die "já existe $key: não sobrescrevo uma chave privada"
+    mkdir -p "$ASSINATURA_DIR"
+    chmod 700 "$ASSINATURA_DIR"
+    (umask 077 && openssl genpkey -algorithm ed25519 -outform DER -out "$key") ||
+        die "o openssl não criou a chave"
+    hex="$(openssl pkey -inform DER -in "$key" -pubout -outform DER | tail -c 32 | hex_of)"
+    [[ ${#hex} -eq 64 ]] || die "a chave pública não saiu com 32 bytes"
+    line="    {\"$name\", {$(printf '%s' "$hex" | sed -E 's/(..)/0x\1, /g; s/, $//')}},"
+    awk -v entry="$line" '/\/\/ sentinela/ && !done { print entry; done = 1 } { print }' \
+        "$CHAVES_INC" >"$CHAVES_INC.novo" && mv "$CHAVES_INC.novo" "$CHAVES_INC"
+    ! command -v clang-format >/dev/null || clang-format -i "$CHAVES_INC"
+    log "chave $name: a privada em $key (guarde uma cópia fora deste computador; perdida, os apps"
+    log "instalados deixam de atualizar sozinhos); a pública em $CHAVES_INC"
 }
 
 dist_github() {
@@ -1499,15 +1618,41 @@ dist_github() {
         else
             (cd "$stage" && find "$name" -type f | LC_ALL=C sort \
                 | zip -q -X -9 -@ "$gh/$name.zip")
+            dist_instalador "$OUT/dist/$os-x86_64" "$gh/$name.zip" "$VERSAO" \
+                "$gh/$name-instalador.exe"
         fi
         rm -rf "$stage"
     done
     (cd "$gh" && sha256sum -- MentorIA-* >SHA256SUMS)
+    dist_github_sign "$gh"
     dist_github_notes >"$gh/notas.md"
     log "para os releases do GitHub: $gh (as notas em notas.md: docs/versoes.md)"
 }
 
+# dist_instalador <pacote do Windows> <zip> <versão> <saída>: o instalador do Windows, o
+# desinstalar.exe do pacote com o zip do release no fim e o rodapé que o acha
+# (atu_instalador_pacote, atualizacao.h): a versão em 16 bytes completados com zeros, o tamanho do
+# zip em 8 bytes little-endian e a marca "MentorIA-pacote!".
+dist_instalador() {
+    local stub="$1/desinstalar.exe" zip="$2" versao="$3" out="$4" size k
+    [[ -f "$stub" ]] || die "o pacote do Windows não tem o desinstalar.exe ($1)"
+    [[ ${#versao} -le 16 ]] || die "a versão $versao não cabe no rodapé do instalador"
+    size="$(stat -c %s "$zip")"
+    {
+        cat "$stub" "$zip"
+        printf '%s' "$versao"
+        head -c $((16 - ${#versao})) /dev/zero
+        for k in 0 1 2 3 4 5 6 7; do
+            # shellcheck disable=SC2059
+            printf "\\x$(printf %02x $(((size >> (8 * k)) & 255)))"
+        done
+        printf 'MentorIA-pacote!'
+    } >"$out"
+}
+
 cmd_dist() {
+    [[ -z "${ATUALIZACAO_TESTE_VERSAO:-}${ATUALIZACAO_TESTE_CHAVE:-}" ]] ||
+        die "ATUALIZACAO_TESTE_VERSAO e ATUALIZACAO_TESTE_CHAVE são só do teste: um release não os leva"
     build_mode release
     dist_linux
     if command -v "$MINGW_CC" >/dev/null; then
@@ -1737,7 +1882,8 @@ shots_run() {
     questoes_roteiro
     local questoes
     for questoes in QUESTOES_ABA QUESTOES_MATERIA QUESTOES_TOPICO QUESTOES_HISTORICO \
-        QUESTOES_RESOLVER QUESTOES_CORRECAO QUESTOES_FIM QUESTOES_REVISAO DISCURSIVAS_FOLHA \
+        QUESTOES_RESOLVER QUESTOES_CORRECAO QUESTOES_FIM QUESTOES_REVISAO QUESTOES_MARCACOES \
+        QUESTOES_MARCACOES_CORRECAO DISCURSIVAS_FOLHA \
         DISCURSIVAS_AGUARDANDO DISCURSIVAS_CURTA DISCURSIVAS_CORRIGIDA; do
         local -n questoes_args="$questoes"
         "$exe" --out "$out" --importar "$EDITAL" "$@" "${questoes_args[@]}"
@@ -2137,6 +2283,296 @@ check_janela_wine() {
         || die "o log em arquivo do .exe (LOCALAPPDATA\\MentorIA) não recebeu a abertura"
 }
 
+# ---- A atualização automática de ponta a ponta -------------------------------------------------
+# ./build.sh atualizacao (e o check): sem sair do computador (docs/versoes.md, "A atualização
+# automática"). Três builds de teste, A, B e C (versões 0.0.97, 0.0.98 e 0.0.99), com uma chave de
+# teste que só elas aceitam (ATUALIZACAO_TESTE_CHAVE); a A instalada num prefixo temporário (com
+# espaço no nome) e a B e a C publicadas cada uma numa pasta que faz as vezes do GitHub
+# (MENTORIA_ATUALIZACAO_FONTE), com o SHA256SUMS assinado pela chave de teste. Confere:
+#   - a A acha a B com a rede "lenta" (MENTORIA_ATUALIZACAO_DEVAGAR, só nas builds de teste): abre
+#     como sempre e baixa a B com o app aberto; a abertura seguinte, sem rede, instala a B guardada,
+#     abre a B e sai; a B fica, com o banco do jeito que estava, e a abertura seguinte limpa a cópia
+#     da A (o caminho direto, a A que instala na abertura, é o do Wine);
+#   - a B diante da C, que mexe no banco como uma migração e cai antes de abrir
+#     (MENTORIA_ATUALIZACAO_FALHAR, só nas builds de teste), desfaz tudo: a B volta, o banco volta à
+#     cópia da "migração" (o mexido fica ao lado) e a C fica recusada, sem nova tentativa;
+#   - uma assinatura que não é da chave (a mesma lista, assinada por outra) não instala nada;
+#   - o mesmo caminho do Windows no Wine (os nomes trocados por .anterior), quando há o Wine, e o
+#     instalador do Windows (check_instalador_wine).
+ATUALIZACAO_VERSOES=(0.0.97 0.0.98 0.0.99)
+
+# Publica o pacote `arquivo` numa pasta de release (a do GitHub de mentira), assinado por `chave`.
+atualizacao_publicar() {
+    local pasta="$1" arquivo="$2" versao="$3" chave="$4"
+    mkdir -p "$pasta"
+    cp "$arquivo" "$pasta/"
+    (cd "$pasta" && sha256sum -- MentorIA-* >SHA256SUMS)
+    openssl pkeyutl -sign -rawin -keyform DER -inkey "$chave" -in "$pasta/SHA256SUMS" \
+        -out "$pasta/sig.bin" || die "o openssl não assinou o release de teste"
+    printf 'teste %s\n' "$(hex_of <"$pasta/sig.bin")" >"$pasta/SHA256SUMS.sig"
+    rm -f "$pasta/sig.bin"
+    printf '{"tag_name": "v%s", "name": "MentorIA %s"}\n' "$versao" "$versao" >"$pasta/latest.json"
+}
+
+# O build de teste da versão `n` (A, B, C) em $OUT/atualizacao/build-<n>: o release do Linux
+# (sem PGO) e o pacote; com `windows`, o do Windows também.
+atualizacao_build() {
+    local n="$1" versao="$2" chave="$3" windows="$4"
+    local out
+    out="$(abs_path "$OUT/atualizacao/build-$n")"
+    ATUALIZACAO_TESTE_VERSAO="$versao" ATUALIZACAO_TESTE_CHAVE="$chave" PGO=0 OUT="$out" \
+        bash -c 'source ./build.sh; build_mode release; dist_linux' >/dev/null ||
+        die "o build de teste $n (Linux) falhou"
+    if [[ "$windows" == 1 ]]; then
+        ATUALIZACAO_TESTE_VERSAO="$versao" ATUALIZACAO_TESTE_CHAVE="$chave" OUT="$out" \
+            bash -c 'source ./build.sh; cmd_windows; dist_windows' >/dev/null ||
+            die "o build de teste $n (Windows) falhou"
+    fi
+}
+
+# Uma abertura de teste do app instalado `exe` no Linux, com o vídeo offscreen e o estado em
+# `estado`; o resto vai como argumento.
+atualizacao_abrir() {
+    local estado="$1" fonte="$2" falhar="$3"
+    shift 3
+    local -a falha=()
+    [[ -z "$falhar" ]] || falha=("MENTORIA_ATUALIZACAO_FALHAR=$falhar")
+    env SDL_VIDEO_DRIVER=offscreen XDG_STATE_HOME="$estado" MENTORIA_ATUALIZACAO_FONTE="$fonte" \
+        "${falha[@]}" timeout 120 "$@" >/dev/null 2>&1
+}
+
+# A sessão mais recente do log `log`.
+atualizacao_ultima_sessao() { awk '/---- MentorIA .* abriu/ { buf = "" } { buf = buf $0 "\n" } END { printf "%s", buf }' "$1" | tr -d '\r'; }
+
+check_atualizacao_linux() {
+    local dir="$1" chave="$2"
+    local a="${ATUALIZACAO_VERSOES[0]}" b="${ATUALIZACAO_VERSOES[1]}" c="${ATUALIZACAO_VERSOES[2]}"
+    local prefixo="$dir/prefixo com espaço" estado="$dir/estado" db="$dir/teste.db"
+    local log="$estado/mentoria/mentoria.log" agente versao
+    log "atualização automática (Linux): $a → $b, e $c desfeita"
+    PREFIX="$prefixo" "$OUT/atualizacao/build-A/dist/linux-x86_64/instalar.sh" \
+        --prefixo "$prefixo" --sem-pacotes >/dev/null || die "a A não instalou"
+    agente="$prefixo/bin/mentoria-agente"
+    for n in B C; do
+        local v="$b"
+        [[ "$n" == C ]] && v="$c"
+        local nome="MentorIA-$v-linux-x86_64"
+        rm -rf "$dir/monta" && mkdir -p "$dir/monta"
+        cp -a "$OUT/atualizacao/build-$n/dist/linux-x86_64" "$dir/monta/$nome"
+        tar -C "$dir/monta" --sort=name --owner=0 --group=0 --numeric-owner -cf - "$nome" |
+            gzip -9 -n >"$dir/$nome.tar.gz"
+        atualizacao_publicar "$dir/release-$n" "$dir/$nome.tar.gz" "$v" "$dir/teste.der"
+    done
+    "$prefixo/bin/mentoria" --banco "$db" --importar "$EDITAL" >/dev/null || die "o edital não entrou"
+    # A assinatura de outra chave: nada se instala, e a A continua.
+    cp -a "$dir/release-B" "$dir/release-falsa"
+    openssl genpkey -algorithm ed25519 -outform DER -out "$dir/outra.der" 2>/dev/null
+    atualizacao_publicar "$dir/release-falsa" "$dir/MentorIA-$b-linux-x86_64.tar.gz" "$b" "$dir/outra.der"
+    atualizacao_abrir "$estado" "$dir/release-falsa" "" "$prefixo/bin/mentoria" --banco "$db" --frames 5 ||
+        die "a A não abriu diante do release falso"
+    versao="$("$agente" --versao)"
+    [[ "$versao" == "mentoria-agente $a "* ]] || die "o release de assinatura falsa foi instalado: $versao"
+    atualizacao_ultima_sessao "$log" | grep -q "a assinatura do release não confere" ||
+        die "o log não diz que a assinatura não conferiu"
+    rm -f "$estado/mentoria/atualizacao/estado.txt" # a falha contada não segura a B, a mesma versão
+    # A → B pela rede lenta: a A abre como sempre e baixa a B com o app aberto; a abertura seguinte
+    # instala a B guardada, sem rede (a fonte não existe).
+    env SDL_VIDEO_DRIVER=offscreen XDG_STATE_HOME="$estado" MENTORIA_ATUALIZACAO_FONTE="$dir/release-B" \
+        MENTORIA_ATUALIZACAO_DEVAGAR=1 timeout 120 "$prefixo/bin/mentoria" --banco "$db" --frames 20 \
+        >/dev/null 2>&1 || die "a A não abriu com a rede lenta"
+    versao="$("$agente" --versao)"
+    [[ "$versao" == "mentoria-agente $a "* ]] || die "a A instalou a B na abertura com a rede lenta: $versao"
+    [[ -f "$estado/mentoria/atualizacao/baixada/versao.txt" ]] ||
+        die "a B baixada com o app aberto não ficou guardada"
+    atualizacao_ultima_sessao "$log" | grep -q "instala na próxima abertura" ||
+        die "o log não diz que a B instala na próxima abertura"
+    atualizacao_abrir "$estado" "$dir/sem-rede" "" "$prefixo/bin/mentoria" --banco "$db" --frames 20 ||
+        die "a A (com a B baixada) não saiu limpa"
+    sleep 2 # a B termina os quadros dela
+    grep -q "a $b, baixada antes, instala agora" "$log" || die "a B baixada antes não foi instalada"
+    versao="$("$agente" --versao)"
+    [[ "$versao" == "mentoria-agente $b "* ]] || die "a A não virou a B: $versao"
+    atualizacao_ultima_sessao "$log" | grep -q "esta versão ($b) abriu e ficou" ||
+        die "a B não confirmou que abriu"
+    "$agente" resumo --banco "$db" | grep -q '"ok":true' || die "o banco não ficou do jeito que estava"
+    [[ -d "$estado/mentoria/atualizacao/anterior" ]] || die "a cópia da A não foi guardada"
+    atualizacao_abrir "$estado" "$dir/release-B" "" "$prefixo/bin/mentoria" --banco "$db" --frames 5 ||
+        die "a B não abriu de novo"
+    [[ ! -e "$estado/mentoria/atualizacao/anterior" && ! -e "$estado/mentoria/atualizacao/transacao.txt" ]] ||
+        die "a abertura seguinte não limpou a cópia da A"
+    # B → C, que cai: tudo volta.
+    atualizacao_abrir "$estado" "$dir/release-C" migrar "$prefixo/bin/mentoria" --banco "$db" --frames 10 ||
+        die "a B não seguiu depois de desfazer a C"
+    versao="$("$agente" --versao)"
+    [[ "$versao" == "mentoria-agente $b "* ]] || die "a C que caiu ficou instalada: $versao"
+    [[ "$(sqlite3 -readonly "$db" "SELECT count(*) FROM configuracao WHERE chave = 'teste_migrado'")" == 0 ]] ||
+        die "o banco não voltou à cópia de antes da migração"
+    [[ -f "$db.atualizacao-desfeita" ]] || die "o banco migrado não ficou guardado ao lado"
+    grep -qx "recusada $c" "$estado/mentoria/atualizacao/estado.txt" || die "a C não ficou recusada"
+    atualizacao_ultima_sessao "$log" | grep -q "primeiro quadro" || die "a B não abriu depois de desfazer"
+    atualizacao_abrir "$estado" "$dir/release-C" "" "$prefixo/bin/mentoria" --banco "$db" --frames 5 ||
+        die "a B não abriu com a C recusada"
+    atualizacao_ultima_sessao "$log" | grep -q "a $c fica só no aviso" || die "a C recusada foi tentada de novo"
+}
+
+check_atualizacao_wine() {
+    local dir="$1"
+    local a="${ATUALIZACAO_VERSOES[0]}" b="${ATUALIZACAO_VERSOES[1]}" c="${ATUALIZACAO_VERSOES[2]}"
+    log "atualização automática (Windows, no Wine): $a → $b, e $c desfeita"
+    local w="$dir/wine"
+    mkdir -p "$w"
+    cp -a "$OUT/atualizacao/build-A/dist/windows-x86_64" "$w/app"
+    for n in B C; do
+        local v="$b"
+        [[ "$n" == C ]] && v="$c"
+        local nome="MentorIA-$v-windows-x86_64"
+        rm -rf "$w/monta" && mkdir -p "$w/monta"
+        cp -a "$OUT/atualizacao/build-$n/dist/windows-x86_64" "$w/monta/$nome"
+        (cd "$w/monta" && find "$nome" -type f | LC_ALL=C sort | zip -q -X -9 -@ "../$nome.zip")
+        atualizacao_publicar "$w/release-$n" "$w/$nome.zip" "$v" "$dir/teste.der"
+    done
+    local raiz
+    raiz="$(WINEDEBUG=-all winepath -w "$w" 2>/dev/null)"
+    # Cada abertura por um .bat (o Wine não repassa as variáveis SDL_* de fora: check_janela_wine),
+    # que cita só a pasta dele (%~dp0): o cmd lê o .bat na página de código antiga, e um caminho com
+    # acento escrito nele não chegaria inteiro.
+    atualizacao_wine() {
+        local fonte="$1" falhar="$2" quadros="$3"
+        {
+            printf '@echo off\r\nset SDL_VIDEO_DRIVER=offscreen\r\n'
+            printf 'set "LOCALAPPDATA=%%~dp0estado"\r\n'
+            printf 'set "MENTORIA_ATUALIZACAO_FONTE=%%~dp0%s"\r\n' "$fonte"
+            [[ -z "$falhar" ]] || printf 'set MENTORIA_ATUALIZACAO_FALHAR=%s\r\n' "$falhar"
+            printf '"%%~dp0app\\mentoria.exe" --banco "%%~dp0teste.db" --frames %s\r\n' "$quadros"
+        } >"$w/abrir.bat"
+        WINEDEBUG=-all timeout 180 wine cmd /c "$raiz\\abrir.bat" >/dev/null 2>&1
+        sleep 3 # a versão nova termina os quadros dela
+    }
+    local versao log="$w/estado/MentorIA/mentoria.log"
+    atualizacao_wine release-B "" 20 || die "a A (Windows) não saiu limpa"
+    versao="$(WINEDEBUG=-all wine "$raiz\\app\\mentoria-agente.exe" --versao 2>/dev/null | tr -d '\r')"
+    [[ "$versao" == "mentoria-agente $b "* ]] || die "a A (Windows) não virou a B: $versao"
+    atualizacao_wine release-B "" 5 || die "a B (Windows) não abriu de novo"
+    ! ls "$w/app" | grep -q '\.anterior$' || die "a abertura seguinte (Windows) não limpou os .anterior"
+    atualizacao_wine release-C cair 10 || die "a B (Windows) não seguiu depois de desfazer a C"
+    versao="$(WINEDEBUG=-all wine "$raiz\\app\\mentoria-agente.exe" --versao 2>/dev/null | tr -d '\r')"
+    [[ "$versao" == "mentoria-agente $b "* ]] || die "a C (Windows) que caiu ficou instalada: $versao"
+    ! ls "$w/app" | grep -q '\.anterior$' || die "o desfazer (Windows) deixou .anterior"
+    tr -d '\r' <"$w/estado/MentorIA/atualizacao/estado.txt" | grep -qx "recusada $c" ||
+        die "a C (Windows) não ficou recusada"
+    atualizacao_ultima_sessao "$log" | grep -q "primeiro quadro" || die "a B (Windows) não abriu depois de desfazer"
+}
+
+# O instalador do Windows de ponta a ponta (docs/versoes.md, "O instalador do Windows"), no Wine,
+# num prefixo e numa pasta pessoal temporários (os atalhos e o registro não chegam ao Wine nem à
+# área de trabalho de quem roda; sem o winemenubuilder, nada vai para o menu do sistema): a A
+# instalada sem janela (a pasta, os atalhos, Aplicativos instalados); a atualização automática para
+# a B pelo app instalado, com a versão registrada acompanhando; o instalador da A por cima da B (a
+# troca, sem sobras); o desinstalador de uma cópia do zip, recusado; e a desinstalação: só o que é
+# do pacote sai, e o arquivo de quem usa e o estudo ficam.
+check_instalador_wine() {
+    local dir="$1"
+    local a="${ATUALIZACAO_VERSOES[0]}" b="${ATUALIZACAO_VERSOES[1]}"
+    log "instalador do Windows (no Wine): a $a instalada, a $b pela atualização, a $a por cima e a desinstalação"
+    local w="$dir/instalador" nome="MentorIA-$a-windows-x86_64"
+    rm -rf "$w"
+    mkdir -p "$w/casa" "$w/monta"
+    cp -a "$OUT/atualizacao/build-A/dist/windows-x86_64" "$w/monta/$nome"
+    (cd "$w/monta" && find "$nome" -type f | LC_ALL=C sort | zip -q -X -9 -@ "../$nome.zip")
+    dist_instalador "$w/monta/$nome" "$w/$nome.zip" "$a" "$w/instalador.exe"
+    cp -a "$dir/wine/release-B" "$w/release-B"
+    local -x WINEPREFIX="$w/prefixo" HOME="$w/casa" WINEDEBUG=-all
+    local -x WINEDLLOVERRIDES="mscoree,mshtml=;winemenubuilder.exe=d"
+    timeout 300 wineboot -i >/dev/null 2>&1 || die "o prefixo do Wine do instalador não foi criado"
+    local usuario="$WINEPREFIX/drive_c/users/$USER"
+    local pasta="$usuario/AppData/Local/Programs/MentorIA"
+    local menu="$usuario/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/MentorIA.lnk"
+    local mesa="$usuario/Desktop/MentorIA.lnk"
+    local chave='HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\MentorIA'
+    instalador_registrada() {
+        wine reg query "$chave" /v DisplayVersion 2>/dev/null | tr -d '\r' |
+            awk '$1 == "DisplayVersion" { print $3 }'
+    }
+    instalador_agente() { wine "$pasta/mentoria-agente.exe" --versao 2>/dev/null | tr -d '\r'; }
+    timeout 120 wine "$w/instalador.exe" --silencioso >/dev/null 2>&1 || die "o instalador da $a falhou"
+    [[ -f "$pasta/mentoria.exe" && -f "$pasta/desinstalar.exe" ]] ||
+        die "o instalador não pôs os arquivos em $pasta"
+    [[ -f "$menu" && -f "$mesa" ]] || die "o instalador não criou os atalhos"
+    [[ "$(instalador_registrada)" == "$a" ]] ||
+        die "Aplicativos instalados não tem a $a: $(instalador_registrada)"
+    # A atualização automática pelo app instalado (o .bat cita só a pasta dele e a do Windows:
+    # check_atualizacao_wine).
+    {
+        printf '@echo off\r\nset SDL_VIDEO_DRIVER=offscreen\r\n'
+        printf 'set "MENTORIA_ATUALIZACAO_FONTE=%%~dp0release-B"\r\n'
+        printf '"%%LOCALAPPDATA%%\\Programs\\MentorIA\\mentoria.exe" --banco "%%~dp0teste.db" --frames 20\r\n'
+    } >"$w/abrir.bat"
+    timeout 180 wine cmd /c "$(winepath -w "$w/abrir.bat" 2>/dev/null)" >/dev/null 2>&1
+    sleep 3 # a versão nova termina os quadros dela
+    [[ "$(instalador_agente)" == "mentoria-agente $b "* ]] ||
+        die "o app instalado não virou a $b: $(instalador_agente)"
+    [[ "$(instalador_registrada)" == "$b" ]] ||
+        die "Aplicativos instalados não acompanhou a $b: $(instalador_registrada)"
+    # O instalador da A por cima da B.
+    timeout 120 wine "$w/instalador.exe" --silencioso >/dev/null 2>&1 ||
+        die "o instalador da $a por cima da $b falhou"
+    [[ "$(instalador_agente)" == "mentoria-agente $a "* && "$(instalador_registrada)" == "$a" ]] ||
+        die "a $a não voltou por cima da $b"
+    ! find "$pasta" -name '*.anterior*' | grep -q . || die "a instalação por cima deixou .anterior"
+    # O desinstalador de uma cópia do zip, fora da pasta registrada: recusa, e nada sai.
+    local antes
+    antes="$(find "$w/monta/$nome" | wc -l)"
+    ! timeout 60 wine "$w/monta/$nome/desinstalar.exe" --silencioso >/dev/null 2>&1 ||
+        die "o desinstalador de uma cópia do zip não recusou"
+    [[ "$(find "$w/monta/$nome" | wc -l)" == "$antes" ]] || die "o desinstalador recusado apagou algo"
+    # A desinstalação (a cópia temporária apaga o desinstalar.exe logo depois).
+    printf 'meu\n' >"$pasta/meu.txt"
+    timeout 60 wine "$pasta/desinstalar.exe" --silencioso >/dev/null 2>&1 || die "a desinstalação falhou"
+    local k
+    for k in $(seq 1 40); do
+        [[ -e "$pasta/desinstalar.exe" ]] || break
+        sleep 0.25
+    done
+    [[ ! -e "$pasta/desinstalar.exe" && ! -e "$pasta/mentoria.exe" && ! -e "$pasta/brain" &&
+        ! -e "$pasta/SHA256SUMS" ]] || die "a desinstalação deixou arquivos do pacote"
+    [[ -f "$pasta/meu.txt" ]] || die "a desinstalação apagou um arquivo que não era do pacote"
+    [[ ! -e "$menu" && ! -e "$mesa" ]] || die "a desinstalação deixou os atalhos"
+    [[ -z "$(instalador_registrada)" ]] || die "a desinstalação deixou a entrada em Aplicativos instalados"
+    [[ -f "$w/teste.db" ]] || die "a desinstalação tocou no estudo"
+    wineserver -k 2>/dev/null || true
+}
+
+cmd_atualizacao() {
+    command -v openssl >/dev/null || { log "openssl não encontrado: a atualização de ponta a ponta foi pulada"; return; }
+    local dir chave windows=0
+    dir="$(abs_path "$OUT/atualizacao/teste")"
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    openssl genpkey -algorithm ed25519 -outform DER -out "$dir/teste.der" 2>/dev/null ||
+        die "o openssl não criou a chave de teste"
+    chave="$(openssl pkey -inform DER -in "$dir/teste.der" -pubout -outform DER | tail -c 32 |
+        hex_of | sed -E 's/(..)/0x\1,/g; s/,$//')"
+    command -v wine >/dev/null && command -v "$MINGW_CC" >/dev/null && windows=1
+    log "atualização automática: os builds de teste A, B e C"
+    local pids=() i n
+    for i in 0 1 2; do
+        n="$(printf '%s' ABC | cut -c$((i + 1)))"
+        atualizacao_build "$n" "${ATUALIZACAO_VERSOES[$i]}" "$chave" "$windows" &
+        pids+=($!)
+    done
+    for i in "${pids[@]}"; do
+        wait "$i" || die "um build de teste da atualização falhou"
+    done
+    check_atualizacao_linux "$dir" "$chave"
+    if ((windows)); then
+        check_atualizacao_wine "$dir"
+        check_instalador_wine "$dir"
+    else
+        log "wine ou mingw não encontrado: a atualização no Windows foi pulada"
+    fi
+    log "atualização automática: tudo conferiu"
+}
+
 # A rede sob demanda (docs/arquitetura.md, "Rede"), sem sair do computador: num espaço de nomes de
 # rede sem conexão (unshare), o app com materiais do YouTube sem cache busca os dados na abertura;
 # a primeira busca carrega a libcurl (e volta "sem conexão"). Com a libcurl escondida (um arquivo
@@ -2348,6 +2784,8 @@ agente_roteiro() {
         --para 2999-12-31 --posicao 1 --banco "$db"
     expect_run 5 '"codigo":"nao_encontrado"' "${ag[@]}" dia 2030-01-01 --banco "$db"
     expect_run 0 '"bloco":"rev-regencia"' "${ag[@]}" dia 2999-12-31 --banco "$db"
+    expect_run 0 '"gravado":false' "${ag[@]}" cronograma realocar tests/dados/check-realocacao.json \
+        --simular --banco "$db"
     expect_run 0 '"resultado"' "${ag[@]}" avisar "Plano da semana pronto" --tipo sucesso --banco "$db"
     expect_run 0 '"dominios"' "${ag[@]}" atualizar --banco "$db"
     out="$("${ag[@]}" mudancas --desde 0 --ator agente --limite 1000 --banco "$db")"
@@ -2464,6 +2902,7 @@ cmd_check() {
     parallel_run "mentoria-agente (Linux e Wine)" check_agente
     parallel_run "rede sob demanda" check_rede
     parallel_run "pacote e instalação (prefixo temporário)" check_install
+    parallel_run "atualização automática de ponta a ponta (Linux e Wine)" cmd_atualizacao
     if command -v wine >/dev/null; then
         # Todas com o edital importado: os padrões (a janela de referência, 0,875 px por dp), 1,2 px
         # por dp com hover (150% no piso do ajuste da janela), onde as contas são mais frágeis, a
@@ -2525,6 +2964,8 @@ main() {
         windows) cmd_windows ;;
         dist) cmd_dist ;;
         install) cmd_install ;;
+        chave) cmd_chave "$@" ;;
+        atualizacao) cmd_atualizacao ;;
         test-wine) cmd_test_wine ;;
         fuzz) cmd_fuzz "$@" ;;
         passeio) cmd_passeio "$@" ;;

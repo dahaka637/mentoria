@@ -13,7 +13,10 @@
 //                        [--rede MANIFESTO] [--documento ARQUIVO.md] [--nota CHAVE]
 //                        [--simulado CHAVE[/resultado|/correcao]] [--bateria CHAVE]
 //                        [--abertura PORCENTAGEM] [--icone] [--gravar ARQUIVO]
-//                        [--tutorial CAPITULO[:PASSO]] [--bussolas] [--semantica]
+//                        [--tutorial CAPITULO[:PASSO]] [--bussolas] [--semantica] [--nome NOME]
+//
+// --nome dá o nome da captura (DIR/<NOME>-<tema>.png) no lugar do da tela ou da etapa: duas
+// capturas da mesma etapa (o resolver com as marcações ao lado do resolver de sempre).
 //
 // --semantica grava, ao lado de cada captura, a árvore semântica dela (<nome>-<tema>.txt: o
 // papel, o nome, o valor e o estado de cada controle, um por linha; ui.h, "Semântica"): a tela
@@ -23,13 +26,17 @@
 // questoes, materiais, simulados, evolucao ou configuracoes) no passo P dele (0 = o primeiro), com
 // o banco de exemplo embutido, e grava DIR/tutorial-<C>-<P>-<tema>.png (docs/arquitetura.md,
 // "Tutoriais"); as paradas com o cursor andando pedem --frames. --bussolas mostra a bússola de
-// cada tela (como depois do da primeira abertura).
+// cada tela (como depois do da primeira abertura). --atualizacao CASO (até 4) diz ao app o que a
+// atualização automática diria (feita:X.Y.Z, desfeita:X.Y.Z, nova:X.Y.Z, baixando:X.Y.Z,
+// protegida-windows, protegida-linux): as notificações dela e o aviso da pasta protegida em
+// Configurações.
 //
 // A marca: --abertura P grava a tela de abertura (docs/design-visual.md, "Abertura") com a barra em
 // P% e a entrada concluída, do tamanho da janela dela (880 × 495 unidades, vezes --scale), em
-// DIR/abertura.png; --icone grava a marca com transparência em DIR/mentoria-<lado>.png, nos lados
-// de 16 a 512 px (os ícones da janela, do .exe e do atalho: scripts/gerar_icone.py). As duas
-// dispensam as capturas das telas.
+// DIR/abertura.png (ou DIR/<--nome>.png), com a linha da etapa daquela porcentagem ou a de
+// --abertura-linha (as da atualização automática); --icone grava a marca com transparência em
+// DIR/mentoria-<lado>.png, nos lados de 16 a 512 px (os ícones da janela, do .exe e do atalho:
+// scripts/gerar_icone.py). As duas dispensam as capturas das telas.
 //
 // Dados: cada captura abre o banco de --banco (padrão ":memory:", um banco novo e vazio por
 // captura; nunca use o banco real do usuário), importa os arquivos de --importar na ordem dada
@@ -190,7 +197,7 @@
 #define HEADLESS_MAX_SCALE     8.0
 #define HEADLESS_MAX_FRAMES    2000 // 33 s: a cena do terminal do tutorial inteira (~19 s) cabe
 #define HEADLESS_MAX_MOUSE     1e6  // px: coordenadas maiores não teriam sentido
-#define HEADLESS_MAX_ACTIONS   16
+#define HEADLESS_MAX_ACTIONS   256  // um traço das marcações é uma ação por ponto
 #define HEADLESS_MAX_IMPORTS   16
 #define HEADLESS_MAX_MARKS     256
 #define HEADLESS_MAX_JSON      (2u * DB_IMPORT_MAX_BYTES) // o banco recusa acima da metade
@@ -289,10 +296,16 @@ typedef struct Headless_Options {
     u32 tutorial;      // --tutorial CAPITULO[:PASSO]: o tutorial + 1 (0 = sem tutorial)
     u32 tutorial_step; // e o passo dentro dele
     Str8 tutorial_name;
-    bool beacons;   // --bussolas: as bússolas dos tutoriais aparecem (sem o da primeira abertura)
-    bool showcase;  // --vitrine: a vitrine dos componentes, em DIR/componentes-<tema>.png
-    bool semantics; // --semantica: a árvore semântica ao lado da captura
-    Str8 save_path; // --gravar
+    bool beacons;     // --bussolas: as bússolas dos tutoriais aparecem (sem o da primeira abertura)
+    bool showcase;    // --vitrine: a vitrine dos componentes, em DIR/componentes-<tema>.png
+    bool semantics;   // --semantica: a árvore semântica ao lado da captura
+    Str8 save_path;   // --gravar
+    Str8 name;        // --nome: o nome da captura (vazio: o da tela ou da etapa)
+    Str8 splash_line; // --abertura-linha: o texto da etapa na abertura (a atualização automática)
+    // --atualizacao: o que a atualização automática diria ao app (feita:X.Y.Z, desfeita:X.Y.Z,
+    // nova:X.Y.Z, baixando:X.Y.Z, protegida-windows, protegida-linux), na ordem.
+    Str8 updates[4];
+    u32 update_count;
 } Headless_Options;
 
 // ---- Linha de comando --------------------------------------------------------------------
@@ -318,7 +331,7 @@ static void headless_usage(void)
         "       [--vitrine]\n"
         "       [--bateria CHAVE] [--discursiva CHAVE|-] [--evolucao-exemplo]\n"
         "       [--abertura PORCENTAGEM] [--icone] [--tutorial CAPITULO[:PASSO]] [--bussolas]\n"
-        "       [--semantica]\n"
+        "       [--semantica] [--nome NOME]\n"
         "       [--gravar ARQUIVO]\n"
         "padrões: todas as telas, os dois temas, 1920x1040 (a janela de referência), escala do\n"
         "sistema 1, 2026-11-18 12:00, mouse fora da janela, captura quando a tela assenta,\n"
@@ -668,6 +681,29 @@ static bool headless_parse_option(Str8 name, Str8 value, Headless_Options *optio
         options->save_path = value;
         return value.len > 0;
     }
+    if (str8_equal(name, S8("--abertura-linha"))) {
+        options->splash_line = value;
+        return value.len > 0 && utf8_is_valid(value);
+    }
+    if (str8_equal(name, S8("--atualizacao"))) {
+        if (options->update_count == ARRAY_COUNT(options->updates)) {
+            return false;
+        }
+        options->updates[options->update_count++] = value;
+        return str8_starts_with(value, S8("feita:")) || str8_starts_with(value, S8("desfeita:")) ||
+               str8_starts_with(value, S8("baixando:")) || str8_starts_with(value, S8("nova:")) ||
+               str8_equal(value, S8("protegida-windows")) ||
+               str8_equal(value, S8("protegida-linux"));
+    }
+    if (str8_equal(name, S8("--nome"))) {
+        bool ok = value.len > 0 && value.len <= 80;
+        for (u64 i = 0; ok && i < value.len; i++) {
+            u8 c = value.data[i];
+            ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
+        }
+        options->name = value;
+        return ok;
+    }
     if (str8_equal(name, S8("--importar"))) {
         if (value.len == 0 || options->import_count == HEADLESS_MAX_IMPORTS) {
             return false;
@@ -735,12 +771,14 @@ static bool headless_parse_option(Str8 name, Str8 value, Headless_Options *optio
 static bool headless_parse_args(int argc, char *const argv[], Headless_Options *options)
 {
     static const char *const known[] = {
-        "--out",      "--screen",     "--theme",    "--size",     "--scale",     "--date",
-        "--hora",     "--mouse",      "--frames",   "--clique",   "--botao",     "--tecla",
-        "--segurar",  "--banco",      "--importar", "--roteiro",  "--abrir",     "--marcar",
-        "--digitar",  "--colar",      "--rede",     "--editar",   "--documento", "--nota",
-        "--simulado", "--bateria",    "--escolher", "--abertura", "--gravar",    "--apertar",
-        "--mover",    "--discursiva", "--tutorial"};
+        "--out",        "--screen",   "--theme",      "--size",     "--scale",
+        "--date",       "--hora",     "--mouse",      "--frames",   "--clique",
+        "--botao",      "--tecla",    "--segurar",    "--banco",    "--importar",
+        "--roteiro",    "--abrir",    "--marcar",     "--digitar",  "--colar",
+        "--rede",       "--editar",   "--documento",  "--nota",     "--simulado",
+        "--bateria",    "--escolher", "--abertura",   "--gravar",   "--apertar",
+        "--nome",       "--mover",    "--discursiva", "--tutorial", "--abertura-linha",
+        "--atualizacao"};
     *options = (Headless_Options) {
         .width = 1920, // a janela de referência (app_window_fit)
         .height = 1040,
@@ -1492,6 +1530,40 @@ static u32 headless_key_mod(Key key)
     }
 }
 
+// O cursor desenhado pelo app (a ponta de uma ferramenta das marcações) por cima da captura, onde
+// o mouse está, como a tela o mostraria (o sistema desenha os outros: a captura não os tem).
+static void headless_compose_cursor(Headless_Run *run)
+{
+    const Bitmap *cursor = &run->output.cursor_image;
+    if (cursor->pixels == nullptr || !run->input.mouse_inside) {
+        return;
+    }
+    i32 ox = (i32) run->input.mouse_position.x - run->output.cursor_hot_x;
+    i32 oy = (i32) run->input.mouse_position.y - run->output.cursor_hot_y;
+    for (i32 y = 0; y < cursor->height; y++) {
+        i32 ty = oy + y;
+        if (ty < 0 || ty >= run->target.height) {
+            continue;
+        }
+        for (i32 x = 0; x < cursor->width; x++) {
+            i32 tx = ox + x;
+            if (tx < 0 || tx >= run->target.width) {
+                continue;
+            }
+            u32 src = cursor->pixels[(i64) y * cursor->stride + x];
+            u32 a = src >> 24u;
+            u32 *dst = &run->target.pixels[(i64) ty * run->target.stride + tx];
+            u32 out = 0;
+            for (u32 shift = 0; shift < 24u; shift += 8u) {
+                u32 s = (src >> shift) & 0xFFu;
+                u32 d = (*dst >> shift) & 0xFFu;
+                out |= ((s * a + d * (255u - a) + 127u) / 255u) << shift;
+            }
+            *dst = out;
+        }
+    }
+}
+
 // Entrega uma ação num quadro (1/60 s depois do anterior).
 static void headless_act(Headless_Run *run, const Headless_Action *action)
 {
@@ -1683,6 +1755,26 @@ static bool headless_capture(Arena *arena, const Headless_Options *options, App_
     if (options->beacons) {
         app_tutorial_beacons(app);
     }
+    // O que a atualização automática diria ao app (as capturas dela: a notificação do que mudou, a
+    // da desfeita, a da versão nova com a instalação numa pasta protegida, e Configurações).
+    for (u32 i = 0; i < options->update_count; i++) {
+        Str8 update = options->updates[i];
+        if (str8_equal(update, S8("protegida-windows"))) {
+            app_update_protected(app, S8("C:\\Program Files\\MentorIA"),
+                                 S8("C:\\Users\\voce\\AppData\\Local\\Programs\\MentorIA"), true);
+        } else if (str8_equal(update, S8("protegida-linux"))) {
+            app_update_protected(app, S8("/usr/local"), S8("/home/voce/.local"), false);
+        } else if (str8_starts_with(update, S8("feita:"))) {
+            app_update_report(app, str8_skip(update, 6), (Str8) {0});
+        } else if (str8_starts_with(update, S8("desfeita:"))) {
+            app_update_report(app, (Str8) {0}, str8_skip(update, 9));
+        } else if (str8_starts_with(update, S8("baixando:"))) {
+            app_update_pending(app, str8_skip(update, 9));
+            app_update_announce(app, str8_skip(update, 9));
+        } else {
+            app_update_announce(app, str8_skip(update, 5));
+        }
+    }
     if (options->tutorial > 0) {
         // O tutorial no passo pedido (o banco de exemplo embutido, como nos de verdade).
         slug = str8_fmt(temp.arena, "tutorial-%.*s-%u", (int) options->tutorial_name.len,
@@ -1751,12 +1843,16 @@ static bool headless_capture(Arena *arena, const Headless_Options *options, App_
         slug = str8_fmt(temp.arena, "questoes-%.*s", (int) app_questoes_stage(app).len,
                         (const char *) app_questoes_stage(app).data);
     }
+    if (options->name.len > 0) {
+        slug = options->name;
+    }
     Str8 semantic_tree = {0};
 #ifndef HEADLESS_SOBRE_BIBLIOTECAS
     if (options->semantics) {
         semantic_tree = ui_access_dump(app->ui, temp.arena);
     }
 #endif
+    headless_compose_cursor(&run);
     app_destroy(app);
     Str8 save_error = {0};
     if (settled && options->save_path.len > 0 &&
@@ -1847,12 +1943,15 @@ static bool headless_splash(Arena *arena, const Headless_Options *options)
         .time_us = 2000000u, // a entrada (700 ms) já terminou
         .start_us = 0,
         .progress = p,
-        .status = app_splash_label(stage, step, true),
+        .status = options->splash_line.len > 0 ? options->splash_line
+                                               : app_splash_label(stage, step, true),
     };
     app_splash_frame(app, &input, target);
     app_destroy(app);
-    Str8 path = str8_fmt(arena, "%.*s/abertura.png", (int) options->out_dir.len,
-                         (const char *) options->out_dir.data);
+    Str8 file = options->name.len > 0 ? options->name : S8("abertura");
+    Str8 path =
+        str8_fmt(arena, "%.*s/%.*s.png", (int) options->out_dir.len,
+                 (const char *) options->out_dir.data, (int) file.len, (const char *) file.data);
     bool ok = headless_write_file(arena, path, png_encode(arena, target));
     if (ok) {
         printf("%.*s\n", (int) path.len, (const char *) path.data);

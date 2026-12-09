@@ -35,6 +35,8 @@
 #define C           "concordia-2026/analista-gestao-administrativa"
 #define LP          C "/lingua-portuguesa"
 #define CRASE       LP "/concordancia-regencia-crase/crase"
+#define TIPOLOGIA   LP "/leitura-interpretacao/tipologia-textual"
+#define FIGURAS     LP "/semantica/figuras-linguagem"
 #define EDITAL_PATH "dados/editais/concordia-2026-analista-gestao-administrativa.json"
 #define NOW         "2026-11-22 10:00:00"
 
@@ -48,6 +50,7 @@ typedef struct TestIo {
     Str8List lines; // as linhas do stdin do MCP
     Str8Node *next_line;
     bool default_db_asked;
+    const char *now; // o relógio da ferramenta (nulo: NOW)
 } TestIo;
 
 static void test_io_out(void *user, Str8 text)
@@ -84,8 +87,8 @@ static bool test_io_read_line(void *user, Arena *arena, u64 max, Str8 *line, boo
 
 static Str8 test_io_now(void *user, Arena *arena)
 {
-    (void) user;
-    return str8_copy(arena, S8(NOW));
+    const TestIo *io = user;
+    return str8_copy(arena, str8_cstr(io->now != nullptr ? io->now : NOW));
 }
 
 static Str8 test_io_default_db(void *user, Arena *arena)
@@ -1962,11 +1965,15 @@ TEST(test_antecipar)
     CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-23"), 5);
     CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-22"), 1); // hoje não se antecipa
     CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-25"), 1); // folga
-    CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-24"), 4); // h1 já está em hoje
-    CHECK(ag_find(t.out, S8("h1")) != UINT64_MAX);
+    // A chave que hoje já tem chega com um sufixo: o h1 de amanhã vira h1-2.
+    CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-24"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.renomeados[0].chave"), S8("h1-2"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.renomeados[0].era"), S8("h1"));
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-22"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[3].bloco"), S8("h1-2"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[4].bloco"), S8("c2"));
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-24"), 5);
     // O bloco com progresso fica no dia dele; os outros vêm.
-    CHECK_EQ_INT(RUN(&t, "bloco", "remover", "--data", "2026-11-24", "--bloco", "h1"), 0);
-    CHECK_EQ_INT(RUN(&t, "bloco", "concluir", "--data", "2026-11-24", "--bloco", "c2"), 0);
     t.io.stdin_text =
         S8("{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{"
            "\"chave\":\"mais\",\"autor\":\"claude\",\"escrito_em\":"
@@ -1975,13 +1982,171 @@ TEST(test_antecipar)
            "\"edital\":[\"" CRASE "\"]},{\"chave\":\"c3\",\"tipo\":\"teoria\",\"titulo\":"
            "\"Vem\",\"minutos\":20,\"edital\":[\"" CRASE "\"]}]}]}");
     CHECK_EQ_INT(RUN(&t, "dia", "definir", "-"), 0);
+    CHECK_EQ_INT(RUN(&t, "bloco", "concluir", "--data", "2026-11-24", "--bloco", "c2"), 0);
     CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-24"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.renomeados"), S8("[]"));
     CHECK_EQ_INT(RUN(&t, "dia", "2026-11-24"), 0);
     CHECK_STR8(jsql(arena, "SELECT json_array_length(?1, '$.dados.lista')", t.out), S8("1"));
     CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].bloco"), S8("c2"));
     CHECK_EQ_INT(RUN(&t, "dia", "2026-11-22"), 0);
-    CHECK_STR8(jq(arena, t.out, "$.dados.lista[3].bloco"), S8("c3"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[5].bloco"), S8("c3"));
     CHECK_EQ_INT(RUN(&t, "dia", "antecipar", "--data", "2026-11-24"), 1); // só o feito ficou
+    test_remove_tree(arena, test_temp_dir(arena));
+    arena_destroy(t.io.arena);
+    arena_destroy(arena);
+}
+
+// cronograma deslocar, cronograma realocar e o bloco mover de um atrasado (agente_realocar.c). O
+// plano é gravado com o relógio em 18/11, e de 18 a 21/11 vira passado em NOW (22/11): o estudo de
+// crase de 18/11 foi feito; 19 e 20/11 ficaram atrasados; 21/11 é folga; 23/11 tem o simulado.
+static const char TEST_REALOCAR[] =
+    "{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{\"chave\":\"realocar\","
+    "\"autor\":\"claude\",\"escrito_em\":\"2026-11-18 08:00:00\"},\"dias\":["
+    "{\"data\":\"2026-11-18\",\"blocos\":[{\"chave\":\"b18\",\"tipo\":\"teoria\",\"titulo\":"
+    "\"Crase\",\"minutos\":60,\"edital\":[\"" CRASE "\"]}]},"
+    "{\"data\":\"2026-11-19\",\"blocos\":[{\"chave\":\"t19\",\"tipo\":\"teoria\",\"titulo\":"
+    "\"Tipologia\",\"minutos\":90,\"edital\":[\"" TIPOLOGIA "\"]},{\"chave\":\"r19\",\"tipo\":"
+    "\"revisao\",\"titulo\":\"Revisar crase\",\"minutos\":15,\"edital\":[\"" CRASE "\"]}]},"
+    "{\"data\":\"2026-11-20\",\"blocos\":[{\"chave\":\"t20\",\"tipo\":\"teoria\",\"titulo\":"
+    "\"Figuras\",\"minutos\":80,\"edital\":[\"" FIGURAS "\"]},{\"chave\":\"q20\",\"tipo\":"
+    "\"questoes\",\"titulo\":\"Questões de figuras\",\"minutos\":30,\"edital\":[\"" FIGURAS "\"]},"
+    "{\"chave\":\"x20\",\"tipo\":\"outro\",\"titulo\":\"Conversa\",\"minutos\":15}]},"
+    "{\"data\":\"2026-11-21\",\"blocos\":[]},"
+    "{\"data\":\"2026-11-22\",\"titulo\":\"Domingo\",\"blocos\":[{\"chave\":\"rv\",\"tipo\":"
+    "\"revisao\",\"titulo\":\"Revisar tipologia\",\"minutos\":15,\"edital\":[\"" TIPOLOGIA "\"]},"
+    "{\"chave\":\"t22\",\"tipo\":\"teoria\",\"titulo\":\"Crase de novo\",\"minutos\":60,"
+    "\"edital\":[\"" CRASE "\"]}]},"
+    "{\"data\":\"2026-11-23\",\"blocos\":[{\"chave\":\"sim\",\"tipo\":\"simulado\",\"titulo\":"
+    "\"Simulado\",\"minutos\":180}]},"
+    "{\"data\":\"2026-11-24\",\"blocos\":[{\"chave\":\"o24\",\"tipo\":\"outro\",\"titulo\":"
+    "\"Análise\",\"minutos\":15},{\"chave\":\"t24\",\"tipo\":\"teoria\",\"titulo\":\"Figuras 2\","
+    "\"minutos\":60,\"edital\":[\"" FIGURAS "\"]}]},"
+    "{\"data\":\"2026-11-25\",\"blocos\":[{\"chave\":\"t25\",\"tipo\":\"teoria\",\"titulo\":"
+    "\"Tipologia 2\",\"minutos\":60,\"edital\":[\"" TIPOLOGIA "\"]}]}]}";
+
+TEST(test_realocar)
+{
+    Arena *arena = arena_create(MB(32));
+    Test t = test_begin(arena, "realocar");
+    test_import_all(&t);
+    t.io.now = "2026-11-18 08:00:00";
+    t.io.stdin_text = str8_cstr(TEST_REALOCAR);
+    CHECK_EQ_INT(RUN(&t, "dia", "definir", "-"), 0);
+    CHECK_EQ_INT(RUN(&t, "bloco", "concluir", "--data", "2026-11-18", "--bloco", "b18"), 0);
+    t.io.now = nullptr;
+    // O ensaio mostra e não grava: a fila de 19/11 em diante recomeça em 22/11. O simulado de 23/11
+    // fica (o padrão de --manter), e 20/11 vai para 24/11; a fila termina em dois dias novos.
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-19", "--para", "2026-11-22",
+                     "--simular"),
+                 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.gravado"), S8("0"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mapa[0].de"), S8("2026-11-19"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mapa[0].para"), S8("2026-11-22"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mapa[1].para"), S8("2026-11-24"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mantidos[0]"), S8("2026-11-23/sim"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.novos"),
+               S8("[\"2026-11-26\",\"2026-11-27\"]"));
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-22"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].bloco"), S8("rv"));
+    // --manter nada: tudo anda, até o simulado.
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-22", "--para", "2026-11-23",
+                     "--manter", "nada", "--simular"),
+                 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mapa[1].de"), S8("2026-11-23"));
+    // Gravado: os atrasados ficam como registro, e os blocos novos de 22/11 os retomam. A conversa
+    // de 20/11 (outro) é segurada pelo padrão e continua atrasada; a revisão de crase (r19) fica a
+    // 4 dias do estudo feito em 18/11.
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-19", "--para", "2026-11-22",
+                     "--nota", "Dias perdidos"),
+                 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.gravado"), S8("1"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.feito"), S8("fila deslocada"));
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.relatorio.atrasados.blocos"), 1);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.atrasados.lista[0]"), S8("2026-11-20/x20"));
+    CHECK_STR8(jsql(arena,
+                    "SELECT count(*) FROM json_each(?1, '$.resultado.relatorio.avisos') "
+                    "WHERE value ->> '$.tipo' = 'revisao_longe' AND value ->> '$.data' = "
+                    "'2026-11-18'",
+                    t.out),
+               S8("1"));
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-19"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].situacao"), S8("replanejado"));
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].destino"), S8("2026-11-22/t19"));
+    CHECK_EQ_INT(RUN(&t, "sql", "SELECT json FROM v_crono_dia_json WHERE data = '2026-11-22'"), 0);
+    Str8 day = jq(arena, t.out, "$.dados.linhas[0][0]");
+    CHECK_STR8(jq(arena, day, "$.blocos[0].chave"), S8("t19"));
+    CHECK_STR8(jq(arena, day, "$.blocos[0].origem[0]"), S8("2026-11-19/t19"));
+    CHECK_STR8(jq(arena, day, "$.titulo"), S8("Domingo")); // o título fica com a data
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-24"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].bloco"),
+               S8("o24")); // a data certa fica, na frente
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[1].bloco"), S8("t20"));
+    CHECK_EQ_INT(RUN(&t, "sql", "SELECT nota FROM crono_plano ORDER BY id DESC LIMIT 1"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.linhas[0][0]"), S8("Dias perdidos"));
+    // bloco mover de um atrasado: retomado no destino, na posição pedida; o feito não se retoma.
+    CHECK_EQ_INT(RUN(&t, "bloco", "mover", "--data", "2026-11-20", "--bloco", "x20", "--para",
+                     "2026-11-23", "--posicao", "1"),
+                 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.feito"), S8("bloco retomado"));
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.relatorio.atrasados.blocos"), 0);
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-23"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].bloco"), S8("x20"));
+    CHECK_EQ_INT(
+        RUN(&t, "bloco", "mover", "--data", "2026-11-18", "--bloco", "b18", "--para", "2026-11-23"),
+        1);
+    // cronograma realocar: dois estudos juntos num bloco só; o dia que fica vazio vira folga.
+    Str8 juntar = S8("{\"nota\":\"Juntar\",\"dias\":[{\"data\":\"2026-11-26\",\"blocos\":["
+                     "{\"juntar\":[\"2026-11-26/t24\",\"2026-11-27/t25\"],\"titulo\":"
+                     "\"Figuras e tipologia\"}]}]}");
+    t.io.stdin_text = juntar;
+    CHECK_EQ_INT(RUN(&t, "cronograma", "realocar", "-", "--simular"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.gravado"), S8("0"));
+    t.io.stdin_text = juntar;
+    CHECK_EQ_INT(RUN(&t, "cronograma", "realocar", "-"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.feito"), S8("plano realocado"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.vagos[0]"), S8("2026-11-27"));
+    CHECK_EQ_INT(RUN(&t, "dia", "2026-11-26"), 0);
+    CHECK_STR8(jsql(arena, "SELECT json_array_length(?1, '$.dados.lista')", t.out), S8("1"));
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.dados.lista[0].minutos"), 120);
+    CHECK_STR8(jq(arena, t.out, "$.dados.lista[0].titulo"), S8("Figuras e tipologia"));
+    CHECK_STR8(jsql(arena, "SELECT json_array_length(?1, '$.dados.lista[0].topicos')", t.out),
+               S8("2"));
+    // A chave que o dia já tem ganha um sufixo; o bloco novo entra como veio.
+    t.io.stdin_text = S8("{\"dias\":[{\"data\":\"2026-11-25\",\"blocos\":[\"2026-11-25/rv\","
+                         "\"2026-11-25/t22\",{\"chave\":\"rv\",\"tipo\":\"revisao\",\"titulo\":"
+                         "\"Outra revisão\",\"minutos\":10,\"edital\":[\"" CRASE "\"]}]}]}");
+    CHECK_EQ_INT(RUN(&t, "cronograma", "realocar", "-"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.renomeados[0].chave"), S8("rv-2"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.renomeados[0].de"), S8("novo"));
+    // As recusas, todas de uma vez: a referência repetida, o bloco feito, os blocos que ficariam
+    // sem lugar e o dia que passou.
+    t.io.stdin_text = S8("{\"dias\":[{\"data\":\"2026-11-25\",\"blocos\":[\"2026-11-25/rv\","
+                         "\"2026-11-25/rv\",\"2026-11-18/b18\"]},{\"data\":\"2026-11-20\","
+                         "\"blocos\":[]}]}");
+    CHECK_EQ_INT(RUN(&t, "cronograma", "realocar", "-"), 1);
+    CHECK_STR8(jsql(arena,
+                    "SELECT group_concat(value ->> '$.codigo', ',') "
+                    "FROM json_each(?1, '$.erro.falhas')",
+                    t.out),
+               S8("regra,regra,regra,regra,passado"));
+    // Puxar a fila: o dia sem plano recebe o seguinte, e o que sobra vira folga.
+    t.io.stdin_text = S8("{\"formato\":\"concurseiro-cronograma\",\"versao\":1,\"plano\":{"
+                         "\"chave\":\"buraco\",\"autor\":\"claude\",\"escrito_em\":\"" NOW
+                         "\"},\"dias\":[{\"data\":\"2026-11-25\",\"apagar\":true}]}");
+    CHECK_EQ_INT(RUN(&t, "dia", "definir", "-"), 0);
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-26", "--para", "2026-11-25"),
+                 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.mapa[0].para"), S8("2026-11-25"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.relatorio.vagos[0]"), S8("2026-11-26"));
+    // Sem um dia livre nada muda; o destino que passou e o --manter errado são recusados.
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-25", "--para", "2026-11-24",
+                     "--simular"),
+                 1);
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-19", "--para", "2026-11-20"),
+                 1);
+    CHECK_EQ_INT(RUN(&t, "cronograma", "deslocar", "--de", "2026-11-22", "--para", "2026-11-23",
+                     "--manter", "simulado,xyz"),
+                 1);
     test_remove_tree(arena, test_temp_dir(arena));
     arena_destroy(t.io.arena);
     arena_destroy(arena);
@@ -3255,6 +3420,7 @@ int main(void)
     RUN_TEST(test_conferir);
     RUN_TEST(test_schedule);
     RUN_TEST(test_antecipar);
+    RUN_TEST(test_realocar);
     RUN_TEST(test_maintenance);
     RUN_TEST(test_discursivas);
     RUN_TEST(test_catalogo);

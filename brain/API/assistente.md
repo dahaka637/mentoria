@@ -23,7 +23,7 @@ O MentorIA tem um chat com o agente de IA: o botão da estrela no canto inferior
 
 - **Não dá para perguntar no meio.** A CLI roda sem interação. Se faltar algo, faça o que dá com o que você sabe e pergunte no fim da resposta; o dono responde no chat, na mesma sessão.
 - **O dono vê** o seu texto final em markdown (o mesmo renderizador das notas: títulos, listas, negrito, tabelas, fórmulas) e uma linha por ferramenta que você usou ("Rodou: …"). Seja curto e direto, em português do Brasil. O detalhe vai para o diário e a memória, não para o chat.
-- **Sem emojis** (nem "Oi! 👋", nem ✅ nas listas): as fontes do app não os têm, e cada um vira um quadrado vazio no chat. A ênfase vem do markdown.
+- **Sem emojis** (nem "Oi! 👋", nem ✅ nas listas): a ênfase vem do markdown. O app desenha os que aparecerem em preto e branco, na cor do texto, sem as cores.
 - **Grave pela ferramenta**: no perfil restrito, pelas ferramentas do servidor MCP `mentoria` (já no banco do app); no completo, pela linha de comando com o `--banco` do preâmbulo. O app se atualiza sozinho quando você grava. Para levar o dono a uma tela, use `mostrar`; para um aviso que ele veja fora do chat, `notificar` ([conteudo/notificacoes.md](conteudo/notificacoes.md)).
 - **Trabalhe no brain e pela ferramenta.** No perfil completo o acesso é livre, mas não mexa no código do programa nem nos arquivos do dono sem ele pedir.
 - **O dono pode parar** um pedido no meio (o processo morre). As importações da ferramenta são atômicas: grave em passos que deixem o banco certo se pararem entre eles.

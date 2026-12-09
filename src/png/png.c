@@ -64,6 +64,10 @@ static constexpr u32 png_crc_table[256] = {
     PNG_CRC_ENTRIES64(192u),
 };
 
+static u32 png_crc32(const u8 *data, u64 len);
+
+u32 png_crc32_of(Str8 data) { return png_crc32(data.data, data.len); }
+
 static u32 png_crc32(const u8 *data, u64 len)
 {
     u32 crc = 0xFFFFFFFFu;

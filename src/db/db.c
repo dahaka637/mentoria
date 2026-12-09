@@ -16,6 +16,7 @@
 //                 correção
 //   db_evolucao.c materiais e bateria de cada bloco, revisões e questões por item do edital e a
 //                 Evolução
+//   db_tinta.c    as marcações do dono nas questões (o marca-texto e o lápis)
 //
 // O SQL longo mora em arquivos .sql ao lado, embutidos com #embed: db_esquema_<n>.sql (uma
 // migração cada), db_importar.sql, db_importar_cronograma.sql, db_importar_materiais.sql,
@@ -872,6 +873,9 @@ static const u8 DB_SQL_ESQUEMA_60[] = {
 static const u8 DB_SQL_ESQUEMA_61[] = {
 #embed "db_esquema_61.sql"
 };
+static const u8 DB_SQL_ESQUEMA_62[] = {
+#embed "db_esquema_62.sql"
+};
 // O esquema base (D5): o banco novo na versão DB_BASE_VERSION numa transação, gerado da cadeia por
 // scripts/consolidar_esquema.py (test_esquema_base confere que os dois bancos são o mesmo).
 static const u8 DB_SQL_ESQUEMA_BASE[] = {
@@ -913,7 +917,7 @@ static const Str8 DB_MIGRATIONS[] = {
     {DB_SQL_ESQUEMA_55, sizeof(DB_SQL_ESQUEMA_55)}, {DB_SQL_ESQUEMA_56, sizeof(DB_SQL_ESQUEMA_56)},
     {DB_SQL_ESQUEMA_57, sizeof(DB_SQL_ESQUEMA_57)}, {DB_SQL_ESQUEMA_58, sizeof(DB_SQL_ESQUEMA_58)},
     {DB_SQL_ESQUEMA_59, sizeof(DB_SQL_ESQUEMA_59)}, {DB_SQL_ESQUEMA_60, sizeof(DB_SQL_ESQUEMA_60)},
-    {DB_SQL_ESQUEMA_61, sizeof(DB_SQL_ESQUEMA_61)},
+    {DB_SQL_ESQUEMA_61, sizeof(DB_SQL_ESQUEMA_61)}, {DB_SQL_ESQUEMA_62, sizeof(DB_SQL_ESQUEMA_62)},
 };
 
 #define DB_SCHEMA_VERSION ((i64) ARRAY_COUNT(DB_MIGRATIONS))
@@ -2366,3 +2370,4 @@ bool db_set_setting(Db *db, Arena *arena, Str8 key, Str8 value, Str8 *error)
 #include "db/db_assistente.c"
 #include "db/db_discursiva.c"
 #include "db/db_personalizacao.c"
+#include "db/db_tinta.c"

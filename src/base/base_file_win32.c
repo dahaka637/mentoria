@@ -573,6 +573,12 @@ bool file_make_dirs(Arena *arena, Str8 path, Str8 *error)
     return true;
 }
 
+bool file_set_executable(Arena *arena, Str8 path, Str8 *error)
+{
+    (void) arena, (void) path, (void) error;
+    return true;
+}
+
 bool file_remove_dir(Arena *arena, Str8 path, Str8 *error)
 {
     wchar_t *wide = file_wide(arena, path, error);

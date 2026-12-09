@@ -9,7 +9,8 @@ Arquivos no formato `concurseiro-cronograma` (`brain/API/conteudo/plano.md`) sob
 - `cenarios/*.json`: os 6 cenários do agente planejador (rodízio, simulado, revisão espaçada, reta
   final, dia leve, replanejamento), importados em linha do tempo;
 - `check-cronograma.json`: importado pelo executável real no `./build.sh check` (Linux e Wine),
-  com dias no fim do calendário aceito, que nunca passam.
+  com dias no fim do calendário aceito, que nunca passam; `check-realocacao.json`, a realocação
+  que o mesmo roteiro ensaia nele (`cronograma realocar --simular`).
 - `roteiro-quinta.txt`: o roteiro do headless (`--roteiro`) com a semana de teste importada "em
   15/11" e o progresso do dono até quinta, 19/11, às 20:42 (o de `test_progress`, mais 22 min de
   foco na crase, os materiais estudados e as respostas das baterias); as capturas do Cronograma no

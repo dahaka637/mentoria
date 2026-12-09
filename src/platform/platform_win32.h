@@ -34,4 +34,37 @@ bool platform_win32_stdout_console(void);
 // `Start-Process -Wait` (docs/arquitetura.md, "Compatibilidade").
 void platform_win32_attach_console(void);
 
+// UTF-8 → UTF-16 terminado em zero, na arena; nullptr se não é UTF-8 válido. E o contrário (vazio
+// num texto inválido).
+wchar_t *platform_win32_wide(Arena *arena, Str8 text);
+Str8 platform_win32_utf8(Arena *arena, const wchar_t *text);
+
+// ---- A instalação registrada ------------------------------------------------------------------
+// A entrada do MentorIA em Aplicativos instalados (Configurações › Aplicativos e o Painel de
+// Controle › Programas e Recursos), na chave Uninstall\MentorIA de HKEY_CURRENT_USER (a
+// instalação é só do usuário, sem pedir elevação; PLATFORM_WIN32_UNINSTALL_KEY). Quem grava
+// e apaga é o instalador (docs/versoes.md, "O instalador do Windows"); a versão, o app que abre da
+// pasta registrada acerta (a atualização automática troca os arquivos, e a versão nova se anuncia).
+
+typedef struct Win32_Install {
+    Str8 folder;  // InstallLocation
+    Str8 version; // DisplayVersion
+} Win32_Install;
+
+// A instalação registrada; false se não há.
+bool platform_win32_install_read(Arena *arena, Win32_Install *out);
+// Registra a instalação de `folder` (ou a regrava): o nome, a versão, o publicador, o ícone, a
+// pasta, o desinstalador (desinstalar.exe, e com --silencioso), o tamanho em KB e a data de hoje,
+// sem "Modificar" nem "Reparar".
+bool platform_win32_install_write(Arena *arena, Str8 folder, Str8 version, u64 size_kb,
+                                  Str8 *error);
+// Apaga a entrada (uma que não existe não é erro).
+bool platform_win32_install_remove(Str8 *error);
+// `a` e `b` são a mesma pasta: o caminho completo de cada um, sem diferença de caixa, de barra nem
+// da barra no fim.
+bool platform_win32_same_folder(Arena *arena, Str8 a, Str8 b);
+// Na abertura do app: se `folder` (a do programa) é a registrada e a versão de lá é outra, acerta
+// a versão. Falhas só vão para o log.
+void platform_win32_install_refresh(Arena *arena, Str8 folder, Str8 version);
+
 #endif // PLATFORM_WIN32_H

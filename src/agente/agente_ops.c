@@ -809,6 +809,8 @@ static int ag_op_edital_ativar(Ag_Ctx *ctx);
 static int ag_op_dia_definir(Ag_Ctx *ctx);
 static int ag_op_dia_antecipar(Ag_Ctx *ctx);
 static int ag_op_bloco_mover(Ag_Ctx *ctx);
+static int ag_op_cronograma_deslocar(Ag_Ctx *ctx);
+static int ag_op_cronograma_realocar(Ag_Ctx *ctx);
 static int ag_op_bloco_concluir(Ag_Ctx *ctx);
 static int ag_op_bloco_reabrir(Ag_Ctx *ctx);
 static int ag_op_bloco_remover(Ag_Ctx *ctx);
@@ -851,6 +853,22 @@ static const Ag_Param AG_P_DIA_ANTECIPAR[] = {
     AG_P_AUTOR,
     AG_P("data", AG_P_DATE, true, nullptr, "o dia que vem para hoje (um dia futuro com blocos)"),
 };
+#define AG_P_SIMULAR                           \
+    AG_P("simular", AG_P_FLAG, false, nullptr, \
+         "ensaia: mostra o resultado e a conferência sem gravar nada")
+static const Ag_Param AG_P_DESLOCAR[] = {
+    AG_P_AUTOR,
+    AG_P("de", AG_P_DATE, true, nullptr,
+         "o primeiro dia cujo conteúdo anda (de um dia que passou, só os blocos atrasados)"),
+    AG_P("para", AG_P_DATE, true, nullptr,
+         "o dia (hoje ou depois) que recebe o conteúdo de --de; os outros vêm atrás, na ordem"),
+    AG_P("manter", AG_P_STR, false, nullptr,
+         "o que fica onde está, separado por vírgulas: tipos de bloco, dias AAAA-MM-DD e blocos "
+         "AAAA-MM-DD/chave (padrão: simulado,correcao,outro; nada: tudo anda)"),
+    AG_P("nota", AG_P_STR, false, nullptr, "o porquê, na nota do plano (até 2000)"),
+    AG_P_SIMULAR,
+};
+static const Ag_Param AG_P_REALOCAR[] = {AG_P_AUTOR, AG_P_SIMULAR};
 static const Ag_Param AG_P_BLOCO[] = {
     AG_P_AUTOR,
     AG_P("data", AG_P_DATE, true, nullptr, "o dia do bloco"),
@@ -1226,9 +1244,29 @@ static const Ag_Op AG_OPS[] = {
      AG_PARAMS(AG_P_DIA_ANTECIPAR),
      .example = "mentoria-agente dia antecipar --data 2026-11-27",
      .run = ag_op_dia_antecipar},
+    {.name = "cronograma deslocar",
+     .class = AG_ESCRITA,
+     .summary = "a fila do plano anda: o conteúdo de cada dia de estudo, de --de em diante, vai "
+                "para os dias de estudo de --para em diante (dia perdido, folga a mais, "
+                "antecipação); as folgas e o que tem data certa ficam",
+     AG_PARAMS(AG_P_DESLOCAR),
+     .example = "mentoria-agente cronograma deslocar --de 2026-11-24 --para 2026-11-26 --simular",
+     .run = ag_op_cronograma_deslocar},
+    {.name = "cronograma realocar",
+     .class = AG_ESCRITA,
+     .summary = "realoca blocos entre os dias pela referência AAAA-MM-DD/chave (move, retoma "
+                "atrasados, junta, troca campos, remove, descarta) numa transação (arquivo; - lê "
+                "do stdin)",
+     AG_PARAMS(AG_P_REALOCAR),
+     .positional = "arquivo|-",
+     .positional_min = 1,
+     .positional_max = 1,
+     .example = "mentoria-agente cronograma realocar realocacao.json --simular",
+     .run = ag_op_cronograma_realocar},
     {.name = "bloco mover",
      .class = AG_ESCRITA,
-     .summary = "move um bloco para outro dia (reimporta os dias afetados)",
+     .summary = "move um bloco para outro dia (reimporta os dias afetados); o atrasado de um dia "
+                "que passou é retomado no destino",
      AG_PARAMS(AG_P_BLOCO),
      .example =
          "mentoria-agente bloco mover --data 2026-11-24 --bloco b3 --para 2026-11-25 --posicao 1",

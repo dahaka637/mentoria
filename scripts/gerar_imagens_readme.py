@@ -203,8 +203,8 @@ MODULOS = [
      "Notas de revisão escritas pelo agente, com fórmulas, tabelas, gráficos e chamadas; cada "
      "revisão sua fica registrada."),
     ("rectangle-list", "Regular", "Questões",
-     "Baterias com a explicação de cada alternativa, e discursivas numa folha pautada, corrigidas "
-     "com apontamentos no texto."),
+     "Baterias com a explicação de cada alternativa, com marca-texto e lápis; discursivas numa "
+     "folha pautada, corrigidas com apontamentos no texto."),
     ("folder-open", "Regular", "Materiais",
      "Vídeos, PDFs e textos de lei ligados aos tópicos, com a duração e o que você já estudou."),
     ("clipboard", "Regular", "Simulados",

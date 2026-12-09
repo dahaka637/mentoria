@@ -103,6 +103,31 @@ void r_rect(R_Frame *frame, Rect rect, Color color); // caixa sólida, sem borda
 void r_mask(R_Frame *frame, i32 x, i32 y, const u8 *coverage, i32 width, i32 height, i32 stride,
             Color color);
 
+// Como a tinta mistura com o que já está pintado (r_mask_blend). OVER é a de sempre ("source
+// over"). As outras pintam, onde a máscara cobre, a cor que a fonte e o fundo dão juntos, canal a
+// canal (em 0..255, a conta inteira arredondada), e a misturam pela cobertura × alfa como a OVER:
+// SCREEN (255 − (255 − f)(255 − s)/255) só clareia, e o claro debaixo continua claro (o
+// marca-texto do tema escuro: o fundo pega a cor e a letra clara fica acesa); MULTIPLY (f·s/255)
+// só escurece, e o escuro debaixo continua escuro (o do tema claro: a tinta no papel).
+typedef enum : u8 {
+    R_BLEND_OVER,
+    R_BLEND_SCREEN,
+    R_BLEND_MULTIPLY,
+} R_Blend;
+
+// Uma máscara A8 guardada entre quadros (os traços das marcações, rasterizados uma vez e
+// desenhados de novo a cada quadro). Com `id` ≠ 0, o resumo do quadro usa o id, o endereço e o
+// tamanho no lugar dos bytes, como numa imagem com id: quem guarda a máscara troca o id quando
+// troca os bytes.
+typedef struct R_Mask {
+    const u8 *coverage;
+    i32 width, height, stride;
+    u64 id;
+} R_Mask;
+
+// r_mask com a mistura `blend` e a máscara `source` (com o id dela).
+void r_mask_blend(R_Frame *frame, i32 x, i32 y, R_Mask source, Color color, R_Blend blend);
+
 // Imagem: os pixels de `image` (0xAARRGGBB não pré-multiplicados, o formato de png_decode e
 // jpeg_decode) desenhados 1:1 com o canto superior esquerdo em (x, y), com os cantos
 // arredondados de `radius` (px; antisserrilhados pela mesma conta das caixas, a partir do

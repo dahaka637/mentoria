@@ -326,6 +326,8 @@ typedef struct Platform_Overlay {
     bool flash; // a janela já pediu atenção desde que perdeu o foco (o piscar, uma vez)
 } Platform_Overlay;
 
+typedef struct Platform_Update Platform_Update; // platform_atualizar.c
+
 typedef struct Platform_State {
     SDL_Window *window;
     // Como os pixels chegam à janela, com o alvo do app e o que está pintado nele
@@ -335,6 +337,11 @@ typedef struct Platform_State {
     Platform_Pool pool; // as threads do desenho (o alvo em faixas paralelas)
     SDL_Cursor *cursors[ARRAY_COUNT(PLATFORM_SYSTEM_CURSORS)]; // nullptr se indisponível
     UI_Cursor cursor;                                          // o que está na tela
+    // O cursor desenhado pelo app (a ponta de uma ferramenta das marcações) e a chave dele; na
+    // tela enquanto `custom_shown`.
+    SDL_Cursor *custom;
+    u64 custom_key;
+    bool custom_shown;
     App *app;
 
     // Eventos traduzidos desde o último quadro. Tudo (vetor e textos) vive em event_arena,
@@ -384,6 +391,9 @@ typedef struct Platform_State {
     // o app volta a conferir o banco sozinho a cada 2 s.
     SDL_AtomicInt watch_alive;
     SDL_AtomicInt watch_stopping; // platform_watch_stop pediu o fim (a parada não é falha)
+    // A atualização automática cujo download passou do prazo da abertura e segue com o app aberto
+    // (platform_update_background, a cada volta do laço); nullptr fora disso.
+    Platform_Update *update;
 } Platform_State;
 
 // ---- Janela -----------------------------------------------------------------------
@@ -497,13 +507,56 @@ static void platform_cursors_destroy(Platform_State *p)
             p->cursors[i] = nullptr;
         }
     }
+    if (p->custom != nullptr) {
+        SDL_DestroyCursor(p->custom);
+        p->custom = nullptr;
+    }
 }
 
-static void platform_set_cursor(Platform_State *p, UI_Cursor cursor)
+// O cursor do quadro: o desenhado pelo app (App_FrameOutput.cursor_image), feito uma vez por chave,
+// ou o do sistema. Sem o desenhado (o sistema recusou a imagem), fica o do sistema.
+static void platform_set_cursor(Platform_State *p, const App_FrameOutput *output)
 {
+    const Bitmap *image = &output->cursor_image;
+    if (image->pixels != nullptr && image->width > 0 && image->height > 0) {
+        if (p->custom == nullptr || p->custom_key != output->cursor_key) {
+            SDL_Surface *surface =
+                SDL_CreateSurfaceFrom(image->width, image->height, SDL_PIXELFORMAT_ARGB8888,
+                                      image->pixels, image->stride * (int) sizeof(u32));
+            SDL_Cursor *made =
+                surface != nullptr
+                    ? SDL_CreateColorCursor(surface, output->cursor_hot_x, output->cursor_hot_y)
+                    : nullptr;
+            if (surface != nullptr) {
+                SDL_DestroySurface(surface);
+            }
+            if (made == nullptr) {
+                LOG_WARN("o cursor da ferramenta não pôde ser feito: %s", SDL_GetError());
+            } else {
+                if (p->custom != nullptr) {
+                    if (p->custom_shown) {
+                        p->custom_shown = false;
+                        p->cursor = (UI_Cursor) ARRAY_COUNT(p->cursors); // nenhum conhecido
+                    }
+                    SDL_DestroyCursor(p->custom);
+                }
+                p->custom = made;
+                p->custom_key = output->cursor_key;
+            }
+        }
+        if (p->custom != nullptr && p->custom_key == output->cursor_key) {
+            if (!p->custom_shown && SDL_SetCursor(p->custom)) {
+                p->custom_shown = true;
+            }
+            return;
+        }
+    }
+    UI_Cursor cursor = output->cursor;
     ASSERT((u32) cursor < ARRAY_COUNT(p->cursors));
-    if (cursor != p->cursor && p->cursors[cursor] != nullptr && SDL_SetCursor(p->cursors[cursor])) {
+    if ((cursor != p->cursor || p->custom_shown) && p->cursors[cursor] != nullptr &&
+        SDL_SetCursor(p->cursors[cursor])) {
         p->cursor = cursor;
+        p->custom_shown = false;
     }
 }
 
@@ -963,6 +1016,8 @@ static App_FetchStatus platform_fetch_status(Net_Status status)
         return APP_FETCH_TOO_LARGE;
     case NET_CANCELLED:
         return APP_FETCH_CANCELLED;
+    case NET_DISK: // só um download grava em disco, e o app não pede download
+        return APP_FETCH_OFFLINE;
     }
     UNREACHABLE();
 }
@@ -1427,7 +1482,7 @@ static void platform_draw_frame(Platform_State *p)
     p->frames_drawn += 1;
     p->animating = output.animating;
     p->wake_at_us = output.wake_at_us;
-    platform_set_cursor(p, output.cursor);
+    platform_set_cursor(p, &output);
     platform_io_output(p, &output);
     platform_overlay_after(p, frame_input.time_us, &output);
     if (output.quit || (p->frame_limit > 0 && p->frames_drawn >= p->frame_limit)) {
@@ -1501,6 +1556,8 @@ static void platform_wait(Platform_State *p)
     }
 }
 
+static void platform_update_background(Platform_Update *up); // platform_atualizar.c
+
 static void platform_run(Platform_State *p)
 {
     while (!p->quit) {
@@ -1512,6 +1569,9 @@ static void platform_run(Platform_State *p)
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             platform_handle_event(p, &event);
+        }
+        if (p->update != nullptr) {
+            platform_update_background(p->update); // o fim de um download acorda o laço
         }
         if (p->quit) {
             break;
@@ -1530,6 +1590,12 @@ typedef struct Platform_Options {
     App_Screen screen;
     bool has_theme;
     App_ThemeChoice theme;
+    // A atualização automática: esta é a versão nova, aberta pela antiga, que espera o aviso dela
+    // neste arquivo (platform_atualizar.c). Os argumentos são os de quem a abriu, para a nova abrir
+    // com os mesmos.
+    Str8 handover_path;
+    int argc;
+    char *const *argv;
 } Platform_Options;
 
 // Explica o erro e o uso em stderr e devolve false; o chamador sai com código 2.
@@ -1559,6 +1625,10 @@ static bool platform_parse_option(Str8 name, Str8 value, Platform_Options *optio
 {
     if (str8_equal(name, S8("--banco"))) {
         options->db_path = value;
+        return value.len > 0;
+    }
+    if (str8_equal(name, S8("--depois-de-atualizar"))) {
+        options->handover_path = value;
         return value.len > 0;
     }
     if (str8_equal(name, S8("--importar"))) {
@@ -1605,8 +1675,8 @@ static bool platform_parse_option(Str8 name, Str8 value, Platform_Options *optio
 // false (com a explicação já impressa) quando algum argumento é desconhecido ou inválido.
 static bool platform_parse_args(int argc, char *const argv[], Platform_Options *options)
 {
-    static const char *const known_options[] = {"--banco", "--importar", "--frames", "--screen",
-                                                "--theme"};
+    static const char *const known_options[] = {"--banco",  "--importar", "--frames",
+                                                "--screen", "--theme",    "--depois-de-atualizar"};
     for (int i = 1; i < argc; i++) {
         Str8 name = str8_cstr(argv[i]);
         bool known = false;
@@ -2012,6 +2082,8 @@ static int SDLCALL platform_db_job(void *data)
     return 0;
 }
 
+#include "platform/sdl3/platform_atualizar.c"
+
 typedef struct Platform_Splash {
     SDL_Window *window;
     Present present;   // pelo mesmo caminho da janela do app (sem GPU, se der)
@@ -2131,7 +2203,7 @@ static void platform_main_window_prepare(Platform_State *p, const Platform_Optio
 // com o primeiro quadro e a preparação de cada tela, app_prepare). Devolve false se o dono a fechou
 // antes do fim (Alt+F4, o fim da sessão): o app não chega a abrir.
 static bool platform_startup(Platform_State *p, const Platform_Options *options,
-                             Platform_DbJob *job, SDL_Thread **thread)
+                             Platform_DbJob *job, SDL_Thread **thread, Platform_Update *up)
 {
     Platform_Splash splash = {0};
     bool has_splash = platform_splash_open(&splash);
@@ -2145,6 +2217,8 @@ static bool platform_startup(Platform_State *p, const Platform_Options *options,
     u32 step = 0;
     u32 steps = app_prepare_steps();
     bool quit = false;
+    bool handed_over = false; // a versão nova abriu: este processo sai sem a janela dele
+    bool splash_hidden = false;
     while (true) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
@@ -2159,12 +2233,38 @@ static bool platform_startup(Platform_State *p, const Platform_Options *options,
                     *thread = nullptr;
                 }
                 stage = 1;
-            } else if (stage == 1) {
+            } else if (stage == 1 && !quit) {
+                // A atualização automática, com o banco aberto e antes do edital: enquanto ela
+                // trabalha, a abertura espera (platform_atualizar.c).
+                Upd_Step update = platform_update_step(up, job);
+                if (update == UPD_WAIT) {
+                    break;
+                }
+                if (update == UPD_EXIT) {
+                    handed_over = true;
+                    quit = true;
+                    break;
+                }
+                if (update == UPD_REOPEN_DB) {
+                    // A versão nova não abriu e foi desfeita: o banco (fechado para ela) abre de
+                    // novo, nesta versão.
+                    *job = (Platform_DbJob) {.arena = job->arena, .option_path = job->option_path};
+                    *thread = SDL_CreateThread(platform_db_job, "banco", job);
+                    if (*thread == nullptr) {
+                        (void) platform_db_job(job);
+                    }
+                    stage = 0;
+                    break;
+                }
                 if (job->db == nullptr) {
                     LOG_WARN("o app abre sem banco: %.*s", (int) job->error.len,
                              (const char *) job->error.data);
                 }
                 app_attach_db(p->app, job->db, job->error);
+                Str8 pending = platform_update_pending(up);
+                if (pending.len > 0) {
+                    app_update_pending(p->app, pending); // a versão que segue baixando
+                }
                 if (job->db != nullptr) {
                     platform_watch_start(p, job->arena, job->path);
                     p->db_path = job->path;
@@ -2182,16 +2282,28 @@ static bool platform_startup(Platform_State *p, const Platform_Options *options,
         // primeiro quadro, as telas.
         f32 database = (f32) SDL_GetAtomicInt(&job->progress) / 1000.0f;
         f32 screens = stage >= 4 ? 1.0f : (stage == 3 ? (f32) step / (f32) steps : 0.0f);
-        f32 done = 0.40f * (stage == 0 ? database : 1.0f) + (stage >= 2 ? 0.10f : 0.0f) +
+        // A atualização automática, entre o banco e o edital, anda dentro da parte do edital.
+        f32 update = stage == 1 ? 0.10f * platform_update_fraction(up) : 0.0f;
+        f32 done = 0.40f * (stage == 0 ? database : 1.0f) + (stage >= 2 ? 0.10f : update) +
                    (stage >= 3 ? 0.20f : 0.0f) + 0.30f * screens;
         Str8 label = app_splash_label(stage, step, stage < 2 || job->db != nullptr);
+        Str8 update_label = platform_update_label(up);
+        if (update_label.len > 0) {
+            label = update_label;
+        }
         if (stage == 4 && PLATFORM_SPLASH_MIN_NS == 0) {
             splash.shown = 1.0f; // sem tempo mínimo, a barra não segura a abertura: este quadro a
                                  // mostra cheia
         }
-        if (has_splash) {
+        // A versão nova abrindo: a janela dela é que aparece, e esta espera sem a sua.
+        bool hide = platform_update_handing_over(up);
+        if (has_splash && hide != splash_hidden) {
+            (void) (hide ? SDL_HideWindow(splash.window) : SDL_ShowWindow(splash.window));
+            splash_hidden = hide;
+        }
+        if (has_splash && !splash_hidden) {
             platform_splash_frame(&splash, p->app, done, label);
-        } else if (stage == 0) {
+        } else if (stage <= 1) {
             SDL_DelayNS(PLATFORM_SPLASH_FRAME_NS);
         }
         // Pronto quando tudo carregou, a barra chegou ao fim e a abertura ficou o mínimo (se
@@ -2202,6 +2314,9 @@ static bool platform_startup(Platform_State *p, const Platform_Options *options,
         if (quit || (stage == 4 && shown)) {
             break;
         }
+    }
+    if (quit && !handed_over) {
+        platform_update_closed(up); // a nova, fechada na abertura: a antiga não desfaz
     }
     if (quit && stage == 0 && *thread != nullptr) {
         // A abertura some já (ficava parada na tela depois do Alt+F4); o banco termina de abrir,
@@ -2224,6 +2339,16 @@ static bool platform_startup(Platform_State *p, const Platform_Options *options,
         // O quadro pintado com a janela oculta vai agora (no Wayland, nenhum buffer pode ir antes).
         present_expose(&p->present);
         present_end(&p->present, (Bitmap) {0}, false, (RectI) {0});
+        platform_update_shown(up); // esta é a versão nova? A antiga pode sair
+        app_update_report(p->app, up->confirm ? up->previous_text : (Str8) {0}, up->failed_version);
+        if (up->protected_install) {
+#ifdef SDL_PLATFORM_WINDOWS
+            bool installer = true; // o instalador põe na pasta do usuário
+#else
+            bool installer = false; // instalada como root: de novo, só para o usuário
+#endif
+            app_update_protected(p->app, up->install, up->suggestion, installer);
+        }
     }
     platform_splash_close(&splash);
     app_splash_end(p->app);
@@ -2266,7 +2391,17 @@ static int platform_run_app(Arena *arena, const Platform_Options *options, u64 s
         LOG_WARN("o banco abre sem thread: %s", SDL_GetError());
         (void) platform_db_job(&job);
     }
-    if (!platform_startup(p, options, &job, &thread)) {
+#ifdef SDL_PLATFORM_WINDOWS
+    // Instalado pelo instalador: a versão em Aplicativos instalados acompanha a que abriu (a
+    // atualização automática troca os arquivos sem ele).
+    platform_win32_install_refresh(arena, process_program_dir(arena), S8(APP_VERSION));
+#endif
+    Platform_Update update = {0};
+    platform_update_init(&update, platform_log_dir(arena), options->handover_path,
+                         options->frame_limit > 0, options->argc, options->argv);
+    bool opened = platform_startup(p, options, &job, &thread, &update);
+    if (!opened) {
+        platform_update_end(&update);
         // Fechada na abertura: o app não chegou a abrir.
         platform_watch_stop(p);
         app_destroy(p->app);
@@ -2291,6 +2426,7 @@ static int platform_run_app(Arena *arena, const Platform_Options *options, u64 s
     if (!SDL_AddEventWatch(platform_event_watch, p)) {
         LOG_WARN("sem redesenho durante o redimensionamento: %s", SDL_GetError());
     }
+    p->update = &update; // um download que passou do prazo da abertura segue com o app aberto
     platform_run(p);
     SDL_RemoveEventWatch(platform_event_watch, p);
 
@@ -2306,6 +2442,8 @@ static int platform_run_app(Arena *arena, const Platform_Options *options, u64 s
     app_destroy(p->app); // pode gravar no banco (o que está em curso)
     db_close(db);
     net_destroy(p->net);
+    p->update = nullptr;
+    platform_update_end(&update); // o download em segundo plano que não terminou é cancelado
     if (platform_dialog.lock != nullptr) {
         SDL_LockMutex(platform_dialog.lock);
         platform_dialog.closed = true;
@@ -2358,7 +2496,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    Platform_Options options = {};
+    Platform_Options options = {.argc = argc, .argv = argv};
     if (!platform_parse_args(argc, argv, &options)) {
         return 2;
     }

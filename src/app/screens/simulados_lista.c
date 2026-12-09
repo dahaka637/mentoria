@@ -9,9 +9,6 @@ static constexpr f32 SIM_CARD_HEAD = 76.0f;     // o cabeçalho de um cartão co
 static constexpr f32 SIM_CARD_TITLE_X = 72.0f;  // onde começam o título e a situação
 static constexpr f32 SIM_CARD_TITLE_W = 240.0f; // o mínimo do título: os dados saem antes disso
 
-static void app_confirm_open(App *app, App_ConfirmAction action, i64 target, Str8 subject,
-                             UI_Id opener); // app_confirm.c
-
 // "domingo, 22/11" de "AAAA-MM-DD"; "Sem data prevista" sem data.
 static Str8 sim_date_long(Arena *arena, Str8 planned)
 {

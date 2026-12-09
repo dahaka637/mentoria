@@ -192,3 +192,45 @@ TEST(test_doc_select_all_and_cursor)
     CHECK_STR8(t.output.open.target, S8("https://exemplo.com/x"));
     test_app_free(&t);
 }
+
+// Os glifos .notdef (o "tofu") na árvore; *glyphs soma os glifos de texto.
+static u32 test_doc_count_notdef(const App_DocBox *box, u32 *glyphs)
+{
+    u32 notdef = 0;
+    for (u32 o = 0; o < box->op_count; o++) {
+        const App_DocOp *op = &box->ops[o];
+        for (u32 g = 0; op->kind == APP_DOC_OP_GLYPHS && g < op->text.count; g++) {
+            notdef += op->text.glyphs[g].glyph == 0 ? 1u : 0u;
+            ++*glyphs;
+        }
+    }
+    for (const App_DocBox *child = box->first; child != nullptr; child = child->next) {
+        notdef += test_doc_count_notdef(child, glyphs);
+    }
+    return notdef;
+}
+
+// Emoji: a sequência inteira (o keycap, as figuras unidas por ZWJ, o tom de pele) é um glifo só no
+// desenho, e a cópia leva os bytes dela; os invisíveis soltos não geram glifo nem texto; o ✔ vem da
+// reserva, não do .notdef; o código (outra composição, app_doc_label) faz o mesmo.
+TEST(test_doc_emoji)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1280, 720, 1.0f, false);
+    static const char markdown[] = "Passo 1\xEF\xB8\x8F\xE2\x83\xA3 feito \xE2\x9C\x94 por "
+                                   "\xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x92\xBB e "
+                                   "\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD.\n\n"
+                                   "```\nok \xE2\x9C\x85\n```\n";
+    App_Doc *doc = test_doc_show(&t, S8("emoji"), markdown, nullptr, 0);
+    test_key_frame(&t, KEY_A, MOD_CTRL);
+    Str8 all = test_sel_copy(&t);
+    CHECK(str8_starts_with(all, S8("Passo 1\xEF\xB8\x8F\xE2\x83\xA3 feito \xE2\x9C\x94 por "
+                                   "\xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x92\xBB e "
+                                   "\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD.")));
+    CHECK(str8_find(all, S8("ok \xE2\x9C\x85"), 0) < all.len);
+    // Nenhum glifo de texto é o .notdef.
+    u32 glyphs = 0;
+    CHECK_EQ_INT(test_doc_count_notdef(doc->layout.root, &glyphs), 0);
+    CHECK(glyphs > 20);
+    test_app_free(&t);
+}

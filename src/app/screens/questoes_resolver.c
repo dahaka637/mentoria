@@ -61,6 +61,8 @@ static void quest_alternatives(App *app, const Quest_Styles *st, const Db_Questi
             .mine = (i32) i == mine,
             .interactive = !answered,
             .width = width,
+            .ink_question = question->key,
+            .ink_option = i,
         };
         if (judge) {
             alt.letter = i == 0 ? S8("C") : S8("E");
@@ -682,6 +684,7 @@ typedef struct Quest_Footer {
     Quest_FooterItem items[4];
     u32 first; // o primeiro indicador mostrado
     f32 width; // a barra
+    f32 left;  // de onde os indicadores podem ir (depois das ferramentas das marcações)
     f32 right; // até onde os indicadores vão
     bool two_lines;
     f32 height;
@@ -728,7 +731,8 @@ static Quest_Footer quest_footer(App *app)
         whole += (i > f.first ? QUEST_FOOTER_GAP : 0.0f) + item->width;
     }
     f.right = f.width - app->layout.margin - (q->practice ? 0.0f : quest_pause_width(app) + 16.0f);
-    f.two_lines = f.width < 900.0f || whole > f.right - app->layout.margin;
+    f.left = app->layout.margin + (app->ink.active ? app_ink_toolbar_width() + 24.0f : 0.0f);
+    f.two_lines = f.width < 900.0f || whole > f.right - f.left;
     f.height = f.two_lines ? 72.0f : QUEST_FOOTER_H;
     return f;
 }
@@ -742,7 +746,7 @@ static void quest_footer_line(App *app, const Quest_Footer *f, u32 from, u32 to,
     for (u32 i = from; i < to; i++) {
         whole += (i > from ? QUEST_FOOTER_GAP : 0.0f) + f->items[i].width;
     }
-    f32 x = MAX(app->layout.margin, MIN((f->width - whole) * 0.5f, f->right - whole));
+    f32 x = MAX(f->left, MIN((f->width - whole) * 0.5f, f->right - whole));
     for (u32 i = from; i < to; i++) {
         const Quest_FooterItem *item = &f->items[i];
         if (i > from) {
@@ -804,6 +808,8 @@ static void quest_overlay(App *app)
             if (!q->practice) {
                 quest_pause_button(app, f.width - app->layout.margin, inner);
             }
+            // As marcações, na ponta esquerda (na primeira linha, com duas).
+            app_ink_toolbar(app, app->layout.margin, f.two_lines ? 22.0f : inner * 0.5f);
         }
     }
 }
@@ -817,7 +823,17 @@ static void quest_solve_body(App *app, Quest_Solve *s)
     Str8 back = q->reviewing    ? S8("Resultado")
                 : q->from_other ? app_screen_title(q->origin)
                                 : S8("Questões");
-    if (app_back_link_in(app, ui_id(ui, S8("voltar")), back, s->width)) {
+    // As marcações desta página: o escopo (a bateria; na prática, a questão) e o canto da página,
+    // que prende o que não cai em nenhum texto.
+    Str8 scope =
+        q->practice
+            ? str8_fmt(app->frame_arena, "pratica:%.*s", (int) s->question->key.len,
+                       (const char *) s->question->key.data)
+            : str8_fmt(app->frame_arena, "bateria:%.*s", (int) q->key_len, (const char *) q->key);
+    app_ink_scope(app, scope);
+    UI_Id back_id = ui_id(ui, S8("voltar"));
+    app_ink_block(app, s->question->key, back_id);
+    if (app_back_link_in(app, back_id, back, s->width)) {
         q->act = APP_QUEST_ACT_BACK;
     }
     app_space_y(app, APP_SPACE_2);
@@ -842,6 +858,7 @@ static void quest_solve_body(App *app, Quest_Solve *s)
         }
         (void) app_doc_view(app, q->doc_text, ui_id_index(ui, S8("texto-base"), 0), s->width,
                             app->content_id);
+        app_ink_doc(app, APP_INK_AT_TEXT, s->question->text_key, s->question->key, q->doc_text);
         app_space_y(app, APP_SPACE_4);
         app_divider(app);
     }
@@ -865,6 +882,7 @@ static void quest_solve_body(App *app, Quest_Solve *s)
     quest_section_title(app, ui_id(ui, S8("enunciado-titulo")), APP_ICON_CIRCLE_QUESTION,
                         S8("Enunciado"), s->width);
     quest_statement(app, q->doc_statement, 0, s->width, app->content_id);
+    app_ink_doc(app, APP_INK_AT_STATEMENT, s->question->key, s->question->key, q->doc_statement);
     app_space_y(app, APP_SPACE_4);
     if (s->answered) {
         quest_verdict(app, verdict, s->question, s->width);

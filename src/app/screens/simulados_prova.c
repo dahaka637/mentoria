@@ -310,6 +310,7 @@ static void sim_question_body(App *app, f32 width, u32 index, const Db_SimuladoI
             }
         }
         sim_doc(app, docs[APP_SIM_DOC_TEXT], doc_base, width);
+        app_ink_doc(app, APP_INK_AT_TEXT, q->text_key, q->key, docs[APP_SIM_DOC_TEXT]);
         app_space_y(app, APP_SPACE_4);
     } else if (text_from >= 0) {
         // O mesmo texto de uma questão anterior: a ligação até ele, que guarda a volta.
@@ -328,6 +329,7 @@ static void sim_question_body(App *app, f32 width, u32 index, const Db_SimuladoI
         app_space_y(app, APP_SPACE_2);
     }
     sim_doc(app, docs[APP_SIM_DOC_STATEMENT], doc_base + 1u, width);
+    app_ink_doc(app, APP_INK_AT_STATEMENT, q->key, q->key, docs[APP_SIM_DOC_STATEMENT]);
     app_space_y(app, APP_SPACE_4);
     i32 chosen = sim_option_of(q, item->answer);
     i32 right = review ? sim_option_of(q, q->answer) : -1;
@@ -349,6 +351,8 @@ static void sim_question_body(App *app, f32 width, u32 index, const Db_SimuladoI
             .mine = review && (i32) i == chosen,
             .interactive = !review,
             .width = width,
+            .ink_question = q->key,
+            .ink_option = i,
         };
         if (quest_alt_line(app, &styles, &alt).clicked) {
             simulados_answer_at(app, index, i);
@@ -368,6 +372,8 @@ static void sim_questions(App *app, const Db_SimuladoSession *session, f32 width
     UI_State *ui = app->ui;
     App_Sim *s = &app->sim;
     Arena *frame = app->frame_arena;
+    // As marcações: a tentativa inteira (a prova e o resultado dela) é um escopo só.
+    app_ink_scope(app, str8_fmt(frame, "simulado:%lld", (long long) session->id));
     for (u32 i = 0; i < session->item_count; i++) {
         const Db_SimuladoItem *item = &session->items[i];
         bool new_area =
@@ -413,6 +419,7 @@ static void sim_questions(App *app, const Db_SimuladoSession *session, f32 width
                              .direction = UI_DIRECTION_COLUMN,
                              .padding = {.left = inset, .right = inset}})
         {
+            app_ink_block(app, item->question.key, anchor);
             sim_question_head(app, measure, i, item, review);
             app_space_y(app, APP_SPACE_2);
             // A primeira da sequência que usa o mesmo texto-base é a que o mostra.
@@ -845,6 +852,9 @@ static Sim_Footer sim_footer(App *app)
     f32 go_w =
         26.0f + 12.0f + 8.0f + app_measure(&app->text.button_small, S8("Ir ao gabarito")) + 18.0f;
     f.actions = pause_w + 10.0f + go_w;
+    if (app->ink.active) {
+        f.actions += app_ink_toolbar_width() + 20.0f; // as marcações, à esquerda das ações
+    }
     UI_TextStyle clock = app_text_style(app->fonts.semibold, APP_TYPE_READING_SANS, 0);
     UI_TextStyle text = app_text_style(app->fonts.regular, APP_TYPE_BODY, 0);
     f32 clock_w = 26.0f + app_timer_width(&clock, S8("00:00:00")) + 8.0f +
@@ -857,9 +867,38 @@ static Sim_Footer sim_footer(App *app)
 
 static f32 sim_footer_height(App *app) { return sim_footer(app).height; }
 
+// No resultado (sem o rodapé da prova): as ferramentas das marcações numa barrinha flutuante no
+// canto de baixo, à esquerda, sobre a revisão das questões.
+static void sim_ink_pill(App *app)
+{
+    const App_Theme *theme = app->theme;
+    constexpr f32 PAD = 6.0f;
+    constexpr f32 H = 42.0f;
+    UI_Style pill = {
+        .width = ui_fixed(app_ink_toolbar_width() + 2.0f * PAD),
+        .height = ui_fixed(H),
+        .background = theme->card,
+        .border_color = theme->border_strong,
+        .border_width = 1.0f,
+        .radius = ui_corners_all(12.0f),
+        .float_align_x = UI_ALIGN_START,
+        .float_align_y = UI_ALIGN_END,
+        .float_offset = {-app->layout.margin + 16.0f, APP_PAGE_END - 16.0f},
+    };
+    UI_NODE(app->ui, 0, UI_NODE_FLOATING, &pill)
+    {
+        app_ink_toolbar(app, PAD - 1.0f, H * 0.5f - 1.0f);
+    }
+}
+
 static void sim_overlay(App *app)
 {
     App_Sim *s = &app->sim;
+    if (app->state.screen == APP_SCREEN_SIMULADOS &&
+        (s->view == APP_SIM_RESULT || s->view == APP_SIM_REVIEW) && app->ink.active) {
+        sim_ink_pill(app);
+        return;
+    }
     if (app->state.screen != APP_SCREEN_SIMULADOS || s->view != APP_SIM_PROVA || !s->has_prova) {
         return;
     }
@@ -959,6 +998,10 @@ static void sim_overlay(App *app)
                 if (s->essay_slot > 0) {
                     s->pending_essay = -1; // de uma discursiva: volta à prova, no gabarito
                 }
+            }
+            // As marcações, à esquerda da pausa (só com as questões à vista).
+            if (!paused && app->ink.active) {
+                app_ink_toolbar(app, right - f.actions, cy);
             }
         }
     }

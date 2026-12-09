@@ -221,6 +221,7 @@ Font_MathConstruction font_math_construction(Arena *arena, const Font_Face *face
 Font_GlyphBox font_glyph_box(const Font_Face *face, u32 glyph, f32 size_px)
 {
     ASSERT(face != nullptr);
+    face = font_resolve(face, &glyph);
     // Cabeçalho do glifo na glyf: numberOfContours, xMin, yMin, xMax, yMax.
     Str8 data = font_glyph_data(face, glyph);
     if (data.len < 10) {

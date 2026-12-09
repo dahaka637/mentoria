@@ -13,6 +13,7 @@
 #include "render/render.c"
 #include "jpeg/jpeg.c" // miniaturas
 #include "import/import.c"
+#include "atualizacao/atualizacao.c"
 #include "ui/ui.c"
 #include "app/app.c"
 #include "platform/headless/platform_headless.c"

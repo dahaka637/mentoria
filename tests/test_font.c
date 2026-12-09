@@ -28,6 +28,12 @@ static const u8 inter_medium[] = {
 static const u8 inter_semibold[] = {
 #embed "../assets/fonts/Inter-SemiBold.ttf"
 };
+static const u8 noto_emoji[] = {
+#embed "../assets/fonts/NotoEmoji-Regular.ttf"
+};
+static const u8 noto_symbols2[] = {
+#embed "../assets/fonts/NotoSansSymbols2-Regular.ttf"
+};
 
 #define UNITS_PER_EM 2048.0f // Inter: com size_px = 2048, 1 px = 1 unidade
 
@@ -1517,6 +1523,110 @@ TEST(test_mutated_files)
 }
 
 // O corpus mínimo do fuzzer (tests/fuzz/font/, ./build.sh fuzz font) pelo mesmo alvo dele.
+// A reserva e as sequências de emoji: o Inter com o Noto Emoji e a Noto Sans Symbols 2 de reserva.
+TEST(test_fallback_and_emoji)
+{
+    Arena *arena = arena_create(0);
+    Font_Face *inter = load_or_fail(arena, test_weights[0].file, S8("Inter"));
+    Font_Face *emoji = load_or_fail(arena, str8(noto_emoji, sizeof(noto_emoji)), S8("Emoji"));
+    Font_Face *symbols =
+        load_or_fail(arena, str8(noto_symbols2, sizeof(noto_symbols2)), S8("Símbolos"));
+    if (inter == nullptr || emoji == nullptr || symbols == nullptr) {
+        CHECK(false);
+        arena_destroy(arena);
+        return;
+    }
+    const Font_Face *chain[] = {emoji, symbols};
+    font_face_set_fallbacks(inter, chain, ARRAY_COUNT(chain));
+    const u32 shift = FONT_GLYPH_FALLBACK_SHIFT;
+
+    // O que o Inter tem continua dele; o ✔ vem do emoji (reserva 1) e o ✘, dos símbolos (2).
+    u32 a = font_glyph_index(inter, 'a');
+    CHECK(a != 0 && a >> shift == 0);
+    u32 check = font_glyph_index(inter, 0x2714u);
+    CHECK_EQ_INT(check >> shift, 1);
+    CHECK_EQ_INT(check & 0xFFFFu, font_glyph_index(emoji, 0x2714u));
+    CHECK_EQ_INT(font_glyph_index(inter, 0x2718u) >> shift, 2);
+    CHECK_EQ_INT(font_glyph_index(inter, 0x0378u), 0); // não atribuído: ninguém tem
+    // O avanço e a máscara são os da reserva (a mesma vaga do cache); sem kerning entre faces.
+    CHECK(font_glyph_advance(inter, check, 20.0f) ==
+          font_glyph_advance(emoji, check & 0xFFFFu, 20.0f));
+    CHECK(font_kerning(inter, a, check, 20.0f) == 0.0f);
+    Font_Cache *cache = font_cache_create(0);
+    font_cache_begin_frame(cache);
+    Font_GlyphBitmap through = font_cache_glyph(cache, inter, check, 20.0f, 0);
+    Font_GlyphBitmap direct = font_cache_glyph(cache, emoji, check & 0xFFFFu, 20.0f, 0);
+    CHECK(through.coverage != nullptr && through.coverage == direct.coverage);
+    // Um número de reserva que a face não tem é um glifo inválido: sem avanço e sem máscara.
+    CHECK(font_glyph_advance(inter, 5u << shift | 3u, 20.0f) == 0.0f);
+    CHECK(font_cache_glyph(cache, inter, 5u << shift | 3u, 20.0f, 0).coverage == nullptr);
+    font_cache_destroy(cache);
+
+    // Os invisíveis.
+    static const u32 ignorable[] = {0xADu, 0x200Bu, 0x200Du, 0x2060u, 0xFE0Fu, 0xFEFFu, 0xE0041u};
+    static const u32 visible[] = {'a', 0xACu, 0x2714u, 0x20E3u, 0x1F3FBu, 0xFFFDu, 0x1F600u};
+    for (u32 i = 0; i < ARRAY_COUNT(ignorable); i++) {
+        CHECK(font_is_ignorable(ignorable[i]));
+        CHECK(!font_is_ignorable(visible[i]));
+    }
+
+    // As sequências viram um glifo só; os invisíveis soltos, nenhum; a bandeira, as duas letras.
+    static const struct {
+        const char *text;
+        u32 glyphs;
+    } cases[] = {
+        {"1\xEF\xB8\x8F\xE2\x83\xA3", 1},                    // 1️⃣ (o keycap)
+        {"\xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x92\xBB", 1}, // 👨‍💻 (ZWJ)
+        {"\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD", 1},             // 👍🏽 (o tom de pele)
+        {"\xE2\x9D\xA4\xEF\xB8\x8F", 1},                     // ❤️ (o Inter tem o ❤ de texto)
+        {"\xF0\x9F\x87\xA7\xF0\x9F\x87\xB7", 2},             // 🇧🇷
+        {"a\xEF\xB8\x8F"
+         "b\xE2\x80\x8D",
+         2}, // o seletor e o ZWJ soltos
+        {"a\xE2\x80\x8D"
+         "b",
+         2}, // ZWJ entre letras: o emoji não forma
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(cases); i++) {
+        Str8 text = str8_cstr(cases[i].text);
+        Font_Run run = font_shape(arena, inter, 20.0f, text);
+        CHECK_EQ_INT(run.count, cases[i].glyphs);
+        CHECK(run.width == font_measure(inter, 20.0f, text));
+        for (u32 g = 0; g < run.count; g++) {
+            CHECK(run.glyphs[g].glyph != 0);
+        }
+    }
+
+    // O keycap: a ligadura do emoji, que cobre os 7 bytes.
+    u64 size = 0;
+    u32 keycap = font_glyph_at(inter, S8("1\xEF\xB8\x8F\xE2\x83\xA3!"), &size);
+    CHECK_EQ_INT(size, 7);
+    CHECK(keycap >> shift == 1 && keycap != (font_glyph_index(emoji, '1') | 1u << shift));
+    // Em preto e branco, o tom de pele é a figura sem ele.
+    u32 thumbs = font_glyph_at(inter, S8("\xF0\x9F\x91\x8D"), &size);
+    CHECK_EQ_INT(size, 4);
+    CHECK_EQ_INT(font_glyph_at(inter, S8("\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD"), &size), thumbs);
+    CHECK_EQ_INT(size, 8);
+    // O ❤ sem seletor é o do Inter; com o U+FE0F, o do emoji; com o seletor de texto, o do Inter.
+    u32 heart = font_glyph_at(inter, S8("\xE2\x9D\xA4"), &size);
+    CHECK(heart != 0 && heart >> shift == 0);
+    CHECK_EQ_INT(font_glyph_at(inter, S8("\xE2\x9D\xA4\xEF\xB8\x8F"), &size) >> shift, 1);
+    CHECK_EQ_INT(size, 6);
+    Font_Run run = font_shape(arena, inter, 20.0f, S8("\xE2\x9D\xA4\xEF\xB8\x8E"));
+    CHECK(run.count == 1 && run.glyphs[0].glyph == heart);
+    // As posições do Inter não mudam com um emoji no meio: o avanço da reserva vira unidades dele.
+    run = font_shape(arena, inter, 20.0f,
+                     S8("a\xE2\x9C\x94"
+                        "b"));
+    CHECK_EQ_INT(run.count, 3);
+    if (run.count == 3) {
+        CHECK_EQ_INT(run.glyphs[2].byte_offset, 4);
+        CHECK_NEAR(run.glyphs[2].x - run.glyphs[1].x, run.glyphs[1].advance, 0.0001f);
+        CHECK_NEAR(run.glyphs[1].advance, font_glyph_advance(inter, check, 20.0f), 0.01f);
+    }
+    arena_destroy(arena);
+}
+
 static void test_fuzz_font_one(void *user, const u8 *data, u64 size)
 {
     fuzz_font_input(user, data, size);
@@ -1544,6 +1654,7 @@ int main(void)
     RUN_TEST(test_kerning);
     RUN_TEST(test_shape_and_measure);
     RUN_TEST(test_shape_controls_and_invalid_utf8);
+    RUN_TEST(test_fallback_and_emoji);
     RUN_TEST(test_raster_glyphs);
     RUN_TEST(test_subpixel_offset);
     RUN_TEST(test_cache);

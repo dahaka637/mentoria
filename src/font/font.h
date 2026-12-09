@@ -6,10 +6,12 @@
 // e compostos), hmtx e GPOS (kerning de pares do recurso 'kern': lookups tipo 2, formatos 1
 // e 2, inclusive dentro de lookups de extensão tipo 9) e MATH (o que a composição de fórmulas
 // do módulo math usa: constantes, correção itálica, acento superior, kerns de canto, variantes
-// de tamanho e montagens de glifos extensíveis). Instruções de hinting são ignoradas;
-// a suavização vem do antisserrilhado analítico com posicionamento subpixel horizontal.
-// Fora do escopo: CFF/OTF, fontes variáveis, shaping complexo (ligaduras, scripts não
-// latinos, as substituições da GSUB), cores.
+// de tamanho e montagens de glifos extensíveis) e, da GSUB, as ligaduras (lookups tipo 4) dos
+// recursos 'ccmp', 'liga' e 'rlig', que formam as sequências de emoji. Instruções de hinting são
+// ignoradas; a suavização vem do antisserrilhado analítico com posicionamento subpixel horizontal.
+// Uma face pode ter faces de reserva para os caracteres que ela não tem (abaixo, "Reserva").
+// Fora do escopo: CFF/OTF, fontes variáveis, shaping complexo (scripts não latinos, as outras
+// substituições da GSUB, inclusive as contextuais), cores.
 //
 // O arquivo é entrada não confiável: toda leitura é verificada contra os limites do
 // arquivo e das tabelas. Uma fonte inválida faz font_face_load falhar com mensagem; um glifo
@@ -48,18 +50,52 @@ typedef struct Font_VMetrics {
 
 Font_VMetrics font_vmetrics(const Font_Face *face, f32 size_px);
 
-u32 font_glyph_index(const Font_Face *face, u32 codepoint); // 0 = .notdef (sem glifo)
+// ---- Reserva -------------------------------------------------------------------------
+// Uma face pode ter faces de reserva, consultadas em ordem quando ela não tem o caractere (como a
+// lista de famílias do font-family do CSS). O índice de um glifo de reserva leva o número dela
+// (1 = a primeira) a partir do bit FONT_GLYPH_FALLBACK_SHIFT: quem compõe texto guarda a face
+// principal e o índice, como sempre, e as funções que recebem um glifo com a face
+// (font_glyph_advance, font_kerning, font_glyph_box e font_cache_glyph) o resolvem na reserva.
+// As reservas de uma reserva não são consultadas, e as métricas da linha (font_vmetrics) são as
+// da face principal. Não há kerning entre glifos de faces diferentes.
+
+#define FONT_FALLBACK_MAX         6u
+#define FONT_GLYPH_FALLBACK_SHIFT 16u
+
+// Troca as reservas de `face` pelas `count` de `fallbacks` (até FONT_FALLBACK_MAX, nenhuma igual
+// a `face`), que precisam viver tanto quanto ela. Feito na preparação, antes de a face ser usada.
+void font_face_set_fallbacks(Font_Face *face, const Font_Face *const *fallbacks, u32 count);
+
+// O glifo do caractere na face ou, se ela não o tem, na primeira reserva que o tem (com o número
+// dela nos bits altos). 0 = .notdef: nenhuma das faces tem o caractere.
+u32 font_glyph_index(const Font_Face *face, u32 codepoint);
 f32 font_glyph_advance(const Font_Face *face, u32 glyph, f32 size_px);
 f32 font_kerning(const Font_Face *face, u32 left_glyph, u32 right_glyph, f32 size_px);
 
+// true para o que não se desenha nem ocupa lugar: os Default_Ignorable_Code_Point do Unicode (o
+// hífen condicional, os seletores de variação, o ZWJ e o ZWNJ, as marcas de direção, as tags...).
+bool font_is_ignorable(u32 codepoint);
+
+// O glifo do começo de `text` (UTF-8; inválido = U+FFFD) na face e nas reservas, e em *size os
+// bytes que ele representa. Uma sequência de emoji que começa ali (a figura com o seletor U+FE0F,
+// com o tom de pele ou com o keycap U+20E3, e as figuras unidas por ZWJ, com as tags) vira um glifo
+// só quando a primeira face da cadeia com ligaduras (a de emoji) tem todos os caracteres dela e as
+// ligaduras a reduzem a um glifo (o seletor U+FE0F sozinho já leva a figura dessa face, mesmo que
+// a principal tenha o caractere em texto); *size cobre a sequência inteira. Senão, o glifo do
+// primeiro caractere, como font_glyph_index, e *size, os bytes dele: o resto da sequência fica
+// para as chamadas seguintes (os invisíveis dela, para quem chama pular). `text` não vazio; um
+// controle ou um invisível no começo dele é responsabilidade de quem chama (font_shape os pula).
+u32 font_glyph_at(const Font_Face *face, Str8 text, u64 *size);
+
 // ---- Texto em uma linha ------------------------------------------------------------
-// Shaping simples: cada codepoint vira um glifo, com kerning entre pares consecutivos.
-// Caracteres de controle (< U+0020 e U+007F..U+009F) não geram glifo nem avanço; quebras de
-// linha são responsabilidade de quem chama. UTF-8 inválido vira U+FFFD.
+// Shaping simples: cada caractere vira um glifo (uma sequência de emoji, um só: font_glyph_at),
+// da face ou das reservas, com kerning entre pares consecutivos da mesma face. Caracteres de
+// controle (< U+0020 e U+007F..U+009F) e os invisíveis (font_is_ignorable) não geram glifo nem
+// avanço; quebras de linha são responsabilidade de quem chama. UTF-8 inválido vira U+FFFD.
 
 typedef struct Font_Glyph {
-    u32 glyph; // índice do glifo na fonte
-    u32 codepoint;
+    u32 glyph;       // índice do glifo na fonte (de uma reserva: ver "Reserva")
+    u32 codepoint;   // o caractere (de uma sequência de emoji, o primeiro)
     u32 byte_offset; // posição do caractere na string original
     f32 x;           // origem do glifo relativa ao início da linha, em pixels (kerning incluso)
     f32 advance;     // avanço deste glifo, em pixels

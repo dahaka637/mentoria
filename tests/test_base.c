@@ -1059,6 +1059,188 @@ TEST(test_sha256_nist)
     arena_destroy(arena);
 }
 
+// Os 64 bytes em hexadecimal minúsculo.
+static Str8 test_hex(Arena *arena, const u8 *bytes, u32 count)
+{
+    static const char digits[] = "0123456789abcdef";
+    u8 *text = PUSH_ARRAY_NO_ZERO(arena, u8, (u64) count * 2u);
+    for (u32 i = 0; i < count; i++) {
+        text[(u64) i * 2u] = (u8) digits[bytes[i] >> 4u];
+        text[(u64) i * 2u + 1u] = (u8) digits[bytes[i] & 0xFu];
+    }
+    return str8(text, (u64) count * 2u);
+}
+
+static Str8 test_sha512_hex(Arena *arena, Str8 data)
+{
+    u8 digest[SHA512_DIGEST_BYTES];
+    sha512_digest(data, digest);
+    return test_hex(arena, digest, SHA512_DIGEST_BYTES);
+}
+
+TEST(test_sha512_nist)
+{
+    Arena *arena = arena_create(0);
+    // Os exemplos de FIPS 180-2 (apêndice C), o vazio e um milhão de "a" (em pedaços de 1000).
+    CHECK_STR8(test_sha512_hex(arena, S8("abc")),
+               S8("ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a"
+                  "2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"));
+    CHECK_STR8(test_sha512_hex(arena, S8("")),
+               S8("cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce"
+                  "47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"));
+    CHECK_STR8(
+        test_sha512_hex(arena, S8("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmn"
+                                  "hijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu")),
+        S8("8e959b75dae313da8cf4f72814fc143f8f7779c6eb9f7fa17299aeadb6889018"
+           "501d289e4900f7e4331b99dec4b5433ac7d329eeb6dd26545e96e55b874be909"));
+    u8 *a = PUSH_ARRAY_NO_ZERO(arena, u8, 1000);
+    memset(a, 'a', 1000);
+    Sha512 sha;
+    sha512_begin(&sha);
+    for (u32 i = 0; i < 1000; i++) {
+        sha512_update(&sha, a, 1000);
+    }
+    u8 digest[SHA512_DIGEST_BYTES];
+    sha512_end(&sha, digest);
+    CHECK_STR8(test_hex(arena, digest, SHA512_DIGEST_BYTES),
+               S8("e718483d0ce769644e2e42c7bc15b4638e1f98b13b2044285632a803afa973eb"
+                  "de0ff244877ea60a4cb0432ce577c31beb009c5c2c49aa2e4eadb217ad8cc09b"));
+    // Em volta dos limites do bloco de 128 bytes (o comprimento ocupa os 16 últimos), de uma vez e
+    // aos pedaços (os valores, do hashlib do Python).
+    u8 data[300];
+    for (u32 i = 0; i < sizeof(data); i++) {
+        data[i] = (u8) (i * 37u + 11u);
+    }
+    static const struct {
+        u32 size;
+        const char *hex;
+    } cases[] = {
+        {111, "4d1db900250c96436052fbca79c13acbf378aad9c35b87d94c3803264df61fd2"
+              "2cbd327c8938d024db372abf4208934ee09367d571d6c670bf74ee07b83e7506"},
+        {112, "dfb715ca3478a894302ace39c42d1d6646e1044f2247a6274d8b42d155d2fdbe"
+              "7017195e85cfba96bedc51f84c44638978a540039ff09c64cef6c0c5ccc8f7b6"},
+        {113, "604b00570a65f49111782330fd36bef680bcc58e13288cbec1b8554e81de17b0"
+              "5f53e1293d33673872d0d48a57aba35f539643a3b8210d2bef35531f2b441451"},
+        {127, "f93a0e7465b294188e8aa2b1cc2e98bc8d5115d46f51c7a9ec599b9d9f96a80f"
+              "ef6a4f226b648c89bd9eac23b3d64264898b568d915c66666c44cd0319e2ef56"},
+        {128, "0b4815d35f9d07b1a30de2790e1be2a720234295cd7b4d9e9af51719ff90019f"
+              "1fe6d4e402a7dcc4177085023dc460ab743dad9b2c1dda42662bda5d3b2e155b"},
+        {129, "1809db04d02717483e04bc4333a14308bd2d0213ba7bf2c63f11eb1b8a0af825"
+              "2e67fd104fd466fb95f945539824d8e4183155fa5ced0bee3dad46d9384a0bd5"},
+        {240, "4093151dceded504178ee4106aa5e15c02989d297d0916f78a9e3bc43d1a4419"
+              "f00b1e007b1c309f45331e427095f0c1253057e52bbd08dbda7fe4e8827f92f4"},
+        {300, "ddbe2ce66a8112ce9a18335aca0c7bbf14bbc8102281e28fdc2d7d9b8d99957d"
+              "14182c566d3faeac4f40c6cae9b5c87d8e4d4d12dac695a79641b952955f1dee"},
+    };
+    for (u32 c = 0; c < ARRAY_COUNT(cases); c++) {
+        Str8 expected = str8_cstr(cases[c].hex);
+        CHECK_STR8(test_sha512_hex(arena, str8(data, cases[c].size)), expected);
+        for (u32 piece = 1; piece <= 130; piece += 43) {
+            sha512_begin(&sha);
+            for (u32 at = 0; at < cases[c].size; at += piece) {
+                sha512_update(&sha, data + at, MIN(piece, cases[c].size - at));
+            }
+            sha512_end(&sha, digest);
+            CHECK_STR8(test_hex(arena, digest, SHA512_DIGEST_BYTES), expected);
+        }
+    }
+    arena_destroy(arena);
+}
+
+// Os bytes de `hex` (dígitos minúsculos, comprimento par) em `out`.
+static void test_unhex(const char *hex, u8 *out)
+{
+    for (u64 i = 0; hex[2u * i] != 0; i++) {
+        u32 v = 0;
+        for (u64 k = 0; k < 2; k++) {
+            char c = hex[2u * i + k];
+            v = v * 16u + (u32) (c <= '9' ? c - '0' : c - 'a' + 10);
+        }
+        out[i] = (u8) v;
+    }
+}
+
+TEST(test_ed25519)
+{
+    // Os vetores da RFC 8032 (seção 7.1, os três primeiros) e um do openssl (chave nova, 1000
+    // bytes): a assinatura vale; um bit trocado na mensagem, na assinatura ou na chave, não.
+    static const struct {
+        const char *key;
+        const char *message;
+        const char *signature;
+    } cases[] = {
+        {"d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", "",
+         "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
+         "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"},
+        {"3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c", "72",
+         "92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+         "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00"},
+        {"fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025", "af82",
+         "6291d657deec24024827e69c3abe01a30ce548a284743a445e3680d7db5ac3ac"
+         "18ff9b538d16f290ae67f760984dc6594a7c15e9716ed28dc027beceea1ec40a"},
+        {"803a0a518c7bf93dbd2005ae25197b1bd9137174949ce3a9ef18ef06578a2f75", nullptr,
+         "c2317af3ac4b83e1b024c840007a2b1a23780dd9a21c9ba712f468f0b22c0494"
+         "b555643163543093245edb0645d8d138a39d5780350ed13f6655479c06000405"},
+    };
+    u8 long_message[1000];
+    for (u32 i = 0; i < sizeof(long_message); i++) {
+        long_message[i] = (u8) ((i * 37u + 11u) % 256u);
+    }
+    for (u32 c = 0; c < ARRAY_COUNT(cases); c++) {
+        u8 key[32];
+        u8 signature[64];
+        u8 short_message[8];
+        test_unhex(cases[c].key, key);
+        test_unhex(cases[c].signature, signature);
+        Str8 message = str8(long_message, sizeof(long_message));
+        if (cases[c].message != nullptr) {
+            test_unhex(cases[c].message, short_message);
+            message = str8(short_message, strlen(cases[c].message) / 2u);
+        }
+        CHECK(ed25519_verify(signature, message, key));
+        if (message.len > 0) {
+            u8 changed[1000];
+            memcpy(changed, message.data, message.len);
+            changed[message.len - 1] ^= 1u;
+            CHECK(!ed25519_verify(signature, str8(changed, message.len), key));
+        }
+        CHECK(!ed25519_verify(signature, str8(long_message, 3), key));
+        for (u32 bit = 0; bit < 512; bit += 61) {
+            signature[bit / 8] ^= (u8) (1u << (bit % 8));
+            CHECK(!ed25519_verify(signature, message, key));
+            signature[bit / 8] ^= (u8) (1u << (bit % 8));
+        }
+        key[5] ^= 0x10u;
+        CHECK(!ed25519_verify(signature, message, key));
+    }
+    // S fora de [0, L): o mesmo S somado a L (a assinatura "maleável") é recusado.
+    u8 key[32];
+    u8 signature[64];
+    test_unhex(cases[1].key, key);
+    test_unhex(cases[1].signature, signature);
+    u8 message = 0x72;
+    static const u8 l[32] = {0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7,
+                             0xa2, 0xde, 0xf9, 0xde, 0x14, 0,    0,    0,    0,    0,    0,
+                             0,    0,    0,    0,    0,    0,    0,    0,    0,    0x10};
+    u32 carry = 0;
+    for (u32 i = 0; i < 32; i++) {
+        u32 sum = (u32) signature[32 + i] + l[i] + carry;
+        signature[32 + i] = (u8) (sum & 0xFFu);
+        carry = sum >> 8u;
+    }
+    CHECK(!ed25519_verify(signature, str8(&message, 1), key));
+    // Uma chave com o y fora de [0, p) (p mesmo) e uma que não é ponto da curva.
+    test_unhex(cases[1].signature, signature);
+    u8 bad[32];
+    memset(bad, 0xFF, sizeof(bad));
+    bad[0] = 0xED;
+    bad[31] = 0x7F;
+    CHECK(!ed25519_verify(signature, str8(&message, 1), bad));
+    memset(bad, 0, sizeof(bad));
+    bad[0] = 2; // y = 2: (y² − 1)/(d·y² + 1) não tem raiz
+    CHECK(!ed25519_verify(signature, str8(&message, 1), bad));
+}
+
 TEST(test_sha256_pieces)
 {
     Arena *arena = arena_create(0);
@@ -1125,6 +1307,8 @@ int main(void)
 #endif
     RUN_TEST(test_sha256_nist);
     RUN_TEST(test_sha256_pieces);
+    RUN_TEST(test_sha512_nist);
+    RUN_TEST(test_ed25519);
     scratch_release_thread();
     return test_finish("base");
 }

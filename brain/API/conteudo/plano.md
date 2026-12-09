@@ -1,6 +1,6 @@
 # O plano (cronograma)
 
-O plano de cada dia, que a aba Cronograma mostra: blocos de estudo, de questões, de revisão ou de simulado, com os tópicos do edital, os materiais e as baterias. Quem planeja são vocês; o dono estuda e responde, e cada bloco conclui sozinho quando os itens dele terminam. Grave um arquivo `concurseiro-cronograma` com `importar` ou `dia definir`, ajuste blocos com `bloco mover` e `bloco remover` e traga o dia seguinte para hoje com `dia antecipar` ([../operacoes.md](../operacoes.md#cronograma)). Os planos reais ficam em `dados/cronogramas/<chave-do-plano>.json`.
+O plano de cada dia, que a aba Cronograma mostra: blocos de estudo, de questões, de revisão ou de simulado, com os tópicos do edital, os materiais e as baterias. Quem planeja são vocês; o dono estuda e responde, e cada bloco conclui sozinho quando os itens dele terminam. Grave um arquivo `concurseiro-cronograma` com `importar` ou `dia definir`, ajuste blocos com `bloco mover` e `bloco remover`, traga o dia seguinte para hoje com `dia antecipar` e replaneje com `cronograma deslocar` (a fila anda) e `cronograma realocar` (o arranjo livre, pela referência de cada bloco) ([../operacoes.md](../operacoes.md#cronograma); [Replanejar e realocar](#replanejar-e-realocar)). Os planos reais ficam em `dados/cronogramas/<chave-do-plano>.json`.
 
 O porquê está no método: [02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md), [03 — Preparar o dia](../../metodologias/03-preparar-o-dia.md) e [04 — Acompanhar](../../metodologias/04-acompanhar.md) (replanejar, passar de etapa). O cronograma é montado uma etapa por vez, pelo plano de etapas da Evolução ([01 — Edital e etapas](../../metodologias/01-edital-e-etapas.md) §4; [observacoes.md](observacoes.md#o-plano-de-etapas)).
 
@@ -35,7 +35,7 @@ O dono terminou o plano de hoje e quer estudar o dia seguinte já hoje. Na pági
 
 Para atender:
 
-1. **Traga o dia:** `mentoria-agente dia antecipar --data <amanhã>` ([../operacoes.md](../operacoes.md#dia-antecipar)). Os blocos vão para o fim de hoje, sem horário; o que o dono já concluiu adiantado fica no dia dele; amanhã fica sem plano (ou só com os concluídos). Faça isto primeiro: o dono está esperando para estudar.
+1. **Traga o dia:** `mentoria-agente dia antecipar --data <amanhã>` ([../operacoes.md](../operacoes.md#dia-antecipar)). Os blocos vão para o fim de hoje, sem horário; o que o dono já concluiu adiantado fica no dia dele; amanhã fica sem plano (ou só com os concluídos). A chave que hoje já tem (a revisão de cada dia) chega com um sufixo (`rev-ce-2`). Faça isto primeiro: o dono está esperando para estudar.
 2. **Prepare o que faltar:** se o pedido diz que amanhã aguardava preparação, faça o conteúdo e ligue-o aos blocos, agora no dia de hoje (como em [Planejar e preparar](#planejar-e-preparar)).
 3. **Replaneje de amanhã em diante**, sem deslocar a fila inteira por reflexo ([04 — Acompanhar](../../metodologias/04-acompanhar.md) §5):
    - **o que tem data certa fica no dia dele:** o simulado no dia escolhido para a prova (o domingo, por exemplo), a correção que espera uma resposta, um compromisso combinado com o dono;
@@ -43,8 +43,42 @@ Para atender:
    - **o resto avança, quando cabe:** o conteúdo novo dos dias seguintes sobe um dia, respeitando o tempo que o dono tem em cada dia da semana (a adesão por dia, os dias marcados);
    - **o dia que sobra** (no fim, ou um que abriu no meio) vira o que o andamento pede: revisão, questões do que está fraco ou folga. Adiantar não é aumentar a carga da semana para sempre.
 
-   Grave com `dia definir` a partir dos dias lidos agora (`v_crono_dia_json`), nunca de memória.
+   A fila volta com `cronograma deslocar --de <depois de amanhã> --para <amanhã>` (amanhã ficou sem plano e recebe o dia seguinte, e assim por diante: as revisões andam junto, e o que tem data certa fica); o arranjo fino, com `cronograma realocar` ([Replanejar e realocar](#replanejar-e-realocar)). Ensaie com `--simular` antes de gravar. Para escrever um dia inteiro à mão, `dia definir` a partir dos dias lidos agora (`v_crono_dia_json`), nunca de memória.
 4. **Conte ao dono** no chat, em poucas linhas, o que veio para hoje e o que mudou nos próximos dias, e registre a decisão na memória ([brain/memoria/](../../memoria/README.md)).
+
+## Replanejar e realocar
+
+Quando o plano sai do lugar (dias perdidos, um atraso grande, uma folga a mais, uma viagem, um dia pesado demais), a ferramenta faz a parte mecânica numa transação, e você decide. O método manda ([04 — Acompanhar](../../metodologias/04-acompanhar.md) §5): a fila continua de onde parou, sem empilhar o atraso num dia; o que tem data certa fica; atraso se corta em profundidade, nunca em tópico; e, se as horas que faltam passam uns 30% da capacidade, a conversa com o dono vem antes.
+
+1. **Leia o que ficou para trás e o que vem.** Os atrasados sem decisão (`sql "SELECT data, bloco, titulo, minutos FROM v_atrasado WHERE situacao = 'atrasado'"`), os dias seguintes (`cronograma --de <o primeiro atrasado> --ate <o fim da etapa>`) e o plano de etapas (`evolucao --secao plano_etapas`).
+2. **Escolha a operação** ([../operacoes.md](../operacoes.md#cronograma-deslocar)):
+   - **a fila inteira anda** (o dia perdido, a folga a mais, a viagem): `cronograma deslocar --de <o primeiro dia que ficou para trás> --para <o dia em que o estudo recomeça>`. Os atrasados do passado são retomados, os dias de hoje em diante andam, e a fila termina mais tarde, em dias novos;
+   - **a fila volta** (depois de "Antecipar o dia", ou de tirar um dia): `cronograma deslocar --de <o dia seguinte ao livre> --para <o dia sem plano>`;
+   - **qualquer outro arranjo** (espalhar os atrasados, aliviar um dia, trocar dias, juntar o mesmo assunto num bloco só, tirar, descartar): `cronograma realocar`, com os blocos de cada dia pela referência `"AAAA-MM-DD/chave"`;
+   - **um bloco só:** `bloco mover` (o atrasado de um dia que passou é retomado no destino).
+
+   Combine as duas: desloque a fila e depois acerte com `cronograma realocar` os dias que o relatório apontou (a véspera que ficou pesada, o dia de trabalho, a revisão longe do estudo).
+3. **Ensaie com `--simular`** e leia o `relatorio`. Cada aviso pede uma decisão antes de gravar: arrumar (outra realocação), aceitar (o dono tem o tempo naquele dia) ou levar ao dono.
+4. **Grave** (a mesma chamada, sem `--simular`) e **confira**: `conferir` (a etapa sem buraco e os tópicos no plano), `conferir --dia` nos próximos dias (cada bloco leva o conteúdo junto; o que ainda não foi preparado continua aguardando, agora no dia novo) e nenhum atrasado sem decisão (`relatorio.atrasados`).
+5. **Reescreva o que tem data no texto:** o título e a nota do dia ficam com a data (a véspera, a volta ao trabalho) e o aviso `nota` aponta os dias que mudaram; as notas dos blocos que citam datas ("estudado em 05/12") andam com o bloco e não mudam sozinhas.
+6. **Se o fim da etapa mudou**, regrave o plano de etapas ([observacoes.md](observacoes.md#o-plano-de-etapas)). **Conte ao dono** em duas ou três linhas (o que mudou, o que ficou de fora, o que se espera dele) e registre a decisão na memória ([brain/memoria/](../../memoria/README.md)).
+
+**O que a ferramenta garante:** o passado continua registro (o atrasado retomado fica no dia dele, com a situação `replanejado` e o destino), o bloco com progresso não sai do dia dele, nenhum bloco de um dia reescrito fica sem lugar, e tudo entra numa transação ou nada entra. Os blocos vão inteiros, com os materiais, as baterias, as discursivas e os objetivos; o objetivo com contador de um atrasado retomado recomeça do zero no bloco novo.
+
+**O relatório** (no resultado das duas operações e do `bloco mover` de um atrasado):
+
+| Campo | O que diz |
+|---|---|
+| `dias` | cada dia reescrito: os minutos de agora, os de antes (`null`: o dia não tinha plano) e os blocos, cada um com de onde veio (`de`: a referência do bloco que mudou de dia, a lista dos juntados, `"novo"`, ou `null` no que ficou) |
+| `vagos` | os dias que ficaram vazios e viraram folga |
+| `novos` | os dias que não tinham plano |
+| `fim` | o último dia com blocos, antes e depois |
+| `etapa` | a etapa do primeiro dia reescrito e o fim dela, pelo plano de etapas (`null` sem ele) |
+| `renomeados` | os blocos que chegaram com a chave trocada (`chave`, `era`, `de`) |
+| `atrasados` | os atrasados de dias que passaram que ainda esperam uma decisão: quantos, os minutos e a lista |
+| `avisos` | o que conferir, cada um com o `tipo`, a `data` e a `mensagem`: `carga` (um dia passou mais de 10% dos minutos que tinha, ou uma folga ganhou blocos: confira o tempo do dono naquela data), `etapa` (dias novos depois do fim da etapa), `revisao_antes` (uma revisão sem o estudo do tópico antes dela), `revisao_longe` (a primeira revisão mais de 3 dias depois do estudo, pelo dia em que ele foi feito: [05](../../metodologias/05-referencias.md) §3), `nota` (um dia que mudou e tem título ou nota), `chave`, `principal` e `atrasados` |
+
+Os avisos informam, não travam: a decisão é sua, com o dono.
 
 ## Como montar um bom plano
 
@@ -53,7 +87,7 @@ Para atender:
 - Durações: calibre pelo que o dono leva de verdade (a consulta "Calibração" de [../analise.md](../analise.md#consultas-de-exemplo)) e pela adesão por dia da semana (quanto ele estuda de fato em cada dia).
 - Revisão espaçada: o intervalo de cada tópico sai do último contato, do resultado da última recuperação e do tempo até a prova ([05 — Referências](../../metodologias/05-referencias.md) §3); as datas estão em `v_topico` (`primeiro_estudo`, `ultima_revisao`, `revisoes`). A consulta "Fila de revisão espaçada" de [../analise.md](../analise.md#consultas-de-exemplo) conta 1, 7 e 30 dias do primeiro estudo: serve só de lembrete.
 - Densidade: cada tópico é medido antes de entrar no plano, e o que não cabe num bloco vai em partes ([02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md) §4).
-- Dias perdidos: leia `v_atrasado`, replaneje com `origem` o que importa e descarte o resto com o motivo; não empilhe tudo no dia seguinte.
+- Dias perdidos: leia `v_atrasado`, replaneje com `origem` o que importa e descarte o resto com o motivo; não empilhe tudo no dia seguinte ([Replanejar e realocar](#replanejar-e-realocar)).
 
 ## O arquivo
 
@@ -109,7 +143,7 @@ O cronograma, em resumo (todos os campos, os limites e as mensagens estão em [O
 - **Mover um dia:** no mesmo arquivo, apague o dia antigo e escreva o novo. Só funciona se o dia antigo ainda não passou e não tem progresso.
 - **Replanejar hoje com algo já feito:** mantenha os blocos e tarefas com progresso, com as mesmas chaves, o mesmo tipo e os mesmos itens do edital (pode mudar o texto, a meta, os minutos); uma tarefa com progresso continua com a mesma unidade, o mesmo `item` e o mesmo `conclui`. Mude o resto à vontade. Um dia que já passou não se reescreve nem se apaga (o plano dele é registro): replaneje o que ficou para hoje ou depois.
 - **O que ficou para trás** (`v_atrasado`, situação `atrasado`) recebe uma decisão:
-  - **replanejar:** um bloco novo, hoje ou depois, com `"origem": ["AAAA-MM-DD/chave"]` apontando o bloco que ele retoma (um bloco pode retomar vários). Começado e não terminado (a leitura parou em 14 de 20 páginas)? O bloco antigo fica no dia dele, como registro; o novo leva só o que falta (meta 6 páginas). A situação do antigo passa a `replanejado`, com o destino;
+  - **replanejar:** um bloco novo, hoje ou depois, com `"origem": ["AAAA-MM-DD/chave"]` apontando o bloco que ele retoma (um bloco pode retomar vários). `bloco mover`, `cronograma deslocar` e `cronograma realocar` fazem isso pela referência do atrasado ([Replanejar e realocar](#replanejar-e-realocar)). Começado e não terminado (a leitura parou em 14 de 20 páginas)? O bloco antigo fica no dia dele, como registro; o novo leva só o que falta (meta 6 páginas). A situação do antigo passa a `replanejado`, com o destino;
   - **descartar:** `"descartar": [{ "data", "bloco", "motivo" }]` no arquivo, para o bloco de hoje ou de um dia passado que não vai ser feito. O passado não muda; a decisão fica registrada e o bloco sai da conta de atrasos.
 - **Atividade adicional** (`"adicional": true`): **a tela do Cronograma não a mostra** (o plano são os blocos); o formato aceita o campo e as visões a contam à parte, fora do progresso do dia e nunca como atraso. Leva leva `tipo`, `titulo` (até 48), `minutos`, `edital`, `origem` e no máximo uma tarefa, que é uma meta com unidade (sem tarefa, o próprio cartão é a caixa de marcar). Horário, nota e objetivo não aparecem nele e são recusados.
 - **Materiais e baterias no bloco.** `"materiais": ["<chave de material>", ...]` (até 6, na ordem em que o bloco os mostra) e `"baterias": ["<chave de bateria>", ...]` (até 6) ligam o bloco ao que o dono estuda e às questões que resolve: a tela mostra os materiais (com o "Estudado" da aba Materiais) e cada bateria num cartão (feitas, tempo gasto, acertos; o selo "Bateria concluída" quando todas terminam). **Quando o bloco junta vários tópicos, faça uma bateria por grupo** (uma de concordância, outra de regência), na ordem em que o dono deve resolvê-las: a primeira por fazer ganha o botão cheio. `"bateria": "<chave>"` (uma só) continua valendo, mas não junto com `"baterias"`. Importe os materiais e as baterias **antes** do cronograma (a importação confere que existem). Os materiais e as baterias medem o estudo; os **objetivos** (`"tarefas"`, abaixo) dizem o que mais o bloco pede.

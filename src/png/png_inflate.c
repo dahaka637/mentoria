@@ -412,6 +412,8 @@ static bool png_inflate_dynamic_tables(PNG_Inflate *inflate, PNG_Huffman *litlen
     return true;
 }
 
+static bool png_inflate_blocks(PNG_Inflate *inflate);
+
 static bool png_inflate_stream(PNG_Inflate *inflate)
 {
     if (inflate->in_len < 2) {
@@ -432,7 +434,29 @@ static bool png_inflate_stream(PNG_Inflate *inflate)
         return png_inflate_fail(inflate, S8("dicionário zlib não suportado"));
     }
     inflate->in_pos = 2;
+    if (!png_inflate_blocks(inflate)) {
+        return false;
+    }
+    if (inflate->in_len - inflate->in_pos < 4) {
+        return png_inflate_fail_truncated(inflate);
+    }
+    u32 stored_adler = png_read_be32(inflate->in + inflate->in_pos);
+    if (inflate->in_len - inflate->in_pos > 4) {
+        return png_inflate_fail(inflate, S8("dados extras depois do fluxo zlib"));
+    }
+    if (inflate->out_pos != inflate->out_len) {
+        return png_inflate_fail(inflate, S8("dados descomprimidos menores que o esperado"));
+    }
+    if (png_adler32(inflate->out, inflate->out_len) != stored_adler) {
+        return png_inflate_fail(inflate, S8("Adler-32 incorreto"));
+    }
+    return true;
+}
 
+// Os blocos deflate (RFC 1951) a partir de inflate->in_pos, até o último; termina alinhado ao
+// byte seguinte ao fluxo (in_pos).
+static bool png_inflate_blocks(PNG_Inflate *inflate)
+{
     PNG_Huffman litlen;
     PNG_Huffman dist;
     PNG_Huffman fixed_litlen;
@@ -470,21 +494,7 @@ static bool png_inflate_stream(PNG_Inflate *inflate)
             return png_inflate_fail(inflate, S8("tipo de bloco deflate inválido"));
         }
     }
-
     png_inflate_align_to_byte(inflate);
-    if (inflate->in_len - inflate->in_pos < 4) {
-        return png_inflate_fail_truncated(inflate);
-    }
-    u32 stored_adler = png_read_be32(inflate->in + inflate->in_pos);
-    if (inflate->in_len - inflate->in_pos > 4) {
-        return png_inflate_fail(inflate, S8("dados extras depois do fluxo zlib"));
-    }
-    if (inflate->out_pos != inflate->out_len) {
-        return png_inflate_fail(inflate, S8("dados descomprimidos menores que o esperado"));
-    }
-    if (png_adler32(inflate->out, inflate->out_len) != stored_adler) {
-        return png_inflate_fail(inflate, S8("Adler-32 incorreto"));
-    }
     return true;
 }
 
@@ -503,4 +513,20 @@ static Str8 png_zlib_decompress(const u8 *in, u64 in_len, u8 *out, u64 out_len)
 Str8 png_zlib_inflate(Str8 in, u8 *out, u64 out_len)
 {
     return png_zlib_decompress(in.data, in.len, out, out_len);
+}
+
+Str8 png_deflate_inflate(Str8 in, u8 *out, u64 out_len, u64 *consumed)
+{
+    ASSERT(consumed != nullptr);
+    PNG_Inflate inflate = {.in = in.data, .in_len = in.len, .out = out, .out_len = out_len};
+    *consumed = 0;
+    if (!png_inflate_blocks(&inflate)) {
+        ASSERT(inflate.error.len > 0);
+        return inflate.error;
+    }
+    if (inflate.out_pos != inflate.out_len) {
+        return S8("dados descomprimidos menores que o esperado");
+    }
+    *consumed = inflate.in_pos;
+    return (Str8) {0};
 }

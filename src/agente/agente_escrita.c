@@ -262,8 +262,10 @@ static int ag_op_edital_ativar(Ag_Ctx *ctx)
 
 // Importa um documento (a mesma importação de sempre) e devolve o envelope de escrita ou o de erro.
 // `base` é o caminho cuja pasta vale para os arquivos citados (um documento montado aqui não cita
-// nenhum: "./agente.json"); `what` diz o que foi feito.
-static int ag_import_document(Ag_Ctx *ctx, Str8 document, Str8 base, const char *what)
+// nenhum: "./agente.json"); `what` diz o que foi feito; `more`, membros a mais do resultado, já
+// escritos (",\"renomeados\":[...]"), ou nada.
+static int ag_import_document_with(Ag_Ctx *ctx, Str8 document, Str8 base, const char *what,
+                                   Str8 more)
 {
     Str8 error = {};
     Str8 summary = {};
@@ -286,11 +288,17 @@ static int ag_import_document(Ag_Ctx *ctx, Str8 document, Str8 base, const char 
     ag_report_outcome(ctx, &r, &report, "apagados", "apagado");
     ag_report_outcome(ctx, &r, &report, "concluidos", "concluido");
     ag_report_outcome(ctx, &r, &report, "reabertos", "reaberto");
+    ag_buf_str(&r, more);
     ag_buf_cstr(&r, "}");
     Str8 rev = ag_scalar(ctx, "SELECT coalesce(max(id), 0) FROM mudanca", nullptr, 0);
     i64 id = 0;
     ctx->revision = ag_parse_i64(rev, &id) ? id : ctx->revision;
     return ag_emit_write(ctx, ag_buf_done(&r));
+}
+
+static int ag_import_document(Ag_Ctx *ctx, Str8 document, Str8 base, const char *what)
+{
+    return ag_import_document_with(ctx, document, base, what, (Str8) {});
 }
 
 // dia definir: o arquivo precisa ser um cronograma, pelo campo "formato" dele (a importação confere
@@ -395,7 +403,10 @@ static void ag_plan_header(Ag_Ctx *ctx, Ag_Buf *b)
     ag_buf_cstr(b, "},\"dias\":[");
 }
 
+static int ag_resume_block(Ag_Ctx *ctx, Str8 from, Str8 block, Str8 to, i64 position);
+
 // O JSON novo do dia de origem e (se for outro dia) do de destino, com o bloco movido ou removido.
+// O bloco de um dia que passou não sai dele: é retomado no destino (agente_realocar.c).
 static int ag_move_block(Ag_Ctx *ctx, bool remove)
 {
     if (ctx->now.len < 19) {
@@ -411,6 +422,15 @@ static int ag_move_block(Ag_Ctx *ctx, bool remove)
         if (position < 1 || position > 1000000) {
             return ag_emit_error(ctx, AG_USO, S8("--posicao: de 1 em diante"), (Str8) {});
         }
+    }
+    Db_Arg when[] = {
+        {.kind = DB_CELL_TEXT, .s = from},
+        {.kind = DB_CELL_TEXT, .s = ctx->now},
+    };
+    if (!remove && str8_equal(ag_scalar(ctx, "SELECT ?1 < date(?2, (SELECT desvio FROM v_virada))",
+                                        when, ARRAY_COUNT(when)),
+                              S8("1"))) {
+        return ag_resume_block(ctx, from, block, to, position);
     }
     Db_Arg args[] = {
         {.kind = DB_CELL_TEXT, .s = from},
@@ -489,7 +509,9 @@ static int ag_op_bloco_remover(Ag_Ctx *ctx) { return ag_move_block(ctx, true); }
 // virada), na ordem, sem o horário (o dono estuda agora) e sem disputar o principal de hoje. O
 // bloco com progresso (concluído adiantado, tarefa feita, sessão de foco) fica no dia dele, como a
 // importação exige; sem nenhum, o dia antecipado fica sem plano, para o agente replanejar dali em
-// diante. Uma transação só.
+// diante. A chave que hoje já tem (a revisão de cada dia, "rev-ce") chega com um sufixo
+// ("rev-ce-2", o primeiro livre), como na realocação, e o resultado lista as trocadas. Uma
+// transação só.
 static int ag_op_dia_antecipar(Ag_Ctx *ctx)
 {
     if (ctx->now.len < 19) {
@@ -515,9 +537,13 @@ static int ag_op_dia_antecipar(Ag_Ctx *ctx)
             "bloco = sb.k) OR EXISTS (SELECT 1 FROM crono_tarefa_feito WHERE data = ?1 AND "
             "bloco = sb.k) OR EXISTS (SELECT 1 FROM sessao_foco WHERE bloco_data = ?1 AND "
             "bloco = sb.k)) AS fica FROM sb), "
-            "vai AS (SELECT iif(EXISTS (SELECT 1 FROM tb WHERE tb.v ->> '$.principal'), "
-            "json_remove(sf.v, '$.inicio', '$.principal'), json_remove(sf.v, '$.inicio')) AS v, "
-            "1000 + sf.o AS o, sf.k FROM sf WHERE NOT sf.fica), "
+            "ren AS (SELECT sf.k, iif(EXISTS (SELECT 1 FROM tb WHERE tb.v ->> '$.chave' = sf.k), "
+            "sf.k || '-' || (1 + (SELECT count(*) FROM tb WHERE tb.v ->> '$.chave' = sf.k "
+            "OR tb.v ->> '$.chave' GLOB sf.k || '-[0-9]*')), sf.k) AS nova FROM sf), "
+            "vai AS (SELECT json_set(iif(EXISTS (SELECT 1 FROM tb WHERE tb.v ->> '$.principal'), "
+            "json_remove(sf.v, '$.inicio', '$.principal'), json_remove(sf.v, '$.inicio')), "
+            "'$.chave', ren.nova) AS v, 1000 + sf.o AS o, sf.k, ren.nova FROM sf "
+            "JOIN ren ON ren.k = sf.k WHERE NOT sf.fica), "
             "base AS (SELECT coalesce((SELECT d FROM t), "
             "json_object('data', (SELECT d FROM h), 'blocos', json_array())) AS d), "
             "t2 AS (SELECT json_set(base.d, '$.blocos', json((SELECT json_group_array(json(x.v) "
@@ -528,8 +554,9 @@ static int ag_op_dia_antecipar(Ag_Ctx *ctx)
             "FROM sf WHERE sf.fica))), json_object('data', ?1, 'apagar', json('true'))) AS d "
             "FROM s) "
             "SELECT (SELECT d FROM h), (SELECT count(*) FROM s), (SELECT count(*) FROM sb), "
-            "(SELECT count(*) FROM vai), (SELECT group_concat(vai.k, ', ') FROM vai "
-            "JOIN tb ON tb.v ->> '$.chave' = vai.k), ?1 > (SELECT d FROM h), (SELECT d FROM t2), "
+            "(SELECT count(*) FROM vai), (SELECT json_group_array(json_object('chave', vai.nova, "
+            "'era', vai.k)) FROM vai WHERE vai.nova <> vai.k), ?1 > (SELECT d FROM h), "
+            "(SELECT d FROM t2), "
             "(SELECT d FROM s2)",
             args, 2, &table, &error)) {
         return ag_emit_db_error(ctx, error);
@@ -562,23 +589,17 @@ static int ag_op_dia_antecipar(Ag_Ctx *ctx)
                      (int) day.len, (const char *) day.data),
             (Str8) {});
     }
-    if (c[4].text.len > 0) {
-        return ag_emit_error(
-            ctx, AG_CONFLITO,
-            str8_fmt(ctx->arena,
-                     "hoje já tem um bloco com a chave de %.*s: %.*s (mova um a um com bloco "
-                     "mover)",
-                     (int) day.len, (const char *) day.data, (int) c[4].text.len,
-                     (const char *) c[4].text.data),
-            (Str8) {});
-    }
     Ag_Buf doc = {.arena = ctx->arena};
     ag_plan_header(ctx, &doc);
     ag_buf_str(&doc, c[6].text);
     ag_buf_cstr(&doc, ",");
     ag_buf_str(&doc, c[7].text);
     ag_buf_cstr(&doc, "]}");
-    return ag_import_document(ctx, ag_buf_done(&doc), S8("./agente.json"), "dia antecipado");
+    Ag_Buf extra = {.arena = ctx->arena};
+    ag_buf_cstr(&extra, ",\"renomeados\":");
+    ag_buf_str(&extra, c[4].text);
+    return ag_import_document_with(ctx, ag_buf_done(&doc), S8("./agente.json"), "dia antecipado",
+                                   ag_buf_done(&extra));
 }
 
 // bloco concluir / reabrir: só o bloco sem itens. O com itens (materiais, baterias, discursivas, o

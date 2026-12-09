@@ -450,6 +450,74 @@ TEST(test_schema)
 
 // ---- Importação -------------------------------------------------------------------------------
 
+// As marcações do dono (db_tinta.c, migração 62): gravar no escopo, ler na ordem, apagar alguns
+// (a borracha), regravar com o mesmo id (o desfazer) e limpar o escopo inteiro; as recusas não
+// gravam nada.
+TEST(test_ink_strokes)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_open(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    Str8 error = {};
+    Db_InkStroke a = {.id = 10,
+                      .question = S8("lp-crase-01"),
+                      .marker = true,
+                      .color = 0xFFD43B,
+                      .size = 22.0f,
+                      .points = S8("\x01\x02\x00\x03"),
+                      .created = S8(NOW)};
+    Db_InkStroke b = {.id = 11,
+                      .question = S8("lp-crase-02"),
+                      .color = 0x4C8DF6,
+                      .size = 3.0f,
+                      .points = S8("\x01"),
+                      .created = S8(NOW)};
+    CHECK(db_ink_add(db, arena, S8("bateria:b1"), &a, &error));
+    CHECK(db_ink_add(db, arena, S8("bateria:b1"), &b, &error));
+    CHECK(db_ink_add(db, arena, S8("bateria:b1"), &a, &error)); // o mesmo id: nada muda
+    Db_InkStroke other = b;
+    other.id = 12;
+    CHECK(db_ink_add(db, arena, S8("simulado:3"), &other, &error));
+    Db_InkStrokes got = {0};
+    CHECK(db_ink_load(db, arena, S8("bateria:b1"), &got, &error));
+    CHECK_EQ_INT(got.count, 2);
+    if (got.count == 2) {
+        CHECK_EQ_INT(got.items[0].id, 10);
+        CHECK(got.items[0].marker && !got.items[1].marker);
+        CHECK_EQ_INT(got.items[0].color, 0xFFD43B);
+        CHECK(str8_equal(got.items[0].points, S8("\x01\x02\x00\x03")));
+        CHECK(str8_equal(got.items[1].question, S8("lp-crase-02")));
+    }
+    // A borracha e o desfazer dela (o mesmo id de volta).
+    i64 ids[] = {10, 99};
+    CHECK(db_ink_delete(db, arena, ids, 2, &error));
+    CHECK(db_ink_load(db, arena, S8("bateria:b1"), &got, &error));
+    CHECK_EQ_INT(got.count, 1);
+    CHECK(db_ink_add(db, arena, S8("bateria:b1"), &a, &error));
+    CHECK_STR8(test_rows(db, arena, "SELECT group_concat(id) FROM tinta_traco"), S8("10,11,12"));
+    // Recusas: o traço vazio, a espessura fora dos limites, o instante e o escopo inválidos.
+    Db_InkStroke bad = b;
+    bad.id = 20;
+    bad.points = (Str8) {0};
+    CHECK(!db_ink_add(db, arena, S8("bateria:b1"), &bad, &error));
+    bad.points = S8("\x01");
+    bad.size = 0.0f;
+    CHECK(!db_ink_add(db, arena, S8("bateria:b1"), &bad, &error));
+    bad.size = 3.0f;
+    bad.created = S8("ontem");
+    CHECK(!db_ink_add(db, arena, S8("bateria:b1"), &bad, &error));
+    CHECK(!db_ink_load(db, arena, S8(""), &got, &error));
+    // O "Limpar tudo" apaga o escopo e deixa os outros.
+    CHECK(db_ink_clear(db, arena, S8("bateria:b1"), &error));
+    CHECK_STR8(test_rows(db, arena, "SELECT group_concat(escopo) FROM tinta_traco"),
+               S8("simulado:3"));
+    db_close(db);
+    arena_destroy(arena);
+}
+
 TEST(test_import_example)
 {
     Arena *arena = arena_create(0);
@@ -4126,6 +4194,7 @@ int main(void)
     RUN_TEST(test_bloco_sem_conclusao_falsa);
     RUN_TEST(test_contas_prontas);
     RUN_TEST(test_contas_migracao);
+    RUN_TEST(test_ink_strokes);
     RUN_TEST(test_contas_oraculo);
     RUN_TEST(test_contas_migracao_estranha);
     sqlite3_close(test_sql);

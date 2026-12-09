@@ -454,24 +454,46 @@ static void configuracoes_appearance(App *app, f32 width)
     }
 }
 
-// O pé da tela, fora dos painéis (um ajuste só não pede um painel): a busca de atualizações
-// (docs/versoes.md), alinhada ao conteúdo dos painéis. Ligada de novo, consulta na hora.
+// O pé da tela, fora dos painéis (um ajuste só não pede um painel): as atualizações, um interruptor
+// só, que procura e instala as versões novas sozinho (docs/versoes.md), alinhado ao conteúdo dos
+// painéis. Ligado de novo, consulta na hora.
 static void configuracoes_updates(App *app, f32 width)
 {
-    Str8 label = S8("Procurar atualizações");
-    Str8 description = S8("Consulta o GitHub ao abrir o app e uma vez por dia");
     constexpr f32 ROW = 60.0f;
     constexpr f32 SWITCH = 36.0f;
     f32 right = width - APP_PANEL_PAD_X;
+    Str8 label = S8("Procurar atualizações");
     UI_NODE(app->ui, 0, 0, &(UI_Style) {.width = ui_fixed(width), .height = ui_fixed(ROW)})
     {
-        config_setting_text(app, APP_ICON_ARROWS_ROTATE, label, description, APP_PANEL_PAD_X, ROW,
-                            right - SWITCH - 20.0f);
+        config_setting_text(app, APP_ICON_ARROWS_ROTATE, label,
+                            S8("Consulta o GitHub ao abrir o app e instala as versões novas "
+                               "sozinho"),
+                            APP_PANEL_PAD_X, ROW, right - SWITCH - 20.0f);
         bool on = !app->state.skip_updates;
         if (app_switch(app, ui_id(app->ui, S8("procurar-atualizacoes")), label, right - SWITCH,
                        (ROW - 20.0f) * 0.5f, on)) {
             app->next.skip_updates = on;
             app->update.next_us = app->time_us;
+        }
+    }
+    Str8 protected_text = app_update_protected_text(app->frame_arena, &app->update);
+    if (!app->state.skip_updates && protected_text.len > 0) {
+        // A pasta protegida: o aviso na cor de atenção, embaixo do ajuste e alinhado ao texto dele,
+        // com a pasta sugerida.
+        UI_TextStyle style = app->text.row_meta;
+        style.color = app->theme->warn;
+        f32 x = APP_PANEL_PAD_X + 28.0f;
+        f32 w = right - x;
+        App_Lines lines = app_wrap(&style, protected_text, w);
+        f32 line = app_text_line_height(&style);
+        UI_NODE(app->ui, 0, 0,
+                &(UI_Style) {.width = ui_fixed(width),
+                             .height = ui_fixed(line * (f32) lines.count + 14.0f)})
+        {
+            for (u32 k = 0; k < lines.count; k++) {
+                app_text_box(app, lines.line[k], &style, x,
+                             app_text_baseline(&style) + line * (f32) k, w, UI_ALIGN_START);
+            }
         }
     }
 }

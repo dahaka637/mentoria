@@ -3,7 +3,9 @@
 // convertidos (sólidos e de contorno) e as da leitura das notas: Literata 3.103 de texto (Regular,
 // Italic, SemiBold e SemiBold Italic), os itálicos da Inter, a JetBrains Mono 2.304 (código), e a
 // de matemática (o STIX Two Math recortado). As de texto, recortadas por
-// scripts/recortar_fontes.py. Licenças em assets/fonts/; origem em docs/dependencias.md.
+// scripts/recortar_fontes.py. No fim da cadeia de reserva de todo texto, as de emoji e símbolos
+// (Noto Emoji em preto e branco, Noto Sans Symbols 2 e Noto Sans Symbols, recortadas por
+// scripts/recortar_simbolos.py). Licenças em assets/fonts/; origem em docs/dependencias.md.
 
 static const u8 APP_FONT_FILE_REGULAR[] = {
 #embed "../../assets/fonts/Inter-Regular.ttf"
@@ -47,6 +49,15 @@ static const u8 APP_FONT_FILE_MONO[] = {
 static const u8 APP_FONT_FILE_MATH[] = {
 #embed "../../assets/fonts/ConcurseiroMatematica.ttf"
 };
+static const u8 APP_FONT_FILE_EMOJI[] = {
+#embed "../../assets/fonts/NotoEmoji-Regular.ttf"
+};
+static const u8 APP_FONT_FILE_SYMBOLS2[] = {
+#embed "../../assets/fonts/NotoSansSymbols2-Regular.ttf"
+};
+static const u8 APP_FONT_FILE_SYMBOLS[] = {
+#embed "../../assets/fonts/NotoSansSymbols-Regular.ttf"
+};
 
 typedef struct App_FontFile {
     Str8 name; // para as mensagens de erro
@@ -54,7 +65,7 @@ typedef struct App_FontFile {
 } App_FontFile;
 
 // Uma face por campo de App_Fonts, na ordem dos campos.
-#define APP_FONT_COUNT 14u
+#define APP_FONT_COUNT 17u
 
 // Carrega as faces de `files` em `arena`; as faces apontam para os bytes de `files`, que
 // precisam viver tanto quanto elas. Em falha, registra o motivo e devolve false.
@@ -69,7 +80,10 @@ static bool app_fonts_load(Arena *arena, const App_FontFile files[static APP_FON
         &fonts->read,          &fonts->read_italic,
         &fonts->read_semibold, &fonts->read_semibold_italic,
         &fonts->mono,          &fonts->math,
+        &fonts->emoji,         &fonts->symbols2,
+        &fonts->symbols,
     };
+    Font_Face *loaded[APP_FONT_COUNT];
     for (u32 i = 0; i < APP_FONT_COUNT; i++) {
         Font_LoadResult result = font_face_load(arena, files[i].data, files[i].name);
         if (result.face == nullptr) {
@@ -78,7 +92,43 @@ static bool app_fonts_load(Arena *arena, const App_FontFile files[static APP_FON
                       (const char *) result.error.data);
             return false;
         }
+        loaded[i] = result.face;
         *slots[i] = result.face;
+    }
+    // A cadeia de reserva de cada face de texto (docs/arquitetura.md, "Documentos"): a leitura, os
+    // títulos e o código caem primeiro na Inter do mesmo peso e inclinação; todas, depois, na de
+    // matemática, na de emoji e nas de símbolos.
+    const struct {
+        const Font_Face *face;
+        const Font_Face *inter; // nullptr nas da própria Inter
+    } chains[] = {
+        {fonts->regular, nullptr},
+        {fonts->medium, nullptr},
+        {fonts->semibold, nullptr},
+        {fonts->italic, nullptr},
+        {fonts->semibold_italic, nullptr},
+        {fonts->serif, fonts->semibold},
+        {fonts->read, fonts->regular},
+        {fonts->read_italic, fonts->italic},
+        {fonts->read_semibold, fonts->semibold},
+        {fonts->read_semibold_italic, fonts->semibold_italic},
+        {fonts->mono, fonts->regular},
+    };
+    for (u32 c = 0; c < ARRAY_COUNT(chains); c++) {
+        const Font_Face *chain[FONT_FALLBACK_MAX];
+        u32 count = 0;
+        if (chains[c].inter != nullptr) {
+            chain[count++] = chains[c].inter;
+        }
+        chain[count++] = fonts->math;
+        chain[count++] = fonts->emoji;
+        chain[count++] = fonts->symbols2;
+        chain[count++] = fonts->symbols;
+        for (u32 i = 0; i < APP_FONT_COUNT; i++) {
+            if (loaded[i] == chains[c].face) {
+                font_face_set_fallbacks(loaded[i], chain, count);
+            }
+        }
     }
     return true;
 }
@@ -102,6 +152,9 @@ static bool app_fonts_load_embedded(Arena *arena, App_Fonts *fonts)
         APP_FONT_EMBEDDED("Literata SemiBold Italic", APP_FONT_FILE_READ_SEMIBOLD_ITALIC),
         APP_FONT_EMBEDDED("JetBrains Mono Regular", APP_FONT_FILE_MONO),
         APP_FONT_EMBEDDED("Concurseiro Matematica", APP_FONT_FILE_MATH),
+        APP_FONT_EMBEDDED("Noto Emoji", APP_FONT_FILE_EMOJI),
+        APP_FONT_EMBEDDED("Noto Sans Symbols 2", APP_FONT_FILE_SYMBOLS2),
+        APP_FONT_EMBEDDED("Noto Sans Symbols", APP_FONT_FILE_SYMBOLS),
     };
     return app_fonts_load(arena, files, fonts);
 }

@@ -137,6 +137,38 @@ TEST(test_fetch_allowed)
     };
     for (u32 i = 0; i < ARRAY_COUNT(refused); i++) {
         CHECK(!platform_fetch_allowed(str8_cstr(refused[i]), &host, &path));
+        CHECK(
+            !platform_update_allowed(str8_cstr(refused[i]), &host, &path) ||
+            str8_starts_with(str8_cstr(refused[i]), S8("https://api.github.com/repos/dahaka637")));
+    }
+    // A atualização: os arquivos dos releases e os destinos do redirecionamento do GitHub; o app
+    // não os pede (nem o resto do github.com).
+    CHECK(platform_update_allowed(
+        S8("https://github.com/dahaka637/mentoria/releases/download/v0.4.0/SHA256SUMS"), &host,
+        &path));
+    CHECK_STR8(host, S8("github.com"));
+    CHECK(!platform_fetch_allowed(
+        S8("https://github.com/dahaka637/mentoria/releases/download/v0.4.0/SHA256SUMS"), &host,
+        &path));
+    CHECK(platform_update_allowed(
+        S8("https://release-assets.githubusercontent.com/github-production-release-asset/"
+           "1/2?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-09&sig=abc%2Fdef"),
+        &host, &path));
+    CHECK(platform_update_allowed(
+        S8("https://objects.githubusercontent.com/github-production-release-asset-2e65be/1/2?x=y"),
+        &host, &path));
+    CHECK(platform_update_allowed(
+        S8("https://api.github.com/repos/dahaka637/mentoria/releases/latest"), &host, &path));
+    const char *update_refused[] = {
+        "https://github.com/dahaka637/outro/releases/download/v1.0.0/x",
+        "https://github.com/dahaka637/mentoria/archive/refs/tags/v1.0.0.zip",
+        "https://github.com.evil.com/dahaka637/mentoria/releases/download/v1/x",
+        "https://release-assets.githubusercontent.com/outra-coisa/1",
+        "https://raw.githubusercontent.com/dahaka637/mentoria/main/build.sh",
+        "http://github.com/dahaka637/mentoria/releases/download/v1.0.0/x",
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(update_refused); i++) {
+        CHECK(!platform_update_allowed(str8_cstr(update_refused[i]), &host, &path));
     }
 }
 

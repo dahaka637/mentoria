@@ -21,6 +21,7 @@ static constexpr f32 APP_DOC_CODE_LINE = 22.0f;
 static constexpr f32 APP_DOC_CODE_BLOCK_PAD = 18.0f;
 static constexpr f32 APP_DOC_FIGURE_RADIUS = 10.0f;
 static constexpr f32 APP_DOC_NOTE_INDENT = 22.0f;
+static constexpr f32 APP_DOC_NOTE_GAP = 8.0f;     // do número mais largo ao texto do rodapé
 static constexpr f32 APP_DOC_INTER_CAP = 0.7275f; // altura das maiúsculas da Inter, em ems
 
 // A classe de um bloco, para o espaço antes dele.
@@ -1094,16 +1095,23 @@ static App_DocBox *app_doc_notes(App_DocBuild *b, const Md_Node *first, f32 x, f
                 theme->border_strong, 0.0f);
     app_doc_set_ops(box, &ops);
     box->pad_top = app_doc_px(b, 18.0f);
+    // O recuo é o de 22 dp ou, numa nota com muitos rodapés ("249."), o maior número e um vão.
     u32 count = 0;
+    f32 indent = app_doc_px(b, APP_DOC_NOTE_INDENT);
     for (const Md_Node *node = first; node != nullptr; node = node->next) {
-        count += node->type == MD_FOOTNOTE_DEF ? 1u : 0u;
+        if (node->type == MD_FOOTNOTE_DEF) {
+            count++;
+            Str8 label = str8_fmt(b->arena, "%u.", node->footnote.number);
+            f32 w = app_doc_label(b, nullptr, label, b->app->fonts.medium, 14.0f, theme->link, 0.0f,
+                                  0.0f, MD_ALIGN_LEFT, 0);
+            indent = MAX(indent, w + app_doc_px(b, APP_DOC_NOTE_GAP));
+        }
     }
     layout->notes = PUSH_ARRAY(b->arena, App_DocBox *, count);
     layout->note_count = count;
     App_DocStyle style = app_doc_style(b, APP_DOC_UI, 0, 14.0f, 21.0f, theme->text_muted);
     style.strong = theme->text;
     App_DocFlow flow = {.style = &style, .inner = true};
-    f32 indent = app_doc_px(b, APP_DOC_NOTE_INDENT);
     bool first_note = true;
     for (const Md_Node *node = first; node != nullptr; node = node->next) {
         if (node->type != MD_FOOTNOTE_DEF) {

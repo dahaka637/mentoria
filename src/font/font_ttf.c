@@ -322,7 +322,7 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
         return font_fail(error, "diretório de tabelas fora dos limites do arquivo");
     }
 
-    Str8 head, maxp, hhea, hmtx, loca, glyf, cmap, os2, gpos, math;
+    Str8 head, maxp, hhea, hmtx, loca, glyf, cmap, os2, gpos, gsub, math;
     if (!font_require_table(file, table_count, "head", &head, error) ||
         !font_require_table(file, table_count, "maxp", &maxp, error) ||
         !font_require_table(file, table_count, "hhea", &hhea, error) ||
@@ -332,6 +332,7 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
         !font_require_table(file, table_count, "cmap", &cmap, error) ||
         !font_optional_table(file, table_count, "OS/2", &os2, error) ||
         !font_optional_table(file, table_count, "GPOS", &gpos, error) ||
+        !font_optional_table(file, table_count, "GSUB", &gsub, error) ||
         !font_optional_table(file, table_count, "MATH", &math, error)) {
         return false;
     }
@@ -428,6 +429,7 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
     }
     font_cmap_fill_direct(face, arena);
     font_gpos_load(face, arena, gpos);
+    font_gsub_load(face, arena, gsub);
     font_math_load(face, math);
     return true;
 }
@@ -473,13 +475,54 @@ Font_VMetrics font_vmetrics(const Font_Face *face, f32 size_px)
     return metrics;
 }
 
-u32 font_glyph_index(const Font_Face *face, u32 codepoint)
+// ---- Reserva (font.h, "Reserva") --------------------------------------------------------------
+
+void font_face_set_fallbacks(Font_Face *face, const Font_Face *const *fallbacks, u32 count)
 {
-    ASSERT(face != nullptr);
+    ASSERT(face != nullptr && count <= FONT_FALLBACK_MAX && (count == 0 || fallbacks != nullptr));
+    for (u32 i = 0; i < count; i++) {
+        ASSERT(fallbacks[i] != nullptr && fallbacks[i] != face);
+        face->fallbacks[i] = fallbacks[i];
+    }
+    face->fallback_count = count;
+}
+
+// O índice de `glyph` da reserva `slot` (0 = a própria face). O .notdef continua 0.
+static u32 font_glyph_encode(u32 glyph, u32 slot)
+{
+    return glyph == 0 ? 0 : glyph | slot << FONT_GLYPH_FALLBACK_SHIFT;
+}
+
+// A face de um índice de glifo de `face` e, em *glyph, o glifo nela: a reserva do número dos bits
+// altos. Um número sem reserva fica como está: fora dos glifos da face (uma face tem no máximo
+// 65535), ele é inválido como qualquer outro (avanço 0, máscara vazia).
+static const Font_Face *font_resolve(const Font_Face *face, u32 *glyph)
+{
+    u32 slot = *glyph >> FONT_GLYPH_FALLBACK_SHIFT;
+    if (slot == 0 || slot > face->fallback_count) {
+        return face;
+    }
+    *glyph &= (1u << FONT_GLYPH_FALLBACK_SHIFT) - 1u;
+    return face->fallbacks[slot - 1];
+}
+
+// O glifo do caractere só na cmap da própria face.
+static u32 font_glyph_own(const Font_Face *face, u32 codepoint)
+{
     if (codepoint < FONT_CMAP_DIRECT_COUNT) {
         return face->cmap_direct[codepoint];
     }
     return font_cmap_lookup(face, codepoint);
+}
+
+u32 font_glyph_index(const Font_Face *face, u32 codepoint)
+{
+    ASSERT(face != nullptr);
+    u32 glyph = font_glyph_own(face, codepoint);
+    for (u32 i = 0; glyph == 0 && i < face->fallback_count; i++) {
+        glyph = font_glyph_encode(font_glyph_own(face->fallbacks[i], codepoint), i + 1);
+    }
+    return glyph;
 }
 
 // Avanço em unidades da fonte. Glifos além de numberOfHMetrics usam o último avanço.
@@ -495,5 +538,6 @@ static u32 font_advance_units(const Font_Face *face, u32 glyph)
 f32 font_glyph_advance(const Font_Face *face, u32 glyph, f32 size_px)
 {
     ASSERT(face != nullptr);
+    face = font_resolve(face, &glyph);
     return (f32) font_advance_units(face, glyph) * font_scale(face, size_px);
 }

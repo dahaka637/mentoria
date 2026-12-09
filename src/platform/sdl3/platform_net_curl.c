@@ -4,7 +4,8 @@
 // curl_multi_poll sem prazo próprio (parada, nada acorda: só os prazos da libcurl, com busca em
 // andamento); net_get e net_destroy a acordam com curl_multi_wakeup, então cancelar na saída é
 // imediato. Só https (CURLOPT_PROTOCOLS_STR), sem redirecionamento, com verificação do
-// certificado (o padrão) e corpo limitado na escrita e pelo tamanho anunciado.
+// certificado (o padrão) e corpo limitado na escrita e pelo tamanho anunciado. Um download grava o
+// corpo no arquivo dele na mesma escrita, com o andamento em contadores atômicos.
 //
 // Sob demanda: o programa não é ligado à libcurl. A primeira busca carrega a libcurl.so.4 do
 // sistema (dlopen), acha as funções (dlsym), inicia a libcurl e a thread; até lá, nem a libcurl nem
@@ -23,7 +24,9 @@
 
 #include <curl/curl.h>
 #include <dlfcn.h>
+#include <stdatomic.h>
 #include <stddef.h> // offsetof
+#include <stdio.h>
 
 #define NET_CURL_LIBRARY "libcurl.so.4" // o soname da libcurl 7 e 8
 #define NET_CURL_MINIMUM 0x080000u      // 8.0: CURLOPT_PROTOCOLS_STR e curl_multi_poll/wakeup
@@ -92,6 +95,16 @@ struct Net_Job {
     Net_Status status;
     i32 http_status;
     CURL *easy;
+    // Um download: o arquivo (aberto na thread da rede), o teto e o andamento (lido pela
+    // principal).
+    bool download;
+    bool disk_error;
+    const char *file_path;
+    FILE *file;
+    u64 max_download;
+    _Atomic u64 received;
+    _Atomic u64 expected;
+    Str8 location; // o destino de um 3xx, na arena da busca
 };
 
 struct Net {
@@ -116,6 +129,9 @@ static void net_job_free(Net_Job *job)
 {
     if (job->easy != nullptr) {
         net_curl.easy_cleanup(job->easy);
+    }
+    if (job->file != nullptr) {
+        (void) fclose(job->file);
     }
     arena_destroy(job->arena); // o próprio job mora nela
 }
@@ -181,6 +197,24 @@ static size_t net_write(char *data, size_t size, size_t count, void *user)
 {
     Net_Job *job = user;
     u64 bytes = (u64) size * (u64) count;
+    if (job->download) {
+        u64 received = atomic_load(&job->received);
+        if (received + bytes > job->max_download) {
+            job->too_large = true;
+            return 0;
+        }
+        if (received == 0) {
+            curl_off_t length = -1;
+            (void) net_curl.easy_getinfo(job->easy, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &length);
+            atomic_store(&job->expected, length > 0 ? (u64) length : 0u);
+        }
+        if (fwrite(data, 1, bytes, job->file) != bytes) {
+            job->disk_error = true;
+            return 0;
+        }
+        atomic_store(&job->received, received + bytes);
+        return bytes;
+    }
     if ((u64) job->body_len + bytes > job->max_bytes) {
         job->too_large = true;
         return 0;
@@ -209,18 +243,33 @@ static bool net_job_start(Net *net, Net_Job *job)
     }
     CURL *e = job->easy;
     typeof(curl_easy_setopt) *set = net_curl.easy_setopt;
+    if (job->download) {
+        job->file = fopen(job->file_path, "wbe"); // 'e': O_CLOEXEC, nenhum filho o herda
+        if (job->file == nullptr) {
+            job->disk_error = true;
+            return false;
+        }
+    }
+    // O download tem outro tempo: o total maior, e a conexão parada (menos de 1 byte/s por
+    // NET_DOWNLOAD_STALL_MS) cai antes.
+    long total_ms = (long) (job->download ? NET_DOWNLOAD_TIMEOUT_MS : NET_TIMEOUT_MS);
+    curl_off_t max = (curl_off_t) (job->download ? job->max_download : job->max_bytes);
     bool ok = set(e, CURLOPT_URL, job->url) == CURLE_OK &&
               set(e, CURLOPT_PROTOCOLS_STR, "https") == CURLE_OK &&
               set(e, CURLOPT_FOLLOWLOCATION, 0L) == CURLE_OK &&
               set(e, CURLOPT_NOSIGNAL, 1L) == CURLE_OK &&
-              set(e, CURLOPT_TIMEOUT_MS, (long) NET_TIMEOUT_MS) == CURLE_OK &&
+              set(e, CURLOPT_TIMEOUT_MS, total_ms) == CURLE_OK &&
               set(e, CURLOPT_CONNECTTIMEOUT_MS, (long) NET_TIMEOUT_MS) == CURLE_OK &&
               set(e, CURLOPT_USERAGENT, NET_USER_AGENT) == CURLE_OK &&
               set(e, CURLOPT_ACCEPT_ENCODING, "") == CURLE_OK &&
-              set(e, CURLOPT_MAXFILESIZE_LARGE, (curl_off_t) job->max_bytes) == CURLE_OK &&
+              set(e, CURLOPT_MAXFILESIZE_LARGE, max) == CURLE_OK &&
               set(e, CURLOPT_WRITEFUNCTION, net_write) == CURLE_OK &&
               set(e, CURLOPT_WRITEDATA, job) == CURLE_OK &&
               set(e, CURLOPT_PRIVATE, job) == CURLE_OK;
+    if (ok && job->download) {
+        ok = set(e, CURLOPT_LOW_SPEED_LIMIT, 1L) == CURLE_OK &&
+             set(e, CURLOPT_LOW_SPEED_TIME, (long) (NET_DOWNLOAD_STALL_MS / 1000u)) == CURLE_OK;
+    }
     return ok && net_curl.multi_add_handle(net->multi, e) == CURLM_OK;
 }
 
@@ -234,7 +283,7 @@ static Net_Status net_status(CURLcode code, const Net_Job *job)
     case CURLE_FILESIZE_EXCEEDED:
         return NET_TOO_LARGE;
     case CURLE_WRITE_ERROR:
-        return job->too_large ? NET_TOO_LARGE : NET_OFFLINE;
+        return job->disk_error ? NET_DISK : (job->too_large ? NET_TOO_LARGE : NET_OFFLINE);
     default:
         return NET_OFFLINE;
     }
@@ -253,22 +302,37 @@ static void net_job_deliver(Net *net, Net_Job *job)
 // Terminada (com qualquer resultado): sai do multi e vai para a lista das prontas.
 static void net_job_finish(Net *net, Net_Job *job, Net_Status status)
 {
-    job->status = status;
+    job->status = job->disk_error ? NET_DISK : status;
     if (job->easy != nullptr) {
-        if (status == NET_OK) {
+        if (job->status == NET_OK) {
             long http = 0;
             (void) net_curl.easy_getinfo(job->easy, CURLINFO_RESPONSE_CODE, &http);
             job->http_status = (i32) http;
+            char *location = nullptr;
+            if (http >= 300 && http < 400 &&
+                net_curl.easy_getinfo(job->easy, CURLINFO_REDIRECT_URL, &location) == CURLE_OK &&
+                location != nullptr) {
+                job->location = str8_copy(job->arena, str8_clip(str8_cstr(location), 8192));
+            }
         }
         (void) net_curl.multi_remove_handle(net->multi, job->easy);
         net_curl.easy_cleanup(job->easy);
         job->easy = nullptr;
     }
+    if (job->file != nullptr) {
+        // O fclose descarrega o que restava: uma falha nele é do disco, como na escrita.
+        if (fclose(job->file) != 0 && job->status == NET_OK) {
+            job->status = NET_DISK;
+        }
+        job->file = nullptr;
+    }
+    SDL_LockMutex(net->lock);
     for (u32 i = 0; i < NET_MAX_ACTIVE; i++) {
         if (net->active[i] == job) {
             net->active[i] = nullptr;
         }
     }
+    SDL_UnlockMutex(net->lock);
     net_job_deliver(net, job);
 }
 
@@ -414,12 +478,9 @@ void net_destroy(Net *net)
     arena_destroy(net->arena);
 }
 
-void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
+// Uma busca nova (de net_get ou net_download) na arena dela.
+static Net_Job *net_job_new(u64 id, Str8 host, Str8 path)
 {
-    ASSERT(net != nullptr && max_bytes > 0);
-    if (!net->started) {
-        net_start(net);
-    }
     Arena *arena = arena_create(KB(64));
     Net_Job *job = PUSH_STRUCT(arena, Net_Job);
     *job = (Net_Job) {
@@ -428,8 +489,13 @@ void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
         .url = str8_to_cstr(arena, str8_fmt(arena, "https://%.*s%.*s", (int) host.len,
                                             (const char *) host.data, (int) path.len,
                                             (const char *) path.data)),
-        .max_bytes = max_bytes,
     };
+    return job;
+}
+
+// Para a fila (ou, sem a libcurl, já respondida como sem rede).
+static void net_enqueue(Net *net, Net_Job *job)
+{
     if (net->failed) {
         job->status = NET_OFFLINE; // sem a libcurl: a resposta sai no próximo quadro
         net_job_deliver(net, job);
@@ -444,6 +510,54 @@ void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
     net->queue_last = job;
     SDL_UnlockMutex(net->lock);
     (void) net_curl.multi_wakeup(net->multi);
+}
+
+void net_get(Net *net, u64 id, Str8 host, Str8 path, u32 max_bytes)
+{
+    ASSERT(net != nullptr && max_bytes > 0);
+    if (!net->started) {
+        net_start(net);
+    }
+    Net_Job *job = net_job_new(id, host, path);
+    job->max_bytes = max_bytes;
+    net_enqueue(net, job);
+}
+
+void net_download(Net *net, u64 id, Str8 host, Str8 path, Str8 file, u64 max_bytes)
+{
+    ASSERT(net != nullptr && max_bytes > 0 && file.len > 0);
+    if (!net->started) {
+        net_start(net);
+    }
+    Net_Job *job = net_job_new(id, host, path);
+    job->download = true;
+    job->file_path = str8_to_cstr(job->arena, file);
+    job->max_download = max_bytes;
+    net_enqueue(net, job);
+}
+
+bool net_progress(Net *net, u64 id, u64 *received, u64 *total)
+{
+    ASSERT(net != nullptr && received != nullptr && total != nullptr);
+    bool found = false;
+    SDL_LockMutex(net->lock);
+    for (u32 i = 0; i < NET_MAX_ACTIVE && !found; i++) {
+        Net_Job *job = net->active[i];
+        if (job != nullptr && job->id == id) {
+            *received = atomic_load(&job->received);
+            *total = atomic_load(&job->expected);
+            found = true;
+        }
+    }
+    for (Net_Job *job = net->queue; job != nullptr && !found; job = job->next) {
+        if (job->id == id) {
+            *received = 0;
+            *total = 0;
+            found = true;
+        }
+    }
+    SDL_UnlockMutex(net->lock);
+    return found;
 }
 
 u32 net_take(Net *net, Arena *arena, Net_Result *out, u32 capacity)
@@ -466,7 +580,10 @@ u32 net_take(Net *net, Arena *arena, Net_Result *out, u32 capacity)
             .id = job->id,
             .status = job->status,
             .http_status = ok ? job->http_status : 0,
-            .body = ok ? str8_copy(arena, str8(job->body, job->body_len)) : (Str8) {0},
+            .body = ok && !job->download ? str8_copy(arena, str8(job->body, job->body_len))
+                                         : (Str8) {0},
+            .location = ok ? str8_copy(arena, job->location) : (Str8) {0},
+            .received = atomic_load(&job->received),
         };
         net_job_free(job);
     }

@@ -470,37 +470,51 @@ static f32 materia_status_text(App *app, Str8 text, Color ink, bool strong, f32 
     return right - w;
 }
 
-// O estudo de um tópico, a marca do agente: "Estudado" (verde), "Em progresso · 2/5" (o sálvia: o
-// tópico estudado em partes, com algumas dadas por estudadas) ou "Não estudado" (muted), em texto,
-// sem pílula nem o ✓ (o marcador da esquerda já o tem).
+// O estudo de um tópico (migração 64), em texto, sem pílula nem o ✓ (o marcador da esquerda já o
+// tem): "Estudado" (verde) e, estudado de novo por inteiro, "Estudado ×2"; a volta em andamento no
+// sálvia, "Em progresso · 2/5" na primeira e "2ª volta · 1/3" depois dela; ou "Não
+// estudado" (muted).
 static f32 materia_leaf_pill(App *app, const Db_Item *item, f32 right, f32 cy)
 {
     const App_Theme *theme = app->theme;
-    if (item->done) {
-        return materia_status_text(app, S8("Estudado"), app_done_colors(theme).seal_text, true,
-                                   right, cy);
+    Color done = app_done_colors(theme).seal_text;
+    if (item->volta_now > 0 && item->done) {
+        Str8 text = str8_fmt(app->frame_arena, "%uª volta · %u/%u", (u32) item->volta_now,
+                             (u32) item->parts_done, (u32) item->parts_total);
+        return materia_status_text(app, text, theme->info, true, right, cy);
     }
-    if (item->parts_done > 0) {
+    if (item->volta_now > 0) {
         Str8 text = str8_fmt(app->frame_arena, "Em progresso · %u/%u", (u32) item->parts_done,
                              (u32) item->parts_total);
         return materia_status_text(app, text, theme->info, true, right, cy);
     }
+    if (item->done) {
+        Str8 text = item->voltas > 1
+                        ? str8_fmt(app->frame_arena, "Estudado ×%u", (u32) item->voltas)
+                        : S8("Estudado");
+        return materia_status_text(app, text, done, true, right, cy);
+    }
     return materia_status_text(app, S8("Não estudado"), theme->text_muted, false, right, cy);
 }
 
-// O andamento de um item com subitens: "Concluído" (verde), a barra de 72 e os tópicos estudados
-// ("3 de 5", numa largura fixa, para as barras se alinharem) com algum marcado, "Em progresso" (o
-// sálvia) com algum tópico estudado só em parte, ou "Não estudado".
+// O andamento de um item com subitens, na volta que ele acompanha (Db_Item.round): "Concluído"
+// (verde; "Concluído ×2" estudado inteiro duas vezes), a barra de 72 e os tópicos com a volta
+// completa ("3 de 5", numa largura fixa, para as barras se alinharem; a partir da 2ª volta, o
+// número dela à esquerda, no sálvia), "Em progresso" (o sálvia; "2ª volta" depois da primeira) com
+// algum tópico com a volta só em parte, ou "Não estudado".
 static f32 materia_progress(App *app, UI_Id id, const Db_Item *item, f32 right, f32 cy)
 {
     const App_Theme *theme = app->theme;
     if (item->leaf_count > 0 && app_item_complete(item)) {
-        return materia_status_text(app, S8("Concluído"), app_done_colors(theme).seal_text, true,
-                                   right, cy);
+        Str8 text = item->times > 1 ? str8_fmt(app->frame_arena, "Concluído ×%u", (u32) item->times)
+                                    : S8("Concluído");
+        return materia_status_text(app, text, app_done_colors(theme).seal_text, true, right, cy);
     }
     if (item->done_count == 0) {
+        Str8 started = item->round > 1 ? str8_fmt(app->frame_arena, "%uª volta", (u32) item->round)
+                                       : S8("Em progresso");
         return item->started_count > 0
-                   ? materia_status_text(app, S8("Em progresso"), theme->info, true, right, cy)
+                   ? materia_status_text(app, started, theme->info, true, right, cy)
                    : materia_status_text(app, S8("Não estudado"), theme->text_muted, false, right,
                                          cy);
     }
@@ -513,6 +527,10 @@ static f32 materia_progress(App *app, UI_Id id, const Db_Item *item, f32 right, 
     f32 bar_x = right - COUNT - 8.0f - BAR;
     app_progress_bar(app, id, bar_x, cy - 3.0f, BAR, 6.0f,
                      app_fraction(item->done_count, item->leaf_count), theme->accent);
+    if (item->round > 1) {
+        Str8 round = str8_fmt(app->frame_arena, "%uª volta", (u32) item->round);
+        return materia_status_text(app, round, theme->info, true, bar_x - 8.0f, cy);
+    }
     return bar_x;
 }
 

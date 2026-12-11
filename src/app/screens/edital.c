@@ -20,6 +20,14 @@ static Str8 edital_card_meta(App *app, const Db_Item *item, bool full)
     Str8 topics = app_format_count(arena, item->leaf_count, "tópico", "tópicos");
     Str8 meta = str8_fmt(arena, "%.*s · %.*s", (int) subjects.len, (const char *) subjects.data,
                          (int) topics.len, (const char *) topics.data);
+    // A volta que a barra acompanha (migração 64): a partir da 2ª, ou estudada inteira de novo.
+    if (item->leaf_count > 0 && item->done_count == item->leaf_count && item->times > 1) {
+        meta = str8_fmt(arena, "Estudada %u vezes · %.*s", (u32) item->times, (int) meta.len,
+                        (const char *) meta.data);
+    } else if (item->round > 1 && item->done_count < item->leaf_count) {
+        meta = str8_fmt(arena, "%uª volta · %.*s", (u32) item->round, (int) meta.len,
+                        (const char *) meta.data);
+    }
     if (!full || item->questions < 0) {
         return meta;
     }
@@ -232,9 +240,11 @@ static void edital_results(App *app, Str8 query, f32 width)
                 theme->subjects[app->materias[hit->materia].color % APP_SUBJECT_COLOR_COUNT];
             app_rect(app, 14.0f, EDITAL_RESULT_ROW * 0.5f - 3.0f, 6.0f, 6.0f, tint, 3.0f);
             f32 right = width - 16.0f;
-            Str8 state = item->child_count > 0 ? str8_fmt(app->frame_arena, "%u de %u",
-                                                          item->done_count, item->leaf_count)
-                                               : (item->done ? S8("Estudado") : S8("Não estudado"));
+            Str8 state =
+                item->child_count > 0
+                    ? str8_fmt(app->frame_arena, "%u de %u", item->done_count, item->leaf_count)
+                : item->voltas > 1 ? str8_fmt(app->frame_arena, "Estudado ×%u", (u32) item->voltas)
+                                   : (item->done ? S8("Estudado") : S8("Não estudado"));
             UI_TextStyle state_style = app->text.row_meta;
             state_style.color = item->child_count == 0 && item->done
                                     ? app_done_colors(theme).seal_text
@@ -288,8 +298,18 @@ static void edital_header(App *app)
         .progress = true,
         .done = cargo->done_count,
         .total = cargo->leaf_count,
-        .detail = str8_fmt(app->frame_arena, "%u de %u tópicos estudados", cargo->done_count,
-                           cargo->leaf_count),
+        .detail = cargo->round > 1 && cargo->done_count < cargo->leaf_count
+                      ? str8_fmt(app->frame_arena,
+                                 app->layout.compact ? "%u/%u · %uª volta"
+                                                     : "%u de %u tópicos na %uª volta",
+                                 cargo->done_count, cargo->leaf_count, (u32) cargo->round)
+                  : cargo->times > 1
+                      ? str8_fmt(app->frame_arena,
+                                 app->layout.compact ? "%u/%u · %u voltas"
+                                                     : "%u de %u tópicos estudados %u vezes",
+                                 cargo->done_count, cargo->leaf_count, (u32) cargo->times)
+                      : str8_fmt(app->frame_arena, "%u de %u tópicos estudados", cargo->done_count,
+                                 cargo->leaf_count),
         .seen = &app->seen_total_bar,
     };
     app_list_header_begin(app, &header);

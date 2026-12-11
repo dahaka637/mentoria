@@ -1,6 +1,6 @@
 {
   "formato": "concurseiro-cronograma",
-  "versao": 1,
+  "versao": 2,
   "plano": { "chave": "semana-2026-11-23", "autor": "claude", "escrito_em": "2026-11-22 21:00:00",
              "nota": "Crase teve 6 erros em 20 questões na quinta: volta como adicional na segunda." },
   "dias": [
@@ -10,6 +10,9 @@
           "minutos": 75, "principal": true,
           "edital": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/alteracao",
                      "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/extincao"],
+          "partes": [
+            {"item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/alteracao", "parte": 1, "de": 1},
+            {"item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/extincao", "parte": 1, "de": 1}],
           "objetivo": ["Saber os limites de acréscimo e supressão"],
           "tarefas": [
             { "chave": "duvidas", "texto": "Tirar as dúvidas de alteração e extinção", "conclui": "agente" } ] },

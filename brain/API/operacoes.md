@@ -241,7 +241,8 @@ mentoria-agente esquema
       "respostas":"tentativas (a mesma questão pode ter várias)",
       "acerto":"a primeira tentativa de cada questão (D9); por tópico, qualquer questão ligada a ele; por matéria e no edital, questões distintas",
       "acerto_ultima":"o acerto contando só a tentativa mais recente de cada questão",
-      "estudado_em":"quando o agente deu o tópico por estudado (topico marcar)",
+      "voltas":"estudos completos do tópico; não são revisões",
+      "estudado_em":"quando ficou estudado: bloco de estudo concluído (pelo_plano) ou topico marcar",
       "partes":"o tópico estudado em partes: as feitas e o total",
       "revisoes":"revisões do tópico registradas nos blocos do plano",
       "previsto":"o que o plano pede","feito":"o que o dono concluiu",
@@ -258,7 +259,7 @@ mentoria-agente esquema
     "estados":{
       "estudo":"nao_estudado|em_progresso|estudado|revisado","bateria":"pendente|em_andamento|concluida",
       "pedido":"recebido > em_andamento > concluido|erro (cancelado, pelo dono)"},
-    "onde_o_dono_manda":"respostas, notas lidas e revisadas, simulados e pedidos cancelados são do dono: o agente lê, não escreve; o estudado dos tópicos é do agente (topico marcar, inteiro ou em partes)"}}
+    "onde_o_dono_manda":"respostas, notas lidas e revisadas, simulados e pedidos cancelados são do dono: o agente lê, não escreve; o estudado dos tópicos vem do bloco de teoria ou leitura concluído e do agente (topico marcar e desmarcar)"}}
 ```
 
 ```bash
@@ -360,7 +361,7 @@ mentoria-agente edital ativar concordia-2026/analista-gestao-administrativa
 
 ## Tópicos
 
-As folhas marcáveis do edital: onde o dono estudou, revisou e treinou, e onde não. **O estudado é do agente**: o app só mostra, e quem dá um tópico por estudado, inteiro ou em partes, é o agente ([`topico marcar`](#topico-marcar)), pelo que o dono fez e contou.
+As folhas marcáveis do edital: onde o dono estudou, revisou e treinou, e onde não. **O estudado vem do plano e do agente**: o bloco de teoria ou de leitura concluído dá os tópicos dele por estudados (inteiros, ou a parte no estudo em partes), e o agente marca o que o plano não cobre ([`topico marcar`](#topico-marcar)), pelo que o dono fez e contou. O app só mostra.
 
 ### `topicos`
 
@@ -395,9 +396,11 @@ mentoria-agente topicos --ordenar acerto --limite 2 --campos chave,acerto,questo
       "questoes_feitas":1,"respostas":1,"acerto":0.0}]}
 ```
 
+O filtro `--estado em_progresso` inclui uma nova volta em partes mesmo quando a primeira já está completa; esse tópico também é `estudado`. Cada tópico informa `voltas` (quantas completas); `partes`, quando a volta mais recente é dividida em partes, inclui `volta`, `feitas` e `de`.
+
 ### `topico`
 
-*Leitura.* Tudo de um tópico: o estudo (quando foi marcado, as partes estudadas de um tópico em partes, as revisões, o próximo contato, os dias sem contato, os atrasos), as questões e o acerto, as notas, os materiais, os blocos do plano que o citaram e as mudanças. `segundos_foco` é o tempo do cronômetro antigo, que o app não tem mais (só registros antigos). `estudo.partes` é `{"feitas", "de", "ultima"}` (a data da parte mais recente) ou `null`.
+*Leitura.* Tudo de um tópico: o estudo (quando foi marcado, as partes estudadas de um tópico em partes, as revisões, o próximo contato, os dias sem contato, os atrasos), as questões e o acerto, as notas, os materiais, os blocos do plano que o citaram e as mudanças. `segundos_foco` é o tempo do cronômetro antigo, que o app não tem mais (só registros antigos). `estudo.voltas` conta as voltas completas. `estudo.historico` lista cada volta com `volta`, `partes` (total), `feitas`, `ultima` e `pelo_plano` (todas as partes vieram do plano). `estudo.partes` descreve a volta mais recente quando dividida em partes (mesmo completa), inclui `volta` e é `{"feitas", "de", "ultima"}` (a data da parte mais recente) ou `null`.
 
 ```
 mentoria-agente topico CHAVE
@@ -426,7 +429,7 @@ mentoria-agente topico concordia-2026/analista-gestao-administrativa/lingua-port
         "nome":"Língua Portuguesa"},
       …],
     "estudo":{
-      "estudado_em":"2026-11-19","partes":null,"estudos":0,"revisoes":0,"primeiro_estudo":"2026-11-19",
+      "estudado_em":"2026-11-19","voltas":1,"historico":[{"volta":1,"partes":1,"feitas":1,"ultima":"2026-11-19","pelo_plano":false}],"partes":null,"estudos":0,"revisoes":0,"primeiro_estudo":"2026-11-19",
       "ultima_revisao":null,"ultimo_contato":"2026-11-19","proximo":"2026-11-23",
       "dias_sem_contato":3,"segundos_foco":0,"atrasos":1},
     "questoes":{"questoes":6,"questoes_feitas":4,"respostas":6,"acerto":0.25,"ultima_em":"2026-11-21 19:20:00"},
@@ -445,17 +448,18 @@ mentoria-agente topico concordia-2026/analista-gestao-administrativa/lingua-port
 
 ### `topico marcar`
 
-*Escrita.* Dá um tópico por estudado: inteiro (sem `--parte`) ou uma parte dele (`--parte 2 --de 5`, o estudo em partes: um tópico fundo demais para um bloco só, que o plano divide e cada bloco cita com a parte, `"partes"` em [conteudo/plano.md](conteudo/plano.md)). Só o agente marca o estudado: o app mostra o tópico estudado, o em progresso ("Em progresso · 2/5", com partes feitas e outras não) e o por estudar. Com todas as partes, o tópico fica estudado, com a data da última; um tópico já estudado continua com a data dele. Um plano refeito em outro número de partes leva as já marcadas para o total novo (as que passam dele saem). A data é o dia de estudo de hoje, ou `--em`. Marque pelo que o dono fez e contou (o bloco concluído, a conversa, as questões); na dúvida, pergunte a ele.
+*Escrita.* Dá um tópico por estudado: inteiro (sem `--parte`) ou uma parte dele (`--parte 2 --de 5`, o estudo em partes: um tópico fundo demais para um bloco só, que o plano divide e cada bloco cita com a parte, `"partes"` em [conteudo/plano.md](conteudo/plano.md)). O bloco de teoria ou de leitura concluído já marca os tópicos dele (e a parte, no estudo em partes): marque aqui o que o plano não cobre. O app mostra o tópico estudado, o em progresso ("Em progresso · 2/5", com partes feitas e outras não) e o por estudar. Com todas as partes, o tópico fica estudado, com a data da última; um tópico já estudado continua com a data dele. Um plano refeito em outro número de partes leva as já marcadas para o total novo (as que passam dele saem). A data é o dia de estudo de hoje, ou `--em`. Marque pelo que o dono fez e contou (a conversa, as questões, o estudo fora do plano); na dúvida, pergunte a ele. A marca passa a ser sua: um bloco reaberto não a tira.
 
 ```
-mentoria-agente topico marcar CHAVE [--parte N --de TOTAL] [--em AAAA-MM-DD]
+mentoria-agente topico marcar CHAVE [--volta N] [--parte N --de TOTAL] [--em AAAA-MM-DD]
 ```
 
 | Parâmetro | Valores | O que faz |
 |---|---|---|
 | `CHAVE` | posicional | o tópico (um item sem subitens) (obrigatório) |
+| `--volta` | inteiro de 1 a 20 | a volta do estudo (ao marcar: a em andamento, ou a 1ª; ao desmarcar sem parte: todas) |
 | `--parte` | inteiro | a parte estudada, com --de (sem as duas, o tópico inteiro) |
-| `--de` | inteiro | o total de partes do tópico (2 a 20) |
+| `--de` | inteiro | o total de partes da volta (2 a 20; para marcar inteira, omita --parte e --de) |
 | `--em` | data | o dia de estudo (padrão: hoje) |
 
 ```bash
@@ -468,7 +472,7 @@ mentoria-agente topico marcar concordia-2026/analista-gestao-administrativa/ling
   "revisao":222,
   "resultado":{
     "topico":"concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal",
-    "estudado_em":null,"partes":{"feitas":1,"de":5,"ultima":"2026-11-24"}}}
+    "estudado_em":null,"voltas":0,"partes":{"feitas":1,"de":5,"ultima":"2026-11-24","volta":1}}}
 ```
 
 Um item com subitens não se marca (marque os tópicos dele):
@@ -481,19 +485,20 @@ Um item com subitens não se marca (marque os tópicos dele):
     "mensagem":"erro ao marcar como concluído: o item tem subitens e não é marcável (item \"concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase\")"}}
 ```
 
-O diário conta cada parte (`marcou_parte`, `desmarcou_parte`, com a parte e o total em `detalhe`) e o tópico inteiro (`marcou`, `desmarcou`), pelo ator `agente`.
+O diário conta cada parte (`marcou_parte`, `desmarcou_parte`, com a parte e o total em `detalhe`) com a `volta` no detalhe; completar a volta não gera outra linha `marcou`, pelo ator `agente`. A marca que vem de um bloco concluído entra pelo ator que concluiu (o `dono`, quase sempre), com `"plano": true` no `detalhe`.
 
 ### `topico desmarcar`
 
-*Escrita.* Tira o estudado de um tópico: uma parte (`--parte`), ou o tópico e todas as partes (sem ela). Tirar uma parte tira também o estudado do tópico (ele deixa de ter todas). Para corrigir uma marca errada, ou quando o dono diz que não estudou.
+*Escrita.* Tira o estudado de um tópico: uma parte (`--parte`), ou o tópico e todas as partes (sem ela). Tirar uma parte tira também o estudado do tópico (ele deixa de ter todas). Para corrigir uma marca errada, ou quando o dono diz que não estudou. A desmarcação vale contra os blocos concluídos até ela: o plano só marca o tópico de novo quando outro bloco de estudo dele for concluído depois.
 
 ```
-mentoria-agente topico desmarcar CHAVE [--parte N]
+mentoria-agente topico desmarcar CHAVE [--volta N] [--parte N]
 ```
 
 | Parâmetro | Valores | O que faz |
 |---|---|---|
 | `CHAVE` | posicional | o tópico (obrigatório) |
+| `--volta` | inteiro de 1 a 20 | a volta do estudo (ao marcar: a em andamento, ou a 1ª; ao desmarcar sem parte: todas) |
 | `--parte` | inteiro | só esta parte (sem ela, o tópico e todas as partes) |
 
 ```bash
@@ -506,7 +511,7 @@ mentoria-agente topico desmarcar concordia-2026/analista-gestao-administrativa/l
   "revisao":223,
   "resultado":{
     "topico":"concordia-2026/analista-gestao-administrativa/lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal",
-    "estudado_em":null,"partes":null}}
+    "estudado_em":null,"voltas":0,"partes":null}}
 ```
 
 ## Cronograma
@@ -624,6 +629,8 @@ Um bloco de escrita (tipo `discursiva`), de outro dia:
       "respostas":0,"pendentes":0,"ultima":null}],
   "objetivos":[]}
 ```
+
+Nos itens do bloco, `volta` identifica a volta planejada (nula para a primeira), ao lado de parte e total. O estudado da parte é consultado naquela volta.
 
 ### `dia definir`
 

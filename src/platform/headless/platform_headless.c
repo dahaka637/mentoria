@@ -1219,8 +1219,8 @@ static bool headless_script_step(Db *db, Arena *arena, const Str8 *fields, u32 c
             *error = S8("parte ou total inválido");
             return false;
         }
-        return db_set_topic_part(db, arena, fields[2], (i32) number, (i32) total, true, fields[1],
-                                 error);
+        return db_set_topic_study(db, arena, fields[2], 0, (i32) number, (i32) total, true,
+                                  fields[1], error);
     }
     if (str8_equal(verb, S8("tarefa")) && count == 6) {
         if (!headless_parse_integer(fields[4], 0, INT32_MAX, &number)) {

@@ -92,6 +92,30 @@ static void app_notice(App *app, Str8 message)
 // O app gravou no domínio `domain`: a geração dele sobe e as telas que o mostram relêem quando
 // forem mostradas. `patched` é a tela que já mudou a própria memória com a gravação (não precisa
 // reler por causa dela; -1 = nenhuma); se ela já estava atrasada nesse domínio, continua.
+// Uma gravação do dono pode concluir (ou reabrir) um bloco de estudo, e o banco dá (ou tira) o
+// estudado dos tópicos dele (migração 64), sem passar pela árvore em memória: com uma marcação nova
+// no diário desde a última conferência, o edital é relido e as telas dele também. O diário inteiro
+// continua com app_db_poll (o id dele não anda aqui).
+static void app_wrote_edital(App *app)
+{
+    if (app->db == nullptr) {
+        return;
+    }
+    u32 domains = 0;
+    i64 last = 0;
+    Str8 error = {0};
+    if (!db_changed_domains(app->db, app->frame_arena, MAX(app->journal_seen, app->journal_own),
+                            &domains, &last, &error)) {
+        LOG_WARN("%.*s", (int) error.len, (const char *) error.data);
+        return;
+    }
+    app->journal_own = last;
+    if ((domains & (1u << DB_DOMAIN_EDITAL)) != 0) {
+        app->gens[DB_DOMAIN_EDITAL]++;
+        app->cargo_due = true;
+    }
+}
+
 static void app_wrote(App *app, Db_Domain domain, i32 patched)
 {
     if (domain >= DB_DOMAIN_COUNT) {
@@ -102,6 +126,7 @@ static void app_wrote(App *app, Db_Domain domain, i32 patched)
     if (current) {
         app->seen[patched][domain] = app->gens[domain];
     }
+    app_wrote_edital(app);
 }
 
 // Todas as gerações sobem: o edital em estudo trocou ou foi relido (tudo pode ter mudado).
@@ -854,39 +879,17 @@ static void app_settings_save(App *app)
 
 // ---- Edital em memória ------------------------------------------------------------------------
 
-// Refaz leaf_count, done_count e started_count da subárvore de `item`.
-static void app_item_recount(Db_Item *item)
-{
-    if (item->child_count == 0) {
-        item->leaf_count = 1;
-        item->done_count = item->done ? 1u : 0u;
-        item->started_count = !item->done && item->parts_done > 0 ? 1u : 0u;
-        return;
-    }
-    item->leaf_count = 0;
-    item->done_count = 0;
-    item->started_count = 0;
-    for (u32 i = 0; i < item->child_count; i++) {
-        app_item_recount(&item->children[i]);
-        item->leaf_count += item->children[i].leaf_count;
-        item->done_count += item->children[i].done_count;
-        item->started_count += item->children[i].started_count;
-    }
-}
-
+// Completo na volta que acompanha (Db_Item.round): todas as folhas com ela.
 static bool app_item_complete(const Db_Item *item) { return item->done_count == item->leaf_count; }
 
-// Refaz as contagens do cargo inteiro e os assuntos completos de cada matéria.
+// Refaz as contagens do cargo inteiro (db_cargo_count, pelas voltas) e os assuntos completos de
+// cada matéria.
 static void app_cargo_recount(App *app)
 {
     Db_Cargo *cargo = &app->cargo;
-    cargo->leaf_count = 0;
-    cargo->done_count = 0;
+    db_cargo_count(cargo);
     for (u32 m = 0; m < cargo->materia_count; m++) {
         Db_Item *materia = &cargo->materias[m];
-        app_item_recount(materia);
-        cargo->leaf_count += materia->leaf_count;
-        cargo->done_count += materia->done_count;
         u32 complete = 0;
         for (u32 i = 0; i < materia->child_count; i++) {
             complete += app_item_complete(&materia->children[i]) ? 1u : 0u;
@@ -993,6 +996,7 @@ static void app_cargo_load(App *app)
     }
     (void) db_changed_elsewhere(app->db);
     Str8 error = {0};
+    app->journal_own = 0;
     if (!db_last_change_id(app->db, app->frame_arena, &app->journal_seen, &error)) {
         LOG_WARN("%.*s", (int) error.len, (const char *) error.data);
         app->journal_pending = true; // confere o diário de novo na primeira oportunidade
@@ -1195,6 +1199,7 @@ static void app_db_swap(App *app, Db *db, i64 seen)
         app); // de volta ao de verdade: o que ficou dele (o exemplo não tem pasta)
     (void) db_changed_elsewhere(db);
     Str8 error = {0};
+    app->journal_own = 0; // os ids do diário são de outro banco
     if (seen >= 0) {
         app->journal_seen = seen;
     } else if (!db_last_change_id(db, app->frame_arena, &app->journal_seen, &error)) {

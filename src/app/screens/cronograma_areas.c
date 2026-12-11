@@ -266,11 +266,19 @@ static void crono_topics_box(Crono_Build *b, u32 index, const Db_CronoBlock *blo
         }
         UI_NODE(ui, linked ? id : 0, flags, &row)
         {
-            // A parte do tópico que o bloco estuda (migração 55): "Parte 2 de 5", à direita, no
-            // sálvia do "Em progresso" do Edital.
-            Str8 part = topic->parts > 0 ? str8_fmt(app->frame_arena, "Parte %u de %u",
-                                                    (u32) topic->part, (u32) topic->parts)
-                                         : (Str8) {0};
+            // O estudo que o bloco faz do tópico (migrações 55 e 64), à direita, no sálvia do "Em
+            // progresso" do Edital: a parte ("Parte 2 de 5") e, num novo estudo, a volta ("2ª
+            // volta", "2ª volta · parte 1 de 3"). O primeiro estudo inteiro não diz nada.
+            Str8 part = {0};
+            if (topic->volta > 1) {
+                part = topic->parts > 0
+                           ? str8_fmt(app->frame_arena, "%uª volta · parte %u de %u",
+                                      (u32) topic->volta, (u32) topic->part, (u32) topic->parts)
+                           : str8_fmt(app->frame_arena, "%uª volta", (u32) topic->volta);
+            } else if (topic->parts > 0) {
+                part = str8_fmt(app->frame_arena, "Parte %u de %u", (u32) topic->part,
+                                (u32) topic->parts);
+            }
             if (linked) {
                 // O nome do tópico (desenhado à parte, como o título de uma nota).
                 Str8 spoken = part.len > 0 ? str8_fmt(app->frame_arena, "%.*s, %.*s",

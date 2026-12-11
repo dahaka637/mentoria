@@ -61,6 +61,7 @@ typedef struct Db_CronoTopic {
     u32 done_count; // quantos deles estão marcados, na hora da leitura
     u8 part;        // a parte do tópico que o bloco estuda (migração 55); 0 = o tópico inteiro
     u8 parts;       // o total de partes (2 a DB_MAX_PARTS); 0 com part 0
+    u8 volta;       // a volta do estudo (migração 64): 1 = o primeiro estudo do tópico
 } Db_CronoTopic;
 
 // Uma tarefa do bloco: os objetivos que o agente desenha (migração 15). O do dono é a caixa de

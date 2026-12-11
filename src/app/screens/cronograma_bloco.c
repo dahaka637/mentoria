@@ -281,11 +281,18 @@ static Str8 crono_support_text(Crono_Build *b, const Db_CronoBlock *block, Crono
         u32 topics = crono_listed_topics(app, block);
         const Db_CronoTopic *only =
             topics == 1 && block->topic_count == 1 ? &block->topics[0] : nullptr;
-        if (only != nullptr && only->parts > 0) {
-            // O bloco de um tópico só, estudado em partes (migração 55): "1 tópico, parte 2 de 3".
-            str8_list_push(
-                arena, &parts,
-                str8_fmt(arena, "1 tópico, parte %u de %u", (u32) only->part, (u32) only->parts));
+        if (only != nullptr && (only->parts > 0 || only->volta > 1)) {
+            // O bloco de um tópico só, estudado em partes ou de novo (migrações 55 e 64): "1
+            // tópico, parte 2 de 3", "1 tópico, 2ª volta", "1 tópico, 2ª volta, parte 1 de 3".
+            Str8 volta =
+                only->volta > 1 ? str8_fmt(arena, ", %uª volta", (u32) only->volta) : (Str8) {0};
+            Str8 part = only->parts > 0 ? str8_fmt(arena, ", parte %u de %u", (u32) only->part,
+                                                   (u32) only->parts)
+                                        : (Str8) {0};
+            str8_list_push(arena, &parts,
+                           str8_fmt(arena, "1 tópico%.*s%.*s", (int) volta.len,
+                                    (const char *) volta.data, (int) part.len,
+                                    (const char *) part.data));
         } else if (topics > 0) {
             str8_list_push(arena, &parts, app_format_count(arena, topics, "tópico", "tópicos"));
         } else if (block->type_name.len > 0) {

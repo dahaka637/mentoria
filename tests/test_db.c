@@ -638,6 +638,48 @@ TEST(test_two_cargos)
     arena_destroy(arena);
 }
 
+// As contas acompanham cada subárvore e avançam só depois da primeira volta inteira.
+TEST(test_cargo_rounds)
+{
+    Db_Item leaves[] = {{.voltas = 1}, {.voltas = 1}};
+    Db_Item subjects[] = {{.children = leaves, .child_count = 2}};
+    Db_Item materias[] = {{.children = subjects, .child_count = 1}, {.voltas = 0}};
+    Db_Cargo cargo = {.materias = materias, .materia_count = 2};
+    db_cargo_count(&cargo);
+    CHECK_EQ_INT(cargo.round, 1);
+    CHECK_EQ_INT(cargo.done_count, 2);
+    CHECK_EQ_INT(cargo.leaf_count, 3);
+    CHECK_EQ_INT(subjects[0].times, 1);
+    leaves[0].voltas = 2;
+    leaves[1].volta_now = 2;
+    leaves[1].parts_done = 1;
+    leaves[1].parts_total = 3;
+    db_cargo_count(&cargo);
+    CHECK_EQ_INT(subjects[0].round, 2);
+    CHECK_EQ_INT(subjects[0].done_count, 1);
+    CHECK_EQ_INT(subjects[0].started_count, 1);
+    CHECK_EQ_INT(materias[0].times, 1);
+    CHECK_EQ_INT(cargo.round, 1);
+    materias[1].voltas = 1;
+    db_cargo_count(&cargo);
+    CHECK_EQ_INT(cargo.round, 2);
+    CHECK_EQ_INT(cargo.times, 1);
+    CHECK_EQ_INT(cargo.done_count, 1);
+    leaves[1].voltas = 2;
+    leaves[1].volta_now = 0;
+    materias[1].voltas = 2;
+    db_cargo_count(&cargo);
+    CHECK_EQ_INT(subjects[0].times, 2);
+    CHECK_EQ_INT(materias[0].times, 2);
+    CHECK_EQ_INT(cargo.times, 2);
+    CHECK_EQ_INT(cargo.round, 2);
+    CHECK_EQ_INT(cargo.done_count, 3);
+    Db_Cargo empty = {};
+    db_cargo_count(&empty);
+    CHECK_EQ_INT(empty.leaf_count, 0);
+    CHECK_EQ_INT(empty.times, 0);
+}
+
 // ---- Marcações e grupos abertos --------------------------------------------------------------
 
 // A primeira coluna da primeira linha de `sql` no banco, como texto ("" sem linha).
@@ -667,8 +709,8 @@ TEST(test_topic_parts)
     Str8 error = {};
     Str8 a = S8("e1/c1/m1/g1/a");
     db_set_actor(db, DB_ACTOR_AGENTE);
-    CHECK(db_set_topic_part(db, arena, a, 1, 3, true, S8("2026-11-15"), &error));
-    CHECK(db_set_topic_part(db, arena, a, 2, 3, true, S8("2026-11-16"), &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 1, 3, true, S8("2026-11-15"), &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 2, 3, true, S8("2026-11-16"), &error));
     Db_Cargo cargo = test_load(db, arena);
     Db_Item *item = test_find(&cargo, "e1/c1/m1/g1/a");
     Db_Item *g1 = test_find(&cargo, "e1/c1/m1/g1");
@@ -678,45 +720,46 @@ TEST(test_topic_parts)
         CHECK_EQ_INT(g1->started_count, 1);
         CHECK_EQ_INT(cargo.done_count, 0);
     }
-    // A mesma parte de novo só troca a data; a última conclui o tópico (com a data dela).
-    CHECK(db_set_topic_part(db, arena, a, 2, 3, true, S8("2026-11-17"), &error));
-    CHECK(db_set_topic_part(db, arena, a, 3, 3, true, S8("2026-11-18"), &error));
+    // A mesma parte de novo só troca a data; a última completa a volta (com a data dela), e não há
+    // mais volta em andamento.
+    CHECK(db_set_topic_study(db, arena, a, 0, 2, 3, true, S8("2026-11-17"), &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 3, 3, true, S8("2026-11-18"), &error));
     cargo = test_load(db, arena);
     item = test_find(&cargo, "e1/c1/m1/g1/a");
     g1 = test_find(&cargo, "e1/c1/m1/g1");
     if (item != nullptr && g1 != nullptr) {
-        CHECK(item->done && item->parts_done == 3);
+        CHECK(item->done && item->voltas == 1 && item->volta_now == 0 && item->parts_done == 0);
         CHECK_STR8(item->done_on, S8("2026-11-18"));
         CHECK_EQ_INT(g1->started_count, 0);
     }
     // Desmarcar uma parte tira o estudado do tópico; o plano refeito em 2 partes leva as que
     // ficaram (a 1) para o total novo, e a 3 sai.
-    CHECK(db_set_topic_part(db, arena, a, 2, 0, false, (Str8) {}, &error));
-    CHECK(db_set_topic_part(db, arena, a, 2, 2, true, S8("2026-11-19"), &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 2, 0, false, (Str8) {}, &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 2, 2, true, S8("2026-11-19"), &error));
     cargo = test_load(db, arena);
     item = test_find(&cargo, "e1/c1/m1/g1/a");
     if (item != nullptr) {
-        CHECK(item->done && item->parts_done == 2 && item->parts_total == 2);
+        CHECK(item->done && item->voltas == 1 && item->volta_now == 0);
         CHECK_STR8(item->done_on, S8("2026-11-19"));
     }
-    // O tópico já estudado continua com a data dele quando a última parte chega de novo.
-    CHECK(db_set_topic_part(db, arena, a, 1, 2, true, S8("2026-11-20"), &error));
+    // A volta completa tem a data da parte mais recente: uma parte marcada de novo depois a move.
+    CHECK(db_set_topic_study(db, arena, a, 0, 1, 2, true, S8("2026-11-20"), &error));
     cargo = test_load(db, arena);
     item = test_find(&cargo, "e1/c1/m1/g1/a");
     if (item != nullptr) {
-        CHECK_STR8(item->done_on, S8("2026-11-19"));
+        CHECK_STR8(item->done_on, S8("2026-11-20"));
     }
     // O diário conta as partes, pelo agente: cada uma marcada (de novo, com outra data, ou levada
-    // ao total novo) e desmarcada (a 3, que saiu com o plano refeito).
+    // ao total novo) e desmarcada (a 2, e a 3, que saiu com o plano refeito). A volta completa é a
+    // conta das partes (a visão marcacao): ela não tem linha própria (migração 64).
     CHECK_STR8(test_scalar(db, arena,
                            "SELECT group_concat(acao || ':' || ator, ',') FROM (SELECT acao, ator "
                            "FROM mudanca WHERE chave = 'e1/c1/m1/g1/a' ORDER BY id)"),
                S8("criou:dono,marcou_parte:agente,marcou_parte:agente,marcou_parte:agente,"
-                  "marcou_parte:agente,marcou:agente,desmarcou_parte:agente,desmarcou:agente,"
-                  "desmarcou_parte:agente,marcou_parte:agente,marcou_parte:agente,marcou:agente,"
-                  "marcou_parte:agente"));
+                  "marcou_parte:agente,desmarcou_parte:agente,desmarcou_parte:agente,"
+                  "marcou_parte:agente,marcou_parte:agente,marcou_parte:agente"));
     // Desmarcar tudo (a parte 0): sem partes e sem o estudado.
-    CHECK(db_set_topic_part(db, arena, a, 0, 0, false, (Str8) {}, &error));
+    CHECK(db_set_topic_study(db, arena, a, 0, 0, 0, false, (Str8) {}, &error));
     cargo = test_load(db, arena);
     item = test_find(&cargo, "e1/c1/m1/g1/a");
     if (item != nullptr) {
@@ -724,21 +767,24 @@ TEST(test_topic_parts)
     }
     // Recusas: um item com subitens, uma chave que não existe, a parte fora do total, o total
     // fora da faixa e a data que não é data; nada muda.
-    CHECK(!db_set_topic_part(db, arena, S8("e1/c1/m1/g1"), 1, 2, true, S8("2026-11-15"), &error));
+    CHECK(
+        !db_set_topic_study(db, arena, S8("e1/c1/m1/g1"), 0, 1, 2, true, S8("2026-11-15"), &error));
     CHECK_CONTAINS(error, "o item tem subitens e não é marcável");
-    CHECK(!db_set_topic_part(db, arena, S8("e1/c1/m1/nada"), 1, 2, true, S8("2026-11-15"), &error));
+    CHECK(!db_set_topic_study(db, arena, S8("e1/c1/m1/nada"), 0, 1, 2, true, S8("2026-11-15"),
+                              &error));
     CHECK_CONTAINS(error, "a chave não existe no banco");
-    CHECK(!db_set_topic_part(db, arena, a, 3, 2, true, S8("2026-11-15"), &error));
+    CHECK(!db_set_topic_study(db, arena, a, 0, 3, 2, true, S8("2026-11-15"), &error));
     CHECK_CONTAINS(error, "fora da faixa");
-    CHECK(!db_set_topic_part(db, arena, a, 1, 21, true, S8("2026-11-15"), &error));
-    CHECK(!db_set_topic_part(db, arena, a, 1, 1, true, S8("2026-11-15"), &error));
-    CHECK(!db_set_topic_part(db, arena, a, 1, 2, true, S8("2026-02-30"), &error));
+    CHECK(!db_set_topic_study(db, arena, a, 0, 1, 21, true, S8("2026-11-15"), &error));
+    CHECK(!db_set_topic_study(db, arena, a, 0, 1, 1, true, S8("2026-11-15"), &error));
+    CHECK(!db_set_topic_study(db, arena, a, 0, 1, 2, true, S8("2026-02-30"), &error));
     CHECK_CONTAINS(error, "não é uma data");
-    CHECK_STR8(test_scalar(db, arena, "SELECT count(*) FROM estudo_parte"), S8("0"));
-    // O total é um só por tópico: uma linha escrita por fora com outro total é recusada.
-    CHECK(db_set_topic_part(db, arena, a, 1, 2, true, S8("2026-11-15"), &error));
+    CHECK_STR8(test_scalar(db, arena, "SELECT count(*) FROM estudo"), S8("0"));
+    // O total é um só por volta: uma linha escrita por fora com outro total é recusada.
+    CHECK(db_set_topic_study(db, arena, a, 0, 1, 2, true, S8("2026-11-15"), &error));
     CHECK(sqlite3_exec(db->conn,
-                       "INSERT INTO estudo_parte VALUES ('e1/c1/m1/g1/a', 2, 3, '2026-11-15')",
+                       "INSERT INTO estudo (item, volta, parte, partes, concluido_em) VALUES "
+                       "('e1/c1/m1/g1/a', 1, 2, 3, '2026-11-15')",
                        nullptr, nullptr, nullptr) != SQLITE_OK);
     db_close(db);
     arena_destroy(arena);
@@ -1524,7 +1570,7 @@ static const char TEST_V17_FIXTURE[] =
     "INSERT INTO item (chave, cargo, pai, ordem, nome) VALUES "
     "('e1/c1/m1/t1', 'e1/c1', 'e1/c1/m1', 0, 'Tópico 1'), "
     "('e1/c1/m1/t2', 'e1/c1', 'e1/c1/m1', 1, 'Tópico 2');"
-    "INSERT INTO marcacao VALUES ('e1/c1/m1/t1', '2026-11-18');"
+    "INSERT INTO marcacao (item, concluido_em) VALUES ('e1/c1/m1/t1', '2026-11-18');"
     "INSERT INTO configuracao VALUES ('cargo_ativo', 'e1/c1'), ('tema', 'escuro');"
     "INSERT INTO crono_plano (id, chave, autor, escrito_em, importado_em) VALUES "
     "(1, 'semana', 'claude', '2026-11-16 08:00:00', '2026-11-16 08:01:00');"
@@ -3074,8 +3120,9 @@ TEST(test_journal)
     CHECK_EQ_INT(sqlite3_open_v2(str8_to_cstr(arena, path), &raw, SQLITE_OPEN_READWRITE, nullptr),
                  SQLITE_OK);
     char *message = nullptr;
-    CHECK(sqlite3_exec(raw, "INSERT INTO marcacao VALUES ('e1/c2/m1/c', '2026-11-21')", nullptr,
-                       nullptr, &message) != SQLITE_OK);
+    CHECK(sqlite3_exec(
+              raw, "INSERT INTO marcacao (item, concluido_em) VALUES ('e1/c2/m1/c', '2026-11-21')",
+              nullptr, nullptr, &message) != SQLITE_OK);
     CHECK(message != nullptr && strstr(message, "diario_quieto") != nullptr);
     sqlite3_free(message);
     sqlite3_close(raw);
@@ -3976,6 +4023,7 @@ int main(void)
     RUN_TEST(test_real_edital);
     RUN_TEST(test_reimport_keeps_progress);
     RUN_TEST(test_two_cargos);
+    RUN_TEST(test_cargo_rounds);
     RUN_TEST(test_topic_parts);
     RUN_TEST(test_set_done_batch);
     RUN_TEST(test_set_open);

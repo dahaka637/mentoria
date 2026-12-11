@@ -115,7 +115,7 @@ Algumas tabelas são do banco inteiro, de propósito: `edital`, `cargo`, `config
 |---|---|---|
 | Edital | `edital`, `cargo`, `item` | `cargo.chave` = `<edital>/<cargo>`, → `edital` em cascata; `item.chave` é o caminho, → `cargo` e → `pai` em cascata, `ordem` entre irmãos; `questoes` e `valor_centesimos` na matéria. A importação do edital recria o cargo, com os itens |
 | Árvore gravada | `item_arvore`, `item_ancestral`, `questao_ancestral` | mantidas por gatilhos em `item` e `questao_item` (seção 9) |
-| Edital: o estudado e a tela | `marcacao`, `estudo_parte`, `abertura` | presas à chave do item, sem chave estrangeira; o estudado (`marcacao`, `estudo_parte`) é do agente |
+| Edital: o estudado e a tela | `estudo`, `marcacao` (visão), `estudo_desmarcado`, `abertura` | presas à chave do item, sem chave estrangeira; o estudado (`estudo`) vem do plano (`plano` = 1) e do agente |
 | Cronograma: o plano | `crono_plano`, `crono_dia_todos`, `crono_bloco_todos`, `crono_bloco_item_todos`, `crono_tarefa_todos` (os objetivos), `crono_bloco_material_todos`, `crono_bloco_bateria_todos`, `crono_bloco_discursiva_todos`, `crono_bloco_origem_todos`, `crono_bloco_descarte_todos`, `crono_dia_versao_todos` | `crono_plano` tem uma linha por importação que mudou algo; as filhas descem do bloco em cascata; itens, materiais, baterias e discursivas são citados pela chave, sem chave estrangeira; `crono_dia_versao` guarda o conteúdo que cada importação tirou de um dia |
 | Cronograma: o andamento | `crono_bloco_feito_todos`, `crono_tarefa_feito_todos`, `crono_bloco_andamento_todos` (conta pronta), `crono_bloco_sujo` (a fila) | presas a `(cargo, data, bloco)` mais a tarefa, sem chave estrangeira |
 | Vocabulários | `crono_tipo`, `crono_unidade`, `material_tipo`, `nota_tipo`, `questao_origem`, `questao_dificuldade` | são dado, não código: o app lê nome e ícone daqui; um valor novo é uma migração |
@@ -143,7 +143,7 @@ erDiagram
     edital ||--|{ cargo : "cargos"
     cargo ||--|{ item : "árvore"
     item ||..o| marcacao : "chave"
-    item ||..o{ estudo_parte : "chave"
+    item ||..o{ estudo : "chave"
     cargo ||..o{ crono_dia_todos : "cargo"
     crono_plano ||--o{ crono_dia_todos : "escreveu"
     crono_dia_todos ||--o{ crono_bloco_todos : "blocos"
@@ -175,7 +175,7 @@ erDiagram
 **Definição e progresso.** Cada família tem duas partes:
 
 - A **definição** é o que os agentes escrevem: o edital, o plano, os materiais, as notas, as questões, as discursivas, as baterias, os simulados e as observações (nos materiais, também o cadastro do dono pelo app). Só a importação a grava: ela valida o arquivo inteiro e grava numa transação.
-- O **progresso** é o que o dono faz. Só o app o grava, preso às chaves e sem chave estrangeira, para que a cascata de uma reimportação não o leve. A exceção é o estudado dos tópicos, que é do agente.
+- O **progresso** é o que o dono faz. Só o app o grava, preso às chaves e sem chave estrangeira, para que a cascata de uma reimportação não o leve. A exceção é o estudado dos tópicos, que vem do plano (pelo banco) e do agente.
 
 O estudado de um item que saiu do edital fica guardado e é ignorado. Uma ligação de questão a um item que não existe mais não conta em nenhum item, e a questão cujo item principal saiu aparece em `v_questao_sem_item`. O material fica no item mais próximo acima que ainda existe. `verificar` conta as notas, os materiais e as questões que perderam o item.
 
@@ -194,7 +194,7 @@ O esquema recusa o que não cabe: tipos, datas, faixas, chaves. As regras do pla
 - **Lápides.** Material, nota, questão, discursiva, bateria e simulado nunca são apagados de verdade. Excluir grava `excluido_em` e `excluido_lote`, o arquivo que apagou (num material, nulo quando foi o dono pelo app). Um arquivo escrito antes da exclusão não traz o registro de volta, e o progresso fica.
 - **Versões.** `nota_versao` guarda cada versão substituída de uma nota, inteira (as imagens ficam em `nota_imagem`, pela faixa de versões); `questao_versao`, todas as versões, a atual inclusive, com o `motivo` quando o gabarito ou o formato mudam depois de haver tentativas (o estado e a validação mudam sem versão nova); `crono_dia_versao`, o que cada importação tirou de um dia. `crono_plano`, `material_lote`, `nota_lote` e `ia_lote` dizem quem importou o quê e quando.
 - **Congelados**, recusados pela importação (`protegido`): o conjunto de uma bateria depois da primeira tentativa nela; o conjunto e a duração de um simulado depois da primeira sessão; um texto-base depois que uma questão com tentativas o cita; uma observação, que não se reescreve.
-- **O estudado é do agente**: só o agente grava `marcacao` e `estudo_parte`, pela ferramenta (`topico marcar`, `topico desmarcar`); o app só mostra.
+- **O estudado vem do plano e do agente** (migração 64): o bloco de estudo (`teoria`, `leitura`) concluído marca os tópicos dele em `estudo` com `plano` = 1, por gatilho, e a marca sai quando nenhum bloco concluído a sustenta mais; o agente marca e desmarca pela ferramenta (`topico marcar`, `topico desmarcar`), com `plano` = 0, e a desmarcação dele fica em `estudo_desmarcado`. O app só mostra.
 - **O progresso é do dono.** Só o app grava o andamento do cronograma, `material_feito` e o cadastro de materiais do dono, `nota_revisao`, `nota_favorita`, `nota_leitura`, `tentativa`, `questao_marcada`, `tinta_traco` (as marcações nas questões), as respostas e os rascunhos das discursivas, as sessões e as respostas de simulado, a camada do dono na personalização e as preferências; o cancelamento de um pedido também é do dono. O agente conclui apenas os objetivos com `"conclui": "agente"` e o bloco sem itens. A importação que tiraria do plano um bloco ou uma tarefa com progresso é recusada.
 
 ## 5. As visões e os indicadores
@@ -304,9 +304,15 @@ Todas são `STRICT` (o tipo de cada coluna é verificado). As de chave de texto 
 
 Índices: `item_cargo (cargo, pai, ordem)` (matérias e filhos de um cargo, em ordem) e `item_pai (pai, ordem)`.
 
-**`marcacao`** — itens marcáveis concluídos: `item` (texto, PK) e `concluido_em` (data). Sem chave estrangeira de propósito: a marcação é presa à chave e sobrevive à reimportação. Quem marca é o agente (`topico marcar`); o app só mostra.
+**`estudo`** — uma linha por parte de cada volta: `item`, `volta` (1 a 20), `parte` (1 a 20), `partes` (1 a 20, mesmo total na volta), `concluido_em` e `plano` (1 = bloco concluído, 0 = agente). PK `(item, volta, parte)`, sem chave estrangeira, presa à chave do tópico para sobreviver à reimportação. O tópico inteiro é a parte 1 de 1. Estudar de novo é outra volta, não revisão. O total refeito segue o bloco de teoria ou leitura mais recente da volta (as partes acima dele saem).
 
-**`estudo_parte`** — o tópico estudado em partes: `item` (texto), `parte` (1 a 20), `partes` (o total, 2 a 20, um só por tópico: um gatilho recusa outro), `concluido_em` (data); PK `(item, parte)`, sem chave estrangeira (presa à chave, como a marcação). Uma linha por parte que o agente deu por estudada; com todas, o tópico ganha a `marcacao` (com a data da última). Um plano refeito em outro número de partes leva as linhas ao total novo (as que passam dele saem; `db_set_topic_part`).
+**`marcacao`** — visão dos tópicos com alguma volta completa: `item`, `concluido_em` (a data da primeira volta completa) e `voltas` (quantas completas). Cada volta termina na data de sua última parte. Gatilhos INSTEAD OF mantêm a escrita antiga: inserir marca a primeira volta inteira; apagar tira todo o estudo do tópico. A migração 64 converte `marcacao` e `estudo_parte` antigos na primeira volta e marca o estudo dos blocos já concluídos.
+
+**`v_topico_partes`** — a volta mais recente quando dividida em partes, com `volta`, partes feitas, total e última data. Pode estar completa; a interface só a mostra em andamento quando faltam partes. `crono_bloco_item_todos.volta` é nula para a primeira volta; `v_crono_dia_json` explicita a parte 1 de 1 nos blocos de estudo, inclusive ao exportar o dia.
+
+**`estudo_desmarcado`** — a última desmarcação do agente de cada tópico: `item` (PK) e `em` (o instante local). O plano não marca o tópico de novo pelos blocos concluídos até ela; `topico marcar` tira a linha.
+
+**O estudado que o plano dá** (migração 64): `v_estudo_plano_todos` (interna) diz, de todos os cargos, o que cada bloco de estudo (`teoria`, `leitura`) concluído dá a cada tópico (o citado direto, com a parte; os tópicos de um assunto citado, inteiros), sem as conclusões até a desmarcação. A fila `estudo_sujo` recebe os tópicos de um bloco que conclui, reabre, muda de instante ou de tipo e o tópico que entra, sai ou muda de parte ou de volta num bloco concluído (um bloco ainda não concluído não refaz nada); o gatilho dela lê uma vez o que o plano diz do tópico (`estudo_plano_agora`, a tabela de trabalho, vazia fora dele) e o refaz: as marcas `plano` = 1 que nada sustenta saem, as que faltam entram e o total de cada volta segue o bloco de estudo mais recente dela, sem tocar nas marcas do agente.
 
 **`abertura`** — itens com filhos abertos ou fechados no Edital (as matérias, na lista, e os assuntos e tópicos dentro delas): `item` (texto, PK) e `aberto` (0 ou 1). Mesma regra da marcação. Item sem registro é um que a pessoa ainda não abriu nem fechou: a tela decide (a matéria começa fechada).
 
@@ -446,8 +452,8 @@ Quem grava e o quê:
 
 | Escrita | Domínio, chave | Ação (detalhe) |
 |---|---|---|
-| marcação do edital (`marcacao`) | `edital`, a chave do item | `marcou` (`em`), `desmarcou` |
-| parte estudada (`estudo_parte`) | `edital`, a chave do tópico | `marcou_parte` (`parte`, `partes`, `em`; também a parte marcada de novo ou levada a outro total), `desmarcou_parte` (`parte`) |
+| volta inteira (`estudo`, partes = 1) | `edital`, a chave do item | `marcou` (`em`, `volta` a partir da 2ª), `desmarcou`; a do plano, com `"plano": true` |
+| parte estudada (`estudo`, partes > 1) | `edital`, a chave do tópico | `marcou_parte` (`volta`, `parte`, `partes`, `em`; também a parte marcada de novo ou levada a outro total), `desmarcou_parte` (`volta`, `parte`); a do plano, com `"plano": true` |
 | bloco concluído (`crono_bloco_feito_todos`) | `cronograma`, `data/bloco` | `concluiu` (`em`), `reabriu` |
 | objetivo do bloco (`crono_tarefa_feito_todos`) | `cronograma`, `data/bloco/tarefa` | `marcou` (`quantidade`, `por`), `desmarcou` |
 | material estudado (`material_feito`) | `material`, a chave | `estudou` (`em`), `desmarcou` |
@@ -592,7 +598,7 @@ As tentativas só entram (`tentativa_imutavel` e `tentativa_permanente` recusam 
 | `resumo_plano_dia` | `cargo`, `dia` | `blocos`, `feitos` e `minutos` dos blocos não adicionais; a conclusão só conta se o bloco existe |
 | `resumo_plano_bateria_dia` | `cargo`, `dia` | `questoes`, `feitas` e `certas` das baterias vivas dos blocos não adicionais; uma bateria conta em cada ligação |
 
-O andamento de cada bloco (`crono_bloco_andamento_todos`, com a fila `crono_bloco_sujo`) é a conta pronta do Cronograma, descrita com as tabelas dele.
+O andamento de cada bloco (`crono_bloco_andamento_todos`, com a fila `crono_bloco_sujo`) é a conta pronta do Cronograma, descrita com as tabelas dele. O estudado que o plano dá aos tópicos (`estudo` com `plano` = 1, pela fila `estudo_sujo`) é a do Edital, descrita com `estudo`.
 
 **O cargo de uma chave** é o começo dela até a segunda barra: a chave do cargo tem uma barra só (`edital/cargo`, as duas partes validadas como chave) e a de todo item começa por ela (o `CHECK` de `item`), então "o item está no cargo C" (a faixa `C || '/'` a `C || '0'` das visões) é "o cargo da chave do item é C". Uma chave sem a segunda barra, ou terminada nela, não é de cargo nenhum.
 

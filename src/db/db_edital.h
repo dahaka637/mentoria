@@ -10,8 +10,9 @@
 
 // ---- Edital do cargo ativo ------------------------------------------------------------
 
-// O máximo de partes de um tópico estudado em partes (o CHECK de estudo_parte, migração 55).
-#define DB_MAX_PARTS 20u
+// O máximo de partes de uma volta de um tópico e o de voltas (os CHECK de estudo, migração 64).
+#define DB_MAX_PARTS  20u
+#define DB_MAX_VOLTAS 20u
 
 typedef struct Db_Item Db_Item;
 struct Db_Item {
@@ -24,14 +25,25 @@ struct Db_Item {
     i32 value_cents; // valor de cada questão em centésimos de ponto; -1 idem
     Db_Item *children;
     u32 child_count;
-    bool done;         // vale só para item sem filhos (marcável)
-    Str8 done_on;      // data da conclusão, "AAAA-MM-DD"; vazia se não concluído
-    i8 open;           // item com filhos: 1 aberto, 0 fechado, -1 nunca definido (a tela decide)
-    u8 parts_done;     // folha estudada em partes (migração 55): as partes que o agente marcou
-    u8 parts_total;    // e o total delas (2 a DB_MAX_PARTS); 0 e 0 = nenhuma parte marcada
+    // O estudo de uma folha (migração 64): cada vez que o tópico é estudado por inteiro é uma
+    // volta, e uma volta pode ir em partes.
+    bool done;      // vale só para item sem filhos (marcável): alguma volta completa
+    Str8 done_on;   // data da primeira volta completa, "AAAA-MM-DD"; vazia se não concluído
+    i8 open;        // item com filhos: 1 aberto, 0 fechado, -1 nunca definido (a tela decide)
+    u8 voltas;      // folha: as voltas completas (0 a DB_MAX_VOLTAS)
+    u8 volta_now;   // folha: a volta em andamento (a mais recente, em partes e incompleta); 0 =
+                    // nenhuma
+    u8 parts_done;  // folha: as partes feitas da volta em andamento
+    u8 parts_total; // e o total delas (2 a DB_MAX_PARTS); 0 e 0 sem volta em andamento
+    // As contas da subárvore (db_cargo_count), na volta que ela acompanha: `round` é a 1ª até
+    // toda folha ter uma volta completa e alguma começar a seguinte, e assim por diante; `times`
+    // é a menor quantidade de voltas completas entre as folhas (quantas vezes a subárvore foi
+    // estudada inteira). Completa (done_count == leaf_count) com round == times.
+    u8 round;
+    u8 times;
     u32 leaf_count;    // folhas na subárvore (1 para uma folha)
-    u32 done_count;    // folhas concluídas na subárvore
-    u32 started_count; // folhas em progresso na subárvore (partes estudadas, ainda não concluídas)
+    u32 done_count;    // folhas com a volta `round` completa
+    u32 started_count; // folhas com a volta `round` em andamento (partes feitas, ainda incompleta)
     u8 lines; // da tela: as linhas do nome na árvore do Edital (1 a 3; 0 = ainda não medido)
 };
 
@@ -48,8 +60,14 @@ typedef struct Db_Cargo {
     Db_Item *materias;     // itens do topo, na ordem do edital
     u32 materia_count;
     u32 leaf_count;
-    u32 done_count;
+    u32 done_count; // as folhas com a volta `round` completa (db_cargo_count)
+    u8 round;       // a volta que as contas do cargo inteiro acompanham, como a de Db_Item
+    u8 times;       // quantas vezes o edital inteiro foi estudado
 } Db_Cargo;
+
+// Refaz as contas de cada item e do cargo (leaf_count, done_count, started_count, round, times)
+// pelas voltas das folhas; db_load_cargo já as entrega feitas.
+void db_cargo_count(Db_Cargo *cargo);
 
 // ---- Editais ------------------------------------------------------------------------------------
 // ---- Ficha do edital ----------------------------------------------------------------------------

@@ -91,6 +91,16 @@ Os avisos informam, não travam: a decisão é sua, com o dono.
 - Densidade: cada tópico é medido antes de entrar no plano, e o que não cabe num bloco vai em partes ([02 — Montar a etapa](../../metodologias/02-montar-a-etapa.md) §4).
 - Dias perdidos: leia `v_atrasado`, replaneje com `origem` o que importa e descarte o resto com o motivo; não empilhe tudo no dia seguinte ([Replanejar e realocar](#replanejar-e-realocar)).
 
+## Voltas e versão 2
+
+Escreva os novos cronogramas com `"versao": 2`. Cada estudo inteiro de um tópico é uma **volta**; estudar de novo é outra volta, não revisão. Cada volta pode ser dividida em partes.
+
+Em todo bloco de `teoria` ou `leitura`, cada tópico sem subitens citado em `edital` precisa de uma entrada em `partes`: `{"item": "<chave>", "parte": 1, "de": 1}` para o tópico inteiro, ou a parte e o total. `volta` é opcional, de 1 a 20 (padrão: 1). Um assunto citado cobre seus tópicos inteiros; para dividi-los em partes, cite cada tópico.
+
+A mesma volta e parte de um tópico em dois blocos de estudo é recusada. Há três saídas, conforme o trabalho: dividir em partes diferentes, citar a `origem` para retomar o estudo anterior, ou usar `"volta": 2` para estudar de novo. Retomadas, inclusive em cadeia, e blocos descartados ficam fora dessa recusa. Questões, revisão e simulado não dão voltas de estudo.
+
+A versão 1 continua aceita: nela, `partes` é opcional e o estudo repetido não tem essa recusa. As operações internas de movimentação e antecipação continuam escrevendo a versão 1, preservando as partes e voltas existentes.
+
 ## O arquivo
 
 O cronograma, em resumo (todos os campos, os limites e as mensagens estão em [O formato](#o-formato), abaixo):
@@ -98,7 +108,7 @@ O cronograma, em resumo (todos os campos, os limites e as mensagens estão em [O
 ```json
 {
   "formato": "concurseiro-cronograma",
-  "versao": 1,
+  "versao": 2,
   "plano": { "chave": "semana-2026-11-23", "autor": "claude", "escrito_em": "2026-11-22 21:00:00",
              "nota": "Crase teve 6 erros em 20 questões na quinta: volta como adicional na segunda." },
   "dias": [
@@ -108,6 +118,9 @@ O cronograma, em resumo (todos os campos, os limites e as mensagens estão em [O
           "minutos": 75, "principal": true,
           "edital": ["concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/alteracao",
                      "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/extincao"],
+          "partes": [
+            {"item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/alteracao", "parte": 1, "de": 1},
+            {"item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/licitacoes-contratos/contratos/extincao", "parte": 1, "de": 1}],
           "objetivo": ["Saber os limites de acréscimo e supressão"],
           "tarefas": [
             { "chave": "duvidas", "texto": "Tirar as dúvidas de alteração e extinção", "conclui": "agente" } ] },
@@ -151,7 +164,7 @@ O cronograma, em resumo (todos os campos, os limites e as mensagens estão em [O
 - **Materiais e baterias no bloco.** `"materiais": ["<chave de material>", ...]` (até 6, na ordem em que o bloco os mostra) e `"baterias": ["<chave de bateria>", ...]` (até 6) ligam o bloco ao que o dono estuda e às questões que resolve: a tela mostra os materiais (com o "Estudado" da aba Materiais) e cada bateria num cartão (feitas, tempo gasto, acertos; o selo "Bateria concluída" quando todas terminam). **Quando o bloco junta vários tópicos, faça uma bateria por grupo** (uma de concordância, outra de regência), na ordem em que o dono deve resolvê-las: a primeira por fazer ganha o botão cheio. `"bateria": "<chave>"` (uma só) continua valendo, mas não junto com `"baterias"`. Importe os materiais e as baterias **antes** do cronograma (a importação confere que existem). Os materiais e as baterias medem o estudo; os **objetivos** (`"tarefas"`, abaixo) dizem o que mais o bloco pede.
 - **Discursivas no bloco.** `"discursivas": ["<chave de discursiva>", ...]` (até 6, validadas e vivas; importe as discursivas antes) põe a seção "Discursivas" no bloco: cada uma num cartão com o tipo, o estado da última resposta (sem resposta, aguardando correção, certa, a nota) e o botão que abre a folha (Escrever, ou Responder na curta; o primeiro por fazer fica cheio). O dono escreve, envia, e a página volta ao Cronograma. Use o tipo de bloco `discursiva` para a escrita longa (uma redação ou uma peça com os minutos da prova, 60 a 90) e ponha as curtas na teoria do mesmo assunto. As respostas esperando você aparecem em `respostas --pendentes`; o `dia` lista as discursivas de cada bloco com a última resposta.
 - **Simulado e revisão.** Um dia de simulado leva um bloco de tipo `simulado` com `"simulado": "<chave>"` (um simulado vivo; importe as questões antes): a tela mostra o simulado ("Acessar simulado") e, depois da entrega, a revisão dele (a correção da última sessão). Um bloco de tipo `revisao` lista em `edital` os tópicos a revisar (com progresso, o bloco não troca de tópicos: a importação recusa) e as **notas desses tópicos aparecem sozinhas** como "Notas de revisão" (as vivas ligadas ao tópico ou a um assunto acima dele; escreva as notas antes, `v_revisao_item.notas` mostra o que há). Um bloco de **estudo** agrupa os tópicos de **uma só matéria**, com o título igual ao nome da matéria ou ao assunto: a tela nova mostra "N tópicos" e a cor da matéria.
-- **O estudo em partes**. Um tópico fundo demais para um bloco vai em partes, uma por bloco, em dias diferentes: o bloco cita o tópico em `edital`, como sempre, e diz a parte em `"partes": [{"item": "<chave do tópico>", "parte": 2, "de": 5}]` (até 12, uma por tópico do bloco; `parte` de 1 a `de`, `de` de 2 a 20; só tópicos, itens sem subitens: um assunto inteiro se divide pelos tópicos dele). O tópico sem entrada em `partes` é estudado inteiro. A tela mostra "Parte 2 de 5" ao lado do tópico no bloco (e "1 tópico, parte 2 de 5" no cabeçalho do bloco de um tópico só). O título do bloco diz o recorte ("Lei 14.133: arts. 1 a 30"), e a nota, o que fica para a parte seguinte. **Só você marca o estudado**: depois do bloco, dê a parte por estudada com `topico marcar CHAVE --parte 2 --de 5` ([../operacoes.md](../operacoes.md#topico-marcar)); com todas, o tópico fica estudado, e no Edital o meio do caminho aparece como "Em progresso · 2/5". Divida em 2 a 5 partes, com recortes que fechem um sentido (um capítulo da lei, um grupo de regras), e mantenha o mesmo total em todos os blocos do tópico: refazer em outro número de partes leva as já marcadas para o total novo.
+- **O estudo em partes**. Um tópico fundo demais para um bloco vai em partes, uma por bloco, em dias diferentes: o bloco cita o tópico em `edital`, como sempre, e diz a parte em `"partes": [{"item": "<chave do tópico>", "parte": 2, "de": 5}]` (uma por tópico do bloco; `parte` de 1 a `de`, `de` de 1 a 20; só tópicos, itens sem subitens: um assunto inteiro se divide pelos tópicos dele). Na versão 1, o tópico sem entrada em `partes` é estudado inteiro. Na versão 2, todo tópico de estudo exige a entrada, inclusive `parte: 1, de: 1`. A tela mostra "Parte 2 de 5" ao lado do tópico no bloco (e "1 tópico, parte 2 de 5" no cabeçalho do bloco de um tópico só). O título do bloco diz o recorte ("Lei 14.133: arts. 1 a 30"), e a nota, o que fica para a parte seguinte. **O bloco concluído dá a parte por estudada** (o de teoria ou de leitura, como todo bloco de estudo marca os tópicos dele); com todas, o tópico fica estudado, e no Edital o meio do caminho aparece como "Em progresso · 2/5". A parte estudada fora do plano, você marca com `topico marcar CHAVE --parte 2 --de 5` ([../operacoes.md](../operacoes.md#topico-marcar)). Divida em 2 a 5 partes, com recortes que fechem um sentido (um capítulo da lei, um grupo de regras), e mantenha o mesmo total em todos os blocos do tópico: refazer em outro número de partes leva as já marcadas para o total novo (vale o total do bloco de teoria ou leitura mais recente do tópico).
 - **A conclusão do bloco é automática** (não há marcador manual). Os **itens** do bloco são os materiais, as baterias, as discursivas, o simulado, as notas de revisão e os objetivos dele, e o bloco conclui sozinho, na hora em que o último termina: o objetivo feito (abaixo), o material marcado como estudado, a bateria com todas as questões respondidas (e as discursivas dela feitas: a curta respondida, a longa corrigida), a discursiva **corrigida** por você (a curta respondida já conta, certa ou errada: o app a confere), o simulado entregue, a nota de revisão revisada no dia do bloco ou depois. Um item que volta (um material desmarcado) reabre o bloco. Por isso:
   - **todo bloco leva itens** que digam o que é fazê-lo (os materiais e a bateria da teoria; a bateria das questões; as notas da revisão; o simulado). O `dia` mostra o andamento (`itens`, `itens_feitos`, `itens_aguardando`, `itens_agente`) e quem concluiu (`concluido_por`).
   - **as discursivas só concluem com a sua correção.** Com tudo feito e as discursivas esperando, o bloco fica "Aguardando correção" (`situacao` `aguardando_correcao`: não é atraso); corrija em `respostas --pendentes` e o bloco conclui com a correção.
@@ -211,7 +224,7 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 ```json
 {
   "formato": "concurseiro-cronograma",
-  "versao": 1,
+  "versao": 2,
   "plano": { "chave": "...", "autor": "claude", "escrito_em": "AAAA-MM-DD HH:MM:SS", "nota": "..." },
   "dias": [
     { "data": "AAAA-MM-DD", "titulo": "...", "nota": "...",
@@ -237,7 +250,7 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 | Caminho | Obrig. | Tipo | Regras |
 |---|---|---|---|
 | `formato` | sim | texto | `"concurseiro-cronograma"` |
-| `versao` | sim | inteiro | `1` |
+| `versao` | sim | inteiro | `2` para novos planos; `1` continua aceita |
 | `plano.chave` | sim | chave | diz o que o arquivo é; pode repetir entre importações |
 | `plano.autor` | sim | texto | `claude`, `codex`, `gemini` ou `dono` |
 | `plano.escrito_em` | sim | data e hora | `AAAA-MM-DD HH:MM:SS`, hora local; quando o autor leu o banco; não depois da importação |
@@ -257,10 +270,11 @@ As regras de todos os formatos estão no [README](README.md#regras-de-todos-os-f
 | `...blocos[j].adicional` | não | booleano | atividade adicional |
 | `...blocos[j].nota` | não | markdown | até 1500, como a do dia, no começo do bloco aberto; nunca numa adicional |
 | `...blocos[j].edital` | não | lista de textos | chaves completas de itens importados, sem repetir |
-| `...blocos[j].partes` | não | lista | o estudo em partes: uma por tópico da lista `edital`; o tópico sem entrada é estudado inteiro. A tela mostra "Parte 2 de 5" ao lado dele; o agente marca a parte estudada (`topico marcar --parte --de`) |
+| `...blocos[j].partes` | não | lista | o estudo em partes: uma por tópico da lista `edital`; o tópico sem entrada é estudado inteiro. A tela mostra "Parte 2 de 5" ao lado dele; o bloco de estudo concluído marca a parte; na versão 2, obrigatória para cada tópico de estudo |
 | `...partes[k].item` | sim | texto | um tópico (item sem subitens) da lista `edital` do bloco, uma vez só |
 | `...partes[k].parte` | sim | inteiro | 1 a 20, até `de` |
-| `...partes[k].de` | sim | inteiro | 2 a 20: o total de partes do tópico |
+| `...partes[k].de` | sim | inteiro | 1 a 20: o total de partes da volta; 1 é o tópico inteiro |
+| `...partes[k].volta` | não | inteiro | 1 a 20; padrão: 1 |
 | `...blocos[j].materiais` | não | lista de textos | chaves de materiais **vivos** (importe os materiais antes), sem repetir, na ordem em que o bloco os mostra (`crono_bloco_material`) |
 | `...blocos[j].baterias` | não | lista de chaves | sem repetir: as baterias **vivas** do bloco (importe as baterias antes), na ordem em que a tela as mostra. Um bloco com vários tópicos pode ter uma bateria por grupo. A tela do bloco mostra o andamento de cada uma (feitas, tempo, acertos); `v_bateria.bloco_data` e `.bloco` dizem o bloco |
 | `...blocos[j].bateria` | não | chave | a forma curta de `baterias` com uma só; não vale junto com `baterias` |
@@ -290,7 +304,7 @@ As listas de um dia e de um bloco não têm limite de planejamento: quantos bloc
 
 | Situação | Mensagem (exemplo real) |
 |---|---|
-| raiz, formato, versão | `o arquivo precisa ser um objeto JSON ({ ... })` · `formato: precisa ser "concurseiro-cronograma"` · `versao: a versão 2 não é lida por este programa (ele lê a versão 1)` |
+| raiz, formato, versão | `o arquivo precisa ser um objeto JSON ({ ... })` · `formato: precisa ser "concurseiro-cronograma"` · `versao: a versão 3 não é lida por este programa (ele lê as versões 1 e 2)` |
 | campo | `plano.autor: campo obrigatório ausente` · `dias[0].blocos[1].titulo: campo obrigatório ausente` · `dias[0].blocos[0].duracao: campo desconhecido` · `dias[0].blocos[0].tipo: o campo aparece mais de uma vez` |
 | objeto, lista | `dias[0]: precisa ser um objeto ({ ... })` · `descartar: precisa ser uma lista ([ ... ])` · `dias: a lista está vazia` · `dias: a lista tem 401 elementos (máximo 400)` |
 | valor | `dias[0].blocos[0].minutos: precisa ser um número inteiro` · `3 está fora da faixa (5 a 600)` · `...principal: precisa ser true ou false` |
@@ -302,7 +316,7 @@ As listas de um dia e de um bloco não têm limite de planejamento: quantos bloc
 | edital e origem | `dias[0].blocos[1].edital[0]: "lingua-portuguesa/concordancia-regencia-crase/concordancia/verbal" não é chave de item de edital importado (use a chave completa: edital/cargo/matéria/...)` · `...edital[2]: "<chave>" repete dias[0].blocos[0].edital[0]` · `...origem[0]: "18/11/rl-regra-de-tres" não é uma origem válida (use AAAA-MM-DD/chave-do-bloco)` · `dias[0].blocos[0].materiais[0]: "nao-existe" não é a chave de um material vivo (importe os materiais antes do cronograma; v_material mostra as chaves)` · `dias[0].blocos[1].bateria: "bateria-x" não é a chave de uma bateria viva (importe as baterias antes do cronograma; v_bateria mostra as chaves)` · `dias[0].blocos[0].baterias[0]: "bateria-x" não é a chave de uma bateria viva (...)` · `dias[0].blocos[1].baterias: use "bateria" (uma) ou "baterias" (a lista), não os dois` · `dias[0].blocos[1].simulado: "x" não é a chave de um simulado vivo (importe os simulados antes do cronograma; v_simulado mostra as chaves)` · `dias[1].blocos[0].edital: o tópico "<chave>" do bloco "rev-crase" foi marcado como revisado e precisa continuar no bloco` · `dias[0].blocos[1].materiais[1]: "<chave>" repete dias[0].blocos[1].materiais[0]` · `dias[0].blocos[0].materiais: a lista tem 7 elementos (máximo 6)` · `dias[0].blocos[1].discursivas[0]: "nao-existe" não é a chave de uma discursiva viva (importe as discursivas antes do cronograma; a ferramenta lista as chaves: discursivas)` · `dias[0].blocos[1].discursivas[0]: a discursiva "cg-bioma-sc" está "candidata": o bloco só leva discursivas validadas` |
 | repetidos | `dias[1].data: "2026-11-16" repete a data de dias[0]` · `dias[0].blocos[2].chave: "lp-concordancia" repete a chave de dias[0].blocos[1]` · `descartar[1]: "2026-11-10/x" repete descartar[0]` |
 | tarefas | `...tarefas[2].unidade: campo obrigatório quando há meta` · `dias[0].blocos[0].tarefas[1]: as caixas de marcar vêm antes das metas (a tela mostra nessa ordem)` · `...tarefas[0].item: "<chave>" não está na lista edital do bloco` · `...tarefas[1].pedido: só um objetivo que o agente conclui ("conclui": "agente") leva pedido` |
-| partes | `dias[0].blocos[1].partes[0].item: "<chave>" não está na lista edital do bloco` · `...partes[0].item: "<chave>" tem subitens: as partes são de um tópico (divida os tópicos dele)` · `...partes[0].parte: a parte 3 passa do total (de 2)` · `...partes[0].de: 1 está fora da faixa (2 a 20)` · `...partes[1].item: "<chave>" repete dias[0].blocos[1].partes[0]` |
+| partes | `dias[0].blocos[1].partes[0].item: "<chave>" não está na lista edital do bloco` · `...partes[0].item: "<chave>" tem subitens: as partes são de um tópico (divida os tópicos dele)` · `...partes[0].parte: a parte 3 passa do total (de 2)` · `...partes[0].de: 21 está fora da faixa (1 a 20)` · `...partes[1].item: "<chave>" repete dias[0].blocos[1].partes[0]` |
 | principal | `o dia já tem um bloco principal (dias[0].blocos[0])` · `uma atividade adicional não pode ser principal` |
 | adicional | `dias[0].blocos[3].nota: uma atividade adicional não leva nota (o cartão dela mostra só título, tópico e meta)` (o mesmo para horário e objetivo) · `...tarefas: uma atividade adicional tem no máximo uma tarefa (a meta que o cartão mostra)` · `...tarefas[0]: a tarefa de uma atividade adicional precisa de meta e unidade (o cartão já é a caixa de marcar)` |
 | dia | `dias[0].blocos: os blocos somam 1200 minutos (máximo 960, 16 horas)` · `dias[0].apagar: um dia com "apagar" leva só a data` · `dias[0].apagar: só aceita true (para manter o dia, tire o campo)` · `dias[0].blocos: campo obrigatório ausente ([] num dia de folga; "apagar": true tira o dia do plano)` |

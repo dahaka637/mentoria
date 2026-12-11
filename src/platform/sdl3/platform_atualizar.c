@@ -471,10 +471,16 @@ static void upd_signal(Platform_Update *up, const char *word)
     }
     Str8 error = {0};
     Str8 text = str8_fmt(up->arena, "%s %lld\n", word, (long long) process_current_pid());
-    if (!file_write_atomic(up->arena, up->target, text, &error)) {
-        LOG_WARN("atualização: o aviso \"%s\" não foi gravado: %.*s", word, (int) error.len,
-                 (const char *) error.data);
+    // No Wine, a troca do aviso pode ser recusada transitoriamente enquanto a antiga o lê.
+    // Ele precisa chegar antes da confirmação: uma falha isolada não pode desfazer a versão nova.
+    for (u32 attempt = 0; attempt < 10; attempt++) {
+        if (file_write_atomic(up->arena, up->target, text, &error)) {
+            return;
+        }
+        SDL_Delay(10);
     }
+    LOG_WARN("atualização: o aviso \"%s\" não foi gravado: %.*s", word, (int) error.len,
+             (const char *) error.data);
 }
 
 // O estado guardado: as versões recusadas e as falhas de cada uma (com o instante da última).

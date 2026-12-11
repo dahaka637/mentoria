@@ -659,14 +659,20 @@ static int ag_op_objetivo_concluir(Ag_Ctx *ctx)
     return ag_import_document(ctx, ag_buf_done(&doc), S8("./agente.json"), "objetivo concluído");
 }
 
-// topico marcar / desmarcar: só o agente marca o estudado. Sem --parte, o tópico inteiro; com
-// --parte e --de, uma parte do tópico estudado em partes (migração 55).
+// topico marcar / desmarcar: o estudo que o plano não deu (o bloco de estudo concluído já marca os
+// tópicos dele, migração 64). --volta diz qual estudo inteiro do tópico (padrão: o em andamento,
+// ou o 1º); sem --parte, a volta inteira; com --parte e --de, uma parte dela.
 static int ag_topic_mark(Ag_Ctx *ctx, bool done)
 {
     Str8 key = ctx->args.positional[0];
     bool has_part = ag_has(ctx, "parte");
+    i64 volta = 0;
     i64 part = 0;
     i64 parts = 0;
+    if (ag_has(ctx, "volta") &&
+        (!ag_parse_i64(ag_arg(ctx, "volta"), &volta) || volta < 1 || volta > 20)) {
+        return ag_emit_error(ctx, AG_USO, S8("--volta: de 1 a 20"), (Str8) {});
+    }
     if (has_part && (!ag_parse_i64(ag_arg(ctx, "parte"), &part) || part < 1 || part > 20)) {
         return ag_emit_error(ctx, AG_USO, S8("--parte: de 1 a 20"), (Str8) {});
     }
@@ -683,9 +689,8 @@ static int ag_topic_mark(Ag_Ctx *ctx, bool done)
     Str8 date = ag_has(ctx, "em") ? ag_arg(ctx, "em")
                                   : ag_scalar(ctx, "SELECT hoje FROM v_virada", nullptr, 0);
     Str8 error = {};
-    bool ok = done && !has_part ? db_set_done(ctx->db, ctx->arena, &key, 1, true, date, &error)
-                                : db_set_topic_part(ctx->db, ctx->arena, key, (i32) part,
-                                                    (i32) parts, done, date, &error);
+    bool ok = db_set_topic_study(ctx->db, ctx->arena, key, (i32) volta, (i32) part, (i32) parts,
+                                 done, date, &error);
     if (!ok) {
         return ag_emit_db_error(ctx, error);
     }
@@ -693,9 +698,10 @@ static int ag_topic_mark(Ag_Ctx *ctx, bool done)
     Str8 state = ag_scalar(
         ctx,
         "SELECT json_object('topico', ?1, 'estudado_em', "
-        "(SELECT concluido_em FROM marcacao WHERE item = ?1), 'partes', "
-        "json((SELECT json_object('feitas', p.feitas, 'de', p.partes, 'ultima', p.ultima) "
-        "FROM v_topico_partes AS p WHERE p.chave = ?1)))",
+        "(SELECT concluido_em FROM marcacao WHERE item = ?1), 'voltas', "
+        "coalesce((SELECT voltas FROM marcacao WHERE item = ?1), 0), 'partes', "
+        "json((SELECT json_object('feitas', p.feitas, 'de', p.partes, 'ultima', p.ultima, "
+        "'volta', p.volta) FROM v_topico_partes AS p WHERE p.chave = ?1)))",
         &arg, 1);
     Str8 rev = ag_scalar(ctx, "SELECT coalesce(max(id), 0) FROM mudanca", nullptr, 0);
     i64 rid = 0;

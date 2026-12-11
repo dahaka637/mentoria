@@ -411,14 +411,16 @@ static const App_TourStep APP_TOUR_STEPS[] = {
                    "O seu progresso",
                    "No alto, quantos tópicos do edital você já concluiu. A busca acha qualquer "
                    "tópico pelo nome.")},
-    // O estudado é do agente: o passo diz quem marca e o que é o meio do caminho de um tópico em
-    // partes.
+    // O estudado vem do Cronograma e do agente: o passo diz de onde vem e o que é o meio do caminho
+    // de um tópico em partes.
     {.chapters = APP_TOUR_IN(EDITAL),
-     APP_TOUR_SPOT(APP_SCREEN_EDITAL, APP_ANCHOR_EDITAL, APP_ICON_CIRCLE_HALF, "Edital",
-                   "Quem marca o estudado",
-                   "O agente marca os tópicos que você estudou. Um tópico longo pode ir em partes, "
-                   "uma por bloco: no meio do caminho, ele aparece Em progresso, com as partes já "
-                   "estudadas (2/5). Para corrigir uma marca, peça ao agente no assistente.")},
+     APP_TOUR_SPOT(
+         APP_SCREEN_EDITAL, APP_ANCHOR_EDITAL, APP_ICON_CIRCLE_HALF, "Edital",
+         "Quem marca o estudado",
+         "Ao concluir um bloco de estudo no Cronograma, os tópicos dele ficam estudados "
+         "aqui. Um tópico longo pode ir em partes, uma por bloco: no meio do caminho, ele "
+         "aparece Em progresso, com as partes já estudadas (2/5). O que você estudou fora "
+         "do plano, ou uma marca a corrigir, peça ao agente no assistente.")},
     {.chapters = APP_TOUR_IN(EDITAL),
      APP_TOUR_SPOT(
          APP_SCREEN_EDITAL, APP_ANCHOR_EDITAL_FOOTER, APP_ICON_TROPHY, "Edital", "O rodapé",

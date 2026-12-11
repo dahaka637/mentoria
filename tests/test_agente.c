@@ -1436,10 +1436,28 @@ TEST(test_topic_marks)
                     "SELECT group_concat(json_extract(value, '$.acao'), ',') FROM "
                     "json_each(?1, '$.dados')",
                     t.out),
-               S8("marcou_parte,marcou_parte,marcou_parte,marcou,desmarcou_parte,desmarcou,"
+               S8("marcou_parte,marcou_parte,marcou_parte,desmarcou_parte,"
                   "desmarcou_parte,desmarcou_parte,marcou"));
     CHECK_STR8(jq(arena, t.out, "$.dados[0].ator"), S8("agente"));
     CHECK_EQ_INT(jq_int(arena, t.out, "$.dados[0].detalhe.partes"), 3);
+    // A segunda volta tem seu próprio progresso e desmarcá-la preserva a primeira.
+    CHECK_EQ_INT(RUN(&t, "topico", "marcar", CRASE, "--volta", "2", "--parte", "1", "--de", "3"),
+                 0);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.voltas"), 1);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.partes.volta"), 2);
+    CHECK_EQ_INT(RUN(&t, "topicos", "--estado", "em_progresso", "--campos", "completo"), 0);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.total"), 1);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.dados[0].voltas"), 1);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.dados[0].partes.volta"), 2);
+
+    CHECK_EQ_INT(RUN(&t, "topico", CRASE), 0);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.dados.estudo.historico[1].volta"), 2);
+    CHECK_EQ_INT(RUN(&t, "topico", "marcar", CRASE, "--volta", "2"), 0);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.voltas"), 2);
+    CHECK_EQ_INT(RUN(&t, "topico", "desmarcar", CRASE, "--volta", "2"), 0);
+    CHECK_EQ_INT(jq_int(arena, t.out, "$.resultado.voltas"), 1);
+    CHECK_EQ_INT(RUN(&t, "topico", "marcar", CRASE, "--volta", "21"), 2);
+
 #undef VERBAL
     test_remove_tree(arena, test_temp_dir(arena));
     arena_destroy(t.io.arena);

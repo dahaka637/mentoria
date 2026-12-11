@@ -1,5 +1,7 @@
 # Glossário
 
+**Volta:** cada estudo completo de um tópico, por teoria ou leitura. Pode ser dividida em partes. Uma segunda passagem de teoria é a segunda volta; revisão e questões têm suas próprias contas. O Edital acompanha a volta em curso e mostra quantas já foram completas.
+
 Um nome, um significado: os campos têm o mesmo sentido em todas as operações, nas visões e na tela. A ferramenta dá a mesma descrição em `mentoria-agente esquema`.
 
 ## Os nomes
@@ -11,7 +13,7 @@ Um nome, um significado: os campos têm o mesmo sentido em todas as operações,
 | `acerto` | a primeira tentativa de cada questão; por tópico, qualquer questão ligada a ele; por matéria e no edital, questões distintas |
 | `acerto_ultima` | o acerto contando só a tentativa mais recente de cada questão |
 | `primeira_certa`, `ultima_certa` | a primeira e a última tentativa da questão acertaram (1) ou não (0) |
-| `estudado_em` | quando o agente deu o tópico por estudado (`topico marcar`) |
+| `estudado_em` | quando o tópico ficou estudado: o bloco de teoria ou de leitura concluído (`pelo_plano`) ou o agente (`topico marcar`) |
 | `partes` | o tópico estudado em partes: as feitas e o total (`{"feitas", "de"}`); `null` sem partes |
 | `revisoes` | revisões do tópico registradas nos blocos do plano |
 | `previsto`, `feito` | o que o plano pede; o que o dono concluiu |
@@ -61,4 +63,4 @@ O MentorIA guarda o estudo de UM edital por vez em foco (o cargo ativo); os outr
 
 **Onde o dono manda:** respostas, notas lidas e revisadas, simulados e pedidos cancelados são do dono: o agente lê, não escreve.
 
-**Onde o agente manda:** o estudado dos tópicos: só o agente dá um tópico por estudado, inteiro ou em partes (`topico marcar`, `topico desmarcar`); o app só mostra.
+**O estudado dos tópicos:** vem do plano, quando o bloco de teoria ou de leitura que o cita é concluído (inteiro, ou a parte), e do agente, que marca o que o plano não cobre e desmarca o que não ficou (`topico marcar`, `topico desmarcar`); o app só mostra.

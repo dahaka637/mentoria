@@ -306,9 +306,15 @@ static int ag_op_topico(Ag_Ctx *ctx)
         "'nome', a.nome) AS j FROM item AS a WHERE t.chave > a.chave || '/' AND t.chave < a.chave "
         "|| '0' "
         "ORDER BY length(a.chave)) AS x)), "
-        "'estudo', json_object('estudado_em', t.marcado_em, 'partes', json((SELECT "
-        "json_object('feitas', p.feitas, 'de', p.partes, 'ultima', p.ultima) FROM v_topico_partes "
-        "AS p WHERE p.chave = t.chave)), 'estudos', t.estudos, 'revisoes', "
+        "'estudo', json_object('estudado_em', t.marcado_em, 'voltas', coalesce((SELECT m.voltas "
+        "FROM marcacao AS m WHERE m.item = t.chave), 0), "
+        "'partes', json((SELECT json_object('feitas', p.feitas, 'de', p.partes, 'ultima', "
+        "p.ultima, 'volta', p.volta) FROM v_topico_partes AS p WHERE p.chave = t.chave)), "
+        "'historico', json((SELECT json_group_array(json(x.j)) FROM (SELECT json_object('volta', "
+        "e.volta, 'partes', max(e.partes), 'feitas', count(*), 'ultima', max(e.concluido_em), "
+        "'pelo_plano', json(iif(min(e.plano) = 1, 'true', 'false'))) AS j FROM estudo AS e WHERE "
+        "e.item = t.chave GROUP BY e.volta ORDER BY e.volta) AS x)), "
+        "'estudos', t.estudos, 'revisoes', "
         "t.revisoes, "
         "'primeiro_estudo', t.primeiro_estudo, 'ultima_revisao', t.ultima_revisao, "
         "'ultimo_contato', t.ultimo_contato, 'proximo', t.proximo, 'dias_sem_contato', "
@@ -390,7 +396,8 @@ static int ag_op_dia(Ag_Ctx *ctx)
         "'topicos', " AG_DIA_ITENS(
             "json_object('chave', bi.item, 'rotulo', i.rotulo, 'estudado_em', i.marcado_em, "
             "'parte', bi.parte, 'de', bi.partes, 'parte_estudada_em', (SELECT ep.concluido_em "
-            "FROM estudo_parte AS ep WHERE ep.item = bi.item AND ep.parte = bi.parte))",
+            "FROM estudo AS ep WHERE ep.item = bi.item AND ep.volta = coalesce(bi.volta, 1) "
+            "AND ep.parte = coalesce(bi.parte, 1) AND bi.parte IS NOT NULL), 'volta', bi.volta)",
             "crono_bloco_item AS bi JOIN v_item AS i ON i.chave = bi.item "
             "WHERE bi.data = b.data AND bi.bloco = b.bloco",
             "bi.ordem") ", "

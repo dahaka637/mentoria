@@ -1,5 +1,7 @@
 # 02 — Montar a etapa
 
+Para estudar um tópico novamente, planeje outra **volta**, em teoria ou leitura; isso não é revisão. Cada volta pode ir em partes. Nos novos planos (cronograma versão 2), cada tópico de estudo declara parte e total, inclusive 1 de 1 para inteiro, e a volta (a primeira é o padrão). Uma retomada preserva a volta e a parte, citando a origem; outro estudo usa outra volta. O bloco concluído marca a parte automaticamente ([formato](../API/conteudo/plano.md#voltas-e-versão-2)).
+
 Os pedidos "Montar a etapa" (a primeira, depois da análise do edital: [01](01-edital-e-etapas.md)) e "Montar a próxima etapa" (quando a anterior acaba: [04](04-acompanhar.md) §6) são o mesmo trabalho: o cronograma completo **só da etapa em curso**, dia a dia, do primeiro ao último dia dela. As etapas seguintes ficam no plano de etapas, sem blocos. O plano diz o que estudar e quando; o conteúdo dos blocos (materiais, questões, notas, simulados) é feito depois, dia a dia ([03](03-preparar-o-dia.md)). Os números abaixo são o ponto de partida: o agente ajusta pelo aluno e pelo edital, e o que o dono combinar vale, com o motivo em `memoria/decisoes.md`.
 
 ## 1. O que ler antes
@@ -61,7 +63,7 @@ Antes de distribuir, meça cada tópico: quanto tempo leva a primeira passada (e
 
 **Com tempo, a profundidade.** Essas medidas são a primeira passada essencial, a de um prazo curto. Num prazo longo (o pré-edital, meses até a prova), a teoria vai a fundo, e o tamanho do tópico sai do material de profundidade escolhido: a duração real do curso ou da playlist inteira, o capítulo da doutrina, a lei comentada. Um tópico pode levar dias ou semanas, em quantas partes precisar. Quando o tempo cobre, incentive a profundidade; o corte por profundidade (§7) é só para quando ele não cobre.
 
-**Partes.** Tópico acima de 2 horas vai em partes, em dias diferentes, quantas o tamanho pedir (de 2 a 5 num prazo curto; um curso longo, muitas mais), com recortes que fecham um sentido (um capítulo da lei, um grupo de regras), todas com o mesmo total. Cada bloco cita o tópico e diz a parte em `"partes"`; o título diz o recorte ("Lei 14.133: arts. 1 a 30"). O formato está em [conteudo/plano.md](../API/conteudo/plano.md) ("O estudo em partes"). Quem marca o tópico como estudado é o agente, depois do bloco, com `topico marcar` ([operacoes.md](../API/operacoes.md)).
+**Partes.** Tópico acima de 2 horas vai em partes, em dias diferentes, quantas o tamanho pedir (de 2 a 5 num prazo curto; um curso longo, muitas mais), com recortes que fecham um sentido (um capítulo da lei, um grupo de regras), todas com o mesmo total. Cada bloco cita o tópico e diz a parte em `"partes"`; o título diz o recorte ("Lei 14.133: arts. 1 a 30"). O formato está em [conteudo/plano.md](../API/conteudo/plano.md) ("O estudo em partes"). O bloco de estudo concluído marca a parte, e com todas o tópico fica estudado; o estudo fora do plano, o agente marca com `topico marcar` ([operacoes.md](../API/operacoes.md)).
 
 Some os tamanhos: é a **demanda** da etapa, para a comparação do §7.
 

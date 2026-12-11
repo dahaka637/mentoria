@@ -33,24 +33,27 @@
     "LEFT JOIN v_revisao_item AS ri ON ri.chave = t.chave "               \
     "LEFT JOIN v_material_topico AS mt ON mt.chave = t.chave "            \
     "LEFT JOIN v_topico_partes AS tp ON tp.chave = t.chave"
-// O estudo em partes (migração 55): as partes marcadas e o total, ou null.
+// O estudo em partes (migrações 55 e 64): as partes marcadas da volta mais recente, o total e a
+// volta, ou null.
 #define AG_TOPICOS_PARTES                                                                         \
-    "json(CASE WHEN tp.chave IS NOT NULL THEN json_object('feitas', tp.feitas, 'de', tp.partes) " \
-    "END)"
+    "json(CASE WHEN tp.chave IS NOT NULL THEN json_object('feitas', tp.feitas, 'de', tp.partes, " \
+    "'volta', tp.volta) END)"
 #define AG_TOPICOS_ACERTO \
     "CASE WHEN qi.feitas > 0 THEN round(qi.primeiras_certas * 1.0 / qi.feitas, 4) END"
-#define AG_TOPICOS_RESUMO                                                               \
-    "json_object('chave', t.chave, 'rotulo', t.rotulo, 'materia', t.materia, "          \
-    "'estudado_em', t.marcado_em, 'partes', " AG_TOPICOS_PARTES ", "                    \
-    "'revisoes', t.revisoes, 'ultima_revisao', t.ultima_revisao, "                      \
-    "'questoes', coalesce(qi.questoes, 0), 'questoes_feitas', coalesce(qi.feitas, 0), " \
-    "'respostas', coalesce(qi.tentativas, 0), 'acerto', " AG_TOPICOS_ACERTO ", "        \
-    "'notas', coalesce(ri.notas, 0), 'materiais', coalesce(mt.materiais, 0), "          \
-    "'blocos', t.blocos, 'blocos_feitos', t.blocos_feitos, "                            \
+#define AG_TOPICOS_RESUMO                                                                  \
+    "json_object('chave', t.chave, 'rotulo', t.rotulo, 'materia', t.materia, "             \
+    "'estudado_em', t.marcado_em, 'voltas', coalesce((SELECT m.voltas FROM marcacao AS m " \
+    "WHERE m.item = t.chave), 0), 'partes', " AG_TOPICOS_PARTES ", "                       \
+    "'revisoes', t.revisoes, 'ultima_revisao', t.ultima_revisao, "                         \
+    "'questoes', coalesce(qi.questoes, 0), 'questoes_feitas', coalesce(qi.feitas, 0), "    \
+    "'respostas', coalesce(qi.tentativas, 0), 'acerto', " AG_TOPICOS_ACERTO ", "           \
+    "'notas', coalesce(ri.notas, 0), 'materiais', coalesce(mt.materiais, 0), "             \
+    "'blocos', t.blocos, 'blocos_feitos', t.blocos_feitos, "                               \
     "'dias_sem_contato', t.dias_sem_contato)"
 #define AG_TOPICOS_COMPLETO                                                                      \
     "json_object('chave', t.chave, 'nome', t.nome, 'rotulo', t.rotulo, 'materia', t.materia, "   \
     "'materia_nome', t.materia_nome, 'estudado_em', t.marcado_em, "                              \
+    "'voltas', coalesce((SELECT m.voltas FROM marcacao AS m WHERE m.item = t.chave), 0), "       \
     "'partes', " AG_TOPICOS_PARTES ", 'estudos', t.estudos, "                                    \
     "'revisoes', t.revisoes, 'primeiro_estudo', t.primeiro_estudo, "                             \
     "'ultima_revisao', t.ultima_revisao, 'ultimo_contato', t.ultimo_contato, "                   \
@@ -66,7 +69,7 @@ static const Ag_Filter AG_TOPICOS_FILTERS[] = {
     {"materia", "t.materia = ?1"},
     {"estado", "CASE ?1 WHEN 'nao_estudado' THEN t.marcado_em IS NULL "
                "WHEN 'estudado' THEN t.marcado_em IS NOT NULL WHEN 'revisado' THEN t.revisoes > 0 "
-               "WHEN 'em_progresso' THEN t.marcado_em IS NULL AND tp.feitas > 0 END"},
+               "WHEN 'em_progresso' THEN tp.feitas > 0 AND tp.feitas < tp.partes END"},
     {"sem", "CASE ?1 WHEN 'questoes' THEN coalesce(qi.questoes, 0) = 0 "
             "WHEN 'notas' THEN coalesce(ri.notas, 0) = 0 "
             "WHEN 'materiais' THEN coalesce(mt.materiais, 0) = 0 END"},
@@ -896,13 +899,17 @@ static const Ag_Param AG_P_BLOCO_REMOVER[] = {
     AG_P("bloco", AG_P_STR, true, nullptr, "a chave do bloco"),
 };
 static const Ag_Param AG_P_TOPICO_MARCAR[] = {
+    AG_P("volta", AG_P_INT, false, nullptr,
+         "a volta: cada estudo inteiro do tópico (padrão: a em andamento, ou a 1ª)"),
     AG_P("parte", AG_P_INT, false, nullptr,
-         "a parte estudada, com --de (sem as duas, o tópico inteiro)"),
-    AG_P("de", AG_P_INT, false, nullptr, "o total de partes do tópico (2 a 20)"),
+         "a parte estudada, com --de (sem as duas, a volta inteira)"),
+    AG_P("de", AG_P_INT, false, nullptr, "o total de partes da volta (2 a 20)"),
     AG_P("em", AG_P_DATE, false, nullptr, "o dia de estudo (padrão: hoje)"),
 };
 static const Ag_Param AG_P_TOPICO_DESMARCAR[] = {
-    AG_P("parte", AG_P_INT, false, nullptr, "só esta parte (sem ela, o tópico e todas as partes)"),
+    AG_P("volta", AG_P_INT, false, nullptr, "só esta volta (sem ela, todas)"),
+    AG_P("parte", AG_P_INT, false, nullptr,
+         "só esta parte (da volta dita, ou da mais recente que a tem)"),
 };
 static const Ag_Param AG_P_BLOCO_CONCLUIR[] = {
     AG_P("data", AG_P_DATE, true, nullptr, "o dia do bloco"),
@@ -1194,8 +1201,8 @@ static const Ag_Op AG_OPS[] = {
      .run = ag_op_topico},
     {.name = "topico marcar",
      .class = AG_ESCRITA,
-     .summary = "dá um tópico como estudado, inteiro ou uma parte (--parte 2 --de 5): só o agente "
-                "marca o estudado",
+     .summary = "dá uma volta de um tópico como estudada, inteira ou uma parte (--parte 2 --de 5): "
+                "o que o plano não deu (o bloco de estudo concluído já marca os tópicos dele)",
      AG_PARAMS(AG_P_TOPICO_MARCAR),
      .positional = "chave",
      .positional_min = 1,

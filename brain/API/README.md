@@ -38,7 +38,7 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 ## Regras
 
 1. **Leia antes de escrever.** `resumo` e as listas primeiro; um arquivo carrega `escrito_em` (o instante em que você leu), e o que outra importação mudou depois dele é recusado (`conflito`): leia de novo e refaça; o que tem progresso do dono é protegido (`protegido`). Para escrever só se o dono e o app não mexeram em nada desde a sua leitura, passe `--revisao N` (a `revisao` dela): se mexeram, sai com 4 (as escritas dos agentes não contam).
-2. **O progresso é do dono, o estudado é seu.** Blocos concluídos, tarefas feitas, materiais estudados, revisões e favoritas das notas, respostas e simulados só mudam pelo app; você conclui os **objetivos do agente** (`"conclui": "agente"`) e o bloco sem itens (`bloco concluir`). O **estudado dos tópicos é só seu**: o Edital mostra, e você marca o tópico inteiro ou uma parte dele (`topico marcar`, `topico desmarcar`), pelo que o dono fez e contou. A importação que tiraria do plano um bloco com progresso é recusada.
+2. **O progresso é do dono; o estudado vem do plano e de você.** Blocos concluídos, tarefas feitas, materiais estudados, revisões e favoritas das notas, respostas e simulados só mudam pelo app; você conclui os **objetivos do agente** (`"conclui": "agente"`) e o bloco sem itens (`bloco concluir`). O **estudado dos tópicos** vem do plano: o bloco de teoria ou de leitura concluído marca os tópicos dele (o tópico inteiro, ou a parte, no estudo em partes), sem você fazer nada. Você marca o que o plano não cobre (o que o dono estudou fora dele e contou) e desmarca o que não ficou (`topico marcar`, `topico desmarcar`); o Edital só mostra. A importação que tiraria do plano um bloco com progresso é recusada.
 3. **O passado é registro.** Um dia anterior a hoje que já tem plano não muda nem sai; um dia passado sem plano não ganha um. "Hoje" é o **dia de estudo**, que vira à meia-noite por padrão (a preferência `dia_vira_as` muda a hora).
 4. **Um cargo por vez.** Tudo pertence a um edital/cargo. Leia e escreva em outro sem trocar o ativo com `--edital CARGO`; `edital ativar` troca o que o app mostra.
 5. **Escreva só pela ferramenta.** `importar`, `dia definir`, `bloco mover`... validam o arquivo inteiro e gravam numa transação: tudo entra ou nada entra. O `sql` é só leitura (recusa escrita, `ATTACH`, `PRAGMA` que escreve e funções que tocam arquivo). Nunca abra o banco do dono em modo de escrita, nem com o `sqlite3`.
@@ -50,9 +50,11 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 
 ## O que é estável
 
+O cronograma versão 2 exige partes nos tópicos de estudo e recusa estudo repetido da mesma parte e volta, salvo retomadas e descartados. A versão 1 continua aceita sem essas novas exigências; `volta` é opcional nas duas versões.
+
 O contrato com os agentes (o que você escreve e lê não quebra sem aviso):
 
-- **Os formatos de arquivo** (`concurseiro-*`, todos na `versao: 1`) só **aceitam mais**: um campo novo opcional, um limite maior. O que passaria a recusar um arquivo que hoje entra (um campo obrigatório novo, um limite menor, um valor que sai) vem numa `versao: 2`, e a importação continua lendo a 1.
+- **Os formatos de arquivo** (`concurseiro-*`, cronograma nas versões 1 e 2; demais na `versao: 1`) só **aceitam mais**: um campo novo opcional, um limite maior. O que passaria a recusar um arquivo que hoje entra (um campo obrigatório novo, um limite menor, um valor que sai) vem numa `versao: 2`, e a importação continua lendo a 1.
 - **As operações** ganham opções opcionais; tirar uma opção, renomear ou mudar a forma do `dados` vem com aviso aqui e um período em que as duas formas valem. Os `erro.codigo` e os códigos de saída ficam.
 - **As visões** da tabela de [analise.md](analise.md) só ganham colunas, no fim. As marcadas *internas* lá e as tabelas não são contrato: uma consulta que dure lê as visões estáveis.
 - **O banco** só anda para a frente: um programa novo migra o arquivo (com a cópia antes), e uma migração publicada nunca muda.

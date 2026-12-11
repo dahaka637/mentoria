@@ -163,8 +163,10 @@ static const char DB_SQL_CRONO_TAREFAS[] =
 
 // Os itens do edital ligados aos blocos de [?1, ?2], na mesma ordem. nome NULL: a chave saiu do
 // edital numa reimportação. contexto: o nome do pai quando ele não é a matéria. folhas e
-// feitas: os itens marcáveis sob o item (o próprio, num tópico) e quantos estão marcados; depois,
-// a parte que o bloco estuda e o total (migração 55; 0 e 0: o tópico inteiro). As chaves só têm
+// feitas: os itens marcáveis sob o item (o próprio, num tópico) e quantos têm alguma volta completa
+// (o que a visão marcacao conta, direto na tabela, sem a visão agregada a cada linha); depois,
+// a parte que o bloco estuda e o total (migração 55; 0 e 0: o tópico inteiro) e a volta (migração
+// 64). As chaves só têm
 // a-z, 0-9, '-' e '/', então os descendentes de K são as chaves entre 'K/' e 'K0'.
 static const char DB_SQL_CRONO_ITENS[] =
     "SELECT bi.data, bi.bloco, bi.item, i.nome, p.nome, "
@@ -172,10 +174,11 @@ static const char DB_SQL_CRONO_ITENS[] =
     "WHERE (f.chave = bi.item OR (f.chave > bi.item || '/' AND f.chave < bi.item || '0')) "
     "AND NOT EXISTS (SELECT 1 FROM item AS c WHERE c.pai = f.chave)), "
     "(SELECT count(*) FROM item AS f "
-    "JOIN marcacao AS mc ON mc.item = f.chave "
     "WHERE (f.chave = bi.item OR (f.chave > bi.item || '/' AND f.chave < bi.item || '0')) "
-    "AND NOT EXISTS (SELECT 1 FROM item AS c WHERE c.pai = f.chave)), "
-    "coalesce(bi.parte, 0), coalesce(bi.partes, 0) "
+    "AND NOT EXISTS (SELECT 1 FROM item AS c WHERE c.pai = f.chave) "
+    "AND EXISTS (SELECT 1 FROM estudo AS e WHERE e.item = f.chave GROUP BY e.volta "
+    "HAVING count(*) = max(e.partes))), "
+    "coalesce(bi.parte, 0), coalesce(bi.partes, 0), coalesce(bi.volta, 1) "
     "FROM crono_bloco_item AS bi "
     "JOIN crono_bloco AS b ON b.data = bi.data AND b.chave = bi.bloco "
     "LEFT JOIN item AS i ON i.chave = bi.item "
@@ -534,12 +537,14 @@ static bool db_crono_load_topics(Db_CronoLoad *load, Str8 *error)
         i64 done = sqlite3_column_int64(stmt, 6);
         i64 part = sqlite3_column_int64(stmt, 7);
         i64 parts = sqlite3_column_int64(stmt, 8);
+        i64 volta = sqlite3_column_int64(stmt, 9);
         Db_CronoTopic *topic = block != nullptr ? &block->topics[block->topic_count++] : nullptr;
         // A parte: nenhuma, ou de 1 ao total, com o total de 2 a DB_MAX_PARTS (o CHECK do esquema).
         bool part_ok = (part == 0 && parts == 0) ||
                        (parts >= 2 && parts <= DB_MAX_PARTS && part >= 1 && part <= parts);
         ok = topic != nullptr && leaves >= 0 && leaves <= UINT32_MAX && done >= 0 &&
-             done <= leaves && part_ok && db_column_utf8(stmt, 2, arena, &topic->key) &&
+             done <= leaves && part_ok && volta >= 1 && volta <= DB_MAX_VOLTAS &&
+             db_column_utf8(stmt, 2, arena, &topic->key) &&
              db_column_utf8(stmt, 3, arena, &topic->name) &&
              db_column_utf8(stmt, 4, arena, &topic->context);
         if (!ok) {
@@ -551,6 +556,7 @@ static bool db_crono_load_topics(Db_CronoLoad *load, Str8 *error)
         topic->done_count = (u32) done;
         topic->part = (u8) part;
         topic->parts = (u8) parts;
+        topic->volta = (u8) volta;
     }
     ok = db_crono_finish(load, stmt, rc, ok, error);
     return ok && db_crono_check_children(load, false, error);

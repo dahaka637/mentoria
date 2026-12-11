@@ -577,7 +577,8 @@ TEST(test_migration_from_v1)
         "('e1/c1/m1/g1', 'e1/c1', 'e1/c1/m1', 0, 'Grupo', 'Nota', NULL, NULL, NULL),"
         "('e1/c1/m1/g1/a', 'e1/c1', 'e1/c1/m1/g1', 0, 'A', NULL, NULL, NULL, NULL),"
         "('e1/c1/m1/b', 'e1/c1', 'e1/c1/m1', 1, 'B', NULL, NULL, NULL, NULL);"
-        "INSERT INTO marcacao VALUES ('e1/c1/m1/g1/a', '2026-11-10'), ('e1/c1/sumiu', "
+        "INSERT INTO marcacao (item, concluido_em) VALUES ('e1/c1/m1/g1/a', '2026-11-10'), "
+        "('e1/c1/sumiu', "
         "'2026-11-11');"
         "INSERT INTO abertura VALUES ('e1/c1/m1/g1', 1);"
         "INSERT INTO sessao_foco (inicio, fim, segundos) VALUES "
@@ -1261,11 +1262,16 @@ TEST(test_two_cargos_isolated)
                S8(C "|2026-11-19 16:00:00\n" C2 "|2026-11-19 16:05:00"));
     // No diário, cada plano e cada conclusão com o cargo dele. Desmarcar um objetivo reabre o
     // bloco (a conclusão é a dos itens; no diário, o gatilho da fila, o mais novo, roda antes do
-    // que anota o objetivo).
+    // que anota o objetivo), e o bloco de teoria reaberto tira o estudado que o plano deu aos
+    // tópicos dele (migração 64; o gatilho dela, mais novo ainda, roda antes da reabertura).
     i64 journal = test_journal_last(db, arena);
     test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 0, "");
     CHECK_STR8(test_journal_since(db, arena, journal),
-               S8("dono|cronograma|2026-11-20/ce-contratos|reabriu\n"
+               S8("dono|edital|" C2 "/conhecimentos-especificos/licitacoes-contratos/contratos/"
+                  "execucao|desmarcou\n"
+                  "dono|edital|" C2 "/conhecimentos-especificos/licitacoes-contratos/contratos/"
+                  "formalizacao|desmarcou\n"
+                  "dono|cronograma|2026-11-20/ce-contratos|reabriu\n"
                   "dono|cronograma|2026-11-20/ce-contratos/lei|desmarcou"));
     test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 1, "2026-11-19 16:05:00");
     CHECK_STR8(test_rows(db, arena,
@@ -1397,7 +1403,10 @@ TEST(test_crono_parts)
                          "WHERE data = '2026-11-20' AND parte IS NOT NULL"),
                S8("ce-contratos|1|1|2"));
     Str8 day = test_rows(db, arena, "SELECT json FROM v_crono_dia_json WHERE data = '2026-11-20'");
+    // Num bloco de estudo, todo tópico diz a parte (o inteiro, 1 de 1: migração 64).
     CHECK_CONTAINS(day, "\"partes\":[{\"item\":\"" C
+                        "/conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao\","
+                        "\"parte\":1,\"de\":1},{\"item\":\"" C
                         "/conhecimentos-especificos/licitacoes-contratos/contratos/execucao\","
                         "\"parte\":1,\"de\":2}]");
     // O dia lido da visão e importado de volta: igual.
@@ -1433,6 +1442,474 @@ TEST(test_crono_parts)
     arena_destroy(arena);
 }
 
+// O estudado que o plano dá (migração 64): os tópicos estudados do cargo, sem o prefixo dele, com
+// a data e 1 quando todo o estudo dele veio do plano; e as partes.
+#define TEST_MARKS                                                                           \
+    "SELECT substr(m.item, length('" C "') + 2), m.concluido_em, (SELECT min(e.plano) FROM " \
+    "estudo AS e WHERE e.item = m.item) FROM marcacao AS m ORDER BY m.item"
+#define TEST_PARTS                                                                  \
+    "SELECT substr(item, length('" C "') + 2), parte, partes, concluido_em, plano " \
+    "FROM estudo WHERE partes > 1 ORDER BY item, volta, parte"
+
+// Um bloco de estudo (teoria ou leitura) concluído marca os tópicos dele; o de questões, não. A
+// marca do plano acompanha o bloco, e a do agente fica.
+TEST(test_studied_by_plan)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    CHECK(test_import(db, arena, test_semana, "2026-11-15 20:41:00", nullptr));
+    test_task(db, arena, "2026-11-16", "ce-licitacao", "lei", 1, "2026-11-16 09:00:00");
+    test_task(db, arena, "2026-11-16", "ce-licitacao", "resumo", 1, "2026-11-16 09:30:00");
+    CHECK_STR8(test_rows(db, arena, TEST_MARKS), S8(""));
+    test_task(db, arena, "2026-11-16", "ce-licitacao", "questoes", 15, "2026-11-16 10:00:00");
+    CHECK_STR8(
+        test_rows(db, arena, TEST_MARKS),
+        S8("conhecimentos-especificos/licitacoes-contratos/licitacao/principios|2026-11-16|1\n"
+           "conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes|"
+           "2026-11-16|1"));
+    // No diário, quem concluiu (o dono) e que a marca veio do plano.
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT ator, acao, detalhe FROM mudanca WHERE dominio = 'edital' "
+                         "ORDER BY id DESC LIMIT 1"),
+               S8("dono|marcou|{\"em\":\"2026-11-16\",\"plano\":true}"));
+    // O bloco de questões concluído não marca; o de leitura, sim.
+    test_task(db, arena, "2026-11-16", "rl-porcentagem", "questoes", 15, "2026-11-16 11:00:00");
+    test_task(db, arena, "2026-11-17", "cg-concordia", "leitura", 1, "2026-11-17 09:00:00");
+    test_task(db, arena, "2026-11-17", "cg-concordia", "fichas", 1, "2026-11-17 09:40:00");
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT bloco FROM crono_bloco_feito WHERE bloco IN ('rl-porcentagem', "
+                         "'cg-concordia') ORDER BY bloco"),
+               S8("cg-concordia\nrl-porcentagem"));
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*), sum(plano) FROM estudo"), S8("4|4"));
+    CHECK_STR8(
+        test_rows(db, arena, "SELECT count(*) FROM marcacao WHERE item LIKE '%/porcentagem'"),
+        S8("0"));
+    // O agente marca um dos tópicos: a marca vira dele. O dono desmarca um objetivo, o bloco
+    // reabre, e só a marca do plano sai; concluído de novo, ela volta, com a data nova.
+    test_mark(db, arena, "conhecimentos-especificos/licitacoes-contratos/licitacao/principios",
+              "2026-11-16");
+    test_task(db, arena, "2026-11-16", "ce-licitacao", "lei", 0, "");
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT substr(item, length('" C "') + 2), plano FROM estudo "
+                         "WHERE item LIKE '%licitacoes-contratos%' ORDER BY item"),
+               S8("conhecimentos-especificos/licitacoes-contratos/licitacao/principios|0"));
+    test_task(db, arena, "2026-11-16", "ce-licitacao", "lei", 1, "2026-11-18 08:00:00");
+    CHECK_STR8(
+        test_rows(db, arena,
+                  "SELECT substr(item, length('" C "') + 2), concluido_em, plano "
+                  "FROM estudo WHERE item LIKE '%licitacoes-contratos%' ORDER BY item"),
+        S8("conhecimentos-especificos/licitacoes-contratos/licitacao/principios|2026-11-16|0\n"
+           "conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes|"
+           "2026-11-18|1"));
+    // A fila sempre vazia fora de uma escrita.
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM estudo_sujo"), S8("0"));
+    db_close(db);
+    arena_destroy(arena);
+}
+
+// O estudo em partes pelo plano: cada parte concluída entra, com todas o tópico fica estudado, e o
+// plano refeito em outro número de partes leva as feitas ao total novo. A desmarcação do agente
+// vale contra as conclusões até ela.
+TEST(test_studied_by_plan_parts)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    // A contratação direta em duas partes: a 1 no dia 19, a 2 no bloco de contratos do dia 20.
+    // (`total`: o de partes do plano.)
+#define TEST_DIRECT_PARTS(total)                                                         \
+    "json_array(json_set(json_extract(?1, '$.dias[3]'), '$.blocos[0].partes', "          \
+    "json_array(json_object('item', json_extract(?1, '$.dias[3].blocos[0].edital[0]'), " \
+    "'parte', 1, 'de', 2))), "                                                           \
+    "json_set(json_extract(?1, '$.dias[4]'), '$.blocos[0].edital[#]', "                  \
+    "json_extract(?1, '$.dias[3].blocos[0].edital[0]'), '$.blocos[0].partes', "          \
+    "json_array(json_object('item', json_extract(?1, '$.dias[3].blocos[0].edital[0]'), " \
+    "'parte', 2, 'de', " #total "))))"
+    CHECK(test_import(
+        db, arena,
+        test_file(arena, "partes", "claude", "2026-11-15 19:00:00", TEST_DIRECT_PARTS(2), nullptr),
+        "2026-11-15 20:00:00", nullptr));
+    test_task(db, arena, "2026-11-19", "ce-contratacao-direta", "lei", 1, "2026-11-19 09:00:00");
+    test_task(db, arena, "2026-11-19", "ce-contratacao-direta", "tabela", 1, "2026-11-19 09:10:00");
+    test_task(db, arena, "2026-11-19", "ce-contratacao-direta", "questoes", 20,
+              "2026-11-19 09:50:00");
+    CHECK_STR8(test_rows(db, arena, TEST_PARTS),
+               S8("conhecimentos-especificos/licitacoes-contratos/contratacao-direta|1|2|"
+                  "2026-11-19|1"));
+    CHECK_STR8(test_rows(db, arena, TEST_MARKS), S8(""));
+    // Prática e revisão futuras não podem transformar a primeira parte em uma volta inteira.
+    Db *practice = test_copy(db, arena);
+    Str8 questions = test_sql_text(
+        arena,
+        "SELECT json_array(json_object('data', '2026-11-21', 'blocos', json_array(json_object("
+        "'chave', 'pratica', 'tipo', 'questoes', 'titulo', 'Prática', 'minutos', 30, "
+        "'edital', json_array(json_extract(?1, '$.dias[3].blocos[0].edital[0]'))))))",
+        test_semana, (Str8) {});
+    Str8 practice_file = test_sql_text(
+        arena, "SELECT json_set(?1, '$.dias', json(?2))",
+        test_file(arena, "pratica", "claude", "2026-11-19 10:00:00", "json_array()", nullptr),
+        questions);
+    CHECK(test_import(practice, arena, practice_file, "2026-11-19 10:01:00", nullptr));
+    CHECK_STR8(test_rows(practice, arena, TEST_MARKS), S8(""));
+    CHECK_STR8(
+        test_rows(practice, arena, TEST_PARTS),
+        S8("conhecimentos-especificos/licitacoes-contratos/contratacao-direta|1|2|2026-11-19|1"));
+    Str8 review = test_sql_text(arena,
+                                "SELECT json_set(?1, '$.dias[0].blocos[0].tipo', 'revisao', "
+                                "'$.plano.escrito_em', '2026-11-19 10:02:00')",
+                                practice_file, (Str8) {});
+    CHECK(test_import(practice, arena, review, "2026-11-19 10:03:00", nullptr));
+    CHECK_STR8(test_rows(practice, arena, TEST_MARKS), S8(""));
+    // A conclusão seguinte também precisa ignorar o bloco de revisão ao buscar o total.
+    test_task(practice, arena, "2026-11-20", "ce-contratos", "lei", 1, "2026-11-20 09:00:00");
+    test_task(practice, arena, "2026-11-20", "ce-contratos", "questoes", 15, "2026-11-20 09:40:00");
+    CHECK_STR8(test_rows(practice, arena,
+                         "SELECT partes, count(*) FROM estudo WHERE item LIKE "
+                         "'%/contratacao-direta' GROUP BY partes"),
+               S8("2|2"));
+    db_close(practice);
+    test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 1, "2026-11-20 09:00:00");
+    test_task(db, arena, "2026-11-20", "ce-contratos", "questoes", 15, "2026-11-20 09:40:00");
+    CHECK_STR8(test_rows(db, arena, TEST_MARKS),
+               S8("conhecimentos-especificos/licitacoes-contratos/contratacao-direta|2026-11-20|1\n"
+                  "conhecimentos-especificos/licitacoes-contratos/contratos/execucao|2026-11-20|1\n"
+                  "conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao|"
+                  "2026-11-20|1"));
+    // O plano refeito em três partes: as duas feitas passam a ser de 3, e o tópico deixa de estar
+    // estudado.
+    CHECK(test_import(db, arena,
+                      test_file(arena, "tres-partes", "claude", "2026-11-20 22:00:00",
+                                TEST_DIRECT_PARTS(3), nullptr),
+                      "2026-11-20 22:01:00", nullptr));
+    CHECK_STR8(test_rows(db, arena, TEST_PARTS),
+               S8("conhecimentos-especificos/licitacoes-contratos/contratacao-direta|1|3|"
+                  "2026-11-19|1\n"
+                  "conhecimentos-especificos/licitacoes-contratos/contratacao-direta|2|3|"
+                  "2026-11-20|1"));
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT count(*) FROM marcacao WHERE item LIKE "
+                         "'%/contratacao-direta'"),
+               S8("0"));
+    // O agente desmarca a execução no dia 21: o bloco reaberto e concluído de novo com a hora do
+    // dia 20 (antes da desmarcação) não a marca de novo, e a formalização volta; concluído depois
+    // dela, a execução volta também. Marcada pelo agente, ela passa a ser dele.
+    test_clock_set(db, arena, "2026-11-21 15:00:00", "2026-11-21");
+    Str8 execucao = S8(C "/conhecimentos-especificos/licitacoes-contratos/contratos/execucao");
+    Str8 error = {};
+    CHECK(db_set_topic_study(db, arena, execucao, 0, 0, 0, false, (Str8) {}, &error));
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM estudo_desmarcado"), S8("1"));
+    test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 0, "");
+    test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 1, "2026-11-20 23:00:00");
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT substr(m.item, length('" C "') + 2), (SELECT min(e.plano) "
+                         "FROM estudo AS e WHERE e.item = m.item) FROM marcacao AS m ORDER BY "
+                         "m.item"),
+               S8("conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao|1"));
+    test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 0, "");
+    test_task(db, arena, "2026-11-20", "ce-contratos", "lei", 1, "2026-11-22 10:00:00");
+    CHECK_STR8(test_rows(db, arena, TEST_MARKS),
+               S8("conhecimentos-especificos/licitacoes-contratos/contratos/execucao|2026-11-22|1\n"
+                  "conhecimentos-especificos/licitacoes-contratos/contratos/formalizacao|"
+                  "2026-11-22|1"));
+    CHECK(db_set_done(db, arena, &execucao, 1, true, S8("2026-11-21"), &error));
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM estudo_desmarcado"), S8("0"));
+    CHECK_STR8(
+        test_rows(db, arena, "SELECT plano FROM estudo WHERE item LIKE '%/contratos/execucao'"),
+        S8("0"));
+    db_close(db);
+    arena_destroy(arena);
+}
+
+// Um assunto citado por um bloco de estudo concluído marca os tópicos dele.
+TEST(test_studied_by_plan_group)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    const char *days = "json_array(json_set(json_extract(?1, '$.dias[1]'), '$.blocos[0].edital', "
+                       "json_array('" C "/conhecimentos-especificos/licitacoes-contratos/"
+                       "licitacao')))";
+    CHECK(test_import(db, arena,
+                      test_file(arena, "assunto", "claude", "2026-11-15 19:00:00", days, nullptr),
+                      "2026-11-15 20:00:00", nullptr));
+    test_task(db, arena, "2026-11-17", "ce-modalidades", "lei", 1, "2026-11-17 09:00:00");
+    test_task(db, arena, "2026-11-17", "ce-modalidades", "quadro", 1, "2026-11-17 09:10:00");
+    test_task(db, arena, "2026-11-17", "ce-modalidades", "questoes", 15, "2026-11-17 09:50:00");
+    const char *group = C "/conhecimentos-especificos/licitacoes-contratos/licitacao";
+    Str8 leaves = test_rows(
+        db, arena,
+        str8_to_cstr(arena, str8_fmt(arena,
+                                     "SELECT count(*) FROM item AS t WHERE t.chave > '%s/' AND "
+                                     "t.chave < '%s0' AND NOT EXISTS (SELECT 1 FROM item AS c "
+                                     "WHERE c.pai = t.chave)",
+                                     group, group)));
+    CHECK(!str8_equal(leaves, S8("0")) && !str8_equal(leaves, S8("1")));
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM estudo WHERE plano = 1"), leaves);
+    db_close(db);
+    arena_destroy(arena);
+}
+
+// A migração 64 converte o estudo de antes e marca o passado: a marcação inteira e as partes viram
+// a 1ª volta, do agente, e o bloco de teoria já concluído (sem marca: o agente não a deu) dá o
+// estudado ao tópico dele. Nada disso entra no diário.
+TEST(test_studied_by_plan_migration)
+{
+    Arena *arena = arena_create(0);
+    Str8 path = test_temp_path(arena, "v63");
+    test_remove_db(arena, path);
+    Db_Schema before = {.migrations = DB_MIGRATIONS,
+                        .count = 63,
+                        .base = {DB_SQL_ESQUEMA_BASE, sizeof(DB_SQL_ESQUEMA_BASE)},
+                        .base_version = DB_BASE_VERSION};
+    Db_Failure failure = {};
+    Str8 error = {};
+    Db *db = db_open_schema(arena, path, &(Db_OpenOptions) {.role = DB_ROLE_APP}, &before, &failure,
+                            &error);
+    CHECK(db != nullptr);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    CHECK(db_import_edital(db, arena, test_edital, nullptr, &error));
+    // O banco como a versão 63 o gravava.
+    const char *older =
+        "INSERT INTO crono_plano (id, chave, autor, escrito_em, importado_em) VALUES "
+        "(1, 'p', 'claude', '2026-11-15 20:00:00', '2026-11-15 20:01:00');"
+        "INSERT INTO crono_dia_todos (cargo, data, plano) VALUES ('" C "', '2026-11-16', 1);"
+        "INSERT INTO crono_bloco_todos (cargo, data, chave, ordem, tipo, titulo, minutos, "
+        "principal, adicional) VALUES ('" C "', '2026-11-16', 'ce', 0, 'teoria', 'Licitação', "
+        "60, 0, 0);"
+        "INSERT INTO crono_bloco_item_todos (cargo, data, bloco, item, ordem) VALUES ('" C
+        "', '2026-11-16', 'ce', '" C
+        "/conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes', 0);"
+        "INSERT INTO crono_bloco_feito_todos (cargo, data, bloco, concluido_em, por) VALUES ('" C
+        "', '2026-11-16', 'ce', '2026-11-16 10:00:00', 'agente');"
+        "INSERT INTO marcacao (item, concluido_em) VALUES ('" C
+        "/lingua-portuguesa/concordancia-regencia-crase/crase', '2026-11-10');"
+        "INSERT INTO estudo_parte (item, parte, partes, concluido_em) VALUES ('" C
+        "/lingua-portuguesa/sintaxe/pontuacao', 1, 3, '2026-11-11'), ('" C
+        "/lingua-portuguesa/sintaxe/pontuacao', 2, 3, '2026-11-12');";
+    char *message = nullptr;
+    CHECK(sqlite3_exec(db->conn, older, nullptr, nullptr, &message) == SQLITE_OK);
+    if (message != nullptr) {
+        fprintf(stderr, "    %s\n", message);
+        sqlite3_free(message);
+    }
+    CHECK_STR8(test_rows(db, arena, "PRAGMA user_version"), S8("63"));
+    i64 journal = test_journal_last(db, arena);
+    db_close(db);
+    db = db_open(arena, path, &error);
+    CHECK(db != nullptr);
+    if (db != nullptr) {
+        CHECK_STR8(test_rows(db, arena, "PRAGMA user_version"), S8("64"));
+        CHECK_STR8(test_rows(db, arena,
+                             "SELECT substr(item, length('" C "') + 2), volta, parte, partes, "
+                             "concluido_em, plano FROM estudo ORDER BY item, volta, parte"),
+                   S8("conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes|"
+                      "1|1|1|2026-11-16|1\n"
+                      "lingua-portuguesa/concordancia-regencia-crase/crase|1|1|1|2026-11-10|0\n"
+                      "lingua-portuguesa/sintaxe/pontuacao|1|1|3|2026-11-11|0\n"
+                      "lingua-portuguesa/sintaxe/pontuacao|1|2|3|2026-11-12|0"));
+        CHECK_STR8(test_rows(db, arena,
+                             "SELECT substr(item, length('" C "') + 2), concluido_em, voltas "
+                             "FROM marcacao ORDER BY item"),
+                   S8("conhecimentos-especificos/licitacoes-contratos/planejamento-contratacoes|"
+                      "2026-11-16|1\n"
+                      "lingua-portuguesa/concordancia-regencia-crase/crase|2026-11-10|1"));
+        CHECK_EQ_INT(test_journal_last(db, arena), journal);
+        db_close(db);
+    }
+    test_remove_db(arena, path);
+    arena_destroy(arena);
+}
+
+// Um arquivo da versão 2 com um dia de um bloco de teoria sobre Crase: `estudo` é a entrada dele
+// em "partes" (a parte, o total e a volta), `extra` o resto do bloco (", \"origem\": [...]").
+#define TEST_CRASE C "/lingua-portuguesa/concordancia-regencia-crase/crase"
+static Str8 test_v2_day(Arena *arena, i32 version, const char *key, const char *date,
+                        const char *block, const char *estudo, const char *extra)
+{
+    return str8_fmt(arena,
+                    "{\"formato\": \"concurseiro-cronograma\", \"versao\": %d, \"plano\": "
+                    "{\"chave\": \"%s\", \"autor\": \"claude\", \"escrito_em\": "
+                    "\"2026-11-16 19:00:00\"}, \"dias\": [{\"data\": \"%s\", \"blocos\": "
+                    "[{\"chave\": \"%s\", \"tipo\": \"teoria\", \"titulo\": \"Crase\", "
+                    "\"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"]%s%s%s%s}]}]}",
+                    (int) version, key, date, block, estudo != nullptr ? ", \"partes\": [" : "",
+                    estudo != nullptr ? estudo : "", estudo != nullptr ? "]" : "",
+                    extra != nullptr ? extra : "");
+}
+
+// A versão 2 do plano (migração 64): o estudo não se repete sem dizer o que é. A mesma volta e
+// parte de um tópico em dois blocos de estudo é recusada, com a saída: partes (o mesmo estudo em
+// sessões), "origem" (a retomada) ou "volta" (um novo estudo). A versão 1 continua aceitando.
+TEST(test_plan_v2_study)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    const char *whole = "{\"item\": \"" TEST_CRASE "\", \"parte\": 1, \"de\": 1}";
+    CHECK(test_import(db, arena, test_v2_day(arena, 2, "a", "2026-11-16", "a", whole, nullptr),
+                      "2026-11-16 20:00:00", nullptr));
+    // O "1 de 1" fica nulo no banco (o tópico inteiro, como antes) e volta na visão do dia.
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT coalesce(parte, '-'), coalesce(volta, '-') FROM crono_bloco_item"),
+               S8("-|-"));
+    CHECK_CONTAINS(test_rows(db, arena, "SELECT json FROM v_crono_dia_json"),
+                   "\"partes\":[{\"item\":\"" TEST_CRASE "\",\"parte\":1,\"de\":1}]");
+    // O mesmo estudo em outro bloco: recusado, com as três saídas.
+    Db *copy = test_copy(db, arena);
+    Str8 error =
+        test_refused(copy, arena, test_v2_day(arena, 2, "b", "2026-11-17", "b", whole, nullptr),
+                     "2026-11-16 20:30:00");
+    CHECK_CONTAINS(error, "dias[0].blocos[0].partes: \"" TEST_CRASE
+                          "\" já tem a 1ª volta inteira no bloco 2026-11-16/a");
+    CHECK_CONTAINS(error, "use \"volta\": 2");
+    // A parte é obrigatória na versão 2, e a versão 1 aceita o mesmo arquivo (o tópico inteiro).
+    error =
+        test_refused(copy, arena, test_v2_day(arena, 2, "b", "2026-11-17", "b", nullptr, nullptr),
+                     "2026-11-16 20:30:00");
+    CHECK_CONTAINS(error, "precisa dizer a parte em \"partes\"");
+    CHECK(test_import(copy, arena, test_v2_day(arena, 1, "b", "2026-11-17", "b", nullptr, nullptr),
+                      "2026-11-16 20:30:00", nullptr));
+    db_close(copy);
+    // Um novo estudo (a 2ª volta) entra, e a retomada (origem) também.
+    copy = test_copy(db, arena);
+    CHECK(test_import(copy, arena,
+                      test_v2_day(arena, 2, "b", "2026-11-17", "b",
+                                  "{\"item\": \"" TEST_CRASE
+                                  "\", \"parte\": 1, \"de\": 1, \"volta\": 2}",
+                                  nullptr),
+                      "2026-11-16 20:30:00", nullptr));
+    CHECK_STR8(test_rows(copy, arena, "SELECT volta FROM crono_bloco_item WHERE bloco = 'b'"),
+               S8("2"));
+    CHECK_CONTAINS(
+        test_rows(copy, arena, "SELECT json FROM v_crono_dia_json WHERE data = '2026-11-17'"),
+        "\"parte\":1,\"de\":1,\"volta\":2}");
+    db_close(copy);
+    copy = test_copy(db, arena);
+    CHECK(test_import(
+        copy, arena,
+        test_v2_day(arena, 2, "b", "2026-11-17", "b", whole, ", \"origem\": [\"2026-11-16/a\"]"),
+        "2026-11-16 20:30:00", nullptr));
+    db_close(copy);
+    // Retomadas em cadeia não duplicam o estudo original.
+    copy = test_copy(db, arena);
+    CHECK(test_import(
+        copy, arena,
+        test_v2_day(arena, 2, "b", "2026-11-17", "b", whole, ", \"origem\": [\"2026-11-16/a\"]"),
+        "2026-11-16 20:30:00", nullptr));
+    CHECK(test_import(
+        copy, arena,
+        test_v2_day(arena, 2, "c", "2026-11-18", "c", whole, ", \"origem\": [\"2026-11-17/b\"]"),
+        "2026-11-17 20:40:00", nullptr));
+    db_close(copy);
+    // Descartar o estudo anterior permite planejá-lo de novo sem declarar outra volta.
+    copy = test_copy(db, arena);
+    Str8 discarded = test_sql_text(
+        arena,
+        "SELECT json_set(?1, '$.descartar', json_array(json_object('data', '2026-11-16', "
+        "'bloco', 'a', 'motivo', 'Não estudado; replanejado')))",
+        test_v2_day(arena, 2, "b", "2026-11-17", "b", whole, nullptr), (Str8) {});
+    CHECK(test_import(copy, arena, discarded, "2026-11-17 20:30:00", nullptr));
+    db_close(copy);
+    // O mesmo tópico em duas partes, em dois blocos: entra; a mesma parte duas vezes, não.
+    copy = test_copy(db, arena);
+    // (a parte do bloco do dia 17)
+#define TEST_TWO_PARTS(part)                                                                   \
+    "{\"formato\": \"concurseiro-cronograma\", \"versao\": 2, \"plano\": {\"chave\": \"c\", "  \
+    "\"autor\": \"claude\", \"escrito_em\": \"2026-11-16 20:10:00\"}, \"dias\": [{\"data\": "  \
+    "\"2026-11-16\", \"blocos\": [{\"chave\": \"a\", \"tipo\": \"teoria\", \"titulo\": "       \
+    "\"Crase\", \"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"], \"partes\": [{\"item\": "   \
+    "\"" TEST_CRASE "\", \"parte\": 1, \"de\": 2}]}]}, {\"data\": \"2026-11-17\", "            \
+    "\"blocos\": [{\"chave\": \"b\", \"tipo\": \"leitura\", \"titulo\": \"Crase\", "           \
+    "\"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"], \"partes\": [{\"item\": \"" TEST_CRASE \
+    "\", \"parte\": " #part ", \"de\": 2}]}]}]}"
+    Str8 two = S8(TEST_TWO_PARTS(2));
+    CHECK(test_import(copy, arena, two, "2026-11-16 20:30:00", nullptr));
+    db_close(copy);
+    copy = test_copy(db, arena);
+    error = test_refused(copy, arena, S8(TEST_TWO_PARTS(1)), "2026-11-16 20:30:00");
+    CHECK_CONTAINS(error, "já tem a parte 1 de 2 da 1ª volta no bloco 2026-11-16/a");
+    db_close(copy);
+    db_close(db);
+    arena_destroy(arena);
+}
+
+// O estudo em voltas pelo plano: cada volta concluída conta no tópico (estudado duas vezes, a
+// visão marcacao diz 2), e a 2ª volta em partes fica em andamento até a última.
+TEST(test_studied_by_plan_voltas)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    Str8 file =
+        S8("{\"formato\": \"concurseiro-cronograma\", \"versao\": 2, \"plano\": {\"chave\": \"v\", "
+           "\"autor\": \"claude\", \"escrito_em\": \"2026-11-16 19:00:00\"}, \"dias\": ["
+           "{\"data\": \"2026-11-16\", \"blocos\": [{\"chave\": \"a\", \"tipo\": \"teoria\", "
+           "\"titulo\": \"Crase\", \"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"], \"partes\": "
+           "[{\"item\": \"" TEST_CRASE "\", \"parte\": 1, \"de\": 1}], \"tarefas\": [{\"chave\": "
+           "\"t\", \"texto\": \"Estudar\"}]}]},"
+           "{\"data\": \"2026-11-17\", \"blocos\": [{\"chave\": \"b\", \"tipo\": \"teoria\", "
+           "\"titulo\": \"Crase de novo\", \"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"], "
+           "\"partes\": [{\"item\": \"" TEST_CRASE "\", \"parte\": 1, \"de\": 2, \"volta\": 2}], "
+           "\"tarefas\": [{\"chave\": \"t\", \"texto\": \"Estudar\"}]}]},"
+           "{\"data\": \"2026-11-18\", \"blocos\": [{\"chave\": \"c\", \"tipo\": \"teoria\", "
+           "\"titulo\": \"Crase de novo\", \"minutos\": 40, \"edital\": [\"" TEST_CRASE "\"], "
+           "\"partes\": [{\"item\": \"" TEST_CRASE "\", \"parte\": 2, \"de\": 2, \"volta\": 2}], "
+           "\"tarefas\": [{\"chave\": \"t\", \"texto\": \"Estudar\"}]}]}]}");
+    CHECK(test_import(db, arena, file, "2026-11-16 20:00:00", nullptr));
+    test_task(db, arena, "2026-11-16", "a", "t", 1, "2026-11-16 21:00:00");
+    test_task(db, arena, "2026-11-17", "b", "t", 1, "2026-11-17 21:00:00");
+    Db_Cargo cargo = {};
+    Str8 error = {};
+    CHECK(db_load_cargo(db, arena, &cargo, &error));
+    const Db_Item *crase = nullptr;
+    for (u32 m = 0; m < cargo.materia_count && crase == nullptr; m++) {
+        const Db_Item *stack[16] = {&cargo.materias[m]};
+        u32 top = 1;
+        while (top > 0 && crase == nullptr) {
+            const Db_Item *it = stack[--top];
+            if (str8_equal(it->key, S8(TEST_CRASE))) {
+                crase = it;
+            }
+            for (u32 i = 0; i < it->child_count && top < 16; i++) {
+                stack[top++] = &it->children[i];
+            }
+        }
+    }
+    CHECK(crase != nullptr);
+    if (crase != nullptr) {
+        CHECK(crase->done && crase->voltas == 1 && crase->volta_now == 2);
+        CHECK(crase->parts_done == 1 && crase->parts_total == 2);
+    }
+    test_task(db, arena, "2026-11-18", "c", "t", 1, "2026-11-18 21:00:00");
+    CHECK_STR8(test_rows(db, arena, "SELECT concluido_em, voltas FROM marcacao"),
+               S8("2026-11-16|2"));
+    CHECK_STR8(test_rows(db, arena,
+                         "SELECT volta, parte, partes, concluido_em, plano FROM estudo "
+                         "ORDER BY volta, parte"),
+               S8("1|1|1|2026-11-16|1\n2|1|2|2026-11-17|1\n2|2|2|2026-11-18|1"));
+    db_close(db);
+    arena_destroy(arena);
+}
+
 // O Gemini planeja como ele mesmo (migração 56): o plano dele entra, e o histórico guarda o autor.
 TEST(test_crono_gemini)
 {
@@ -1461,8 +1938,13 @@ TEST(test_crono_gemini)
 static const TestCase TEST_BAD_SHAPE[] = {
     {"json_set(?1, '$.formato', 'concurseiro-edital')",
      "formato: precisa ser \"concurseiro-cronograma\""},
+    {"json_set(?1, '$.versao', 3)",
+     "versao: a versão 3 não é lida por este programa (ele lê as versões 1 e 2)"},
+    // A versão 2 (migração 64): todo item de um bloco de estudo diz a parte e a volta.
     {"json_set(?1, '$.versao', 2)",
-     "versao: a versão 2 não é lida por este programa (ele lê a versão 1)"},
+     "dias[0].blocos[0].edital[0]: o item \"" C
+     "/conhecimentos-especificos/licitaco…\" de um bloco de estudo precisa dizer a parte em "
+     "\"partes\""},
     {"json_remove(?1, '$.plano.autor')", "plano.autor: campo obrigatório ausente"},
     {"json_set(?1, '$.plano.autor', 'gpt')",
      "plano.autor: \"gpt\" não é um autor conhecido (use claude, codex, gemini ou dono)"},
@@ -1541,13 +2023,16 @@ static const TestCase TEST_BAD_SHAPE[] = {
      "/lingua-portuguesa/concordancia-regencia-crase/concordancia', 'parte', 1, 'de', 2)))",
      "dias[0].blocos[1].partes[0].item: \"" C
      "/lingua-portuguesa/concordancia-reg…\" tem subitens: as partes são de um tópico (divida "
-     "os tópicos dele)"},
+     "os tópicos dele; o assunto inteiro é a parte 1 de 1)"},
     {"json_set(?1, '$.dias[0].blocos[1].partes', json_array(json_object('item', json_extract(?1, "
      "'$.dias[0].blocos[1].edital[0]'), 'parte', 3, 'de', 2)))",
      "dias[0].blocos[1].partes[0].parte: a parte 3 passa do total (de 2)"},
     {"json_set(?1, '$.dias[0].blocos[1].partes', json_array(json_object('item', json_extract(?1, "
-     "'$.dias[0].blocos[1].edital[0]'), 'parte', 1, 'de', 1)))",
-     "dias[0].blocos[1].partes[0].de: 1 está fora da faixa (2 a 20)"},
+     "'$.dias[0].blocos[1].edital[0]'), 'parte', 1, 'de', 21)))",
+     "dias[0].blocos[1].partes[0].de: 21 está fora da faixa (1 a 20)"},
+    {"json_set(?1, '$.dias[0].blocos[1].partes', json_array(json_object('item', json_extract(?1, "
+     "'$.dias[0].blocos[1].edital[0]'), 'parte', 1, 'de', 1, 'volta', 21)))",
+     "dias[0].blocos[1].partes[0].volta: 21 está fora da faixa (1 a 20)"},
     {"json_set(?1, '$.dias[0].blocos[1].partes', json_array(json_object('item', json_extract(?1, "
      "'$.dias[0].blocos[1].edital[0]'), 'parte', 1)))",
      "dias[0].blocos[1].partes[0].de: campo obrigatório ausente"},
@@ -1832,7 +2317,7 @@ TEST(test_load_crono)
             CHECK_STR8(ce->topics[0].name, S8("Contratação direta"));
             CHECK_STR8(ce->topics[0].context, S8("Licitações e contratos administrativos"));
             CHECK_EQ_INT(ce->topics[0].leaf_count, 1);
-            CHECK_EQ_INT(ce->topics[0].done_count, 0);
+            CHECK_EQ_INT(ce->topics[0].done_count, 1); // o bloco de teoria concluído a marca
         }
         CHECK_EQ_INT(ce->task_count, 3);
         if (ce->task_count == 3) {
@@ -1998,9 +2483,10 @@ TEST(test_views)
     Db_CronoImportStats stats = {};
     CHECK(test_import(db, arena, test_replano, "2026-11-19 22:15:00", &stats));
     CHECK_STR8(test_rows(db, arena, "SELECT * FROM v_virada"), S8("00:00|-00:00|2026-11-19"));
-    // Sem estudo na semana: o cronômetro antigo (as sessões de foco do roteiro) não conta mais.
+    // Sem estudo na semana: o cronômetro antigo (as sessões de foco do roteiro) não conta mais. O
+    // bloco de teoria concluído de Contratação direta a dá como estudada (migração 64): 22.
     CHECK_STR8(test_rows(db, arena, "SELECT * FROM v_ritmo"),
-               S8(C "|2027-01-31|0|2026-11-19|73|164|21|143|1.96|1.29|0.0|9|6|2026-11-22|"
+               S8(C "|2027-01-31|0|2026-11-19|73|164|22|142|1.95|1.36|0.0|9|6|2026-11-22|"
                     "2026-11-23|70"));
     // O tempo de estudo da semana (migração 24): os 7 dias de estudo antes de hoje. Uma apostila de
     // 1 h estudada anteontem conta; uma de 30 min estudada hoje, não.
@@ -2027,12 +2513,12 @@ TEST(test_views)
                S8("Língua Portuguesa|30.0|31|8|23|3|3|0|2|170|158|30.7|0|2026-11-18|2026-11-19\n"
                   "Conhecimentos Gerais|12.5|45|1|44|1|0|0|2|45|0|0.0|0||2026-11-19\n"
                   "Raciocínio Lógico|12.5|12|4|8|2|1|0|1|90|40|7.8|0|2026-11-16|2026-11-20\n"
-                  "Conhecimentos Específicos|45.0|76|8|68|3|3|0|2|240|317|61.6|0|2026-11-19|"
+                  "Conhecimentos Específicos|45.0|76|9|67|3|3|0|2|240|317|61.6|0|2026-11-19|"
                   "2026-11-20"));
     CHECK_STR8(test_rows(db, arena, "SELECT * FROM v_andamento_semana ORDER BY inicio"),
                S8("2026-11-02|2026-11-08|0|0|0|175|0|0|5\n"
                   "2026-11-09|2026-11-15|0|0|0|585|0|0|9\n"
-                  "2026-11-16|2026-11-22|20|7|1255|565|0|0|7"));
+                  "2026-11-16|2026-11-22|20|7|1255|565|0|0|8"));
     CHECK_STR8(
         test_rows(db, arena, "SELECT * FROM v_dia ORDER BY data"),
         S8("2026-11-16|seg||semana-2026-11-16|claude|3|3|195|6|6|0|0|197|209|1|1|15|3|195\n"
@@ -2068,7 +2554,7 @@ TEST(test_views)
                          "ORDER BY min(pos)"),
                S8("Língua Portuguesa|26\nConhecimentos Gerais|42\nRaciocínio Lógico|10\n"
                   "Conhecimentos Específicos|65"));
-    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM v_falta_estudar"), S8("143"));
+    CHECK_STR8(test_rows(db, arena, "SELECT count(*) FROM v_falta_estudar"), S8("142"));
     CHECK_STR8(
         test_rows(
             db, arena,
@@ -2988,6 +3474,12 @@ int main(void)
     RUN_TEST(test_two_cargos_isolated);
     RUN_TEST(test_round_trip_and_move);
     RUN_TEST(test_crono_parts);
+    RUN_TEST(test_studied_by_plan);
+    RUN_TEST(test_studied_by_plan_parts);
+    RUN_TEST(test_studied_by_plan_group);
+    RUN_TEST(test_studied_by_plan_migration);
+    RUN_TEST(test_plan_v2_study);
+    RUN_TEST(test_studied_by_plan_voltas);
     RUN_TEST(test_crono_gemini);
     RUN_TEST(test_refused_by_shape);
     RUN_TEST(test_null_and_empty);

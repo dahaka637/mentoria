@@ -417,8 +417,8 @@ static void test_agent_mark(TestApp *t, Str8 key, i32 part, i32 parts)
     Str8 error = {0};
     db_set_actor(t->db, DB_ACTOR_AGENTE);
     bool ok = part == 0 ? db_set_done(t->db, t->arena, &key, 1, true, S8("2026-11-18"), &error)
-                        : db_set_topic_part(t->db, t->arena, key, part, parts, true,
-                                            S8("2026-11-18"), &error);
+                        : db_set_topic_study(t->db, t->arena, key, 0, part, parts, true,
+                                             S8("2026-11-18"), &error);
     db_set_actor(t->db, DB_ACTOR_DONO);
     if (!ok) {
         fprintf(stderr, "    a marca do agente: %.*s\n", (int) error.len,
@@ -778,7 +778,7 @@ TEST(test_marks_by_agent)
     test_app_restart(&t);
     test_open_materia(&t, 0);
     half = test_item(&t, parted);
-    CHECK(half->done && half->parts_done == 3);
+    CHECK(half->done && half->voltas == 1 && half->parts_done == 0);
     CHECK_EQ_INT(test_item(&t, group)->done_count, 3);
     CHECK_EQ_INT(test_item(&t, group)->started_count, 0);
     CHECK_EQ_INT(t.app->materias[0].complete, 1);
@@ -798,6 +798,49 @@ static u32 test_leaf_keys(const Db_Item *item, Str8 *out, u32 count)
         count = test_leaf_keys(&item->children[i], out, count);
     }
     return count;
+}
+
+// Duas voltas completas e outra em partes chegam à árvore, às contas e à coluna de estudo.
+TEST(test_marks_rounds)
+{
+    TestApp t;
+    test_app_init(&t, 1600, 1000, 1.0f);
+    Str8 keys[200];
+    u32 count = 0;
+    for (u32 m = 0; m < t.app->cargo.materia_count; m++) {
+        count = test_leaf_keys(&t.app->cargo.materias[m], keys, count);
+    }
+    for (u32 i = 0; i < count; i++) {
+        keys[i] = str8_copy(t.arena, keys[i]);
+    }
+    Str8 error = {};
+    db_set_actor(t.db, DB_ACTOR_AGENTE);
+    for (u32 i = 0; i < count; i++) {
+        CHECK(db_set_topic_study(t.db, t.arena, keys[i], 1, 0, 0, true, S8("2026-11-18"), &error));
+    }
+    CHECK(db_set_topic_study(t.db, t.arena, keys[0], 2, 1, 3, true, S8("2026-11-18"), &error));
+    test_app_restart(&t);
+    test_open_materia(&t, 0);
+    Db_Item *leaf = test_item(&t, keys[0]);
+    CHECK(leaf->done && leaf->voltas == 1 && leaf->volta_now == 2);
+    CHECK_EQ_INT(t.app->cargo.round, 2);
+    CHECK_EQ_INT(t.app->cargo.done_count, 0);
+    UI_TextStyle style = app_text_style(t.app->fonts.medium, APP_TYPE_META, t.app->theme->info);
+    CHECK(app_measure(&style, S8("2ª volta · 1/3")) <= MATERIA_STATUS_W);
+    db_set_actor(t.db, DB_ACTOR_AGENTE);
+    for (u32 i = 0; i < count; i++) {
+        CHECK(db_set_topic_study(t.db, t.arena, keys[i], 2, 0, 0, true, S8("2026-11-18"), &error));
+    }
+    test_app_restart(&t);
+    test_open_materia(&t, 0);
+    CHECK_EQ_INT(test_item(&t, keys[0])->voltas, 2);
+    CHECK_EQ_INT(t.app->cargo.times, 2);
+    CHECK_EQ_INT(t.app->cargo.done_count, count);
+    CHECK_EQ_INT(t.app->cargo.materias[0].times, 2);
+    style = app_text_style(t.app->fonts.medium, APP_TYPE_META, t.app->theme->info);
+    CHECK(app_measure(&style, S8("Estudado ×2")) <= MATERIA_STATUS_W);
+    CHECK(app_measure(&style, S8("Concluído ×2")) <= MATERIA_STATUS_W);
+    test_app_free(&t);
 }
 
 TEST(test_open_state)
@@ -1242,7 +1285,7 @@ TEST(test_changed_elsewhere)
     ASSERT(test_item_in(t.app->cargo.materias, t.app->cargo.materia_count, key) != nullptr);
     CHECK(test_row(&t, key) != nullptr);
     // O agente marca uma parte do tópico novo (o estudo em partes): o app aberto relê no lugar.
-    CHECK(db_set_topic_part(other, t.arena, key, 1, 2, true, S8("2026-11-18"), &error));
+    CHECK(db_set_topic_study(other, t.arena, key, 0, 1, 2, true, S8("2026-11-18"), &error));
     t.db_changed = true;
     test_frame(&t);
     test_frame(&t);
@@ -4058,6 +4101,51 @@ TEST(test_materiais_studied)
     test_frame(&t);
     CHECK(app->mat.popup.modal.open && app->mat.popup.editing);
     CHECK_STR8(ui_text_edit_text(&app->mat.popup.name), S8("Crase: as 6 regras mais cobradas"));
+    test_app_free(&t);
+}
+
+// O material que o dono marca como estudado conclui o bloco de teoria, e o banco dá o tópico por
+// estudado (migração 64): o edital em memória é relido sem reabrir o app (app_wrote_edital).
+// Desmarcado, o bloco reabre e a marca do plano sai.
+TEST(test_marks_by_plan)
+{
+    TestApp t;
+    test_mat_init(&t, 1600, 1000);
+    const char *plan =
+        "{\"formato\": \"concurseiro-cronograma\", \"versao\": 1, \"plano\": {\"chave\": "
+        "\"crase\", \"autor\": \"claude\", \"escrito_em\": \"2026-11-19 14:10:00\"}, \"dias\": "
+        "[{\"data\": \"2026-11-19\", \"blocos\": [{\"chave\": \"lp-crase\", \"tipo\": "
+        "\"teoria\", \"titulo\": \"Crase\", \"minutos\": 40, \"edital\": [\"" TEST_LP
+        "/concordancia-regencia-crase/crase\"], \"materiais\": [\"" TEST_CRASE_KEY "\"]}]}]}";
+    Str8 error = {0};
+    bool ok = db_import_cronograma(t.db, t.arena, str8_cstr(plan), S8("2026-11-19 14:20:00"),
+                                   nullptr, &error);
+    CHECK(ok);
+    if (!ok) {
+        fprintf(stderr, "    %.*s\n", (int) error.len, (const char *) error.data);
+        test_app_free(&t);
+        return;
+    }
+    // O app lê agora o diário da importação (do agente): o que vem depois é só a gravação do dono.
+    t.app->journal_pending = true;
+    t.app->poll_due = true;
+    test_frame(&t);
+    Str8 crase = S8(TEST_LP "/concordancia-regencia-crase/crase");
+    CHECK(!test_item(&t, crase)->done);
+    test_mat_open(&t, S8(TEST_LP));
+    test_frame(&t);
+    const App_MatRow *row = test_mat_row(&t, S8(TEST_CRASE_KEY));
+    ASSERT(row != nullptr && row->navigable);
+    test_click_id(&t, row->ids[APP_MAT_PART_STUDIED]);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(test_item(&t, crase)->done);
+    CHECK_STR8(test_item(&t, crase)->done_on, S8("2026-11-19"));
+    row = test_mat_row(&t, S8(TEST_CRASE_KEY));
+    test_click_id(&t, row->ids[APP_MAT_PART_STUDIED]);
+    test_frame(&t);
+    test_frame(&t);
+    CHECK(!test_item(&t, crase)->done);
     test_app_free(&t);
 }
 
@@ -7096,6 +7184,7 @@ int main(void)
     RUN_TEST(test_list_keyboard);
     RUN_TEST(test_edital_questions_option);
     RUN_TEST(test_marks_by_agent);
+    RUN_TEST(test_marks_rounds);
     RUN_TEST(test_showcase);
     RUN_TEST(test_open_state);
     RUN_TEST(test_tree_keyboard);
@@ -7235,6 +7324,7 @@ int main(void)
     RUN_TEST(test_materiais_navigation);
     RUN_TEST(test_materiais_semantic);
     RUN_TEST(test_materiais_studied);
+    RUN_TEST(test_marks_by_plan);
     RUN_TEST(test_materiais_proprio_tema);
     RUN_TEST(test_materiais_popup);
     RUN_TEST(test_materiais_youtube);

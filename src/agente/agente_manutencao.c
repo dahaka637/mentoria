@@ -286,7 +286,9 @@ static const char AG_SCHEMA_TEXT[] =
     "\"acerto\":\"a primeira tentativa de cada questão (D9); por tópico, qualquer questão ligada a "
     "ele; por matéria e no edital, questões distintas\","
     "\"acerto_ultima\":\"o acerto contando só a tentativa mais recente de cada questão\","
-    "\"estudado_em\":\"quando o agente deu o tópico por estudado (topico marcar)\",\"partes\":\"o "
+    "\"voltas\":\"estudos completos do tópico; não são revisões\","
+    "\"estudado_em\":\"quando ficou estudado: bloco de estudo concluído (pelo_plano) ou topico "
+    "marcar\",\"partes\":\"o "
     "tópico estudado em partes: as feitas e o total\",\"revisoes\":\"revisões do "
     "tópico registradas nos blocos do plano\","
     "\"previsto\":\"o que o plano pede\",\"feito\":\"o que o dono concluiu\",\"meta\":\"quantidade "
@@ -311,8 +313,8 @@ static const char AG_SCHEMA_TEXT[] =
     "\"pedido\":\"recebido > em_andamento > concluido|erro (cancelado, pelo dono)\"},"
     "\"onde_o_dono_manda\":\"respostas, notas lidas e revisadas, simulados e pedidos cancelados "
     "são "
-    "do dono: o agente lê, não escreve; o estudado dos tópicos é do agente (topico marcar, inteiro "
-    "ou em partes)\"}";
+    "do dono: o agente lê, não escreve; o estudado dos tópicos vem do bloco de teoria ou leitura "
+    "concluído e do agente (topico marcar e desmarcar)\"}";
 
 static int ag_op_esquema(Ag_Ctx *ctx)
 {

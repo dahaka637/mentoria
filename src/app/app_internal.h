@@ -481,6 +481,7 @@ struct App {
     i64 gens_today;     // o dia de estudo das gerações: a virada do dia deixa todas as telas velhas
     u64 input_at_us;  // a última entrada (teclas, mouse): o app parado prepara as telas depois dela
     i64 journal_seen; // o último id do diário já lido (db_changed_domains)
+    i64 journal_own;  // o último id que uma gravação do próprio app conferiu (app_wrote_edital)
     bool journal_pending; // a leitura do diário falhou (ou ainda não houve): ler de novo
     bool poll_due;        // conferir o banco neste quadro (vigia, foco, tela nova)
     bool db_watched;      // a plataforma vigia o -wal (App_FrameInput.db_watched)

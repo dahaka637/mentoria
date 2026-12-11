@@ -216,7 +216,11 @@ static void vit_tile(App *app, UI_Id id, u32 c, f32 w, f32 h)
 static void vit_study(App *app, UI_Id id, u32 c, f32 w, f32 h)
 {
     (void) id;
-    Db_Item item = {.done = c == 2, .parts_done = c == 1 ? 2u : 0u, .parts_total = 5u};
+    Db_Item item = {.done = c == 2,
+                    .voltas = c == 2 ? 1u : 0u,
+                    .volta_now = c == 1 ? 1u : 0u,
+                    .parts_done = c == 1 ? 2u : 0u,
+                    .parts_total = c == 1 ? 5u : 0u};
     UI_NODE(app->ui, 0, 0, &(UI_Style) {.width = ui_fixed(w - 8.0f), .height = ui_fixed(h)})
     {
         materia_marker(app, &item, 8.0f, h * 0.5f);

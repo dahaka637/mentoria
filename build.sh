@@ -119,7 +119,7 @@ fi
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
 # recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
 # CHANGELOG.md.
-VERSAO="0.5.0"
+VERSAO="0.6.0"
 # Só o teste de ponta a ponta da atualização automática (check_atualizacao) muda estes dois: outra
 # versão, e a chave de teste que o programa passa a aceitar (atualizacao_chaves.inc). O dist recusa
 # montar um release com qualquer um deles.

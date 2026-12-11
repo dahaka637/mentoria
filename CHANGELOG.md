@@ -2,6 +2,15 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.6.0 — 2026-12-11
+
+- O Edital marca sozinho o que você estudou: concluir um bloco de teoria ou leitura no Cronograma marca os tópicos dele. No estudo em partes, cada bloco soma sua parte; com todas, o tópico fica estudado. Antes, isso dependia de o agente lembrar de marcar.
+- Ao atualizar, os blocos de estudo que você já concluiu marcam seus tópicos. O progresso anterior aparece no Edital.
+- O estudo conta voltas: estudar um tópico inteiro de novo é outra volta, que também pode ser dividida em partes. O Edital mostra “Estudado ×2”, a próxima volta em andamento (“2ª volta · 1/3”) e quantos tópicos faltam na volta atual. Assuntos e matérias também contam quantas vezes foram concluídos. Revisão continua com sua própria conta.
+- Os novos planos declaram cada parte e volta do estudo, e o app avisa quando o mesmo estudo aparece repetido por engano. Planos antigos continuam funcionando.
+- Se você reabre um bloco, por exemplo desmarcando um material, sai a marca de estudo que dependia dele. O agente continua marcando o que você estudou fora do plano e corrigindo marcas erradas; suas marcações permanecem quando um bloco é reaberto.
+- A confirmação de abertura após uma atualização tenta novamente quando a gravação do aviso é recusada temporariamente, evitando uma reversão indevida observada no Wine.
+
 ## 0.5.0 — 2026-12-11
 
 - O agente faz apostilas em PDF para você: o conteúdo inteiro de um tópico ou de uma matéria do edital, de dezenas a centenas de páginas, como um livro de estudo, com partes e capítulos, o sumário, o cabeçalho com o capítulo em que você está, os marcadores para navegar, a letra da lei, tabelas, esquemas, gráficos, as questões de cada capítulo com o gabarito comentado, o glossário e o índice remissivo. Também faz materiais curtos, como resumos de lei e cadernos de questões. Eles aparecem em Materiais e no Cronograma como os outros, com uma estrela dourada no canto da prévia e "Feito pelo agente", e abrem no seu leitor de PDF no tema em que o MentorIA está: claro ou escuro. Para imprimir o PDF, o MentorIA usa o Chrome, o Chromium, o Edge ou o Brave do computador, sem abrir janela.

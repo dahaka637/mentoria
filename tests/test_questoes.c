@@ -3855,6 +3855,21 @@ static Str8 test_old_views_diff(Db *db, Arena *arena, const Str8List *old)
         at = end + 1;
         Str8 old_name = str8_fmt(arena, "o_%.*s", (int) name.len, (const char *) name.data);
         Str8 columns = test_view_columns(db, arena, old_name);
+        if (str8_equal(name, S8("v_crono_dia_json"))) {
+            // A migração 64 acrescenta partes explícitas ao JSON. Os metadados continuam iguais;
+            // test_plan_v2_study confere o conteúdo exportado com as partes e a volta.
+            // Cada valor que o JSON antigo tinha permanece no mesmo caminho; só campos novos
+            // (as partes) podem aparecer. A comparação dos metadados abaixo confere os dias.
+            CHECK_STR8(test_rows(db, arena,
+                                 "SELECT count(*) FROM o_v_crono_dia_json AS o "
+                                 "JOIN v_crono_dia_json AS n ON n.data = o.data "
+                                 "WHERE EXISTS (SELECT 1 FROM json_tree(o.json) AS j "
+                                 "WHERE j.type NOT IN ('object', 'array') "
+                                 "AND json_extract(n.json, j.fullkey) IS NOT j.atom)"),
+                       S8("0"));
+            columns = S8("\"data\",\"plano\",\"autor\",\"importado_em\"");
+        }
+
         Str8 now = test_view_dump(db, arena, name, columns);
         Str8 before = test_view_dump(db, arena, old_name, columns);
         if (!str8_equal(now, before)) {

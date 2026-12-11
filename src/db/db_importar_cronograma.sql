@@ -153,7 +153,8 @@ WITH
                ('tarefa', 'item', 50, 'item', 0, NULL, NULL),
                ('parte', 'item', 10, 'item', 1, NULL, NULL),
                ('parte', 'parte', 20, 'inteiro', 1, 1, 20),
-               ('parte', 'de', 30, 'inteiro', 1, 2, 20),
+               ('parte', 'de', 30, 'inteiro', 1, 1, 20),
+               ('parte', 'volta', 40, 'inteiro', 0, 1, 20),
                ('descarte', 'data', 10, 'data', 1, NULL, NULL),
                ('descarte', 'bloco', 20, 'chave', 1, NULL, 64),
                ('descarte', 'motivo', 30, 'texto', 1, NULL, 160)
@@ -254,9 +255,9 @@ WITH
                        WHEN r.tipo = 'versao' THEN
                            CASE WHEN c.tipo <> 'integer' THEN
                                     json_array('tipo', 'precisa ser um número inteiro')
-                                WHEN c.valor <> 1 THEN
+                                WHEN c.valor NOT IN (1, 2) THEN
                                     json_array('formato',
-                                               printf('a versão %s não é lida por este programa (ele lê a versão 1)',
+                                               printf('a versão %s não é lida por este programa (ele lê as versões 1 e 2)',
                                                       c.valor))
                            END
                        WHEN r.tipo = 'objeto' THEN
@@ -746,12 +747,12 @@ WITH
           AND NOT EXISTS (SELECT 1 FROM jsonb_each(b.obj, '$.edital') AS e
                           WHERE json_type(b.obj, '$.edital') = 'array' AND e.atom = t.obj ->> '$.item')
 
-        -- A parte é de um tópico (um item sem subitens) da lista edital do bloco, uma vez só, e
-        -- não passa do total.
+        -- A parte é de um item da lista edital do bloco, uma vez só, e não passa do total; um item
+        -- com subitens (um assunto) só vai inteiro (parte 1 de 1), na volta que o bloco disser.
         UNION ALL
         SELECT ordem_doc, 11, 0, caminho || '.item', iif(na_lista, 'regra', 'referencia'),
                iif(na_lista,
-                   printf('"%s%s" tem subitens: as partes são de um tópico (divida os tópicos dele)',
+                   printf('"%s%s" tem subitens: as partes são de um tópico (divida os tópicos dele; o assunto inteiro é a parte 1 de 1)',
                           substr(alvo, 1, 80), iif(length(alvo) > 80, '…', '')),
                    printf('"%s%s" não está na lista edital do bloco', substr(alvo, 1, 80),
                           iif(length(alvo) > 80, '…', '')))
@@ -759,12 +760,13 @@ WITH
             SELECT p.ordem_doc, p.caminho, p.obj ->> '$.item' AS alvo,
                    EXISTS (SELECT 1 FROM jsonb_each(b.obj, '$.edital') AS e
                            WHERE json_type(b.obj, '$.edital') = 'array'
-                             AND e.atom = p.obj ->> '$.item') AS na_lista
+                             AND e.atom = p.obj ->> '$.item') AS na_lista,
+                   json_type(p.obj, '$.de') = 'integer' AND (p.obj ->> '$.de') > 1 AS dividido
             FROM importacao_no AS p
             JOIN importacao_no AS b ON b.nivel = 'bloco' AND b.ordem_doc = p.pai_doc
             WHERE p.nivel = 'parte' AND json_type(p.obj, '$.item') = 'text'
         )
-        WHERE NOT na_lista OR EXISTS (SELECT 1 FROM item AS f WHERE f.pai = alvo)
+        WHERE NOT na_lista OR (dividido AND EXISTS (SELECT 1 FROM item AS f WHERE f.pai = alvo))
 
         UNION ALL
         SELECT ordem_doc, 12, 0, caminho || '.item', 'repetido',
@@ -784,7 +786,24 @@ WITH
         FROM importacao_no
         WHERE nivel = 'parte' AND json_type(obj, '$.parte') = 'integer'
           AND json_type(obj, '$.de') = 'integer' AND (obj ->> '$.parte') BETWEEN 1 AND 20
-          AND (obj ->> '$.de') BETWEEN 2 AND 20 AND (obj ->> '$.parte') > (obj ->> '$.de')
+          AND (obj ->> '$.de') BETWEEN 1 AND 20 AND (obj ->> '$.parte') > (obj ->> '$.de')
+
+        -- Na versão 2, todo item de um bloco de estudo (teoria ou leitura) diz em "partes" a parte
+        -- e a volta: o agente decide, ao escrever o plano, se o tópico vai inteiro ("parte": 1,
+        -- "de": 1), em partes ou numa volta nova. A versão 1 continua lendo o item sem a parte como
+        -- o tópico inteiro na 1ª volta.
+        UNION ALL
+        SELECT b.ordem_doc, 13, 0, b.caminho || '.edital[' || e.key || ']', 'ausente',
+               printf('o item "%s%s" de um bloco de estudo precisa dizer a parte em "partes" (inteiro: {"item": ..., "parte": 1, "de": 1}; em partes: "parte" e "de"; um novo estudo dele: "volta": 2)',
+                      substr(e.value, 1, 80), iif(length(e.value) > 80, '…', ''))
+        FROM importacao_no AS b, jsonb_each(b.obj, '$.edital') AS e
+        WHERE b.nivel = 'bloco' AND json_type(b.obj, '$.edital') = 'array'
+          AND b.obj ->> '$.tipo' IN ('teoria', 'leitura')
+          AND (jsonb(:json) ->> '$.versao') IS 2
+          AND e.type = 'text'
+          AND NOT EXISTS (SELECT 1 FROM importacao_no AS p
+                          WHERE p.nivel = 'parte' AND p.pai_doc = b.ordem_doc
+                            AND p.obj ->> '$.item' = e.value)
 
         -- As caixas de marcar vêm antes das metas: a ordem do arquivo é a da tela.
         UNION ALL
@@ -829,10 +848,13 @@ SELECT data, bloco, chave, ordem, ordem_doc, caminho, obj ->> '$.texto' AS texto
 FROM importacao_no
 WHERE nivel = 'tarefa';
 
--- Os itens do bloco, cada um com a parte que o bloco estuda dele (nulas: o tópico inteiro).
+-- Os itens do bloco, cada um com a parte que o bloco estuda dele e a volta (nulas: o tópico
+-- inteiro, 1 de 1, e a 1ª volta).
 CREATE TEMP TABLE importacao_item AS
-SELECT n.data, n.chave AS bloco, e.value AS item, e.key AS ordem, p.obj ->> '$.parte' AS parte,
-       p.obj ->> '$.de' AS partes
+SELECT n.data, n.chave AS bloco, e.value AS item, e.key AS ordem,
+       iif((p.obj ->> '$.de') > 1, p.obj ->> '$.parte', NULL) AS parte,
+       iif((p.obj ->> '$.de') > 1, p.obj ->> '$.de', NULL) AS partes,
+       iif((p.obj ->> '$.volta') > 1, p.obj ->> '$.volta', NULL) AS volta
 FROM importacao_no AS n
 CROSS JOIN jsonb_each(n.obj, '$.edital') AS e
 LEFT JOIN importacao_no AS p
@@ -929,11 +951,11 @@ SELECT data, caminho, ordem_doc, apagar, titulo, nota,
                  AND NOT EXISTS (SELECT bloco, chave FROM crono_tarefa WHERE data = n.data
                                  EXCEPT
                                  SELECT bloco, chave FROM importacao_tarefa WHERE data = n.data)
-                 AND NOT EXISTS (SELECT data, bloco, item, ordem, parte, partes FROM importacao_item
-                                 WHERE data = n.data
+                 AND NOT EXISTS (SELECT data, bloco, item, ordem, parte, partes, volta
+                                 FROM importacao_item WHERE data = n.data
                                  EXCEPT
-                                 SELECT data, bloco, item, ordem, parte, partes FROM crono_bloco_item
-                                 WHERE data = n.data)
+                                 SELECT data, bloco, item, ordem, parte, partes, volta
+                                 FROM crono_bloco_item WHERE data = n.data)
                  AND NOT EXISTS (SELECT bloco, item FROM crono_bloco_item WHERE data = n.data
                                  EXCEPT
                                  SELECT bloco, item FROM importacao_item WHERE data = n.data)
@@ -977,8 +999,12 @@ WHERE n.nivel = 'descarte';
 --      mesmos itens do edital, e o bloco continua com toda tarefa feita, medindo o mesmo (unidade
 --      e item);
 --    - origens e descartes apontam para blocos que existem depois da importação, de hoje ou de um
---      dia que passou.
-WITH
+--      dia que passou;
+--    - na versão 2, um estudo não se repete: a mesma volta e parte de um tópico em dois blocos de
+--      estudo (teoria ou leitura) do plano é recusada, fora as retomadas (um bloco que retoma o
+--      outro, direto ou por uma cadeia de origens) e os blocos descartados. O agente escolhe: o
+--      mesmo estudo em sessões vai em partes; um novo estudo do tópico é outra volta.
+WITH RECURSIVE
     muda AS (SELECT * FROM importacao_dia WHERE estado IN ('alterado', 'apagado')),
     progresso (data, bloco) AS (
         SELECT data, bloco FROM crono_bloco_feito
@@ -990,6 +1016,48 @@ WITH
         UNION ALL
         SELECT data, chave FROM importacao_bloco
         WHERE data IN (SELECT data FROM importacao_dia WHERE NOT apagar)
+    ),
+    -- O estudo de cada bloco de estudo depois da importação (o que fica do banco e o do arquivo),
+    -- fora os blocos descartados; só a versão 2 o confere (vazio na 1).
+    v2 (sim) AS (SELECT (jsonb(:json) ->> '$.versao') IS 2),
+    final_estudo (data, bloco, item, volta, parte, partes, arquivo, ordem_doc, caminho) AS (
+        SELECT i.data, i.bloco, i.item, coalesce(i.volta, 1), coalesce(i.parte, 1),
+               coalesce(i.partes, 1), 0, NULL, NULL
+        FROM crono_bloco_item AS i
+        JOIN crono_bloco AS b ON b.data = i.data AND b.chave = i.bloco
+        WHERE (SELECT sim FROM v2)
+          AND b.tipo IN ('teoria', 'leitura') AND i.data NOT IN (SELECT data FROM importacao_dia)
+          AND NOT EXISTS (SELECT 1 FROM crono_bloco_descarte AS d
+                          WHERE d.data = i.data AND d.bloco = i.bloco)
+          AND NOT EXISTS (SELECT 1 FROM importacao_descarte AS d
+                          WHERE d.data = i.data AND d.bloco = i.bloco)
+        UNION ALL
+        SELECT i.data, i.bloco, i.item, coalesce(i.volta, 1), coalesce(i.parte, 1),
+               coalesce(i.partes, 1), 1, b.ordem_doc, b.caminho
+        FROM importacao_item AS i
+        JOIN importacao_bloco AS b ON b.data = i.data AND b.chave = i.bloco
+        WHERE (SELECT sim FROM v2)
+          AND b.tipo IN ('teoria', 'leitura')
+          AND i.data IN (SELECT data FROM importacao_dia WHERE NOT apagar)
+          AND NOT EXISTS (SELECT 1 FROM crono_bloco_descarte AS d
+                          WHERE d.data = i.data AND d.bloco = i.bloco)
+          AND NOT EXISTS (SELECT 1 FROM importacao_descarte AS d
+                          WHERE d.data = i.data AND d.bloco = i.bloco)
+    ),
+    final_origem (data, bloco, origem_data, origem_bloco) AS (
+        SELECT data, bloco, origem_data, origem_bloco FROM crono_bloco_origem
+        WHERE data NOT IN (SELECT data FROM importacao_dia)
+        UNION ALL
+        SELECT data, bloco, origem_data, origem_bloco FROM importacao_origem
+        WHERE data IN (SELECT data FROM importacao_dia WHERE NOT apagar)
+    ),
+    -- Os blocos que cada bloco retoma, direto ou pela cadeia (a origem é sempre de um dia antes).
+    retoma (data, bloco, origem_data, origem_bloco) AS (
+        SELECT data, bloco, origem_data, origem_bloco FROM final_origem
+        UNION
+        SELECT r.data, r.bloco, o.origem_data, o.origem_bloco
+        FROM retoma AS r
+        JOIN final_origem AS o ON o.data = r.origem_data AND o.bloco = r.origem_bloco
     ),
     falha (ordem_doc, passo, caminho, codigo, motivo) AS (
         SELECT ordem_doc, 0, caminho, 'passado',
@@ -1101,6 +1169,30 @@ WITH
         FROM importacao_descarte AS d
         WHERE d.data > date(:agora, (SELECT desvio FROM v_virada))
            OR NOT EXISTS (SELECT 1 FROM final_bloco AS f WHERE f.data = d.data AND f.chave = d.bloco)
+
+        -- O mesmo estudo duas vezes (versão 2): a falha vai no bloco do arquivo; entre dois blocos
+        -- do arquivo, no segundo.
+        UNION ALL
+        SELECT a.ordem_doc, 8, a.caminho || '.partes', 'repetido',
+               printf('"%s" já tem %s no bloco %s/%s: se é o mesmo estudo em sessões, divida em partes; se este bloco retoma aquele, cite-o em "origem"; se é um novo estudo do tópico, use "volta": %d',
+                      a.item,
+                      iif(a.partes = 1, printf('a %dª volta inteira', a.volta),
+                          printf('a parte %d de %d da %dª volta', a.parte, a.partes, a.volta)),
+                      o.data, o.bloco,
+                      1 + max((SELECT max(x.volta) FROM final_estudo AS x WHERE x.item = a.item),
+                              coalesce((SELECT max(e.volta) FROM estudo AS e
+                                        WHERE e.item = a.item), 0)))
+        FROM final_estudo AS a
+        JOIN final_estudo AS o
+          ON o.item = a.item AND o.volta = a.volta AND o.parte = a.parte
+         AND (o.data <> a.data OR o.bloco <> a.bloco)
+        WHERE a.arquivo AND (jsonb(:json) ->> '$.versao') IS 2
+          AND (NOT o.arquivo OR (o.data, o.bloco) < (a.data, a.bloco))
+          AND NOT EXISTS (SELECT 1 FROM retoma AS r
+                          WHERE (r.data = a.data AND r.bloco = a.bloco
+                                 AND r.origem_data = o.data AND r.origem_bloco = o.bloco)
+                             OR (r.data = o.data AND r.bloco = o.bloco
+                                 AND r.origem_data = a.data AND r.origem_bloco = a.bloco))
     )
 SELECT caminho, codigo, motivo
 FROM falha
@@ -1141,8 +1233,8 @@ SELECT (SELECT cargo FROM v_escopo), data, chave, ordem, tipo, titulo, inicio, m
 FROM importacao_bloco
 WHERE data IN (SELECT data FROM importacao_dia WHERE estado IN ('novo', 'alterado'));
 
-INSERT INTO crono_bloco_item_todos (cargo, data, bloco, item, ordem, parte, partes)
-SELECT (SELECT cargo FROM v_escopo), data, bloco, item, ordem, parte, partes
+INSERT INTO crono_bloco_item_todos (cargo, data, bloco, item, ordem, parte, partes, volta)
+SELECT (SELECT cargo FROM v_escopo), data, bloco, item, ordem, parte, partes, volta
 FROM importacao_item
 WHERE data IN (SELECT data FROM importacao_dia WHERE estado IN ('novo', 'alterado'));
 

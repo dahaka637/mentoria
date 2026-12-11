@@ -95,22 +95,25 @@ typedef struct Db_Request {
 [[nodiscard]] bool db_load_cargo(Db *db, Arena *arena, Db_Cargo *out, Str8 *error);
 
 // Marca (ou desmarca) os itens marcáveis `item_keys[0..count)` do cargo ativo numa transação:
-// ou todos mudam, ou nenhum ("marcar todos" e o desfazer usam a mesma chamada). Ao marcar, a
-// conclusão fica com a data `date` ("AAAA-MM-DD"; para desfazer uma desmarcação, passe a data
-// antiga, de Db_Item.done_on); ao desmarcar, `date` é ignorada. Chave que não é de item marcável
-// do cargo ativo é recusada com erro. Quem chama atualiza a árvore em memória.
+// ou todos mudam, ou nenhum. Ao marcar, a volta em andamento de cada um (ou a 1ª, sem nenhuma)
+// fica completa, com a data `date` ("AAAA-MM-DD") nas partes que faltavam; ao desmarcar, sai todo o
+// estudo do tópico, e `date` é ignorada. Chave que não é de item marcável do cargo ativo é
+// recusada com erro. Quem chama relê a árvore. A marca é do agente (migração 64): as do plano
+// nesses itens passam a ser dele; desmarcar guarda a desmarcação, e o plano não os marca de novo
+// pelos blocos concluídos até ela.
 [[nodiscard]] bool db_set_done(Db *db, Arena *arena, const Str8 *item_keys, u32 count, bool done,
                                Str8 date, Str8 *error);
 
-// O estudo em partes (migração 55; só o agente marca o estudado): marca a parte `part` de `parts`
-// (de 2 a DB_MAX_PARTS) do tópico `item_key` do cargo ativo, com a data `date` ("AAAA-MM-DD").
-// Um plano refeito em outro número de partes leva as já marcadas para o total novo (as que passam
-// dele saem); com todas as partes, o tópico fica marcado (db_set_done), e um já marcado continua
-// com a data que tinha. Com `done` false, desmarca a parte `part` (0: todas) e o tópico deixa de
-// estar marcado; `parts` e `date` são ignorados. Chave que não é de item marcável do cargo ativo é
-// recusada com erro.
-[[nodiscard]] bool db_set_topic_part(Db *db, Arena *arena, Str8 item_key, i32 part, i32 parts,
-                                     bool done, Str8 date, Str8 *error);
+// O estudo em voltas e partes (migrações 55 e 64) que o agente marca no tópico `item_key` do cargo
+// ativo. Ao marcar, com a data `date` ("AAAA-MM-DD"): a volta `volta` (0: a em andamento, ou a 1ª
+// sem nenhuma) inteira (`part` 0: as partes que faltam dela) ou a parte `part` de `parts` (de 2 a
+// DB_MAX_PARTS; uma volta refeita em outro número de partes leva as já marcadas para o total novo,
+// e as que passam dele saem). Com `done` false, desmarca a volta `volta` (0: todas; com `part`, a
+// mais recente que tem a parte) e a parte `part` dela (0: a volta inteira); `parts` e `date` são
+// ignorados. Chave que não é de item marcável do cargo ativo é recusada com erro. Como em
+// db_set_done, o tópico passa a ser do agente.
+[[nodiscard]] bool db_set_topic_study(Db *db, Arena *arena, Str8 item_key, i32 volta, i32 part,
+                                      i32 parts, bool done, Str8 date, Str8 *error);
 
 // Lembra se um item com filhos do cargo ativo fica aberto ou fechado na tela da matéria. Como as
 // marcações, o estado é preso à chave e sobrevive à reimportação. Chave que não é de item com

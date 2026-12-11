@@ -1,5 +1,7 @@
 # Conteúdo: o que o agente escreve
 
+O cronograma (`concurseiro-cronograma`) aceita as versões 1 e 2; use 2 nos novos planos. Os demais formatos continuam na versão 1. Na versão 2, todo tópico de teoria ou leitura declara parte e total (1 de 1 para inteiro), com `volta` opcional; repetir a mesma parte da mesma volta exige uma retomada com `origem`. Veja [plano.md](plano.md#voltas-e-versão-2).
+
 Como escrever bem cada coisa que vai para o app, com o formato completo de cada arquivo (os campos, os limites e as mensagens). **Como entregar** (a ferramenta, as regras de gravação, os erros) está em [../README.md](../README.md) e [../ferramenta.md](../ferramenta.md); o porquê de cada escolha, no método ([`brain/metodologias/`](../../metodologias/README.md)).
 
 Todo arquivo passa por `mentoria-agente validar` (confere tudo, sem gravar) e entra por `mentoria-agente importar` (cada arquivo numa transação: tudo ou nada). O formato é reconhecido pelo campo `formato`.

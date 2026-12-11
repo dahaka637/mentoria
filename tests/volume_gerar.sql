@@ -994,8 +994,10 @@ FROM vol_bloco AS b, vol_p AS p
 WHERE b.feito AND b.data < '2026-11-21' AND b.tipo <> 'simulado'
 ORDER BY b.data, b.k;
 
--- As matérias: todos os tópicos estudados, um após o outro, ao longo do período.
-INSERT INTO marcacao (item, concluido_em)
+-- As matérias: todos os tópicos estudados, um após o outro, ao longo do período, pelo agente: a
+-- marca dele substitui a que o bloco de leitura concluído já deu (migração 64; a linha nova fica
+-- com o padrão, a do agente), e a mesma instrução serve a um banco de antes da coluna `plano`.
+INSERT OR REPLACE INTO marcacao (item, concluido_em)
 SELECT t.chave, date(p.inicio, printf('+%d days', t.i * p.dias / p.nt))
 FROM vol_topico AS t, vol_p AS p;
 

@@ -1,5 +1,7 @@
 # Conferência: montar a etapa
 
+- **As partes e as voltas estão explícitas?** No cronograma versão 2, cada tópico de teoria ou leitura declara parte e total (1 de 1 para inteiro); estudar de novo usa outra volta, retomar cita a origem. Confira com `mentoria-agente dia DATA` e `mentoria-agente topico CHAVE` ([plano](../API/conteudo/plano.md#voltas-e-versão-2)).
+
 A entrega: o cronograma completo da etapa atual (ou da próxima, quando a anterior acabou), do primeiro ao último dia dela, pelo plano de etapas, pelo edital, pelo tamanho dos tópicos e pelo tempo do aluno ([02](../metodologias/02-montar-a-etapa.md)).
 
 - **O cronograma cobre a etapa inteira, sem buraco?** `mentoria-agente conferir` não acusa `etapa_incompleta` nem `dias_sem_plano`; a folga é um dia com `"blocos": []` (02 §8).

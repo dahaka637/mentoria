@@ -10,8 +10,10 @@
 //     notas de rodapé), conferidas pelos exemplos das extensões do spec do GFM e do cmark-gfm;
 //   - MD_EXTENSOES: o dialeto do Concurseiro (brain/API/conteudo/markdown.md, a referência para
 //     quem escreve notas): matemática ($…$, $$…$$, blocos $$ e ```math), ==destaque==,
-//     ^sobrescrito^, ~subscrito~, chamadas (> [!tipo]± Título), front matter YAML, atributos de
-//     imagem ({largura=60% alinhar=centro}) e o HTML seguro (br, sub, sup, mark, kbd, u, img,
+//     ^sobrescrito^, ~subscrito~, marcações ([texto]{.erro}, {.marca .certo}, {.etiqueta}),
+//     lacunas ({{resposta}}, {{resposta::dica}}), chamadas
+//     (> [!tipo]± Título, com os cartões e os testes), front matter YAML, atributos de imagem
+//     ({largura=60% alinhar=centro}) e o HTML seguro (br, sub, sup, mark, kbd, u, img,
 //     details/summary viram nós próprios; comentários somem; o resto do HTML vira texto).
 //
 // Com MD_EXTENSOES a árvore nunca tem MD_HTML_BLOCK nem MD_HTML_INLINE: nada de HTML arbitrário
@@ -93,6 +95,8 @@ typedef enum Md_Node_Type : u8 {
     MD_IMAGE,        // link.url/title/attrs; filhos: a descrição (o texto alternativo)
     MD_FOOTNOTE_REF, // footnote_ref.*
     MD_HTML_INLINE,  // text: a tag crua (só sem MD_EXTENSOES)
+    MD_CLOZE,        // {{resposta::dica}}: text a resposta; cloze.hint a dica (texto cru, os dois)
+    MD_SPAN,         // [texto]{.classe ...}: span.*; filhos: o texto marcado
 } Md_Node_Type;
 
 typedef enum Md_Align : u8 {
@@ -118,8 +122,29 @@ typedef enum Md_Callout_Kind : u8 {
     MD_CALLOUT_PERGUNTA,   // [!pergunta] / [!question]
     MD_CALLOUT_RESPOSTA,   // [!resposta] / [!answer]
     MD_CALLOUT_DETALHES,   // <details>, com o <summary> como título
+    MD_CALLOUT_CARTAO,     // [!cartao] / [!cartão] / [!flashcard]: a frente no título, o verso
+    MD_CALLOUT_TESTE,      // [!teste] / [!quiz]: as alternativas numa lista de tarefas
     MD_CALLOUT_KIND_COUNT,
 } Md_Callout_Kind;
+
+// O tom de uma marcação ([texto]{.tom}): a cor do texto, a do marca-texto (com .marca) ou a da
+// etiqueta (com .etiqueta).
+typedef enum Md_Tone : u8 {
+    MD_TONE_NONE,   // sem tom: o texto como está, o marca-texto amarelo, a etiqueta neutra
+    MD_TONE_INFO,   // .info: o sálvia, a informação
+    MD_TONE_ALERTA, // .alerta: o âmbar, a atenção (prazos, exceções)
+    MD_TONE_ERRO,   // .erro: o vermelho, o vedado, o errado
+    MD_TONE_CERTO,  // .certo: o verde, o permitido, o certo
+    MD_TONE_SUAVE,  // .suave: o texto secundário
+    MD_TONE_COUNT,
+} Md_Tone;
+
+// As classes de um span ([texto]{.marca .erro}).
+typedef struct Md_Span_Attrs {
+    Md_Tone tone; // no máximo um
+    bool mark;    // .marca: o marca-texto (no tom; sem tom, o amarelo do ==destaque==)
+    bool tag;     // .etiqueta: a etiqueta (no tom; sem tom, neutra); nunca com .marca
+} Md_Span_Attrs;
 
 typedef enum Md_Fold : u8 {
     MD_FOLD_NONE,   // não recolhe
@@ -195,6 +220,10 @@ struct Md_Node {
         struct {
             bool display; // $$…$$ dentro do texto
         } math;
+        struct {
+            Str8 hint; // vazio sem dica
+        } cloze;
+        Md_Span_Attrs span; // MD_SPAN
         struct {
             Str8 label;    // o rótulo como escrito, sem [^ ]
             u32 number;    // 1, 2, ... na ordem da primeira referência

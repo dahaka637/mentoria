@@ -1,0 +1,57 @@
+/* temas/escuro.css — as cores do tema escuro do app (src/app/app_theme.c, APP_PALETTE_DARK): a
+   folha no grafite do fundo do app, o texto claro de leitura, os tons vivos. A ferramenta põe este
+   arquivo antes dos css/ na versão escura do material (<chave>.escuro.pdf), a que o app abre no
+   tema escuro; temas/claro.css tem os mesmos nomes com as cores do claro. */
+
+:root {
+    color-scheme: dark;
+    /* A folha e o texto. */
+    --papel: #0B1216;
+    --texto: #F2F6F7;
+    --corpo: #DDE4E7;
+    --suave: #A7B1B6;
+    --fraco: #859299;
+    /* As linhas: a divisória fina, a borda das caixas e o trilho dos esquemas. */
+    --linha: #202B31;
+    --borda: #34414A;
+    --trilho: #2B363C;
+    /* Os tons, pelo sentido (os mesmos do claro, acesos para o fundo escuro). */
+    --info: #A2C8B9;
+    --alerta: #FBBA4A;
+    --erro: #F96F70;
+    --certo: #6DE58C;
+    --acento: #6DE58C;
+    --dourado: #E6C25F;
+    /* O fundo de cada tom: o tom bem diluído no grafite, como as chamadas do app. */
+    --fundo-info: #182124;
+    --fundo-alerta: #1F201A;
+    --fundo-erro: #231B1F;
+    --fundo-certo: #132420;
+    --fundo-neutro: #161D20;
+    --fundo-dourado: #1E211C;
+    --fundo-etiqueta: #1F2529;
+    /* O marca-texto (o amarelo do app sobre o fundo escuro); nos tons, a mistura com a folha. */
+    --marca-texto: #48452B;
+    --mistura-marca: 30%;
+    /* O fundo tingido pela cor do bloco (etiquetas de cor, ladrilhos, destaques das tabelas). */
+    --mistura-fundo: 20%;
+    /* O sublinhado de caneta mais fino: no escuro, o traço claro pesa mais. */
+    --espessura-grifo: 1pt;
+    /* As seis cores das matérias do app no escuro: .cor-1 a .cor-6. */
+    --cor-1: #E3A0CF;
+    --cor-2: #5EA8F2;
+    --cor-3: #F5C04A;
+    --cor-4: #B48CF2;
+    --cor-5: #F2876B;
+    --cor-6: #5FD3DE;
+    /* As séries dos gráficos, em ordem: o sálvia, um cinza neutro e as cores das matérias (o
+       âmbar por último). */
+    --grafico-1: #A2C8B9;
+    --grafico-2: #8E9AA1;
+    --grafico-3: #5EA8F2;
+    --grafico-4: #E3A0CF;
+    --grafico-5: #5FD3DE;
+    --grafico-6: #B48CF2;
+    --grafico-7: #F2876B;
+    --grafico-8: #F5C04A;
+}

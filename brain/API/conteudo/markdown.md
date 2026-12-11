@@ -13,6 +13,7 @@ Em uma linha: **CommonMark 0.31.2 + GitHub (GFM) + algumas extensões no estilo 
 | Ênfase, negrito | `*itálico*`, `_itálico_`, `**negrito**`, `__negrito__`, `***os dois***` | CommonMark |
 | Tachado | `~~riscado~~` | GFM |
 | Destaque | `==marca-texto==` | **dialeto** |
+| Marcações | `[texto]{.erro}` (a cor do texto), `[texto]{.marca .certo}` (o marca-texto colorido), `[STF]{.etiqueta .info}` (a etiqueta) | **dialeto** (pandoc) |
 | Sobrescrito, subscrito | `x^2^`, `H~2~O` | **dialeto** |
 | Código | `` `inline` ``; bloco com ```` ``` ```` (ou `~~~`) e a linguagem: ```` ```python ```` | CommonMark |
 | Matemática | `$x^2$`, `$$\sum x$$`, bloco `$$ … $$` ou ```` ```math ```` | **dialeto** |
@@ -27,8 +28,12 @@ Em uma linha: **CommonMark 0.31.2 + GitHub (GFM) + algumas extensões no estilo 
 | Linha horizontal | `---`, `***` ou `___` sozinhos na linha | CommonMark |
 | Front matter | `---` na primeira linha, YAML, `---` | **dialeto** |
 | Gráficos | bloco ```` ```grafico ```` com linhas `chave: valor` (barras, linhas, pizza, rosca, radar) | **dialeto** |
+| Desenhos | bloco ```` ```svg ```` com o SVG (esquemas, fluxos, linhas do tempo, mapas) | **dialeto** |
+| Cartões | `> [!cartao] Frente` e o verso no corpo; os seguidos formam um baralho | **dialeto** |
+| Teste | `> [!teste] Enunciado` com as alternativas numa lista de tarefas (`[x]` a certa) | **dialeto** |
+| Lacunas | `{{resposta}}` ou `{{resposta::dica}}` no meio do texto | **dialeto** |
 | HTML seguro | `<br>`, `<sub>`, `<sup>`, `<mark>`, `<kbd>`, `<u>`, `<img>`, `<details>`/`<summary>` | **dialeto** |
-| Emoji e símbolos | o caractere direto: `✔ ✘ ☐ ➜ ⑩ 💡 📌 1️⃣ 👨‍⚖️` | Unicode |
+| Emoji e símbolos | o caractere direto: `✔ ✘ ☐ ➜ ⑩ ├── 💡 📌 1️⃣ 👨‍⚖️ 🇧🇷` (os emoji, coloridos) | Unicode |
 
 ## Blocos
 
@@ -82,6 +87,8 @@ Uma citação cuja primeira linha é `[!tipo]` vira uma caixa destacada, no esti
 | `exemplo` | `example` | caso concreto |
 | `pergunta` | `question` | pergunta de recuperação ativa |
 | `resposta` | `answer` | a resposta dela |
+| `cartao` | `cartão`, `flashcard` | cartão de memória ([Cartões](#cartões)) |
+| `teste` | `quiz` | teste com alternativas ([Teste](#teste)) |
 
 - Maiúsculas e acentos não importam (`[!ATENÇÃO]` = `[!atencao]`). Tipo desconhecido não vira chamada: fica uma citação comum, com o `[!…]` à vista.
 - O título é o resto da primeira linha (pode ter ênfase, código, matemática); sem título, o app usa o nome do tipo.
@@ -103,6 +110,19 @@ Uma citação cuja primeira linha é `[!tipo]` vira uma caixa destacada, no esti
 - `==texto==`: exatamente dois `=` de cada lado; `a == b` (com espaços) fica texto.
 - `^texto^` e `~texto~`: **sem espaço dentro** (regra do pandoc). `2^10^`, `H~2~O`, `x^*n*^` funcionam; `~5 km~` fica texto. Para espaço dentro, use `<sup>` / `<sub>`.
 - `~~tachado~~` continua tachado; `~~~` fica texto.
+
+**Marcações (dialeto).** Um trecho entre colchetes seguido, sem espaço, das classes entre chaves (o *span* do pandoc) ganha cor, marca-texto ou etiqueta. Os **tons** são os da leitura, que valem nos dois temas: `.info` (o sálvia: o conceito, a informação), `.alerta` (o âmbar: o prazo, a exceção), `.erro` (o vermelho: o vedado, o errado), `.certo` (o verde: o permitido, o certo) e `.suave` (o texto secundário). Sozinho, o tom pinta o texto; com `.marca`, vira o marca-texto daquele tom (sem tom, o amarelo do `==destaque==`); com `.etiqueta`, uma etiqueta pequena, a pílula no tom (sem tom, neutra):
+
+```markdown
+A dispensa é [permitida]{.certo} nos casos do art. 75; fora deles, é [vedada]{.erro}.
+O recurso cabe em [10 dias]{.marca .alerta}, contados da [ciência]{.marca}.
+[STF]{.etiqueta .info} [Cai muito]{.etiqueta .alerta} A súmula 473 permite a anulação...
+```
+
+- No máximo um tom, e `.marca` ou `.etiqueta` (não os dois); dentro dos colchetes vale qualquer marcação em linha (ênfase, links, fórmulas), e os spans aninham.
+- Uma classe desconhecida (`{.azul}`), repetida ou fora da regra, ou um espaço entre `]` e `{`, deixa tudo como texto, à vista: assim o erro aparece.
+- A etiqueta não quebra a linha: textos curtos ("STF", "Súmula 473", "Lei seca", "Pegadinha").
+- Use os tons com sentido fixo na nota inteira (o vermelho sempre para o vedado, por exemplo); cor demais vira ruído.
 
 **Links.** `[texto](destino "título opcional")`, por referência (`[texto][ref]`, `[ref][]`, `[ref]` com `[ref]: destino` em algum lugar), `<https://…>`, `<a@b.com>` e, sem marcação, `www.site.com`, `https://…` e e-mails (a pontuação do fim, como o ponto final, fica fora do link). Destino com espaço: `<arquivo com espaço.pdf>`.
 
@@ -183,6 +203,112 @@ nota: Fonte: as contas do exemplo.
 - Cores: a primeira série no sálvia (a cor da informação), a segunda no âmbar, as outras nas cores das matérias; nunca o verde (que é de progresso). Todo gráfico tem **Ver tabela**, que troca o desenho pelos mesmos números numa tabela.
 - Um bloco inválido aparece como código, em vermelho, com o motivo e a linha ("linha 3: 1 valores para 2 rótulos"): o erro fica à vista.
 
+## Desenhos (dialeto)
+
+Um bloco de código com a linguagem `svg` vira um desenho: um esquema, um fluxo, uma linha do tempo, um mapa mental, a estrutura de um instituto, qualquer figura que ajude a lembrar. O SVG é desenhado pelo próprio app (sem rede, script nem arquivo de fora), com as fontes e as cores da leitura:
+
+```svg
+<svg viewBox="0 0 520 120" xmlns="http://www.w3.org/2000/svg">
+  <title>As fases da licitação (Lei 14.133/2021)</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--suave)"/>
+    </marker>
+  </defs>
+  <style>
+    rect { fill: var(--cartao); stroke: var(--borda); }
+    text { font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
+    line { stroke: var(--suave); stroke-width: 1.5; marker-end: url(#seta); }
+    .atual { fill: var(--info); stroke: none; }
+  </style>
+  <rect x="10" y="35" width="140" height="50" rx="10"/>
+  <text x="80" y="60">Preparatória</text>
+  <line x1="150" y1="60" x2="188" y2="60"/>
+  <rect x="190" y="35" width="140" height="50" rx="10"/>
+  <text x="260" y="60">Divulgação</text>
+  <line x1="330" y1="60" x2="368" y2="60"/>
+  <rect class="atual" x="370" y="35" width="140" height="50" rx="10"/>
+  <text x="440" y="60" fill="var(--fundo)">Julgamento</text>
+</svg>
+```
+
+- **Tamanho:** o `width` e o `height` do `<svg>`, em pontos de tela (`width="100%"`: a coluna inteira); sem eles, o do `viewBox`, um ponto por unidade. Maior que a coluna, ele encolhe até ela (e o texto de dentro junto: com 14 unidades ou mais, ele continua legível). Fica centrado e sem moldura: o fundo é o do desenho (sem um `rect` de fundo, a página aparece por trás).
+- **Legenda:** o `<title>` do `<svg>` vira "Figura N. …" embaixo, numerada junto com as imagens; sem ele, não há legenda.
+- **Cores e tema:** escreva para o fundo claro. No tema escuro, as cores fixas (`#1565c0`, `red`, `rgb(…)`) têm a luminosidade invertida, com o mesmo matiz: o branco vira quase preto, o azul-claro vira azul-escuro, o vermelho continua vermelho. As cores do tema valem nos dois sem inversão, e são as que combinam com a leitura: `currentColor` (a cor do texto, também o preenchimento padrão, no lugar do preto do SVG) e `var(--nome)` (com reserva: `var(--nome, #cor)`):
+
+| Variável | O que é |
+|---|---|
+| `--texto` | o texto principal (títulos, rótulos fortes) |
+| `--corpo` | o texto das notas |
+| `--suave` | texto secundário, setas, traços |
+| `--fraco` | o terceiro nível: legendas discretas, eixos |
+| `--fundo` | o fundo da página (o texto sobre uma caixa `--info`) |
+| `--cartao` | o fundo de uma caixa |
+| `--borda` | a borda de uma caixa |
+| `--linha` | divisórias finas, grades |
+| `--info` | o sálvia: o destaque principal, o "aqui" |
+| `--alerta` | âmbar: atenção, exceção, prazo |
+| `--erro` | vermelho: o vedado, o errado |
+| `--certo` | verde: o certo, o permitido (pouco: é a cor do feito no app) |
+| `--destaque` | o fundo do marca-texto |
+| `--materia-1` a `--materia-6` | as seis cores das matérias |
+
+- **Texto:** `<text>` e `<tspan>`, com `x`, `y`, `dx`, `dy`, `text-anchor` (`start`, `middle`, `end`), `dominant-baseline` (`middle`, `central`, `hanging`...), `font-size`, `font-weight` (`normal`, `500`, `bold`), `font-style` e a família genérica: `sans-serif` (a Inter, o padrão), `serif` (a Literata), `monospace` (a JetBrains Mono). Não há quebra automática: cada linha é um `<tspan x="…" dy="1.2em">`. Emoji saem coloridos.
+- **O que funciona:** as formas (`rect` com `rx`, `circle`, `ellipse`, `line`, `polyline`, `polygon` e `path`, com todos os comandos e os arcos), `g`, `defs`, `use` e `symbol`, `svg` dentro de `svg`, `transform`, `viewBox` e `preserveAspectRatio`, degradês (`linearGradient`, `radialGradient`), marcadores (as pontas de seta: `marker` com `orient="auto"`), tracejado (`stroke-dasharray`), opacidades (`opacity` em camada), `fill-rule` e o CSS do `<style>` (seletores de tipo, classe, id e `*`, compostos, com descendente e filho, a especificidade e o `!important`).
+- **O que fica de fora** (ignorado; o resto sai): `filter` (sombra, desfoque), `mask`, `clipPath`, `pattern`, `image`, `foreignObject`, `textPath`, scripts e animações.
+- **Erro:** um SVG que não é XML válido aparece como código, em vermelho, com o motivo e a linha num comentário no fim (`<!-- desenho inválido: linha 4: … -->`): o erro fica à vista.
+- **Confira** a nota no `mentoria-headless` ([outras-ferramentas.md](../outras-ferramentas.md)), nos dois temas, antes de entregar: o desenho que você imaginou nem sempre é o que sai.
+
+## Estudo ativo (dialeto)
+
+Além da pergunta de recuperação ativa (`> [!pergunta]-`), três formas de o dono testar a memória dentro da nota: cartões, testes e lacunas. O que ele vira, responde e abre fica na tela enquanto o app está aberto; não vai para o banco (você não vê o resultado).
+
+### Cartões
+
+`> [!cartao] Frente`, e o corpo é o verso (aceita `[!cartão]` e `[!flashcard]`). Cartões seguidos (só linhas em branco entre eles) formam um **baralho**: um cartão por vez, "Cartão 2 de 5", **Mostrar verso**, e as setas do anterior e do próximo, em ciclo (← e → pelo teclado):
+
+```markdown
+> [!cartao] Prazo do recurso administrativo (Lei 9.784/1999)?
+> **10 dias**, contados da ciência ou da divulgação oficial da decisão (art. 59).
+
+> [!cartao] Se a autoridade não reconsidera, quem decide o recurso?
+> A autoridade **superior**, em até 30 dias (art. 59, § 1º).
+```
+
+- A frente é o título: uma linha, com ênfase, fórmula, código, lacuna. Sem frente (`> [!cartao]` sozinho), é uma chamada comum.
+- O verso aceita qualquer bloco: listas, tabelas, fórmulas, desenhos.
+- Qualquer outro bloco entre dois cartões (um parágrafo, um título) separa os baralhos.
+
+### Teste
+
+`> [!teste] Enunciado` com as alternativas numa lista de tarefas (aceita `[!quiz]`):
+
+```markdown
+> [!teste] (CEBRASPE) A revogação do ato administrativo produz efeitos retroativos.
+> - [ ] Certo
+> - [x] Errado
+>
+> A revogação tem efeitos *ex nunc*: retira um ato válido, por conveniência e oportunidade. Quem retroage é a anulação.
+```
+
+- O enunciado é o título e os blocos antes das alternativas (um texto-base, uma tabela, um desenho).
+- As alternativas são a primeira lista com uma tarefa marcada: `[x]` é a certa (pode haver mais de uma), `[ ]` as erradas, de 2 a 26, com as letras A, B, C...; "Certo" e "Errado", nessa ordem, ganham C e E, como no CEBRASPE. Cada alternativa é uma linha de texto (ênfase, fórmula, código em linha).
+- O que vem depois da lista é o **comentário**: aparece quando o dono responde, com a certa em verde e a escolhida errada em vermelho (como em Questões); **Refazer** volta ao começo. Os testes são numerados na nota ("Teste 1").
+- Sem uma lista com `[x]`, ou com mais de 26 itens, o teste é uma chamada comum (a lista aparece como tarefas).
+- O teste da nota não conta no desempenho do dono: as questões que contam vão pelo [formato de questões](questoes.md).
+
+### Lacunas
+
+`{{resposta}}` no meio do texto vira uma lacuna: uma caixa do tamanho da resposta que a mostra ao clique (e a esconde de novo). `{{resposta::dica}}` põe a dica na caixa fechada:
+
+```markdown
+Os atributos do ato são a {{presunção de legitimidade}}, a {{imperatividade}} e a {{autoexecutoriedade::A...}}.
+```
+
+- A resposta e a dica são texto simples, sem ênfase, link nem fórmula (como o código em linha), e fecham no primeiro `}}`; para um `{{` literal, `\{{`.
+- A lacuna não quebra a linha: respostas curtas (uma palavra, uma expressão, um número).
+- Vale no texto corrido, nas listas, nas tabelas e nos títulos dos cartões e dos testes.
+
 ## HTML
 
 Não há HTML arbitrário: só estas tags viram formatação, e todo o resto aparece como texto, com os sinais `<` e `>` à vista.
@@ -219,16 +345,20 @@ Na leitura, na largura que a tela der, com o texto corrido justificado:
 - **Tabelas** em Inter 15, colunas na largura do conteúdo (o texto quebra dentro da célula); se nem a menor largura de cada coluna couber, a tabela rola na horizontal.
 - **Imagens** na largura de `{largura=…}` (sem ela, o tamanho dela em pontos, encolhida até a coluna), centradas (ou como `alinhar` mandar), com cantos arredondados e a legenda "Figura N." embaixo (o título da imagem ou, sem ele, a descrição). Imagem sem descrição e sem título não tem legenda nem número. A que não veio com a nota vira um quadro "Imagem não encontrada: …", e a que não decodifica, "Não foi possível exibir esta figura." (a legenda continua embaixo).
 - **Chamadas** com o ícone e a cor do tipo (Dica e Importante no sálvia, Atenção e Cuidado em âmbar, as outras neutras); recolhíveis com o chevron e o título clicável, que abrem e fecham animados; `[!pergunta]-` vira a pergunta de recuperação ativa ("Pergunta N", Mostrar resposta). O aberto ou fechado fica lembrado enquanto o app está aberto.
+- **Cartões e testes** no desenho da pergunta: o fundo neutro, o rótulo ("Cartão 2 de 5", "Teste 1"), o enunciado em Literata 18,5 e, revelado, a régua com "Verso" ou "Comentário". As alternativas do teste são linhas com a letra num ladrilho, como em Questões. O cartão à vista e a resposta ficam lembrados enquanto o app está aberto.
+- **Marcações:** o texto no tom; o marca-texto no tom, translúcido, atrás do texto (como o `==destaque==`); a etiqueta em Inter SemiBold menor, numa pílula no tom.
+- **Lacunas** numa caixa sálvia do tamanho da resposta (ou da dica, a maior), com a dica em itálico; aberta, a resposta na cor do texto.
+- **Desenhos** centrados, no tamanho do `<svg>` (encolhidos até a coluna), sem moldura, com a legenda "Figura N." do `<title>`.
 - **Links** sublinhados na cor de link; `http(s)` abre no navegador, `#âncora` rola até o título (a âncora é o título em minúsculas, com `-` no lugar dos espaços e sem pontuação, como no GitHub: `## Prazos da lei` → `#prazos-da-lei`; acentos podem faltar no link). Um título repetido ganha o primeiro sufixo livre: `## X`, `## X-2`, `## X` dão `#x`, `#x-2` e `#x-1`.
 - **Rodapés** numerados, no fim, depois de uma régua curta; o número sobrescrito leva até a nota, e o número da nota volta à referência.
 - **Tarefas** com a caixa do app, só de leitura; a feita fica apagada.
-- Caractere que a fonte do texto não tem sai da Inter e, depois, da fonte de matemática.
+- Caractere que a fonte do texto não tem sai da Inter, da fonte de matemática ou das de símbolos (setas, técnicos, Braille, xadrez, cartas, os desenhos de caixa `├── │ └──` das árvores, na mono); o de outra escrita que nenhuma tem (hebraico, árabe, chinês) sai como o glifo do bloco dele (um quadro com o símbolo da escrita), nunca como caixa vazia.
+- **Emoji** saem coloridos, pelo Unicode: o que é emoji por padrão (✅ 💡 📌 ⚠️ 🔴) e toda sequência (o keycap 1️⃣, o tom de pele 👍🏽, as figuras unidas 👨‍⚖️, as bandeiras 🇧🇷); os símbolos que são texto por padrão (✔ ✘ ❤ ☺ ™ ©) saem na cor do texto, como letras, e só viram emoji com o seletor U+FE0F logo depois (`✔️`).
 
 ## O que não existe
 
 - HTML fora da lista acima (`<div>`, `<span style>`, `<script>`, `<table>`, `<iframe>`…): fica como texto.
-- Emoji colorido: os emoji saem em preto e branco, na cor do texto, e as cores não aparecem (🔴, 🟡 e 🟢 só se distinguem pela hachura do desenho; para dizer bom e ruim, use palavras, ou ✔ e ✘); uma bandeira (🇧🇷) sai como as duas letras.
-- Diagramas (mermaid), emoji por código (`:smile:`), wikilinks (`[[nota]]`), listas de definição, abreviações, atributos de título (`# T {#id}`), índice automático, citações bibliográficas: ficam como texto ou bloco de código comum.
+- Diagramas em mermaid ou PlantUML (desenhe em SVG: [Desenhos](#desenhos-dialeto)), emoji por código (`:smile:`), wikilinks (`[[nota]]`), listas de definição, abreviações, atributos de título (`# T {#id}`), índice automático, citações bibliográficas: ficam como texto ou bloco de código comum.
 - Imagens remotas (`![x](https://…)`): o link fica na nota, mas o app só desenha imagens que vieram com ela.
 - Tabelas sem a linha delimitadora, ou com cabeçalho de outro tamanho: viram parágrafo.
 
@@ -238,6 +368,8 @@ Nada derruba o parser: qualquer texto é aceito.
 
 - Até 32 contêineres aninhados (citações, chamadas, listas e itens, rodapés, `<details>`); o marcador que passaria disso fica como texto. Dentro de um parágrafo, até 32 níveis de ênfases, links e imagens uns dentro dos outros; o excesso fica como texto.
 - Até 128 colunas por tabela; nota de até 64 MiB.
+- Desenho de até 4096 pontos de tela de lado e 8 milhões de pixels (maior, ele encolhe), 100 000 elementos e um teto de trabalho (os pontos das formas e os pixels pintados): passou, o resto do desenho não sai.
+- Teste de 2 a 26 alternativas.
 - Bytes que não são UTF-8 válido viram `�` (U+FFFD).
 
 ## Armadilhas comuns
@@ -249,6 +381,9 @@ Nada derruba o parser: qualquer texto é aceito.
 - **`$` de dinheiro** não precisa de escape (`R$ 10`); só um par como `$10$` vira fórmula.
 - **`^` e `~`** precisam de par sem espaço dentro: `10^3^`, não `10^3`.
 - **`---` logo abaixo de uma linha de texto** a transforma em título (setext); para uma linha horizontal, deixe uma linha em branco antes.
+- **`{{` no texto** abre uma lacuna quando há um `}}` depois; para as chaves literais, `\{{`.
+- **`[texto] {.erro}`** (com espaço) não é marcação: as chaves vêm coladas no `]`.
+- **Desenho que some no tema escuro:** um preenchimento fixo escuro (`fill="#222"`) fica claro no escuro, e o contrário; texto sem `fill` sai na cor do texto. Prefira as cores do tema (`var(--texto)`, `var(--info)`).
 - **`---` na primeira linha da nota** só é front matter se a linha seguinte é `chave: valor` (veja "Front matter"); uma nota que começa com uma linha horizontal e um título não perde nada.
 
 ## Fórmulas

@@ -876,6 +876,9 @@ static const u8 DB_SQL_ESQUEMA_61[] = {
 static const u8 DB_SQL_ESQUEMA_62[] = {
 #embed "db_esquema_62.sql"
 };
+static const u8 DB_SQL_ESQUEMA_63[] = {
+#embed "db_esquema_63.sql"
+};
 // O esquema base (D5): o banco novo na versão DB_BASE_VERSION numa transação, gerado da cadeia por
 // scripts/consolidar_esquema.py (test_esquema_base confere que os dois bancos são o mesmo).
 static const u8 DB_SQL_ESQUEMA_BASE[] = {
@@ -918,6 +921,7 @@ static const Str8 DB_MIGRATIONS[] = {
     {DB_SQL_ESQUEMA_57, sizeof(DB_SQL_ESQUEMA_57)}, {DB_SQL_ESQUEMA_58, sizeof(DB_SQL_ESQUEMA_58)},
     {DB_SQL_ESQUEMA_59, sizeof(DB_SQL_ESQUEMA_59)}, {DB_SQL_ESQUEMA_60, sizeof(DB_SQL_ESQUEMA_60)},
     {DB_SQL_ESQUEMA_61, sizeof(DB_SQL_ESQUEMA_61)}, {DB_SQL_ESQUEMA_62, sizeof(DB_SQL_ESQUEMA_62)},
+    {DB_SQL_ESQUEMA_63, sizeof(DB_SQL_ESQUEMA_63)},
 };
 
 #define DB_SCHEMA_VERSION ((i64) ARRAY_COUNT(DB_MIGRATIONS))

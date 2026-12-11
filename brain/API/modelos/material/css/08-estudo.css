@@ -1,0 +1,134 @@
+/* 08-estudo.css — o que o aluno usa com a caneta: os cartões para recortar (a frente e o verso lado
+   a lado, dobrados na linha do meio), a lista de conferir, o plano de revisão espaçada e o espaço
+   de anotações. */
+
+/* ---- Os cartões para recortar (<div class="cartoes-recortaveis"><div class="cartao">...) ----- */
+
+.cartoes-recortaveis {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin: 2mm 0 5mm;
+    border-top: 0.6pt dashed var(--borda);
+}
+.cartoes-recortaveis > .cartao {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 34mm;
+    border-bottom: 0.6pt dashed var(--borda);
+    break-inside: avoid;
+}
+.cartao > .frente, .cartao > .verso {
+    padding: 4mm 5mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.cartao > .frente {
+    border-right: 0.6pt dotted var(--borda);
+    font: 600 11pt/1.35 var(--titulo);
+    color: var(--texto);
+    text-align: center;
+}
+.cartao > .verso { font-size: 9.6pt; line-height: 1.45; }
+.cartao > .verso p { text-align: left; margin-bottom: 1.4mm; }
+.cartao > .frente::before {
+    content: attr(data-assunto);
+    margin-bottom: 1.6mm;
+    font: 600 6.8pt var(--sem-serifa);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cor);
+}
+.cartoes-recortaveis > .instrucao {
+    padding: 1.4mm 0;
+    font: 400 7.4pt var(--sem-serifa);
+    color: var(--fraco);
+}
+.cartoes-recortaveis > .instrucao::before {
+    content: "\f0c4";
+    margin-right: 1.4mm;
+    font-family: var(--icones);
+    font-weight: 900;
+}
+
+/* ---- A lista de conferir (<ul class="checklist">) ------------------------------------------- */
+
+ul.checklist {
+    list-style: none;
+    padding-left: 0;
+    margin: 1mm 0 4.4mm;
+}
+ul.checklist > li {
+    position: relative;
+    padding-left: 6.4mm;
+    margin-bottom: 1.6mm;
+    break-inside: avoid;
+}
+ul.checklist > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.1mm;
+    width: 3.4mm;
+    height: 3.4mm;
+    border: 0.7pt solid var(--borda);
+    border-radius: 0.8mm;
+}
+ul.checklist > li.feito::before {
+    content: "\f00c";
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--papel);
+    font: 900 6pt/3.4mm var(--icones);
+    text-align: center;
+}
+
+/* ---- A revisão espaçada: as datas para revisar, com a caixa de cada uma ---------------------- */
+
+.revisao-espacada {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(28mm, 1fr));
+    gap: 2.4mm;
+    margin: 1mm 0 5mm;
+    break-inside: avoid;
+}
+.revisao-espacada > div {
+    padding: 2.6mm 3mm;
+    border: 0.6pt solid var(--linha);
+    border-radius: var(--raio-pequeno);
+    font: 400 8pt/1.4 var(--sem-serifa);
+    color: var(--suave);
+}
+.revisao-espacada > div > b {
+    display: block;
+    font: 600 10pt var(--sem-serifa);
+    color: var(--cor);
+}
+.revisao-espacada > div::after {
+    content: "Data: ____/____";
+    display: block;
+    margin-top: 2mm;
+    color: var(--fraco);
+}
+
+/* ---- Anotações: o espaço pautado para escrever ----------------------------------------------- */
+
+.anotacoes {
+    margin: 2mm 0 5mm;
+    break-inside: avoid;
+}
+.anotacoes > .titulo {
+    margin: 0 0 1mm;
+    font: 600 8.2pt var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+.anotacoes::after {
+    content: "";
+    display: block;
+    height: calc(var(--linhas, 8) * 7mm);
+    background-image: linear-gradient(to top, var(--borda) 0.5pt, transparent 0.5pt);
+    background-size: 100% 7mm;
+}

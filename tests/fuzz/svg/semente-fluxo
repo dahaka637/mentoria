@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <title>Fases da licitação (Lei 14.133/2021)</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .caixa { fill: #f1f5f9; stroke: #475569; stroke-width: 1.5; }
+      .destaque { fill: #dcfce7; stroke: #16a34a; }
+      .rotulo { font-family: Inter, sans-serif; font-size: 14px; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .seta { stroke: #475569; stroke-width: 1.5; fill: none; marker-end: url(#seta); }
+    </style>
+  </defs>
+  <rect class="caixa" x="20" y="30" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="100" y="58">Preparatória</text>
+  <rect class="caixa" x="240" y="30" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="320" y="50">Divulgação</text>
+  <text class="rotulo" x="320" y="68" font-size="11" fill="#64748b">do edital</text>
+  <rect class="caixa destaque" x="460" y="30" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="540" y="58">Propostas</text>
+  <path class="seta" d="M180 58 H236"/>
+  <path class="seta" d="M400 58 H456"/>
+  <path class="seta" d="M540 86 V150 Q540 170 520 170 H120 Q100 170 100 190 V230"/>
+  <rect class="caixa" x="20" y="234" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="100" y="262">Julgamento</text>
+  <circle cx="320" cy="262" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="rotulo" x="320" y="262" font-weight="bold">⚖️ ?</text>
+  <line x1="180" y1="262" x2="290" y2="262" class="seta"/>
+</svg>

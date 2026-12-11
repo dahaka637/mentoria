@@ -13,6 +13,7 @@ Este documento é o mapa e o detalhe: onde o banco fica, como o esquema evolui, 
 | os PDFs dos pedidos | `<pasta do banco>/arquivos/editais/<sha256>.pdf` | idem |
 | os anexos do chat do app | `<pasta do banco>/arquivos/anexos/<AAAAMMDD-HHMMSS>-<nome>` (o pedido cita o caminho da cópia) | idem |
 | o brain do agente | `<pasta do banco>/brain/` | idem |
+| os materiais em PDF feitos pelo agente | `<pasta do banco>/brain/materiais/<chave>.pdf` e `<chave>.escuro.pdf`, as versões clara e escura (o HTML de cada um em `brain/materiais/<chave>/`; o link do material, `materiais/<chave>.pdf`: o app abre a versão do tema dele) | idem |
 
 O app pede a pasta ao SDL (`SDL_GetPrefPath`, que também a cria); a ferramenta a calcula das mesmas variáveis. Em todos os programas, `--banco ARQUIVO` abre outro arquivo (`:memory:` é um banco temporário). A pasta e o arquivo se chamam `concurseiro` (o nome interno dos dados e dos formatos).
 
@@ -365,7 +366,7 @@ Os materiais de estudo ligados aos itens do edital ([conteudo/materiais.md](cont
 
 Ordem dentro de um grupo (na tela e nas visões): a posição do item no edital, depois `ordem` (as sem ordem por último), `criado_em` e `chave`.
 
-**Visões** (o mesmo contrato das do cronograma; só os materiais vivos do cargo ativo; a tela lê as mesmas, então o que o agente conta é o que o dono vê; colunas em [conteudo/materiais.md](conteudo/materiais.md)): `v_material` (um por material, com o grupo, o assunto, a origem, o cache do YouTube, a duração e o material no formato do arquivo), `v_material_materia` (por matéria), `v_material_topico` (cobertura por tópico) e `v_material_por_estudar`. O grupo de um material é o próprio item ou, se ele saiu do edital numa reimportação, o item mais próximo acima dele que ainda existe.
+**Visões** (o mesmo contrato das do cronograma; só os materiais vivos do cargo ativo; a tela lê as mesmas, então o que o agente conta é o que o dono vê; colunas em [conteudo/materiais.md](conteudo/materiais.md)): `v_material` (um por material, com o grupo, o assunto, a origem, o cache do YouTube, a duração, o material no formato do arquivo e `proprio`, o PDF feito pelo agente, desde a migração 63), `v_material_materia` (por matéria), `v_material_topico` (cobertura por tópico) e `v_material_por_estudar`. O grupo de um material é o próprio item ou, se ele saiu do edital numa reimportação, o item mais próximo acima dele que ainda existe.
 
 `v_material` é uma consulta só, que o SQLite abre dentro de quem a lê: o filtro de quem lê chega à tabela pelo índice. Um material pela chave custa uma busca, e uma matéria inteira, a faixa das chaves dela: as telas dizem a faixa junto com a matéria (`v.materia = M AND v.item >= M AND v.item < M || '0'`, as chaves dos itens começam pela da matéria), e a visão não percorre o cargo. Quem lê a visão não precisa de `count(*) OVER ()`: a janela obriga o SQLite a montar a visão inteira antes da primeira linha.
 

@@ -166,8 +166,8 @@ static void html_size(Md_Buf *out, const char *name, Md_Size size)
 
 static const char *const html_align_names[] = {"", "left", "center", "right"};
 static const char *const html_callout_names[] = {
-    "nota",    "dica",     "importante", "atencao",  "cuidado",
-    "exemplo", "pergunta", "resposta",   "detalhes",
+    "nota",     "dica",     "importante", "atencao", "cuidado", "exemplo",
+    "pergunta", "resposta", "detalhes",   "cartao",  "teste",
 };
 
 static void html_footnote_backref(Md_Buf *out, const Md_Node *def)
@@ -248,6 +248,7 @@ static Str8 render_html(Arena *arena, Md_Node *root, bool tagfilter)
                 case MD_CODE:
                 case MD_HTML_INLINE:
                 case MD_MATH:
+                case MD_CLOZE:
                     html_escape(&out, n->text);
                     break;
                 case MD_SOFT_BREAK:
@@ -509,6 +510,32 @@ static Str8 render_html(Arena *arena, Md_Node *root, bool tagfilter)
         case MD_HTML_INLINE:
             if (entering) {
                 html_raw(&out, n->text, tagfilter);
+            }
+            break;
+        case MD_SPAN:
+            if (entering) {
+                static const char *const tones[MD_TONE_COUNT] = {"",     "info",  "alerta",
+                                                                 "erro", "certo", "suave"};
+                const char *kind = n->span.mark ? "marca" : (n->span.tag ? "etiqueta" : "");
+                snprintf(buf, sizeof(buf), "<span class=\"%s%s%s\">", kind,
+                         kind[0] != 0 && n->span.tone != MD_TONE_NONE ? " " : "",
+                         tones[n->span.tone]);
+                html_put(&out, buf);
+            } else {
+                html_put(&out, "</span>");
+            }
+            break;
+        case MD_CLOZE:
+            if (entering) {
+                html_put(&out, "<span class=\"lacuna\"");
+                if (n->cloze.hint.len > 0) {
+                    html_put(&out, " title=\"");
+                    html_escape(&out, n->cloze.hint);
+                    html_put(&out, "\"");
+                }
+                html_put(&out, ">");
+                html_escape(&out, n->text);
+                html_put(&out, "</span>");
             }
             break;
         case MD_EMPH:
@@ -1268,6 +1295,68 @@ TEST(test_dialect_inline)
     arena_destroy(arena);
 }
 
+TEST(test_dialect_cloze)
+{
+    Arena *arena = arena_create(0);
+    CHECK_HTML("O prazo é de {{10 dias}}.",
+               "<p>O prazo é de <span class=\"lacuna\">10 dias</span>.</p>\n");
+    CHECK_HTML("{{Montesquieu::autor}} escreveu",
+               "<p><span class=\"lacuna\" title=\"autor\">Montesquieu</span> escreveu</p>\n");
+    // Texto cru, como um code span; os espaços das pontas saem e os de dentro viram um.
+    CHECK_HTML("{{ *a*  b\nc :: dica  longa }}",
+               "<p><span class=\"lacuna\" title=\"dica longa\">*a* b c</span></p>\n");
+    CHECK_HTML("{{a::b::c}}", "<p><span class=\"lacuna\" title=\"b::c\">a</span></p>\n");
+    // Fecha no primeiro }}.
+    CHECK_HTML("{{a}}}", "<p><span class=\"lacuna\">a</span>}</p>\n");
+    CHECK_HTML("{{a {{b}} c}}", "<p><span class=\"lacuna\">a {{b</span> c}}</p>\n");
+    // Sem resposta ou sem fechamento: texto.
+    CHECK_HTML("{{}} e {{ }} e {{::dica}}", "<p>{{}} e {{ }} e {{::dica}}</p>\n");
+    CHECK_HTML("{{a} e {b}", "<p>{{a} e {b}</p>\n");
+    CHECK_HTML("{{a} e {b}}", "<p><span class=\"lacuna\">a} e {b</span></p>\n");
+    // A barra antes da abertura a desfaz.
+    CHECK_HTML("\\{{a}}", "<p>{{a}}</p>\n");
+    CHECK_HTML("`{{a}}` e $\\{x\\}$",
+               "<p><code>{{a}}</code> e <span class=\"math\">\\{x\\}</span></p>\n");
+    CHECK_HTML("**{{a}}** e [{{b}}](c)",
+               "<p><strong><span class=\"lacuna\">a</span></strong> e <a href=\"c\"><span "
+               "class=\"lacuna\">b</span></a></p>\n");
+    // O intervalo cobre as chaves.
+    Md_Document doc = md_parse(arena, S8("x {{a::b}} y"), MD_CONCURSEIRO);
+    const Md_Node *cloze =
+        doc.root != nullptr && doc.root->first != nullptr && doc.root->first->first != nullptr
+            ? doc.root->first->first->next
+            : nullptr;
+    CHECK(cloze != nullptr && cloze->type == MD_CLOZE && cloze->begin == 2 && cloze->end == 10);
+    // Sem MD_EXTENSOES, é texto.
+    check_html(arena, "{{a}}", MD_GFM, "<p>{{a}}</p>\n", __LINE__);
+    arena_destroy(arena);
+}
+
+TEST(test_dialect_spans)
+{
+    Arena *arena = arena_create(0);
+    CHECK_HTML("o [vedado]{.erro} e o [permitido]{.certo}",
+               "<p>o <span class=\"erro\">vedado</span> e o <span class=\"certo\">permitido</span>"
+               "</p>\n");
+    CHECK_HTML("[a]{.marca} [b]{ .marca  .info } [STF]{.etiqueta .alerta} [c]{.etiqueta}",
+               "<p><span class=\"marca\">a</span> <span class=\"marca info\">b</span> <span "
+               "class=\"etiqueta alerta\">STF</span> <span class=\"etiqueta\">c</span></p>\n");
+    CHECK_HTML("[**a** e *b*]{.suave}",
+               "<p><span class=\"suave\"><strong>a</strong> e <em>b</em></span></p>\n");
+    // Links dentro e fora.
+    CHECK_HTML("[[a](u) b]{.erro}", "<p><span class=\"erro\"><a href=\"u\">a</a> b</span></p>\n");
+    CHECK_HTML("[[a]{.erro} b](u)", "<p><a href=\"u\"><span class=\"erro\">a</span> b</a></p>\n");
+    CHECK_HTML("[a]{.info}\n\n[a]: /x", "<p><span class=\"info\">a</span></p>\n");
+    // Classe desconhecida, repetida, combinação inválida, vazio, espaço antes: tudo texto.
+    CHECK_HTML("[a]{.azul} [b]{.erro .certo} [c]{.marca .etiqueta} [d]{} [e] {.erro} [f]{.erro",
+               "<p>[a]{.azul} [b]{.erro .certo} [c]{.marca .etiqueta} [d]{} [e] {.erro} "
+               "[f]{.erro</p>\n");
+    CHECK_HTML("![a](b.png){.erro}", "<p><img src=\"b.png\" alt=\"a\" />{.erro}</p>\n");
+    // Sem MD_EXTENSOES, é texto.
+    check_html(arena, "[a]{.erro}", MD_GFM, "<p>[a]{.erro}</p>\n", __LINE__);
+    arena_destroy(arena);
+}
+
 TEST(test_dialect_callouts)
 {
     Arena *arena = arena_create(0);
@@ -1285,6 +1374,16 @@ TEST(test_dialect_callouts)
     CHECK_HTML(
         "> [!caution]\n> - um\n> - dois\n",
         "<div class=\"chamada cuidado\">\n<ul>\n<li>um</li>\n<li>dois</li>\n</ul>\n</div>\n");
+    // Cartões e testes: os nomes, sem caixa nem acento.
+    CHECK_HTML("> [!Cartão] Frente\n> Verso.",
+               "<div class=\"chamada cartao\">\n<p class=\"titulo\">Frente</p>\n<p>Verso.</p>\n"
+               "</div>\n");
+    CHECK_HTML("> [!flashcard] F\n",
+               "<div class=\"chamada cartao\">\n<p class=\"titulo\">F</p>\n</div>\n");
+    CHECK_HTML("> [!quiz] Q\n> - [ ] a\n> - [x] b\n",
+               "<div class=\"chamada teste\">\n<p class=\"titulo\">Q</p>\n<ul>\n<li><input "
+               "type=\"checkbox\" disabled=\"\" /> a</li>\n<li><input type=\"checkbox\" "
+               "checked=\"\" disabled=\"\" /> b</li>\n</ul>\n</div>\n");
     // Tipo desconhecido: continua uma citação comum.
     CHECK_HTML("> [!foo] x\n", "<blockquote>\n<p>[!foo] x</p>\n</blockquote>\n");
     CHECK_HTML("> [!nota]x\n", "<blockquote>\n<p>[!nota]x</p>\n</blockquote>\n");
@@ -1711,6 +1810,11 @@ static const Pathological test_pathological[] = {
     {"$$ sem fechamento", "", "$$a", "", 30000},
     {"^ e ~ com espaço", "", "^a ~b ", "", 30000},
     {"== sem par", "", "==a ", "", 30000},
+    {"{{ sem fechamento", "", "{{a ", "", 30000},
+    {"{{ com o fechamento no fim", "", "{{a ", "}}", 30000},
+    {"}} sem abertura", "", "a}} ", "", 30000},
+    {"spans sem fechamento", "", "[a]{.erro ", "", 30000},
+    {"spans aninhados", "", "[", "a]{.info}", 30000},
     {"tabela larga", "| a |\n|---|\n", "| x ", "|\n", 30000},
     {"linhas de tabela", "| a | b |\n|---|---|\n", "|x|\n", "", 30000},
     {"e-mails", "", "a@b@c.", "", 30000},
@@ -1895,6 +1999,8 @@ int main(int argc, char **argv)
     RUN_TEST(test_gfm_extensions);
     RUN_TEST(test_dialect_math);
     RUN_TEST(test_dialect_inline);
+    RUN_TEST(test_dialect_cloze);
+    RUN_TEST(test_dialect_spans);
     RUN_TEST(test_dialect_callouts);
     RUN_TEST(test_dialect_front_matter);
     RUN_TEST(test_dialect_images);

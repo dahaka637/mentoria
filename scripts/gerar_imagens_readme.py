@@ -200,13 +200,14 @@ MODULOS = [
      "Matérias, assuntos e tópicos, com o que já foi estudado, as questões respondidas e o acerto "
      "de cada um."),
     ("pen-to-square", "Regular", "Notas",
-     "Notas de revisão escritas pelo agente, com fórmulas, tabelas, gráficos e chamadas; cada "
-     "revisão sua fica registrada."),
+     "Notas de revisão escritas pelo agente, com fórmulas, tabelas, gráficos, desenhos e "
+     "cartões de memória; cada revisão sua fica registrada."),
     ("rectangle-list", "Regular", "Questões",
      "Baterias com a explicação de cada alternativa, com marca-texto e lápis; discursivas numa "
      "folha pautada, corrigidas com apontamentos no texto."),
     ("folder-open", "Regular", "Materiais",
-     "Vídeos, PDFs e textos de lei ligados aos tópicos, com a duração e o que você já estudou."),
+     "Vídeos, PDFs, textos de lei e as apostilas que o agente escreve, ligados aos tópicos, com a "
+     "duração e o que você já estudou."),
     ("clipboard", "Regular", "Simulados",
      "A prova inteira com relógio, o gabarito e o resultado por matéria."),
     ("chart-line", "Solid", "Evolução",

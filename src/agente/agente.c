@@ -29,6 +29,7 @@ static int ag_open_db(Ag_Ctx *ctx);
 #include "agente/agente_realocar.c"
 #include "agente/agente_notificacoes.c"
 #include "agente/agente_assistente.c"
+#include "agente/agente_material.c"
 #include "agente/agente_manutencao.c"
 #include "agente/agente_mcp.c"
 

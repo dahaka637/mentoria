@@ -5,9 +5,14 @@
 // nos mínimos e ceil nos máximos (o antisserrilhado das bordas nunca é cortado), e o
 // contorno é preenchido por raster_fill.
 //
+// O glifo colorido (font_colr.c) sai em pixels, desenhado uma vez por tamanho e subpixel como a
+// máscara.
+//
 // Cache: tabela de hash com endereçamento aberto (sondagem linear), chaveada por (face,
-// glifo, tamanho em 1/64 px, subpixel). Tabela e máscaras moram na arena do cache; quando o
-// uso dela passa do orçamento, font_cache_begin_frame esvazia tudo de uma vez. As faces
+// glifo, tamanho em 1/64 px, subpixel, cor do texto). A cor só entra na chave do glifo colorido
+// que a usa (a entrada 0xFFFF da paleta); os outros ficam na chave de cor 0, e o que a usa deixa
+// lá uma marca que manda procurar pela cor. Tabela, máscaras e pixels moram na arena do cache;
+// quando o uso dela passa do orçamento, font_cache_begin_frame esvazia tudo de uma vez. As faces
 // precisam viver mais que o cache (a chave guarda o endereço da face).
 
 #define FONT_CACHE_DEFAULT_BUDGET MB(32)
@@ -34,6 +39,8 @@ typedef struct Font_CacheSlot {
     u32 glyph;
     u32 size_steps; // tamanho em 1/64 px
     u32 subpixel;
+    Color foreground;     // a cor do texto da chave (0 nos glifos que não a usam)
+    bool foreground_used; // na chave de cor 0: o glifo usa a cor do texto (procure pela cor)
     Font_GlyphBitmap bitmap;
 } Font_CacheSlot;
 
@@ -88,7 +95,9 @@ static Font_GlyphBitmap font_glyph_render(Arena *arena, const Font_Face *face, u
         u8 *coverage = PUSH_ARRAY_NO_ZERO(arena, u8, (u64) w * (u64) h);
         Raster_Path path;
         raster_path_begin(&path, scratch.arena, FONT_FLATTEN_TOLERANCE);
-        font_outline_emit(&outline, &path, scale, v2(shift - x0, -y0));
+        // Pixels da máscara: x·scale + shift − x0 e −y·scale − y0 (y para baixo).
+        font_outline_emit(&outline, &path,
+                          (Raster_Affine) {scale, 0.0f, 0.0f, -scale, shift - x0, -y0});
         raster_fill(&path, coverage, w, h, w);
         bitmap = (Font_GlyphBitmap) {
             .coverage = coverage,
@@ -139,24 +148,25 @@ void font_cache_begin_frame(Font_Cache *cache)
     }
 }
 
-static u64 font_cache_hash(const Font_Face *face, u32 glyph, u32 size_steps, u32 subpixel)
+static u64 font_cache_hash(const Font_Face *face, u32 glyph, u32 size_steps, u32 subpixel,
+                           Color foreground)
 {
     u64 key = (u64) glyph | (u64) size_steps << 32u;
     // Faces são alinhadas a 8 bytes e subpixel < 4: endereço + subpixel não colide.
-    return hash_u64(key ^ hash_u64((u64) (uintptr_t) face + subpixel));
+    return hash_u64(key ^ hash_u64((u64) (uintptr_t) face + subpixel) ^ (u64) foreground << 7u);
 }
 
 // Primeira vaga da sequência de sondagem que contém a chave ou está livre.
 static Font_CacheSlot *font_cache_probe(const Font_Cache *cache, const Font_Face *face, u32 glyph,
-                                        u32 size_steps, u32 subpixel)
+                                        u32 size_steps, u32 subpixel, Color foreground)
 {
     u32 mask = cache->slot_count - 1;
-    u32 i = (u32) font_cache_hash(face, glyph, size_steps, subpixel) & mask;
+    u32 i = (u32) font_cache_hash(face, glyph, size_steps, subpixel, foreground) & mask;
     for (;;) {
         Font_CacheSlot *slot = &cache->slots[i];
         if (slot->face == nullptr ||
             (slot->face == face && slot->glyph == glyph && slot->size_steps == size_steps &&
-             slot->subpixel == subpixel)) {
+             slot->subpixel == subpixel && slot->foreground == foreground)) {
             return slot;
         }
         i = (i + 1) & mask;
@@ -174,13 +184,29 @@ static void font_cache_grow(Font_Cache *cache)
     for (u32 i = 0; i < old_count; i++) {
         const Font_CacheSlot *old = &old_slots[i];
         if (old->face != nullptr) {
-            *font_cache_probe(cache, old->face, old->glyph, old->size_steps, old->subpixel) = *old;
+            *font_cache_probe(cache, old->face, old->glyph, old->size_steps, old->subpixel,
+                              old->foreground) = *old;
         }
     }
 }
 
+// Guarda `entry` na vaga da chave dela (nova ou a mesma de antes).
+static Font_CacheSlot *font_cache_insert(Font_Cache *cache, const Font_CacheSlot *entry)
+{
+    if (2 * (cache->used_count + 1) > cache->slot_count) {
+        font_cache_grow(cache);
+    }
+    Font_CacheSlot *slot = font_cache_probe(cache, entry->face, entry->glyph, entry->size_steps,
+                                            entry->subpixel, entry->foreground);
+    if (slot->face == nullptr) {
+        cache->used_count++;
+    }
+    *slot = *entry;
+    return slot;
+}
+
 Font_GlyphBitmap font_cache_glyph(Font_Cache *cache, const Font_Face *face, u32 glyph, f32 size_px,
-                                  u32 subpixel_x)
+                                  u32 subpixel_x, Color foreground)
 {
     ASSERT(cache != nullptr && face != nullptr);
     ASSERT(subpixel_x < FONT_SUBPIXEL_STEPS);
@@ -193,22 +219,33 @@ Font_GlyphBitmap font_cache_glyph(Font_Cache *cache, const Font_Face *face, u32 
         return (Font_GlyphBitmap) {0};
     }
 
-    Font_CacheSlot *slot = font_cache_probe(cache, face, glyph, size_steps, subpixel_x);
+    Font_CacheSlot *slot = font_cache_probe(cache, face, glyph, size_steps, subpixel_x, 0);
     if (slot->face != nullptr) {
-        return slot->bitmap;
+        if (!slot->foreground_used) {
+            return slot->bitmap;
+        }
+        slot = font_cache_probe(cache, face, glyph, size_steps, subpixel_x, foreground);
+        if (slot->face != nullptr) {
+            return slot->bitmap;
+        }
     }
-    if (2 * (cache->used_count + 1) > cache->slot_count) {
-        font_cache_grow(cache);
-        slot = font_cache_probe(cache, face, glyph, size_steps, subpixel_x);
-    }
-    *slot = (Font_CacheSlot) {
+    f32 size = (f32) size_steps / FONT_SIZE_STEPS;
+    Font_CacheSlot entry = {
         .face = face,
         .glyph = glyph,
         .size_steps = size_steps,
         .subpixel = subpixel_x,
-        .bitmap = font_glyph_render(cache->arena, face, glyph, (f32) size_steps / FONT_SIZE_STEPS,
-                                    subpixel_x),
     };
-    cache->used_count++;
-    return slot->bitmap;
+    if (!font_colr_render(cache->arena, face, glyph, size, subpixel_x, foreground, &entry.bitmap,
+                          &entry.foreground_used)) {
+        entry.bitmap = font_glyph_render(cache->arena, face, glyph, size, subpixel_x);
+    }
+    if (entry.foreground_used && foreground != 0) {
+        // A marca na chave de cor 0, e o desenho na chave da cor.
+        Font_CacheSlot marker = entry;
+        marker.bitmap = (Font_GlyphBitmap) {0};
+        (void) font_cache_insert(cache, &marker);
+        entry.foreground = foreground;
+    }
+    return font_cache_insert(cache, &entry)->bitmap;
 }

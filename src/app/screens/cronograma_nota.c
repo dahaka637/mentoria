@@ -37,6 +37,7 @@ static void crono_note_plain(Md_Node *node, Arena *arena, Str8List *out, bool *r
         case MD_TEXT:
         case MD_CODE:
         case MD_MATH:
+        case MD_CLOZE:
             str8_list_push(arena, out, walk.node->text);
             break;
         case MD_SOFT_BREAK:

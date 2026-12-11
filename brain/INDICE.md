@@ -36,7 +36,7 @@ Onde está cada assunto: o método (`metodologias/`), a API do app (`API/`), as 
 ## Preparar o dia
 
 - A ordem do trabalho; preparar de 1 a 3 dias antes → [03](metodologias/03-preparar-o-dia.md) §1
-- Materiais: idioma, nível, fonte, link aberto, duração real → [03](metodologias/03-preparar-o-dia.md) §2; gravar → [API/conteudo/materiais.md](API/conteudo/materiais.md)
+- Materiais: idioma, nível, fonte, link aberto, duração real → [03](metodologias/03-preparar-o-dia.md) §2; gravar → [API/conteudo/materiais.md](API/conteudo/materiais.md); fazer o material em PDF → [API/modelos/material/README.md](API/modelos/material/README.md)
 - Questões e baterias: de onde vêm, como validar, o tamanho, a composição → [03](metodologias/03-preparar-o-dia.md) §3; gravar → [API/conteudo/questoes.md](API/conteudo/questoes.md)
 - Notas de revisão → [03](metodologias/03-preparar-o-dia.md) §4; gravar → [API/conteudo/notas.md](API/conteudo/notas.md)
 - Simulado e linha de base → [03](metodologias/03-preparar-o-dia.md) §5; [API/conteudo/questoes.md](API/conteudo/questoes.md) ("Simulados")

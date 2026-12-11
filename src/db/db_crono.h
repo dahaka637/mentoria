@@ -124,6 +124,11 @@ typedef struct Db_CronoBlock {
     Str8 moved_to;       // data do primeiro bloco que retoma este (campo "origem" de outro
                          // bloco); vazio = nenhum. Com os dois preenchidos, vale moved_to
     Str8 discard_reason; // motivo do descarte ("descartar" no arquivo); vazio = não descartado
+    // Superado: retomado noutro dia ou descartado, sem estudo registrado nele (study_seconds 0).
+    // O plano mudou e o bloco vive no que o retoma (ou saiu do plano): a tela não o mostra nem o
+    // conta no dia dele. O registro continua no banco (a origem, o descarte, v_atrasado). Só um
+    // bloco de hoje ou de um dia que passou pode ser superado.
+    bool superseded;
 } Db_CronoBlock;
 
 typedef struct Db_CronoDay {
@@ -138,15 +143,18 @@ typedef struct Db_CronoDay {
 typedef struct Db_Crono {
     Db_CronoDay *days; // os dias pedidos, em ordem
     u32 day_count;
-    Str8 next_planned; // o primeiro dia com plano depois do último da faixa; vazio = nenhum
-    bool has_plan;     // algum dia do banco tem plano (antes, dentro ou depois da faixa)
+    // O primeiro dia com plano a mostrar depois do último da faixa: não conta o que teve todos os
+    // blocos superados (os adicionais à parte); a folga conta. Vazio = nenhum.
+    Str8 next_planned;
+    bool has_plan; // algum dia do banco tem plano (antes, dentro ou depois da faixa)
 } Db_Crono;
 
 // Carrega `count` dias seguidos a partir de `first` (a faixa de 7 dias da tela, com o dia aberto
 // entre eles), com a definição e o progresso, numa transação de leitura, tudo em `arena`. Dia sem
-// plano vem com planned = false. Para o estado vazio: o próximo dia com plano depois de um dia D
-// da faixa é o primeiro planejado da faixa depois de D, ou `next_planned`; `has_plan` false é "não
-// há cronograma nenhum". Chame ao entrar no Cronograma, ao mudar de semana e quando
+// plano vem com planned = false; o bloco superado vem marcado (Db_CronoBlock.superseded). Para o
+// estado vazio: o próximo dia com plano depois de um dia D da faixa é o primeiro planejado da
+// faixa depois de D que não teve todos os blocos superados, ou `next_planned`; `has_plan` false é
+// "não há cronograma nenhum". Chame ao entrar no Cronograma, ao mudar de semana e quando
 // db_changed_elsewhere disser que outro processo gravou, nunca durante o quadro. `count` de 1 a 62
 // (fora disso é bug de quem chama).
 [[nodiscard]] bool db_load_crono(Db *db, Arena *arena, Str8 first, u32 count, Db_Crono *out,

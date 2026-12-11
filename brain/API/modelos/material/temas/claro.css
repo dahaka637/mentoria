@@ -1,0 +1,58 @@
+/* temas/claro.css — as cores do tema claro do app (src/app/app_theme.c, APP_PALETTE_LIGHT): o papel
+   branco, o texto em grafite, o sálvia no destaque. A ferramenta põe este arquivo antes dos css/ na
+   versão clara do material (<chave>.pdf); temas/escuro.css tem os mesmos nomes com as cores do
+   escuro. Nos estilos, use sempre as variáveis: assim o bloco fica certo nos dois temas. */
+
+:root {
+    color-scheme: light;
+    /* O papel e o texto. */
+    --papel: #FFFFFF;
+    --texto: #171B22;
+    --corpo: #1F232A;
+    --suave: #4A505A;
+    --fraco: #61676E;
+    /* As linhas: a divisória fina, a borda das caixas e o trilho dos esquemas. */
+    --linha: #E5E8EC;
+    --borda: #CACED4;
+    --trilho: #DBDEE3;
+    /* Os tons, pelo sentido: o sálvia é o destaque e o conceito, o âmbar a atenção, o vermelho o
+       vedado, o verde só o certo, o dourado o que é do agente. */
+    --info: #43665A;
+    --alerta: #905505;
+    --erro: #BF232E;
+    --certo: #07692F;
+    --acento: #027634;
+    --dourado: #9C7410;
+    /* O fundo claro de cada tom (as chamadas, os blocos). */
+    --fundo-info: #F1F5F3;
+    --fundo-alerta: #F8F1E9;
+    --fundo-erro: #FBEDEE;
+    --fundo-certo: #EEF6F1;
+    --fundo-neutro: #F5F6F8;
+    --fundo-dourado: #F8F3E4;
+    --fundo-etiqueta: #ECEEF1;
+    /* O marca-texto amarelo; nos tons (mark.info...), o tom misturado ao papel nesta proporção. */
+    --marca-texto: #FFEE8C;
+    --mistura-marca: 18%;
+    /* O fundo tingido pela cor do bloco (etiquetas de cor, ladrilhos, destaques das tabelas). */
+    --mistura-fundo: 13%;
+    /* A espessura do sublinhado de caneta (.sublinhado, o grifo da lei). */
+    --espessura-grifo: 1.4pt;
+    /* As seis cores das matérias do app, para codificar por assunto: .cor-1 a .cor-6. */
+    --cor-1: #96477C;
+    --cor-2: #2468B8;
+    --cor-3: #9A6500;
+    --cor-4: #6D4BC2;
+    --cor-5: #B4502F;
+    --cor-6: #00808A;
+    /* As séries dos gráficos, em ordem: o sálvia, um cinza neutro e as cores das matérias (o
+       âmbar por último: ele chama atenção, e uma série não é um aviso). */
+    --grafico-1: #43665A;
+    --grafico-2: #7A838C;
+    --grafico-3: #2468B8;
+    --grafico-4: #96477C;
+    --grafico-5: #00808A;
+    --grafico-6: #6D4BC2;
+    --grafico-7: #B4502F;
+    --grafico-8: #9A6500;
+}

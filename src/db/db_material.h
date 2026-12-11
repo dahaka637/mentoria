@@ -40,10 +40,17 @@
 [[nodiscard]] Str8 db_youtube_id(Str8 link, bool *playlist);
 
 // Por que `link` não serve para um material (texto estático em português, para o campo do popup);
-// vazio se serve: http(s) com domínio, ou caminho completo de arquivo que não é programa. Não
-// confere as regras de texto (vazio, controle, espaço nas pontas, tamanho), que vêm antes. A mesma
-// regra da importação (registrada na conexão como link_problema).
+// vazio se serve: http(s) com domínio, caminho completo de arquivo que não é programa, ou o PDF que
+// o agente fez (db_material_own). Não confere as regras de texto (vazio, controle, espaço nas
+// pontas, tamanho), que vêm antes. A mesma regra da importação (registrada na conexão como
+// link_problema).
 [[nodiscard]] Str8 db_material_link_problem(Str8 link);
+
+// O material feito pelo agente: o PDF em <pasta do banco>/brain/materiais, com o link
+// "materiais/<nome>.pdf" (o nome sem pasta, que não começa por ".", terminado em .pdf sem diferença
+// de caixa). O app o abre do brain do banco aberto (o link vale em qualquer máquina) e o marca com
+// a estrela dourada (brain/API/modelos/material/README.md).
+[[nodiscard]] bool db_material_own(Str8 link);
 
 typedef struct Db_MaterialImportStats {
     Str8 batch_key; // lote.chave do arquivo
@@ -107,7 +114,8 @@ typedef struct Db_Material {
     Str8 type_name;   // "Vídeo"
     Str8 type_icon;   // nome no índice brain/API/icones.txt (estilo solid)
     Str8 title;       // até 120 caracteres
-    Str8 link;        // http(s) ou caminho completo de arquivo
+    Str8 link;        // http(s), caminho completo de arquivo ou materiais/<nome>.pdf (own)
+    bool own;         // feito pelo agente: o PDF em brain/materiais (db_material_own)
     Str8 origin;      // canal do YouTube ("YouTube" sem ele), domínio sem "www." ou arquivo
     i32 seconds;      // duração; 0 = sem duração
     Str8 description; // até 300 caracteres, pode ter "\n"; vazia = nenhuma

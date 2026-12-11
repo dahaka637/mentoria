@@ -79,6 +79,7 @@ static const App_Theme APP_PALETTE_DARK = {
     .subjects = {APP_RGB(0xE3A0CFu), APP_RGB(0x5EA8F2u), APP_RGB(0xF5C04Au), APP_RGB(0xB48CF2u),
                  APP_RGB(0xF2876Bu), APP_RGB(0x5FD3DEu)},
     .review = APP_RGB(0xB48CF2u), // violeta: o bloco de revisão
+    .gold = APP_RGB(0xE6C25Fu),   // a estrela do material do agente
 };
 
 // Os nomes das cores das matérias, na ordem de App_Theme.subjects: as opções da escolha
@@ -145,6 +146,7 @@ static const App_Theme APP_PALETTE_LIGHT = {
     .subjects = {APP_RGB(0x96477Cu), APP_RGB(0x2468B8u), APP_RGB(0x9A6500u), APP_RGB(0x6D4BC2u),
                  APP_RGB(0xB4502Fu), APP_RGB(0x00808Au)},
     .review = APP_RGB(0x6D4BC2u),
+    .gold = APP_RGB(0x9C7410u),
 };
 
 // Opacidades comuns aos dois temas (pintadas sobre o que estiver embaixo).

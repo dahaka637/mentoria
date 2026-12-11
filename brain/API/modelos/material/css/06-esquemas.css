@@ -1,0 +1,231 @@
+/* 06-esquemas.css — os esquemas feitos só com listas (sem desenhar nada): o fluxo de passos com
+   setas, a linha do tempo, a árvore (a hierarquia, o mapa de um instituto), a pirâmide (a
+   hierarquia das normas), o "X versus Y" e as etapas numeradas. Abertos, como o resto: réguas e
+   fios, poucos fundos. Cada um aceita a cor de uma matéria
+   (.cor-1 a .cor-6) ou de um tom (.cor-alerta...). Para o que não cabe numa lista, desenhe em SVG,
+   com as classes d-* do fim deste arquivo (as cores do tema, sem número nenhum). */
+
+/* ---- O fluxo (<ol class="fluxo">): os passos lado a lado, com a seta entre eles ------------- */
+/* Até quatro passos, lado a lado; de cinco para cima (ou com .vertical), um embaixo do outro: a
+   ordem nunca fica ambígua. Cada passo é aberto, com a régua na cor do bloco em cima. */
+
+ol.fluxo {
+    display: flex;
+    align-items: stretch;
+    gap: 2mm 7mm;
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    padding: 0;
+    list-style: none;
+    counter-reset: passo;
+    break-inside: avoid;
+}
+ol.fluxo > li {
+    counter-increment: passo;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding-top: var(--espaco-1);
+    border-top: var(--regua-forte) solid var(--cor);
+    font: 400 9pt/1.4 var(--sem-serifa);
+    color: var(--suave);
+}
+ol.fluxo > li::before {
+    content: counter(passo);
+    display: block;
+    margin-bottom: 0.6mm;
+    font: 600 8pt var(--sem-serifa);
+    color: var(--cor);
+}
+ol.fluxo > li > b:first-of-type, ol.fluxo > li > strong:first-of-type {
+    display: block;
+    font-size: 9.5pt;
+    color: var(--texto);
+}
+ol.fluxo > li:not(:last-child)::after {
+    content: "\f061";
+    position: absolute;
+    right: -5.2mm;
+    top: 5mm;
+    font: 900 7.5pt var(--icones);
+    color: var(--fraco);
+}
+/* Em coluna, com a seta para baixo. */
+ol.fluxo.vertical, ol.fluxo:has(> li:nth-child(5)) { flex-direction: column; gap: 6mm; }
+:is(ol.fluxo.vertical, ol.fluxo:has(> li:nth-child(5))) > li:not(:last-child)::after {
+    content: "\f063";
+    right: auto;
+    left: 0;
+    top: auto;
+    bottom: -4.8mm;
+}
+
+/* ---- A linha do tempo (<ol class="linha-do-tempo">): <li><span class="data">1988</span>... ---- */
+
+ol.linha-do-tempo {
+    position: relative;
+    margin: 1mm 0 5mm;
+    padding: 0 0 0 7mm;
+    list-style: none;
+}
+ol.linha-do-tempo::before {
+    content: "";
+    position: absolute;
+    left: 2.1mm;
+    top: 1.6mm;
+    bottom: 1.6mm;
+    width: 0.3mm;
+    background: var(--trilho);
+}
+ol.linha-do-tempo > li {
+    position: relative;
+    margin: 0 0 3.4mm;
+    break-inside: avoid;
+}
+ol.linha-do-tempo > li::before {
+    content: "";
+    position: absolute;
+    left: -6.1mm;
+    top: 1.7mm;
+    width: 2.2mm;
+    height: 2.2mm;
+    border-radius: 50%;
+    background: var(--papel);
+    border: 0.5mm solid var(--cor);
+}
+ol.linha-do-tempo > li.marco::before { background: var(--cor); }
+ol.linha-do-tempo .data {
+    display: block;
+    font: 600 8.4pt var(--sem-serifa);
+    letter-spacing: 0.02em;
+    color: var(--cor);
+}
+
+/* ---- A árvore (<ul class="arvore">, as listas umas dentro das outras) ---------------------- */
+
+ul.arvore, ul.arvore ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+ul.arvore { margin: 1mm 0 5mm; break-inside: avoid; }
+ul.arvore ul { margin-left: 3mm; padding-left: 5mm; border-left: 0.5mm solid var(--trilho); }
+ul.arvore li { position: relative; margin: 0; padding: 0.8mm 0; }
+ul.arvore ul > li::before {
+    content: "";
+    position: absolute;
+    left: -5mm;
+    top: 3.6mm;
+    width: 3.6mm;
+    border-top: 0.5mm solid var(--trilho);
+}
+ul.arvore > li > .no, ul.arvore > li > b:first-child {
+    font: 600 10pt var(--sem-serifa);
+    color: var(--cor);
+}
+ul.arvore ul > li > .no, ul.arvore ul > li > b:first-child {
+    font: 600 9.5pt var(--sem-serifa);
+    color: var(--texto);
+}
+ul.arvore ul ul > li > .no, ul.arvore ul ul > li > b:first-child { font-weight: 600; }
+
+/* ---- A pirâmide (<ol class="piramide">, do topo à base) ------------------------------------- */
+
+ol.piramide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2mm;
+    margin: 1mm 0 5mm;
+    padding: 0;
+    list-style: none;
+    counter-reset: nivel;
+    break-inside: avoid;
+}
+ol.piramide > li {
+    counter-increment: nivel;
+    margin: 0;
+    padding: 2mm 4mm;
+    border-radius: var(--raio-pequeno);
+    background: color-mix(in srgb, var(--cor) calc(100% - var(--n, 1) * 16%), var(--papel));
+    color: var(--papel);
+    font: 600 8.8pt/1.3 var(--sem-serifa);
+    text-align: center;
+}
+ol.piramide > li:nth-child(1) { width: 34%; --n: 0; }
+ol.piramide > li:nth-child(2) { width: 46%; --n: 1; }
+ol.piramide > li:nth-child(3) { width: 58%; --n: 2; }
+ol.piramide > li:nth-child(4) { width: 70%; --n: 3; color: var(--texto); }
+ol.piramide > li:nth-child(5) { width: 82%; --n: 4; color: var(--texto); }
+ol.piramide > li:nth-child(n + 6) { width: 94%; --n: 5; color: var(--texto); }
+ol.piramide > li small { display: block; font-weight: 400; font-size: 7.6pt; color: inherit; }
+
+/* ---- X versus Y (<div class="versus"><div>...</div><div>...</div></div>) --------------------- */
+/* Dois institutos que a banca confunde: os títulos na mesma base, sob a régua, e a divisória fina
+   entre eles. A cor é a do bloco, a mesma dos dois lados: a diferença está nos atributos. */
+
+.versus {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    padding-top: var(--espaco-2);
+    border-top: var(--regua-forte) solid var(--cor);
+    break-inside: avoid;
+}
+.versus > div { padding-right: 5mm; }
+.versus > div + div { padding: 0 0 0 5mm; border-left: var(--regua-fina) solid var(--borda); }
+.versus h4 { margin-top: 0; color: var(--texto); }
+.versus p { font-size: 10pt; }
+
+/* ---- As etapas (<ol class="etapas">): o número em sálvia, o texto ao lado -------------------- */
+
+ol.etapas {
+    margin: 1mm 0 5mm;
+    padding: 0;
+    list-style: none;
+    counter-reset: etapa;
+}
+ol.etapas > li {
+    counter-increment: etapa;
+    position: relative;
+    margin: 0 0 var(--espaco-2);
+    padding-left: 9mm;
+    break-inside: avoid;
+}
+ol.etapas > li::before {
+    content: counter(etapa);
+    position: absolute;
+    left: 0;
+    top: -0.6mm;
+    font: 600 14pt/1.2 var(--titulo);
+    color: var(--cor);
+}
+ol.etapas > li > b:first-child, ol.etapas > li > strong:first-child {
+    display: block;
+    font-family: var(--sem-serifa);
+    font-size: 9.4pt;
+}
+
+/* ---- Os desenhos em SVG: as classes que pintam com as cores do tema ------------------------ */
+/* Num <svg> do material, estas classes dão as cores do tema, claro ou escuro, sem um número de
+   cor: <rect class="d-caixa">, <text class="d-texto d-centro">. A cor do destaque é a do bloco
+   (--cor: .cor-1 a .cor-6, .cor-alerta... no elemento ou no <svg>). Um <style> dentro do SVG vale
+   para o documento inteiro: prefira estas classes, ou comece as regras pela classe do seu SVG. */
+svg .d-caixa { fill: var(--fundo-neutro); stroke: var(--borda); stroke-width: 1; }
+svg .d-caixa-cor {
+    fill: color-mix(in srgb, var(--cor) var(--mistura-fundo), var(--papel));
+    stroke: var(--cor);
+    stroke-width: 1.2;
+}
+svg .d-cheia { fill: var(--cor); }
+svg .d-linha { fill: none; stroke: var(--suave); stroke-width: 1.4; }
+svg .d-linha-cor { fill: none; stroke: var(--cor); stroke-width: 2; }
+svg .d-guia { fill: none; stroke: var(--borda); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .d-ponta { fill: var(--suave); stroke: none; }
+svg .d-ponta-cor { fill: var(--cor); stroke: none; }
+svg .d-texto { fill: var(--texto); font: 500 13px var(--sem-serifa); }
+svg .d-texto-cheia { fill: var(--papel); font: 600 13px var(--sem-serifa); }
+svg .d-legenda { fill: var(--suave); font: 400 11px var(--sem-serifa); }
+svg .d-titulo { fill: var(--texto); font: 600 15px var(--titulo); }
+svg .d-centro { text-anchor: middle; }
+svg .d-fim { text-anchor: end; }

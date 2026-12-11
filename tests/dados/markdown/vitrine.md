@@ -235,6 +235,59 @@ tipo: colunas
 titulo: Inválido: o tipo não existe
 ```
 
+## Marcações e estudo ativo
+
+Marcações: o [vedado]{.erro}, o [permitido]{.certo}, o [prazo de 10 dias]{.alerta}, o
+[conceito]{.info} e o [detalhe]{.suave}; o marca-texto [verde]{.marca .certo},
+[vermelho]{.marca .erro}, [âmbar]{.marca .alerta}, [sálvia]{.marca .info}, [cinza]{.marca .suave}
+e [amarelo]{.marca}; as etiquetas [STF]{.etiqueta .info} [Súmula 473]{.etiqueta}
+[Cai muito]{.etiqueta .alerta}; um span inválido fica texto: [x]{.azul}. As lacunas: o recurso
+cabe em {{10 dias::quantos?}}, contados da {{ciência}} ou da divulgação oficial.
+
+> [!cartao] Quem julga o recurso se a autoridade não reconsidera?
+> A autoridade **superior**, em até 30 dias (art. 59, § 1º).
+
+> [!cartao] Prazo para interpor o recurso administrativo?
+> 10 dias, contados da ciência ou da divulgação oficial (art. 59).
+
+> [!teste] (CEBRASPE) A revogação produz efeitos retroativos.
+> - [ ] Certo
+> - [x] Errado
+>
+> A revogação tem efeitos *ex nunc*; quem retroage é a anulação.
+
+> [!teste] Sem alternativa marcada, o teste vira uma chamada comum.
+> - [ ] uma
+> - [ ] outra
+
+```svg
+<svg viewBox="0 0 520 110" xmlns="http://www.w3.org/2000/svg">
+  <title>Um desenho em SVG, nas cores do tema</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--suave)"/>
+    </marker>
+  </defs>
+  <style>
+    rect { fill: var(--cartao); stroke: var(--borda); }
+    text { font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
+    line { stroke: var(--suave); stroke-width: 1.5; marker-end: url(#seta); }
+  </style>
+  <rect x="10" y="30" width="140" height="50" rx="10"/>
+  <text x="80" y="55">Preparatória</text>
+  <line x1="150" y1="55" x2="188" y2="55"/>
+  <rect x="190" y="30" width="140" height="50" rx="10"/>
+  <text x="260" y="55">Divulgação 📣</text>
+  <line x1="330" y1="55" x2="368" y2="55"/>
+  <rect x="370" y="30" width="140" height="50" rx="10" style="fill: var(--info); stroke: none"/>
+  <text x="440" y="55" fill="var(--fundo)">Julgamento</text>
+</svg>
+```
+
+```svg
+<svg viewBox="0 0 10 10"><g></svg>
+```
+
 ---
 
 Texto depois da linha horizontal, com mais uma nota de rodapé[^2] e a primeira de novo[^lei].

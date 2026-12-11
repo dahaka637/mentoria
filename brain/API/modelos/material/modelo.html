@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- O ponto de partida de um material: a armação de uma apostila (capa, sumário, partes,
+     capítulos, fim). Copie para <brain>/materiais/<chave>/material.html e troque o conteúdo; um
+     material curto, de um assunto só, usa os mesmos blocos sem partes nem capítulos. O título vai
+     no cabeçalho das páginas de fora dos capítulos. O desenho (o tema, css/*.css), o script
+     (js/material.js), as fontes, os ícones e a marca a ferramenta põe na hora de imprimir: não ligue
+     CSS, fonte, script nem imagem de fora (não carregam). Um <style> aqui, ou um .css na pasta do
+     material, calibra o desenho; um <script> seu não roda. Todos os blocos em uso estão em
+     catalogo.html; quando usar cada um e como calibrar, no README.md. -->
+<title>Processo administrativo federal</title>
+</head>
+<body class="numerado">
+
+<!-- A capa de uma apostila: numa página inteira. -->
+<header class="capa pagina-inteira">
+  <div class="marca">Mentor<b>IA</b></div>
+  <div class="materia">Direito Administrativo</div>
+  <h1>Processo administrativo federal</h1>
+  <p class="subtitulo">A Lei 9.784/1999 inteira: princípios, prazos, recursos e revisão, com as questões da banca</p>
+  <div class="fatos">
+    <span class="estrela"><svg viewBox="0 0 16 16"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0Z"/></svg>Feito pelo seu agente</span>
+    <span>Lei conferida no Planalto em 11/12/2026</span>
+  </div>
+  <p class="rodape-capa">Concórdia 2026 · Analista de Gestão Administrativa</p>
+</header>
+
+<!-- O sumário se monta sozinho: as partes, os capítulos e (data-niveis="3") as seções. -->
+<nav class="sumario" data-niveis="3"></nav>
+
+<!-- ======================================================================================== -->
+<!-- Uma parte: uma página só dela. O roteiro lista os capítulos que vêm depois, até a próxima. -->
+<section class="parte">
+  <h1>O processo administrativo</h1>
+  <p>Quem a lei alcança, os princípios que a banca cobra e como os prazos correm.</p>
+  <nav class="roteiro"></nav>
+</section>
+
+<!-- Um capítulo: começa numa página nova, com o cabeçalho dele em todas as páginas. A abertura:
+     o título, os objetivos e o roteiro (as seções); depois o ensino, a síntese, a recuperação
+     sem consulta, as questões, o gabarito e as notas. -->
+<section class="capitulo">
+  <h2>Abrangência e princípios</h2>
+
+  <section class="objetivos">
+    <p class="titulo">Ao fim deste capítulo, você consegue</p>
+    <ul>
+      <li>dizer a quem a Lei 9.784/1999 se aplica, e quando ela vale fora do Executivo;</li>
+      <li>listar os princípios do art. 2º e separar os que a banca mistura.</li>
+    </ul>
+  </section>
+  <nav class="roteiro"></nav>
+
+  <h3>A quem a lei se aplica</h3>
+  <p>A Lei 9.784/1999 regula o <dfn title="a sequência de atos com que a Administração chega a uma decisão, com a participação do interessado">processo administrativo</dfn> no âmbito da <span data-indice>Administração Pública Federal</span>, direta e indireta. Ela também vale para os Poderes Legislativo e Judiciário da União, mas só quando eles exercem <span data-indice>função administrativa</span>: um tribunal que licita, contrata ou pune um servidor segue a lei; o mesmo tribunal julgando uma causa, não.</p>
+
+  <blockquote class="lei">
+    <p><span class="artigo">Art. 1º</span> Esta Lei estabelece normas básicas sobre o processo administrativo no âmbito da Administração Federal direta e indireta, visando, em especial, à proteção dos direitos dos administrados e ao melhor cumprimento dos fins da Administração.</p>
+    <p class="paragrafo"><b>§ 1º</b> Os preceitos desta Lei também se aplicam aos órgãos dos Poderes Legislativo e Judiciário da União, quando no desempenho de <span class="grifo">função administrativa</span>.</p>
+    <span class="fonte">Lei 9.784/1999, art. 1º (Planalto, conferido em 11/12/2026)</span>
+  </blockquote>
+
+  <aside class="chamada atencao">
+    <p class="titulo">A lei é federal</p>
+    <p>Estados e municípios têm leis próprias de processo administrativo. Na falta delas, a Lei 9.784/1999 se aplica de forma subsidiária (Súmula 633 do STJ): a banca cobra as duas coisas.</p>
+  </aside>
+
+  <h3>Os princípios do art. 2º</h3>
+  <p>O art. 2º lista os princípios que a Administração obedece no processo<span class="nota">A lista é exemplificativa: o artigo diz "dentre outros".</span>: legalidade, finalidade, motivação, razoabilidade, proporcionalidade, moralidade, ampla defesa, contraditório, segurança jurídica, interesse público e eficiência. Três deles são os que mais aparecem nas questões.</p>
+
+  <div class="definicao">
+    <dfn data-classe="princípio" title="o dever de indicar os fatos e os fundamentos jurídicos de uma decisão">Motivação</dfn>
+    <p>A Administração indica os pressupostos de fato e de direito que determinaram a decisão. Sem ela, o interessado não consegue recorrer, e o controle da decisão fica impossível.</p>
+  </div>
+
+  <p>A <span data-indice>razoabilidade</span> e a <span data-indice>proporcionalidade</span> andam juntas: o meio escolhido precisa ser adequado ao fim e não pode ir além do necessário. Uma sanção mais pesada do que a falta pede é ilegal, mesmo dentro dos limites da lei.</p>
+
+  <aside class="chamada dica">
+    <p class="titulo">Para não confundir</p>
+    <p>Publicidade não está na lista do art. 2º da Lei 9.784/1999: ela está no art. 37 da Constituição. A banca troca as duas listas.</p>
+  </aside>
+
+  <section class="resumo">
+    <p class="titulo">Síntese do capítulo</p>
+    <ul>
+      <li>A lei vale para a Administração federal, e para o Legislativo e o Judiciário da União quando exercem função administrativa.</li>
+      <li>O art. 2º lista onze princípios, sem a publicidade, e a lista é exemplificativa.</li>
+    </ul>
+  </section>
+
+  <h3>Recupere sem consultar</h3>
+  <ol>
+    <li>Um tribunal federal que aplica uma advertência a um servidor segue a Lei 9.784/1999? Por quê?</li>
+    <li>Que princípio garante ao interessado conhecer os fundamentos da decisão?</li>
+  </ol>
+
+  <section class="questoes">
+    <p class="titulo">Questões</p>
+    <div class="questao" data-gabarito="Certo">
+      <p><span class="banca">Estilo CEBRASPE · elaborada pelo agente</span> Os preceitos da Lei 9.784/1999 aplicam-se aos órgãos do Poder Judiciário da União quando no desempenho de função administrativa.</p>
+      <ol class="alternativas certo-errado"><li>Certo</li><li>Errado</li></ol>
+      <div class="comentario"><p>É o texto do art. 1º, § 1º: o Judiciário segue a lei quando exerce função administrativa.</p></div>
+    </div>
+    <div class="questao" data-gabarito="D">
+      <p><span class="banca">Estilo FGV · elaborada pelo agente</span> Não consta do rol de princípios do art. 2º da Lei 9.784/1999:</p>
+      <ol class="alternativas">
+        <li>motivação;</li>
+        <li>segurança jurídica;</li>
+        <li>proporcionalidade;</li>
+        <li>publicidade;</li>
+        <li>interesse público.</li>
+      </ol>
+      <div class="comentario"><p>A publicidade está no art. 37 da Constituição, não no art. 2º da lei.</p></div>
+    </div>
+  </section>
+
+  <section class="gabarito" data-automatico></section>
+</section>
+
+<section class="capitulo" data-cabecalho="Prazos">
+  <h2>Os prazos e a contagem</h2>
+  <nav class="roteiro"></nav>
+
+  <h3>Como os prazos correm</h3>
+  <p>Os prazos começam a correr da <span data-indice>cientificação oficial</span>: exclui-se o dia do começo e inclui-se o do vencimento. Os prazos em dias contam-se de modo contínuo, sem pular fins de semana; os em meses ou anos, de data a data.</p>
+
+  <table>
+    <caption>A contagem dos prazos (art. 66)</caption>
+    <thead><tr><th>Momento</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td>Início</td><td>A data da cientificação oficial; o dia do começo não conta.</td></tr>
+      <tr><td>Fim</td><td>O dia do vencimento conta; sem expediente, vai ao primeiro dia útil seguinte.</td></tr>
+      <tr><td>Meses e anos</td><td>De data a data; sem o dia equivalente, o último dia do mês.</td></tr>
+    </tbody>
+  </table>
+  <p class="fonte-tabela">Fonte: Lei 9.784/1999, art. 66, §§ 1º a 3º.</p>
+
+  <div class="exemplo-resolvido">
+    <p class="titulo">Exemplo resolvido</p>
+    <p>O interessado tomou ciência numa sexta-feira, dia 5. O prazo é de 10 dias. Quando ele termina?</p>
+    <ol>
+      <li>O dia do começo (5) não conta: a contagem começa no sábado, dia 6.</li>
+      <li>Os dias contam de modo contínuo: o décimo dia é 15.</li>
+      <li>Se o dia 15 cair num domingo, o prazo vai à segunda-feira, dia 16.</li>
+    </ol>
+    <p class="resposta">dia 15, ou o primeiro dia útil seguinte, se não houver expediente.</p>
+  </div>
+
+  <h3>Os prazos não se suspendem</h3>
+  <p>Salvo motivo de <span data-indice>força maior</span> devidamente comprovado, os prazos processuais não se suspendem (art. 67).</p>
+
+  <section class="resumo">
+    <p class="titulo">Síntese do capítulo</p>
+    <ul>
+      <li>Da cientificação oficial; exclui-se o começo, inclui-se o vencimento.</li>
+      <li>Dias corridos; meses e anos, de data a data; só a força maior suspende.</li>
+    </ul>
+  </section>
+</section>
+
+<!-- ======================================================================================== -->
+<section class="parte">
+  <h1>Os recursos</h1>
+  <p>O recurso administrativo, do cabimento ao julgamento, e a revisão das sanções.</p>
+  <nav class="roteiro"></nav>
+</section>
+
+<section class="capitulo">
+  <h2>O recurso administrativo</h2>
+  <nav class="roteiro"></nav>
+
+  <h3>Cabimento e prazo</h3>
+  <p>Das decisões administrativas cabe recurso, por razões de legalidade e de mérito. O recurso cabe em <mark>10 dias</mark>, da ciência ou da divulgação oficial, e é dirigido à autoridade que decidiu: se ela não reconsiderar em <strong>5 dias</strong>, encaminha à autoridade superior.</p>
+
+  <ol class="fluxo">
+    <li><b>Decisão</b>O interessado toma ciência.</li>
+    <li><b>Recurso</b>Em 10 dias, a quem decidiu.</li>
+    <li><b>Reconsideração</b>Em 5 dias; se não, encaminha.</li>
+    <li><b>Julgamento</b>Em 30 dias, prorrogáveis.</li>
+  </ol>
+
+  <h3>Os efeitos</h3>
+  <p>Salvo disposição legal em contrário, o recurso não tem <span data-indice>efeito suspensivo</span>: a decisão produz efeitos desde logo. Havendo justo receio de prejuízo de difícil ou incerta reparação, a autoridade pode dar efeito suspensivo, de ofício ou a pedido.</p>
+
+  <table class="comparativa">
+    <caption>O que cabe no recurso</caption>
+    <thead><tr><th>Pode?</th><th>Regra</th><th class="esquerda">Base</th></tr></thead>
+    <tbody>
+      <tr><td>Efeito suspensivo</td><td class="parcial"></td><td class="esquerda">Só com justo receio de prejuízo (art. 61).</td></tr>
+      <tr><td>Agravar a situação do recorrente</td><td class="sim"></td><td class="esquerda">Com ciência prévia, para ele se manifestar (art. 64).</td></tr>
+      <tr><td>Exigir depósito prévio</td><td class="nao"></td><td class="esquerda">Súmula Vinculante 21.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="jurisprudencia">
+    <p class="titulo">STF · Súmula Vinculante 21</p>
+    <p class="tese">É inconstitucional a exigência de depósito ou arrolamento prévios de dinheiro ou bens para admissibilidade de recurso administrativo.</p>
+  </div>
+
+  <div class="na-prova">
+    <p class="titulo">Como cai na prova</p>
+    <p>A banca diz que o recurso tem efeito suspensivo "em regra", ou conta o prazo da publicação e não da ciência.</p>
+  </div>
+
+  <h3>Recurso e revisão</h3>
+  <div class="versus">
+    <div><h4>Recurso</h4><p>Em 10 dias; contra qualquer decisão; pode agravar a situação, com ciência prévia.</p></div>
+    <div><h4>Revisão</h4><p>A qualquer tempo, com fatos novos; só nas sanções; nunca agrava (art. 65).</p></div>
+  </div>
+
+  <section class="resumo">
+    <p class="titulo">Síntese do capítulo</p>
+    <ul>
+      <li>10 dias para recorrer, 5 para reconsiderar, 30 para decidir (prorrogáveis).</li>
+      <li>Efeito devolutivo em regra; sem depósito prévio; até três instâncias.</li>
+    </ul>
+  </section>
+
+  <section class="questoes">
+    <p class="titulo">Questões</p>
+    <div class="questao" data-gabarito="Errado">
+      <p><span class="banca">Estilo CEBRASPE · elaborada pelo agente</span> Salvo disposição legal em contrário, o recurso administrativo tem efeito suspensivo.</p>
+      <ol class="alternativas certo-errado"><li>Certo</li><li>Errado</li></ol>
+      <div class="comentario"><p>A regra é o efeito devolutivo (art. 61); o suspensivo depende de justo receio de prejuízo.</p></div>
+    </div>
+    <div class="questao" data-gabarito="C">
+      <p><span class="banca">Estilo FGV · elaborada pelo agente</span> Para admitir o recurso administrativo, a Administração pode exigir:</p>
+      <ol class="alternativas">
+        <li>depósito prévio de 30% do valor em discussão;</li>
+        <li>arrolamento de bens;</li>
+        <li>nenhuma garantia prévia;</li>
+        <li>caução, se o recorrente for pessoa jurídica.</li>
+      </ol>
+      <div class="comentario"><p>A Súmula Vinculante 21 proíbe exigir depósito ou arrolamento prévio para recorrer.</p></div>
+    </div>
+  </section>
+
+  <section class="gabarito" data-automatico></section>
+</section>
+
+<!-- ======================================================================================== -->
+<!-- O fim: o glossário (os <dfn title>), o índice remissivo (os data-indice) e as referências. -->
+<section class="glossario" data-automatico></section>
+<section class="indice" data-automatico></section>
+
+<section class="referencias">
+  <p class="titulo">Referências</p>
+  <p>Lei 9.784/1999: https://www.planalto.gov.br/ccivil_03/leis/l9784.htm (conferido em 11/12/2026).</p>
+  <p>Súmula Vinculante 21 do STF.</p>
+</section>
+
+</body>
+</html>

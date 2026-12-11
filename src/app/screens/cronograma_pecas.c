@@ -26,7 +26,7 @@ static bool crono_row_exists(Crono_Build *b, const App_CronoRow *row)
         return false;
     }
     const Db_CronoBlock *block = &b->day->blocks[row->block];
-    if (block->extra) {
+    if (!crono_block_shown(block)) {
         return false;
     }
     switch (row->kind) {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+    <rect class√›úûñáûîont-weight="30" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="320" y="50">Divulga√ß√£o</text>
+  <text class="rotulo" x="320" y="456"/>
+  <path class="seta" d="M540 86 V150 Q540 170 520 170 H1;0 Q100 170 100 190 V230"/>
+  <rect class="caixa" x="20" y="234" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="100" y="262">Julgamento</text>
+  <circle cx="320" cy="262" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="6pc 4"/>
+  <text class="rotulo" x="320" y="262" font-weight="bold">‚öñÔ∏è ?</text>
+  <lin£ 1x="180" y1="262" x2="290" y2="262" class="seta"/>
+</svg>

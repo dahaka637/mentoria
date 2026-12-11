@@ -22,8 +22,10 @@
 //   app_widgets.c    componentes compartilhados (cabeçalho, botões, caixa de marcar, campos de
 //                    texto, popup, combobox, ...)
 //   app_doc*.c       o renderizador de documento (markdown das notas): composição em caixas com
-//                    cache (app_doc.c: texto corrido; app_doc_blocks.c: blocos; app_doc_chart.c:
-//                    leitura dos gráficos) e o quadro (app_doc_view.c: alturas, alvos, desenho)
+//                    cache (app_doc.c: texto corrido e lacunas; app_doc_blocks.c: blocos;
+//                    app_doc_chart.c: leitura dos gráficos; app_doc_desenho.c: os desenhos em SVG;
+//                    app_doc_estudo.c: cartões e testes) e o quadro (app_doc_view.c: alturas,
+//                    alvos, desenho)
 //   app_chart*.c     composição e inspeção de gráficos, cache das telas e componentes de síntese
 //   app_screens.c    tabela das telas, navegação e o cabeçalho das telas do menu
 //   app_vazio.c      a cena dos estados vazios (a ilustração, o título, o texto, a régua)
@@ -54,6 +56,7 @@
 #include "jpeg/jpeg.h"
 #include "markdown/markdown.h"
 #include "math/math.h"
+#include "svg/svg.h"
 #include "png/png.h"
 #include "raster/raster.h"
 
@@ -78,8 +81,11 @@
 #include "app/app_chart.c"
 #include "app/app_chart_interaction.c"
 #include "app/app_doc_chart.c"
+#include "app/app_doc_desenho.c"
+#include "app/app_doc_estudo.c"
 #include "app/app_doc_view.c"
 #include "app/app_chart_view.c"
+#include "app/app_estrela.c"
 #include "app/app_logo.c"
 #include "app/app_questoes.c"
 #include "app/app_screens.c"

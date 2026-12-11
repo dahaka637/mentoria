@@ -263,31 +263,6 @@ static void app_doc_heading(App_DocBuild *b, const Md_Node *node, App_DocBox *le
     layout->heading_count++;
 }
 
-// ---- Recolhíveis --------------------------------------------------------------------------------
-
-// O estado lembrado na sessão (App_DocFoldState) ou o padrão do markdown.
-static bool app_doc_fold_open(const App *app, u64 doc, u32 node, bool fallback)
-{
-    for (const App_DocFoldState *state = app->doc_folds; state != nullptr; state = state->next) {
-        if (state->doc == doc && state->node == node) {
-            return state->open;
-        }
-    }
-    return fallback;
-}
-
-static u32 app_doc_fold(App_DocBuild *b, u32 node, bool open, bool instant)
-{
-    App_DocLayout *layout = b->layout;
-    App_DocFold *fold =
-        APP_DOC_PUSH(b->arena, layout->folds, layout->fold_count, layout->fold_capacity);
-    fold->node = node;
-    fold->open = app_doc_fold_open(b->app, b->doc->key, node, open);
-    fold->instant = instant;
-    fold->fraction = fold->open ? 1.0f : 0.0f;
-    return layout->fold_count - 1;
-}
-
 // ---- Blocos -------------------------------------------------------------------------------------
 
 typedef struct App_DocFlow {
@@ -300,6 +275,11 @@ typedef struct App_DocFlow {
 static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *first, f32 x,
                            f32 width, const App_DocFlow *flow);
 static App_DocBox *app_doc_chart(App_DocBuild *b, const Md_Node *node, f32 x, f32 width);
+static App_DocBox *app_doc_drawing(App_DocBuild *b, const Md_Node *node, f32 x, f32 width);
+static bool app_doc_is_card(const Md_Node *node);
+static App_DocBox *app_doc_deck(App_DocBuild *b, const Md_Node *first, const Md_Node **last, f32 x,
+                                f32 width);
+static App_DocBox *app_doc_quiz(App_DocBuild *b, const Md_Node *callout, f32 x, f32 width);
 
 // Um parágrafo que é só uma imagem (espaços em volta não contam) vira figura.
 static const Md_Node *app_doc_lone(const Md_Node *paragraph, Md_Node_Type type)
@@ -315,6 +295,32 @@ static const Md_Node *app_doc_lone(const Md_Node *paragraph, Md_Node_Type type)
         found = node;
     }
     return found;
+}
+
+// A legenda de uma figura (a imagem ou o desenho de `box_width` px a partir de `left`, embaixo
+// em `y`): "Figura N." e o texto, centrada; devolve o y depois dela.
+static f32 app_doc_caption(App_DocBuild *b, App_DocOps *ops, App_DocBox *leaf, Str8 caption,
+                           f32 left, f32 box_width, f32 width, f32 y)
+{
+    const App_Theme *theme = b->theme;
+    b->figures++;
+    App_DocStyle style = app_doc_style(b, APP_DOC_UI, 0, 13.5f, 20.0f, theme->text_muted);
+    style.strong = theme->text_muted;
+    style.align = MD_ALIGN_CENTER;
+    TempArena scratch = scratch_begin(&b->arena, 1);
+    App_DocPieces pieces = {0};
+    app_doc_piece(scratch.arena, &pieces, APP_DOC_PIECE_TEXT,
+                  str8_fmt(scratch.arena, "Figura %u. ", b->figures), APP_DOC_STRONG, 0);
+    app_doc_piece(scratch.arena, &pieces, APP_DOC_PIECE_TEXT, caption, 0, 0);
+    f32 caption_width = MAX(box_width, MIN(width, app_doc_px(b, 320.0f)));
+    f32 caption_left = app_doc_round(
+        MIN(MAX(left + (box_width - caption_width) * 0.5f, 0.0f), width - caption_width));
+    y += app_doc_px(b, 12.0f);
+    App_DocInline text =
+        app_doc_inline(b, ops, leaf, &pieces, &style, caption_left, y, caption_width, 0);
+    y += text.height + app_doc_px(b, 2.0f);
+    scratch_end(scratch);
+    return y;
 }
 
 // Figura: a imagem na largura pedida (encolhe se não cabe), alinhada, com cantos de 10 dp e borda,
@@ -373,23 +379,7 @@ static App_DocBox *app_doc_figure(App_DocBuild *b, const Md_Node *image_node, f3
         box_width = w;
     }
     if (caption.len > 0) {
-        b->figures++;
-        App_DocStyle style = app_doc_style(b, APP_DOC_UI, 0, 13.5f, 20.0f, theme->text_muted);
-        style.strong = theme->text_muted;
-        style.align = MD_ALIGN_CENTER;
-        TempArena scratch = scratch_begin(&b->arena, 1);
-        App_DocPieces pieces = {0};
-        app_doc_piece(scratch.arena, &pieces, APP_DOC_PIECE_TEXT,
-                      str8_fmt(scratch.arena, "Figura %u. ", b->figures), APP_DOC_STRONG, 0);
-        app_doc_piece(scratch.arena, &pieces, APP_DOC_PIECE_TEXT, caption, 0, 0);
-        f32 caption_width = MAX(box_width, MIN(width, app_doc_px(b, 320.0f)));
-        f32 caption_left = app_doc_round(
-            MIN(MAX(left + (box_width - caption_width) * 0.5f, 0.0f), width - caption_width));
-        y += app_doc_px(b, 12.0f);
-        App_DocInline text =
-            app_doc_inline(b, &ops, leaf, &pieces, &style, caption_left, y, caption_width, 0);
-        y += text.height + app_doc_px(b, 2.0f);
-        scratch_end(scratch);
+        y = app_doc_caption(b, &ops, leaf, caption, left, box_width, width, y);
     }
     leaf->height = app_doc_round(y);
     app_doc_set_ops(leaf, &ops);
@@ -755,6 +745,8 @@ static const struct {
                              APP_STR8_INIT("Resposta")},
     [MD_CALLOUT_DETALHES] = {APP_ICON_CHEVRON_RIGHT, APP_DOC_TONE_NEUTRAL,
                              APP_STR8_INIT("Detalhes")},
+    [MD_CALLOUT_CARTAO] = {APP_ICON_LAYER_GROUP, APP_DOC_TONE_NEUTRAL, APP_STR8_INIT("Cartão")},
+    [MD_CALLOUT_TESTE] = {APP_ICON_LIST_CHECK, APP_DOC_TONE_NEUTRAL, APP_STR8_INIT("Teste")},
 };
 
 // Fundo, cor do ícone e cor do título de uma chamada.
@@ -876,7 +868,8 @@ static App_DocBox *app_doc_collapsible(App_DocBuild *b, const Md_Node *callout, 
     Color title_color = 0;
     app_doc_tone(theme, APP_DOC_CALLOUTS[callout->callout.kind].tone, &background, &icon_color,
                  &title_color);
-    u32 fold = app_doc_fold(b, callout->begin, callout->callout.fold == MD_FOLD_OPEN, false);
+    u32 fold = app_doc_fold(b, APP_DOC_FOLD_SECTION, callout->begin,
+                            callout->callout.fold == MD_FOLD_OPEN, false);
     // O nome do botão na árvore semântica: o título que aparece (o do tipo, sem título próprio).
     const Md_Node *named = callout->first;
     b->layout->folds[fold].name =
@@ -941,116 +934,204 @@ static App_DocBox *app_doc_collapsible(App_DocBuild *b, const Md_Node *callout, 
     return box;
 }
 
+// ---- Estudo ativo: as peças comuns --------------------------------------------------------------
+// A pergunta de recuperação ativa, o baralho de cartões e o teste (app_doc_estudo.c) têm o mesmo
+// desenho: o fundo neutro da chamada, o cabeçalho (o ícone 14 e o rótulo Inter Medium 12,5 muted na
+// linha de 28, 14 dp abaixo do topo, e os botões à direita), o enunciado em Literata 18,5/30 e o
+// que se revela (régua, o rótulo e o corpo).
+
+// Recuos de um bloco de estudo de `width` px: a folga dos lados e o começo do texto.
+typedef struct App_DocStudy {
+    f32 width;
+    f32 pad;        // px: a folga dos lados (a da chamada)
+    f32 text_x;     // px: o texto, depois do ícone
+    f32 text_width; // px
+} App_DocStudy;
+
+static App_DocStudy app_doc_study(const App_DocBuild *b, f32 width)
+{
+    f32 pad = app_doc_px(b, APP_DOC_CALLOUT_PAD);
+    f32 icon = app_doc_px(b, 24.0f);
+    return (App_DocStudy) {
+        .width = width,
+        .pad = pad,
+        .text_x = pad + icon,
+        .text_width = width - 2.0f * pad - icon,
+    };
+}
+
+// O ícone e o rótulo do cabeçalho. Devolve a altura do cabeçalho (px).
+static f32 app_doc_study_head(App_DocBuild *b, App_DocOps *ops, const App_DocStudy *s,
+                              App_IconId icon, Str8 label)
+{
+    const App_Theme *theme = b->theme;
+    f32 row = app_doc_px(b, 14.0f);
+    app_doc_icon(b, ops, b->app->icons[icon], 14.0f, theme->info, s->pad + app_doc_px(b, 7.0f),
+                 row + app_doc_px(b, 14.0f));
+    f32 base = app_doc_round(row + app_doc_px(b, 14.0f + 12.5f * APP_DOC_INTER_CAP * 0.5f));
+    app_doc_label(b, ops, label, b->app->fonts.medium, 12.5f, theme->text_muted, s->text_x, base,
+                  MD_ALIGN_LEFT, 0);
+    return row + app_doc_px(b, 28.0f);
+}
+
+// A faixa dos botões do cabeçalho: 32 dp de altura, 12 dp abaixo do topo.
+static f32 app_doc_button_top(const App_DocBuild *b) { return app_doc_px(b, 12.0f); }
+
+static f32 app_doc_button_height(const App_DocBuild *b) { return app_doc_px(b, 32.0f); }
+
+// O botão fantasma de texto (Inter Medium 13,5) com o ícone 12 depois dele (ou antes, com
+// `icon_first`), a borda direita em `right` (px); com duas faces, elas seguem o recolhível `fold`
+// (fechado: a 1ª, aberto: a 2ª), na largura da maior. Devolve o retângulo (px na folha).
+static Rect app_doc_text_button(App_DocBuild *b, App_DocOps *ops, const Str8 *labels,
+                                const App_IconId *icons, u32 faces, u32 fold, f32 right,
+                                bool icon_first)
+{
+    const App_Theme *theme = b->theme;
+    const Font_Face *face = b->app->fonts.medium;
+    f32 button_pad = app_doc_px(b, 12.0f);
+    f32 icon = app_doc_px(b, 12.0f);
+    f32 gap = app_doc_px(b, 6.0f);
+    f32 widest = 0.0f;
+    for (u32 i = 0; i < faces; i++) {
+        widest = MAX(widest, app_doc_label(b, nullptr, labels[i], face, 13.5f, theme->text, 0.0f,
+                                           0.0f, MD_ALIGN_LEFT, 0));
+    }
+    f32 button_width = button_pad * 2.0f + widest + gap + icon;
+    f32 top = app_doc_button_top(b);
+    f32 height = app_doc_button_height(b);
+    f32 base = app_doc_round(top + height * 0.5f + app_doc_px(b, 13.5f) * APP_DOC_INTER_CAP * 0.5f);
+    for (u32 i = 0; i < faces; i++) {
+        u32 first = ops->count;
+        f32 left = right - button_width + button_pad;
+        if (icon_first) {
+            app_doc_icon(b, ops, b->app->icons[icons[i]], 12.0f, theme->text, left + icon * 0.5f,
+                         top + height * 0.5f);
+            app_doc_label(b, ops, labels[i], face, 13.5f, theme->text, left + icon + gap, base,
+                          MD_ALIGN_LEFT, 0);
+        } else {
+            app_doc_label(b, ops, labels[i], face, 13.5f, theme->text,
+                          right - button_pad - icon - gap, base, MD_ALIGN_RIGHT, 0);
+            app_doc_icon(b, ops, b->app->icons[icons[i]], 12.0f, theme->text,
+                         right - button_pad - icon * 0.5f, top + height * 0.5f);
+        }
+        if (faces > 1) {
+            app_doc_ops_when(ops, first, fold, i == 0 ? APP_DOC_OP_IF_CLOSED : APP_DOC_OP_IF_OPEN);
+        }
+    }
+    return (Rect) {right - button_width, top, right, top + height};
+}
+
+// O botão fantasma só de ícone (32 × 32, o ícone 12), a borda direita em `right` (px).
+static Rect app_doc_icon_button(App_DocBuild *b, App_DocOps *ops, App_IconId icon, f32 right)
+{
+    f32 top = app_doc_button_top(b);
+    f32 side = app_doc_button_height(b);
+    app_doc_icon(b, ops, b->app->icons[icon], 12.0f, b->theme->text, right - side * 0.5f,
+                 top + side * 0.5f);
+    return (Rect) {right - side, top, right, top + side};
+}
+
+// O alvo de um botão do cabeçalho: véu de hover, raio 8.
+static App_DocTarget *app_doc_button_target(App_DocBuild *b, App_DocTargetKind kind, u32 index,
+                                            u32 part, App_DocBox *leaf, Rect rect)
+{
+    App_DocTarget *target = app_doc_target(b, kind, index, leaf, rect);
+    target->part = part;
+    target->veil = true;
+    target->radius = app_doc_px(b, 8.0f);
+    return target;
+}
+
+// O enunciado: o título da chamada em Literata 18,5/30 (`text`), justificado, com 18 dp embaixo.
+static App_DocBox *app_doc_prompt(App_DocBuild *b, const Md_Node *callout, const App_DocStudy *s)
+{
+    TempArena scratch = scratch_begin(&b->arena, 1);
+    App_DocPieces pieces = {0};
+    const Md_Node *title = callout->first != nullptr && callout->first->type == MD_CALLOUT_TITLE
+                               ? callout->first
+                               : nullptr;
+    if (title != nullptr) {
+        app_doc_flatten(b, scratch.arena, &pieces, title, 0, 0);
+    }
+    App_DocStyle style =
+        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, b->theme->text);
+    style.justify = true;
+    App_DocBox *leaf = app_doc_text_leaf(b, &pieces, &style, s->text_x, s->text_width);
+    leaf->height += app_doc_px(b, 18.0f);
+    scratch_end(scratch);
+    return leaf;
+}
+
+// O estilo do corpo do que se revela (a resposta, o verso, o comentário): Literata 18,5/30 `read`.
+static App_DocStyle app_doc_answer_style(const App_DocBuild *b)
+{
+    App_DocStyle style =
+        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, b->theme->read);
+    style.justify = true;
+    return style;
+}
+
+// O que se revela com o recolhível `fold`: régua, o rótulo (Inter Medium 12,5 muted) e os blocos
+// de `first` em diante, com 20 dp embaixo.
+static App_DocBox *app_doc_reveal(App_DocBuild *b, u32 fold, Str8 label, const Md_Node *first,
+                                  const App_DocStudy *s)
+{
+    const App_Theme *theme = b->theme;
+    App_DocBox *body = app_doc_new_box(b, APP_DOC_FOLD, 0.0f, s->width);
+    body->fold = fold;
+    body->pad_bottom = app_doc_px(b, 20.0f);
+    b->layout->folds[fold].box = body;
+    App_DocBox *rule = app_doc_new_box(b, APP_DOC_LEAF, 0.0f, s->width);
+    App_DocOps ops = {0};
+    app_doc_box(b, &ops, (Rect) {s->pad, 0.0f, s->width - s->pad, app_doc_crisp(b, 1.0f)},
+                theme->divider, 0.0f);
+    f32 base = app_doc_round(app_doc_px(b, 1.0f + 16.0f + 9.0f + 12.5f * APP_DOC_INTER_CAP * 0.5f));
+    app_doc_label(b, &ops, label, b->app->fonts.medium, 12.5f, theme->text_muted, s->text_x, base,
+                  MD_ALIGN_LEFT, 0);
+    rule->height = app_doc_px(b, 1.0f + 16.0f + 18.0f);
+    app_doc_set_ops(rule, &ops);
+    app_doc_append(body, rule, 0.0f);
+    App_DocStyle style = app_doc_answer_style(b);
+    App_DocFlow flow = {.style = &style, .inner = true};
+    App_DocBox *answer = app_doc_new_box(b, APP_DOC_STACK, s->text_x, s->text_width);
+    app_doc_blocks(b, answer, first, 0.0f, s->text_width, &flow);
+    app_doc_append(body, answer, app_doc_px(b, 8.0f));
+    return body;
+}
+
 // Pergunta de recuperação ativa (> [!pergunta]- …): o rótulo "Pergunta N · recuperação ativa" com
-// o ícone e, à direita, Mostrar/Esconder resposta; a pergunta embaixo, em Literata 18,5/30; aberta,
-// régua, "Resposta" e o corpo.
+// o ícone e, à direita, Mostrar/Esconder resposta; a pergunta embaixo e, aberta, régua, "Resposta"
+// e o corpo.
 // shortcut: sem "Você lembrou? Lembrei · Em parte · Não lembrei" da maquete (n3): a resposta
 // precisa de lugar no banco (por nota, pergunta e dia) para retroalimentar o plano; desenhar
 // quando a tabela existir.
 static App_DocBox *app_doc_question(App_DocBuild *b, const Md_Node *callout, f32 x, f32 width)
 {
-    const App_Theme *theme = b->theme;
-    const App_Fonts *fonts = &b->app->fonts;
-    u32 fold = app_doc_fold(b, callout->begin, callout->callout.fold == MD_FOLD_OPEN, false);
-    b->layout->folds[fold].question = true;
+    u32 fold = app_doc_fold(b, APP_DOC_FOLD_QUESTION, callout->begin,
+                            callout->callout.fold == MD_FOLD_OPEN, false);
     u32 number = ++b->questions;
     b->layout->folds[fold].number = number;
-    App_DocBox *box = app_doc_panel(b, x, width, theme->callout_neutral);
-    f32 pad = app_doc_px(b, APP_DOC_CALLOUT_PAD);
-    f32 text_x = pad + app_doc_px(b, 24.0f);
-    f32 text_width = width - 2.0f * pad - app_doc_px(b, 24.0f);
+    App_DocStudy s = app_doc_study(b, width);
+    App_DocBox *box = app_doc_panel(b, x, width, b->theme->callout_neutral);
 
-    // Rótulo e botão (14 dp de folga, linha de 28).
     App_DocBox *head = app_doc_new_box(b, APP_DOC_LEAF, 0.0f, width);
     App_DocOps ops = {0};
-    f32 row = app_doc_px(b, 14.0f);
-    app_doc_icon(b, &ops, b->app->icons[APP_ICON_CIRCLE_QUESTION], 14.0f, theme->info,
-                 pad + app_doc_px(b, 7.0f), row + app_doc_px(b, 14.0f));
-    Str8 label = str8_fmt(b->arena, "Pergunta %u · recuperação ativa", number);
-    f32 label_base = app_doc_round(row + app_doc_px(b, 14.0f + 12.5f * APP_DOC_INTER_CAP * 0.5f));
-    app_doc_label(b, &ops, label, fonts->medium, 12.5f, theme->text_muted, text_x, label_base,
-                  MD_ALIGN_LEFT, 0);
-    // O botão fantasma de 32: o texto e o chevron 12 à direita (Mostrar ↓, Esconder ↑).
-    Str8 labels[2] = {S8("Mostrar resposta"), S8("Esconder resposta")};
-    f32 button_pad = app_doc_px(b, 12.0f);
-    f32 icon = app_doc_px(b, 12.0f);
-    f32 gap = app_doc_px(b, 6.0f);
-    f32 widest = 0.0f;
-    f32 widths[2] = {0};
-    for (u32 i = 0; i < 2; i++) {
-        widths[i] = app_doc_label(b, nullptr, labels[i], fonts->medium, 13.5f, theme->text, 0.0f,
-                                  0.0f, MD_ALIGN_LEFT, 0);
-        widest = MAX(widest, widths[i]);
-    }
-    f32 right = width - pad + app_doc_px(b, 8.0f);
-    f32 button_top = app_doc_px(b, 12.0f);
-    f32 button_height = app_doc_px(b, 32.0f);
-    f32 button_base = app_doc_round(button_top + button_height * 0.5f +
-                                    app_doc_px(b, 13.5f) * APP_DOC_INTER_CAP * 0.5f);
-    for (u32 i = 0; i < 2; i++) {
-        u32 first = ops.count;
-        f32 icon_cx = right - button_pad - icon * 0.5f;
-        f32 text_right = right - button_pad - icon - gap;
-        app_doc_label(b, &ops, labels[i], fonts->medium, 13.5f, theme->text, text_right,
-                      button_base, MD_ALIGN_RIGHT, 0);
-        app_doc_icon(b, &ops, b->app->icons[i == 0 ? APP_ICON_CHEVRON_DOWN : APP_ICON_CHEVRON_UP],
-                     12.0f, theme->text, icon_cx, button_top + button_height * 0.5f);
-        for (u32 k = first; k < ops.count; k++) {
-            ops.items[k].flags |= i == 0 ? APP_DOC_OP_IF_CLOSED : APP_DOC_OP_IF_OPEN;
-            ops.items[k].ref = fold;
-        }
-    }
-    f32 button_width = button_pad * 2.0f + widest + gap + icon;
-    App_DocTarget *target = app_doc_target(
-        b, APP_DOC_TARGET_FOLD, fold, head,
-        (Rect) {right - button_width, button_top, right, button_top + button_height});
+    head->height =
+        app_doc_study_head(b, &ops, &s, APP_ICON_CIRCLE_QUESTION,
+                           str8_fmt(b->arena, "Pergunta %u · recuperação ativa", number));
+    static const Str8 labels[2] = {APP_STR8_INIT("Mostrar resposta"),
+                                   APP_STR8_INIT("Esconder resposta")};
+    static const App_IconId icons[2] = {APP_ICON_CHEVRON_DOWN, APP_ICON_CHEVRON_UP};
+    Rect button = app_doc_text_button(b, &ops, labels, icons, 2, fold,
+                                      width - s.pad + app_doc_px(b, 8.0f), false);
+    App_DocTarget *target = app_doc_target(b, APP_DOC_TARGET_FOLD, fold, head, button);
     target->veil = true;
     target->radius = app_doc_px(b, 8.0f);
-    head->height = row + app_doc_px(b, 28.0f);
     app_doc_set_ops(head, &ops);
     app_doc_append(box, head, 0.0f);
-
-    // A pergunta (o título da chamada).
-    TempArena scratch = scratch_begin(&b->arena, 1);
-    App_DocPieces question = {0};
-    const Md_Node *title = callout->first != nullptr && callout->first->type == MD_CALLOUT_TITLE
-                               ? callout->first
-                               : nullptr;
-    if (title != nullptr) {
-        app_doc_flatten(b, scratch.arena, &question, title, 0, 0);
-    }
-    App_DocStyle question_style =
-        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, theme->text);
-    question_style.justify = true;
-    App_DocBox *ask = app_doc_text_leaf(b, &question, &question_style, text_x, text_width);
-    ask->height += app_doc_px(b, 18.0f);
-    app_doc_append(box, ask, app_doc_px(b, 4.0f));
-    scratch_end(scratch);
-
-    // A resposta: régua, "Resposta" e o corpo.
-    App_DocBox *body = app_doc_new_box(b, APP_DOC_FOLD, 0.0f, width);
-    body->fold = fold;
-    body->pad_bottom = app_doc_px(b, 20.0f);
-    b->layout->folds[fold].box = body;
-    App_DocBox *rule = app_doc_new_box(b, APP_DOC_LEAF, 0.0f, width);
-    App_DocOps rule_ops = {0};
-    app_doc_box(b, &rule_ops, (Rect) {pad, 0.0f, width - pad, app_doc_crisp(b, 1.0f)},
-                theme->divider, 0.0f);
-    f32 answer_base =
-        app_doc_round(app_doc_px(b, 1.0f + 16.0f + 9.0f + 12.5f * APP_DOC_INTER_CAP * 0.5f));
-    app_doc_label(b, &rule_ops, S8("Resposta"), fonts->medium, 12.5f, theme->text_muted, text_x,
-                  answer_base, MD_ALIGN_LEFT, 0);
-    rule->height = app_doc_px(b, 1.0f + 16.0f + 18.0f);
-    app_doc_set_ops(rule, &rule_ops);
-    app_doc_append(body, rule, 0.0f);
-    App_DocStyle answer_style =
-        app_doc_style(b, APP_DOC_READ, 0, APP_DOC_QUESTION, APP_DOC_QUESTION_LINE, theme->read);
-    answer_style.justify = true;
-    App_DocFlow flow = {.style = &answer_style, .inner = true};
-    App_DocBox *answer = app_doc_new_box(b, APP_DOC_STACK, text_x, text_width);
-    app_doc_blocks(b, answer, app_doc_callout_body(callout), 0.0f, text_width, &flow);
-    app_doc_append(body, answer, app_doc_px(b, 8.0f));
-    app_doc_append(box, body, 0.0f);
+    app_doc_append(box, app_doc_prompt(b, callout, &s), app_doc_px(b, 4.0f));
+    app_doc_append(box, app_doc_reveal(b, fold, S8("Resposta"), app_doc_callout_body(callout), &s),
+                   0.0f);
     return box;
 }
 
@@ -1142,12 +1223,13 @@ static App_DocBox *app_doc_notes(App_DocBuild *b, const Md_Node *first, f32 x, f
 }
 
 // Os blocos irmãos a partir de `first`, um depois do outro em `parent`, com os espaços entre eles.
-static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *first, f32 x,
-                           f32 width, const App_DocFlow *flow)
+// Os blocos de `first` até antes de `stop` (nulo: até o fim) em `parent`.
+static void app_doc_blocks_range(App_DocBuild *b, App_DocBox *parent, const Md_Node *first,
+                                 const Md_Node *stop, f32 x, f32 width, const App_DocFlow *flow)
 {
     App_DocKind previous = APP_DOC_K_NONE;
     bool skip_title = parent == b->layout->root && (b->doc->flags & APP_DOC_SKIP_TITLE) != 0;
-    for (const Md_Node *node = first; node != nullptr; node = node->next) {
+    for (const Md_Node *node = first; node != nullptr && node != stop; node = node->next) {
         App_DocBox *box = nullptr;
         App_DocKind kind = APP_DOC_K_OTHER;
         switch (node->type) {
@@ -1195,6 +1277,16 @@ static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *f
             kind = APP_DOC_K_QUOTE;
             break;
         case MD_CALLOUT:
+            if (app_doc_is_card(node)) {
+                box = app_doc_deck(b, node, &node, x, width); // os cartões seguidos: um baralho
+                break;
+            }
+            if (node->callout.kind == MD_CALLOUT_TESTE) {
+                box = app_doc_quiz(b, node, x, width); // sem alternativas: a chamada comum
+                if (box != nullptr) {
+                    break;
+                }
+            }
             if (node->callout.fold == MD_FOLD_NONE) {
                 box = app_doc_callout(b, node, x, width, flow);
             } else if (node->callout.kind == MD_CALLOUT_PERGUNTA) {
@@ -1206,6 +1298,8 @@ static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *f
         case MD_CODE_BLOCK:
             if (str8_equal(str8_trim(node->code.info), S8("grafico"))) {
                 box = app_doc_chart(b, node, x, width);
+            } else if (str8_equal(str8_trim(node->code.info), S8("svg"))) {
+                box = app_doc_drawing(b, node, x, width);
             } else {
                 box = app_doc_code(b, node->text, node->code.info, x, width, false);
             }
@@ -1237,4 +1331,10 @@ static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *f
         app_doc_append(parent, box, app_doc_px(b, gap));
         previous = kind;
     }
+}
+
+static void app_doc_blocks(App_DocBuild *b, App_DocBox *parent, const Md_Node *first, f32 x,
+                           f32 width, const App_DocFlow *flow)
+{
+    app_doc_blocks_range(b, parent, first, nullptr, x, width, flow);
 }

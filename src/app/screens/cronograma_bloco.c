@@ -345,7 +345,7 @@ static void crono_time_column(Crono_Build *b)
     UI_TextStyle style = crono_time_style(app, b->compact, false);
     for (u32 i = 0; i < b->day->block_count; i++) {
         const Db_CronoBlock *block = &b->day->blocks[i];
-        if (block->extra) {
+        if (!crono_block_shown(block)) {
             continue;
         }
         if (block->minutes > 0) {

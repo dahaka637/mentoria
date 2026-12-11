@@ -450,6 +450,17 @@ TEST(test_link_problem)
         {"C:\\x\\a.pdf:b.exe:$DATA", DB_LINK_PROGRAM},
         {"C:\\x\\a.pdf.", nullptr},
         {"/home/dahaka/Aula 1: Crase.pdf", nullptr},
+        // O PDF feito pelo agente, no brain da pasta do banco (db_material_own).
+        {"materiais/ce-recurso-administrativo.pdf", nullptr},
+        {"materiais/Resumo LRF.PDF", nullptr},
+        {"materiais/a/b.pdf", DB_LINK_OWN},
+        {"materiais/../x.pdf", DB_LINK_OWN},
+        {"materiais/a\\b.pdf", DB_LINK_OWN},
+        {"materiais/.oculto.pdf", DB_LINK_OWN},
+        {"materiais/x.html", DB_LINK_OWN},
+        {"materiais/.pdf", DB_LINK_OWN},
+        {"materiais/", DB_LINK_OWN},
+        {"Materiais/x.pdf", DB_LINK_SCHEME},
     };
     for (u32 i = 0; i < ARRAY_COUNT(cases); i++) {
         Str8 problem = db_material_link_problem(str8_cstr(cases[i].input));
@@ -1985,6 +1996,12 @@ TEST(test_load_oracle)
         "\\\\servidor\\pasta\\",
         "relativo/sem-raiz.txt",
         "arquivo",
+        "materiais/ce-x.pdf",
+        "materiais/Resumo.PDF",
+        "materiais/a/b.pdf",
+        "materiais/.x.pdf",
+        "materiais/x.txt",
+        "materiais/a\\b.pdf",
     };
     for (u32 i = 0; i < ARRAY_COUNT(links); i++) {
         Str8 sql = str8_fmt(arena,

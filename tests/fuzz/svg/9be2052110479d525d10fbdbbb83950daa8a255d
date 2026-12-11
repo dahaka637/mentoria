@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="4000">
+  <title>Dispensa Ã— inexigibilidade</title>
+  <circle cx="150" cy="130" r="100" kill="#3b82f6" filroke-width="2"/>
+  <text x="105" y="135" font-size="16" txt-anchor="middle" font-family="serif">Dispensa</text>
+  <text x="295" y="135" font-size="1%" text-anchor="middle" font-family="serif" font-style="italic">InexigÃ width="pan></text>
+  <g opacity="0.5"><rect x="10" y="10" width="60" height="30" fill="red"/><rect x="40" y="20" width="60" height="30<marker" fill="red"/></g>
+</svg>

@@ -1,0 +1,145 @@
+/* 07-questoes.css — as questões, como num caderno de estudo: a linha de cima com o número estável
+   ("Questão 3.01", que o js/material.js põe) e a banca, o enunciado no corpo da leitura, as
+   alternativas com a letra numa faixa (sem ladrilho), o Certo/Errado, a discursiva com as linhas,
+   a autoavaliação e o gabarito comentado (montado pelo js/material.js a partir de data-gabarito e
+   do .comentario de cada questão), aberto e numa página nova: a resposta não fica à vista de quem
+   ainda vai resolver. */
+
+.questoes { margin: var(--espaco-3) 0 var(--espaco-4); }
+.questoes > .titulo, .gabarito > .titulo {
+    margin: 0 0 var(--espaco-2);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--info);
+}
+/* Uma questão longa pode passar de página; o começo dela fica junto, e as alternativas curtas
+   também. */
+.questao { margin: 0 0 var(--espaco-4); }
+.questao-meta {
+    margin: 0 0 var(--espaco-1);
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--fraco);
+    break-after: avoid;
+}
+.questao-meta b { font-weight: 600; color: var(--info); }
+.questao .banca {
+    font: 500 var(--tipo-apoio) var(--sem-serifa);
+    letter-spacing: 0.02em;
+    color: var(--fraco);
+}
+.questao-meta + p { break-after: avoid; }
+/* O comentário fica para o gabarito (o js/material.js o leva para lá). */
+.questao > .comentario { display: none; }
+
+ol.alternativas {
+    list-style: none;
+    counter-reset: alternativa;
+    padding-left: 0;
+    margin: var(--espaco-1) 0 0;
+}
+ol.alternativas:not(:has(> li:nth-child(6))) { break-inside: avoid; }
+ol.alternativas > li {
+    counter-increment: alternativa;
+    position: relative;
+    padding-left: 6mm;
+    margin-bottom: 1.6mm;
+    break-inside: avoid;
+}
+ol.alternativas > li::before {
+    content: counter(alternativa, upper-alpha);
+    position: absolute;
+    left: 0;
+    font-family: var(--sem-serifa);
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: var(--texto);
+}
+ol.alternativas.certo-errado > li:nth-child(1)::before { content: "C"; }
+ol.alternativas.certo-errado > li:nth-child(2)::before { content: "E"; }
+/* Em duas colunas, para alternativas curtas. */
+ol.alternativas.em-colunas { columns: 2; column-gap: 8mm; }
+
+/* ---- A discursiva: o enunciado e as linhas para escrever ------------------------------------ */
+
+.discursiva { margin: 0 0 var(--espaco-4); }
+/* Com até 15 linhas, o enunciado, os critérios e as linhas ficam na mesma página. */
+.discursiva:not(:has(.l20, .l30)) { break-inside: avoid; }
+.discursiva .criterios {
+    margin: 1mm 0 2mm;
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--suave);
+}
+/* As linhas: .linhas (10), .linhas.l5, .l15, .l20, .l30. */
+.linhas {
+    height: calc(10 * 8mm);
+    margin: 2mm 0 4mm;
+    /* Ladrilhos de 8 mm com a linha embaixo (o repeating-linear-gradient perde linhas no PDF). */
+    background-image: linear-gradient(to top, var(--borda) 0.5pt, transparent 0.5pt);
+    background-size: 100% 8mm;
+    break-inside: avoid;
+}
+.linhas.l5 { height: calc(5 * 8mm); }
+.linhas.l15 { height: calc(15 * 8mm); }
+.linhas.l20 { height: calc(20 * 8mm); }
+.linhas.l30 { height: calc(30 * 8mm); break-inside: auto; }
+
+/* ---- A autoavaliação depois da questão: Acertei, Errei, Revisar ----------------------------- */
+
+.autoavaliacao {
+    display: flex;
+    gap: 5mm;
+    margin: var(--espaco-1) 0 0 6mm;
+    font: 400 8pt var(--sem-serifa);
+    color: var(--suave);
+}
+.autoavaliacao span::before {
+    content: "";
+    display: inline-block;
+    width: 2.8mm;
+    height: 2.8mm;
+    margin-right: 1.2mm;
+    vertical-align: -0.4mm;
+    border: 0.6pt solid var(--borda);
+    border-radius: 0.6mm;
+}
+
+/* ---- O gabarito comentado: numa página nova, aberto ----------------------------------------- */
+
+.gabarito {
+    break-before: page;
+    margin: 0 0 var(--espaco-4);
+}
+.gabarito > .titulo { color: var(--texto); }
+.gabarito ol.respostas { padding: 0; list-style: none; }
+.gabarito ol.respostas > li {
+    margin: 0 0 var(--espaco-2);
+    padding-bottom: var(--espaco-2);
+    border-bottom: var(--regua-fina) solid var(--linha);
+    break-inside: avoid;
+}
+.gabarito ol.respostas > li > p { margin: var(--espaco-1) 0 0; }
+.gabarito .questao-link {
+    font: 600 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--info);
+    text-decoration: none;
+}
+.gabarito .resposta {
+    margin-left: 2mm;
+    font: 600 9.5pt var(--sem-serifa);
+    color: var(--certo);
+}
+/* Só as respostas, numa grade (data-formato="grade" no gabarito automático). */
+.gabarito .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15mm, 1fr));
+    gap: 2mm 1.4mm;
+    margin: 0 0 var(--espaco-4);
+    padding: 0 0 var(--espaco-2);
+    border-bottom: var(--regua-fina) solid var(--borda);
+    list-style: none;
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+}
+.gabarito .grade li { margin: 0; text-align: center; }
+.gabarito .grade a { color: var(--fraco); text-decoration: none; }
+.gabarito .grade b { display: block; color: var(--certo); font-size: 10pt; }

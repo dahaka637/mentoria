@@ -58,6 +58,7 @@ RANGES = (
     (0x2300, 0x23FF),    # técnicos: ⌊⌋⌈⌉, peças de delimitadores, chaves horizontais
     (0x25A0, 0x25FF),    # formas geométricas (△, □)
     (0x27C0, 0x27FF),    # símbolos matemáticos variados A (⟨⟩) e setas longas
+    (0x2900, 0x297F),    # setas suplementares B (⤷, ⥅: as do texto também vêm daqui)
     (0x2980, 0x29FF),    # símbolos matemáticos variados B
     (0x2A00, 0x2AFF),    # operadores suplementares (⨁, ⩽, ⩾)
     (0x1D400, 0x1D7FF),  # alfanuméricos matemáticos (\mathbf, \mathbb, \mathcal...)

@@ -78,8 +78,9 @@
 #   PGO   0: o release sem o perfil de uso; 1: também nas capturas (padrão: o release do Clang
 #         com, as capturas sem, para o polimento visual não esperar o treino)
 #   PREFIX  onde o install põe o programa (caminho absoluto; padrão: ~/.local)
-#   JOBS  trabalhos ao mesmo tempo em test, tidy e check (padrão: um a cada 1,5 GB de memória
-#         disponível, entre 2 e o número de núcleos; os testes rodam sob ASan)
+#   JOBS  trabalhos ao mesmo tempo em test, tidy e check (padrão: o número de núcleos). A memória
+#         segura o resto: cada trabalho declara o pico dele (PAR_PESO), e o que não cabe na
+#         memória disponível no começo espera (ver parallel_run)
 #   LEVE  1: o modo leve (para usar o computador ao mesmo tempo): qualquer comando
 #         roda com a menor prioridade de CPU e de disco (nice 19, ionice ocioso), preso aos últimos
 #         LEVE_CPUS núcleos (padrão: 2) e com JOBS=2 (um JOBS explícito vence). O resultado é o
@@ -118,7 +119,7 @@ fi
 # A versão do programa: a única definição (o app, as bibliotecas, os recursos do .exe e o pacote a
 # recebem daqui). X.Y.Z, só números, pelas regras de docs/versoes.md; cada uma tem a sua seção no
 # CHANGELOG.md.
-VERSAO="0.4.0"
+VERSAO="0.5.0"
 # Só o teste de ponta a ponta da atualização automática (check_atualizacao) muda estes dois: outra
 # versão, e a chave de teste que o programa passa a aceitar (atualizacao_chaves.inc). O dist recusa
 # montar um release com qualquer um deles.
@@ -401,46 +402,87 @@ die() { printf '\033[31merro:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # ---- Trabalhos em paralelo ----------------------------------------------------------------------
 # A verificação inteira é feita de trabalhos independentes (compilar e rodar cada teste com cada
-# compilador, cada arquivo do clang-tidy, cada captura do Linux × Windows): até $JOBS de uma vez.
-# Cada um escreve num log próprio; a tela mostra uma linha quando ele termina (com a última linha
-# do log, o resumo dos testes) e o log inteiro só de quem falhou, no fim. Quem lança garante que
-# os trabalhos não escrevem nos mesmos arquivos (o SQLite de cada compilador é compilado antes).
+# compilador, cada arquivo do clang-tidy, cada captura do Linux × Windows). parallel_run os põe
+# numa fila, e parallel_pump lança o que couber: uma vaga por núcleo (JOBS), e a memória dentro de
+# PAR_MEMORIA, a disponível no começo menos 1 GB de folga para o resto da máquina. Cada trabalho
+# declara o pico dele em MB (PAR_PESO, medido; sem ele, PAR_PESO_PADRAO). Quando o primeiro da fila
+# não cabe, os menores atrás dele entram no que sobra; com nada rodando, o primeiro entra mesmo
+# maior que a memória. Cada um escreve num log próprio; a tela mostra uma linha quando ele termina
+# (com a última linha do log, o resumo dos testes) e o log inteiro só de quem falhou, no fim. Quem
+# lança garante que os trabalhos não escrevem nos mesmos arquivos (o SQLite de cada compilador é
+# compilado antes).
 
-if [[ -z "${JOBS:-}" ]]; then
-    # 1,5 GB por trabalho: o maior, o test_app sob ASan, chega a 1,85 GB, e os dois compiladores o
-    # rodam juntos.
-    JOBS="$(awk '/^MemAvailable:/ { print int($2 / 1572864) }' /proc/meminfo 2>/dev/null || echo 2)"
-    cores="$(nproc 2>/dev/null || echo 2)"
-    (( JOBS < 2 )) && JOBS=2
-    (( JOBS > cores )) && JOBS=$cores
-fi
+JOBS="${JOBS:-$(nproc 2>/dev/null || echo 2)}"
+PAR_MEMORIA="$(awk '/^MemAvailable:/ { m = int($2 / 1024) - 1024; print (m < 2048 ? 2048 : m) }' \
+    /proc/meminfo 2>/dev/null || echo 4096)"
+PAR_PESO_PADRAO=300
 PAR_DIR=""
-PAR_NAMES=()
+PAR_NAMES=()            # o nome de cada trabalho, pelo índice
 PAR_COUNT=0
+PAR_PESO_DE=()          # o peso (MB) de cada trabalho, pelo índice
+PAR_FILA=()             # os índices ainda não lançados, na ordem em que chegaram
+PAR_ENCHIMENTO=()       # os de enchimento (PAR_ENCHER=1): entram só nas vagas que a fila deixa
+PAR_MARCADOS=()         # os marcados (PAR_MARCAR=1), que parallel_wait_marked espera
+declare -A PAR_PESOS=() # o pid de cada trabalho lançado -> o peso dele
 
 parallel_begin() {
     PAR_DIR="$OUT/trabalhos/$1"
     rm -rf "$PAR_DIR"
     mkdir -p "$PAR_DIR"
+    local -a velhos=("${!PAR_CMD_@}")
+    ((${#velhos[@]} == 0)) || unset "${velhos[@]}"
     PAR_NAMES=()
     PAR_COUNT=0
+    PAR_PESO_DE=()
+    PAR_FILA=()
+    PAR_ENCHIMENTO=()
+    PAR_MARCADOS=()
+    PAR_PESOS=()
 }
 
-# parallel_run <nome> <comando...>: lança o comando (uma função deste arquivo ou um programa)
-# quando houver vaga. Dentro dele, set -e vale como no resto do script e `die` só encerra ele.
+# parallel_run <nome> <comando...>: põe o comando (uma função deste arquivo ou um programa) na
+# fila, com o peso PAR_PESO, e lança o que já couber. PAR_MARCAR=1 marca o trabalho para
+# parallel_wait_marked; PAR_ENCHER=1 o põe na fila de enchimento. Os argumentos valem como
+# estavam na chamada; dentro do trabalho, set -e vale como no resto do script e `die` só encerra
+# ele.
 parallel_run() {
-    local name="$1"
+    local name="$1" i=$PAR_COUNT
     shift
-    while (( $(jobs -rp | wc -l) >= JOBS )); do
-        wait -n 2>/dev/null || true
-    done
-    local file="$PAR_DIR/$PAR_COUNT"
     PAR_NAMES+=("$name")
     PAR_COUNT=$((PAR_COUNT + 1))
+    PAR_PESO_DE[i]="${PAR_PESO:-$PAR_PESO_PADRAO}"
+    declare -ga "PAR_CMD_$i"
+    local -n novo="PAR_CMD_$i"
+    # shellcheck disable=SC2034  # novo é o nome de PAR_CMD_<i>: a atribuição grava nele
+    novo=("$@")
+    [[ -z "${PAR_MARCAR:-}" ]] || PAR_MARCADOS+=("$i")
+    if [[ -n "${PAR_ENCHER:-}" ]]; then
+        PAR_ENCHIMENTO+=("$i")
+    else
+        PAR_FILA+=("$i")
+    fi
+    parallel_pump
+}
+
+# Em PAR_USADA, a memória (MB) que os trabalhos ainda rodando declararam (sem subshell: o jobs
+# do subshell da substituição de comando é o desta shell só no primeiro nível).
+PAR_USADA=0
+parallel_memoria() {
+    local pid
+    PAR_USADA=0
+    for pid in $(jobs -rp); do
+        PAR_USADA=$((PAR_USADA + ${PAR_PESOS[$pid]:-0}))
+    done
+}
+
+# Lança o trabalho `i`.
+parallel_launch() {
+    local i="$1" file="$PAR_DIR/$1" name="${PAR_NAMES[$1]}"
+    local -n trabalho="PAR_CMD_$i"
     (
         set +e
         local start=$SECONDS
-        (set -e; "$@") >"$file.log" 2>&1
+        (set -e; "${trabalho[@]}") >"$file.log" 2>&1
         local status=$?
         echo "$status" >"$file.status"
         local last
@@ -451,10 +493,57 @@ parallel_run() {
             printf '\033[31m   FALHOU\033[0m  %s · %ds\n' "$name" $((SECONDS - start)) >&2
         fi
     ) &
+    PAR_PESOS[$!]=${PAR_PESO_DE[i]}
 }
 
-# Espera todos; mostra o log inteiro de quem falhou. Devolve 1 se algum falhou.
+# Lança, na ordem, cada trabalho da fila que couber (menos de JOBS rodando e o peso dele dentro de
+# PAR_MEMORIA com os que rodam); depois, do mesmo jeito, os de enchimento.
+parallel_pump() {
+    local rodando fila i
+    rodando="$(jobs -rp | wc -l)"
+    parallel_memoria
+    for fila in PAR_FILA PAR_ENCHIMENTO; do
+        local -n itens="$fila"
+        local -a resto=()
+        for i in "${itens[@]}"; do
+            if ((rodando == 0 || (rodando < JOBS && PAR_USADA + PAR_PESO_DE[i] <= PAR_MEMORIA))); then
+                parallel_launch "$i"
+                rodando=$((rodando + 1))
+                PAR_USADA=$((PAR_USADA + PAR_PESO_DE[i]))
+            else
+                resto+=("$i")
+            fi
+        done
+        itens=("${resto[@]}")
+        unset -n itens
+    done
+}
+
+# Espera os trabalhos marcados (PAR_MARCAR) acabarem, lançando a fila enquanto isso; os outros
+# seguem. Devolve 1 se algum dos marcados falhou (o log dele aparece no parallel_wait do fim).
+parallel_wait_marked() {
+    local i falta=1
+    while ((falta)); do
+        falta=0
+        for i in "${PAR_MARCADOS[@]}"; do
+            [[ -f "$PAR_DIR/$i.status" ]] || { falta=1; break; }
+        done
+        ((falta)) || break
+        wait -n 2>/dev/null || true
+        parallel_pump
+    done
+    for i in "${PAR_MARCADOS[@]}"; do
+        [[ "$(cat "$PAR_DIR/$i.status")" == 0 ]] || return 1
+    done
+}
+
+# Espera todos, lançando o que falta da fila; mostra o log inteiro de quem falhou. Devolve 1 se
+# algum falhou.
 parallel_wait() {
+    while ((${#PAR_FILA[@]} + ${#PAR_ENCHIMENTO[@]} > 0)); do
+        wait -n 2>/dev/null || true
+        parallel_pump
+    done
     wait || true
     local i failed=0
     for ((i = 0; i < PAR_COUNT; i++)); do
@@ -583,6 +672,15 @@ build_target() {
 # (BRAIN_MEMORIA): a memória de quem estuda nasce e vive na pasta de dados, e nada que uma sessão
 # de estudo deixe em brain/memoria/ chega a um pacote.
 BRAIN_MEMORIA=(README.md decisoes.md edital.md estudante.md plano.md diario/README.md)
+# As fontes do app (com as licenças) e a marca que o modelo dos materiais em PDF põe no material
+# (brain/API/modelos/material/; src/agente/agente_material.c): copiadas de assets/ para não
+# duplicar arquivos no repositório.
+BRAIN_MATERIAL_FONTES=(Literata-Regular.ttf Literata-Italic.ttf Literata-SemiBold.ttf
+                       Literata-SemiBoldItalic.ttf Literata36pt-SemiBold.ttf Literata-LICENSE.txt
+                       Inter-Regular.ttf Inter-Italic.ttf Inter-Medium.ttf Inter-SemiBold.ttf
+                       Inter-SemiBoldItalic.ttf Inter-LICENSE.txt JetBrainsMono-Regular.ttf
+                       JetBrainsMono-LICENSE.txt ConcurseiroIcones-Solid.ttf
+                       ConcurseiroIcones-Regular.ttf FontAwesome-LICENSE.txt)
 copy_brain() {
     rm -rf "${1:?}"
     mkdir -p "$1/memoria/diario"
@@ -593,6 +691,19 @@ copy_brain() {
     for entry in "${BRAIN_MEMORIA[@]}"; do
         cp "brain/memoria/$entry" "$1/memoria/$entry"
     done
+    mkdir -p "$1/API/modelos/material/fontes"
+    for entry in "${BRAIN_MATERIAL_FONTES[@]}"; do
+        cp "assets/fonts/$entry" "$1/API/modelos/material/fontes/$entry"
+    done
+    cp assets/icon/mentoria-256.png "$1/API/modelos/material/mentoria.png"
+    # As classes dos ícones pelo nome (<i class="icone i-gavel">), do índice brain/API/icones.txt.
+    {
+        printf '/* 09-icones-nomes.css — gerado pelo build.sh (copy_brain) de brain/API/icones.txt: '
+        printf 'a classe i-<nome> de cada ícone. Não edite. */\n'
+        awk -F'\t' '!/^#/ && NF >= 2 && $2 ~ /^U\+/ {
+            printf ".i-%s::before{content:\"\\%s\"}\n", $1, tolower(substr($2, 3))
+        }' brain/API/icones.txt
+    } > "$1/API/modelos/material/css/09-icones-nomes.css"
 }
 
 # build_mode <modo> [pasta]: as bibliotecas e os executáveis de `modo` com $CC, em $OUT/<modo> (ou
@@ -664,11 +775,14 @@ pgo_enabled() {
     fi
 }
 
-# O carimbo do perfil: o compilador, este arquivo, o SQLite, o código e os dados do treino.
+# O carimbo do perfil: o compilador, este arquivo, o SQLite, o código e os dados do treino. Sem a
+# linha da VERSAO: subir a versão muda só um texto do programa, não o código que o perfil mede, e o
+# perfil de antes continua valendo.
 pgo_stamp() {
     {
         "$CC" --version | head -n 1
-        find build.sh "$SQLITE_DIR/sqlite3.c" src tests/dados dados/editais -type f -print0 \
+        sed '/^VERSAO=/d' build.sh
+        find "$SQLITE_DIR/sqlite3.c" src tests/dados dados/editais -type f -print0 \
             | LC_ALL=C sort -z | xargs -0 cat
     } | sha256sum | cut -c1-16
 }
@@ -716,6 +830,26 @@ declare -A TEST_SHARDS=([app]=8 [simulados]=2 [questoes_app]=2 [questoes]=3 [age
                          [crono]=2 [notas]=2)
 TEST_MODULES=()
 TEST_COMPILERS=(gcc clang)
+# O pico de memória (MB) de uma fatia de cada suíte sob ASan e o da compilação de cada uma (a
+# unidade única, com os sanitizers), medidos em 11/12/2026 (parallel_run, PAR_PESO); as outras,
+# PAR_PESO_PADRAO. Medir de novo quando uma suíte crescer muito.
+declare -A TEST_PESO=([questoes]=1850 [db]=1450 [material]=1250 [agente]=1250 [crono]=1150
+                      [notas]=1100 [app]=1000 [discursivas]=800 [discursivas_app]=800
+                      [questoes_app]=700 [simulados]=700 [personalizacao]=600 [markdown]=350)
+# A compilação de um teste que inclui o app ou o banco chega a 1,1 GB; as dos módulos pequenos,
+# ao padrão.
+declare -A TEST_PESO_COMPILAR=([app]=1150 [questoes_app]=1150 [simulados]=1150
+                               [discursivas_app]=1150 [notas]=1150 [personalizacao]=1150
+                               [crono]=1000 [questoes]=1000 [db]=1000 [material]=1000
+                               [agente]=1000 [discursivas]=1000)
+# As outras compilações e os outros trabalhos do check (MB, medidos em 11/12/2026): um build
+# inteiro, uma unidade de cada vez, chega a 1,1 GB; o clang-tidy de uma unidade, a 450 MB; o
+# passeio, a 600 MB; a atualização de ponta a ponta compila três builds de teste ao mesmo tempo.
+PESO_BUILD=1100
+PESO_TIDY=450
+PESO_PASSEIO=600
+PESO_WINE=600
+PESO_ATUALIZACAO=3000
 
 # Os módulos `módulos` (todos, sem argumentos) em TEST_MODULES, os mais longos primeiro.
 test_modules() {
@@ -746,7 +880,8 @@ test_run_one() {
 test_build_jobs() {
     for m in "${TEST_MODULES[@]}"; do
         for cc in "${TEST_COMPILERS[@]}"; do
-            parallel_run "compilar teste $m ($cc)" test_build_one "$cc" "$m"
+            PAR_PESO="${TEST_PESO_COMPILAR[$m]:-$PAR_PESO_PADRAO}" \
+                parallel_run "compilar teste $m ($cc)" test_build_one "$cc" "$m"
         done
     done
 }
@@ -756,6 +891,7 @@ test_run_jobs() {
     for m in "${TEST_MODULES[@]}"; do
         local n="${TEST_SHARDS[$m]:-1}"
         for cc in "${TEST_COMPILERS[@]}"; do
+            local PAR_PESO="${TEST_PESO[$m]:-$PAR_PESO_PADRAO}"
             if [[ $n -eq 1 ]]; then
                 parallel_run "teste $m ($cc)" test_run_one "$cc" "$m"
                 continue
@@ -805,7 +941,7 @@ cmd_rapido() {
 
 # Os fuzzers (tests/fuzz_<módulo>.c): o check compila todos, para que nenhum fique para trás quando
 # uma interface muda.
-FUZZERS=(markdown math png jpeg font importar pacote)
+FUZZERS=(markdown math png jpeg font svg importar pacote)
 # Os que usam o banco (o objeto do SQLite junto) e o tamanho máximo de uma entrada de cada um (o
 # padrão, 4 KB; um arquivo de importação passa disso).
 FUZZERS_DB=(importar)
@@ -1828,6 +1964,7 @@ wine_test_jobs() {
     command -v wine >/dev/null || { log "wine não encontrado: testes no Windows pulados"; return 1; }
     command -v "$MINGW_CC" >/dev/null || die "$MINGW_CC não encontrado (Arch: pacman -S mingw-w64-gcc)"
     build_sqlite "$MINGW_CC"
+    local PAR_PESO=$PESO_WINE
     for m in "${WINE_TESTS[@]}"; do
         parallel_run "teste $m (Windows, Wine)" wine_test_one "$m"
     done
@@ -1935,13 +2072,20 @@ tidy_jobs() {
     command -v clang-tidy >/dev/null || die "clang-tidy não encontrado"
     fetch_sqlite
     local -a flags=("${COMMON[@]}" -DBUILD_DEBUG=1)
+    local PAR_PESO=$PESO_TIDY PAR_ENCHER=1
     # shellcheck disable=SC2046
     parallel_run "clang-tidy (app)" clang-tidy --quiet "$APP_TARGET" -- "${flags[@]}" \
         $(pkg-config --cflags sdl3 libcurl)
     parallel_run "clang-tidy (agente)" clang-tidy --quiet "$AGENTE_TARGET" -- "${flags[@]}"
     parallel_run "clang-tidy (headless)" clang-tidy --quiet "$HEADLESS_TARGET" -- "${flags[@]}"
     parallel_run "clang-tidy (treino do PGO)" clang-tidy --quiet "$TREINO_TARGET" -- "${flags[@]}"
-    for f in tests/test_*.c tests/check_bibliotecas.c tests/volume.c tests/passeio.c; do
+    # Os mais longos primeiro (o do test_app, com o app inteiro, passa de 2 min), para nenhum ficar
+    # sozinho no fim.
+    local -a files=(tests/test_app.c tests/volume.c)
+    for f in tests/test_*.c tests/check_bibliotecas.c tests/passeio.c; do
+        [[ " ${files[*]} " == *" $f "* ]] || files+=("$f")
+    done
+    for f in "${files[@]}"; do
         parallel_run "clang-tidy ($f)" clang-tidy --quiet "$f" -- "${flags[@]}"
     done
 }
@@ -2846,15 +2990,18 @@ build_with() {
     build_mode "$2" "${3:-}"
 }
 
-# Tudo em três levas de trabalhos em paralelo (até $JOBS de uma vez). Na primeira, a compilação: o
-# debug e o release (as bibliotecas e os executáveis; o GCC numa pasta própria: só prova que
-# compila; o do Clang é o que as etapas seguintes usam), o Windows e os testes com GCC e Clang. Na
-# segunda, os testes (as suítes longas em fatias, os mais longos primeiro), o clang-tidy e os testes
-# no Wine. Na terceira, o que precisa dos executáveis: o app real (a importação, o smoke do debug e
-# do release, o log em arquivo, o .exe com janela no Wine), as bibliotecas (base única, exportação,
-# RUNPATH, endurecimento, ABI, rascunho por thread, a DLL plantada), o agente nos dois sistemas, a
-# rede sob demanda, o pacote e a instalação num prefixo temporário, e as capturas do Linux ×
-# Windows. O SQLite de cada compilador é compilado antes, uma vez.
+# Tudo em trabalhos em paralelo (até $JOBS de uma vez, dentro da memória: parallel_run), num
+# grupo só, em duas levas que se sobrepõem. Na primeira, o que não depende de nada: a compilação (o
+# debug e o release, as bibliotecas e os executáveis; o GCC numa pasta própria: só prova que
+# compila; o do Clang é o que a segunda leva usa), o Windows e os testes com GCC e Clang, mais a
+# atualização de ponta a ponta (que compila os próprios builds de teste) e o clang-tidy, que enchem
+# as vagas enquanto o release com o PGO compila. A segunda leva espera só a compilação: os testes
+# (as suítes longas em fatias, os mais longos primeiro), o passeio, os testes no Wine e o que
+# precisa dos executáveis: o app real (a importação, o smoke do debug e do release, o log em
+# arquivo, o .exe com janela no Wine), as bibliotecas (base única, exportação, RUNPATH,
+# endurecimento, ABI, rascunho por thread, a DLL plantada), o agente nos dois sistemas, a rede sob
+# demanda, o pacote e a instalação num prefixo temporário, e as capturas do Linux × Windows. O
+# SQLite de cada compilador é compilado antes, uma vez.
 cmd_check() {
     cmd_format --check
     check_defer_loop
@@ -2866,14 +3013,21 @@ cmd_check() {
     fetch_sdl3_mingw
     build_sqlite "$MINGW_CC"
 
-    log "compilação: executáveis, testes e Windows ($JOBS de cada vez)"
+    log "compilação, atualização de ponta a ponta e clang-tidy ($JOBS de cada vez, $PAR_MEMORIA MB)"
     test_modules
-    parallel_begin check-compilar
-    parallel_run "debug (clang)" build_with clang debug
+    parallel_begin check
+    # Os mais longos primeiro: o release do Clang (com o PGO) e a atualização seguram o fim da leva.
+    local PAR_MARCAR=1 PAR_PESO=$PESO_BUILD
     parallel_run "release (clang)" build_with clang release
-    parallel_run "debug (gcc)" build_with gcc debug "$OUT/gcc/debug"
-    parallel_run "release (gcc)" build_with gcc release "$OUT/gcc/release"
+    PAR_MARCAR="" PAR_PESO=$PESO_ATUALIZACAO \
+        parallel_run "atualização automática de ponta a ponta (Linux e Wine)" cmd_atualizacao
+    # Os testes no Wine compilam o próprio .exe (só com o SQLite do mingw, já compilado): não
+    # esperam nada, e o do app passa de 2 min.
+    PAR_MARCAR="" wine_test_jobs || true
     parallel_run "windows" cmd_windows
+    parallel_run "release (gcc)" build_with gcc release "$OUT/gcc/release"
+    parallel_run "debug (gcc)" build_with gcc debug "$OUT/gcc/debug"
+    parallel_run "debug (clang)" build_with clang debug
     test_build_jobs
     local fuzzer
     for fuzzer in "${FUZZERS[@]}"; do
@@ -2883,26 +3037,22 @@ cmd_check() {
     # uma interface muda.
     parallel_run "volume (compilar)" build_target clang release tests/volume.c "$OUT/volume/volume"
     parallel_run "passeio (compilar)" passeio_build
-    parallel_wait || die "a verificação falhou (os logs acima)"
-
-    log "testes, clang-tidy e testes no Wine ($JOBS de cada vez)"
-    parallel_begin check
-    test_run_jobs
-    parallel_run "passeio aleatório (trecho curto)" passeio_check
+    PAR_MARCAR=""
     tidy_jobs
-    wine_test_jobs || true
-    parallel_wait || die "a verificação falhou (os logs acima)"
+    parallel_wait_marked || { parallel_wait; die "a compilação falhou (os logs acima)"; }
 
-    log "app real e comparação Linux × Windows (as capturas precisam ser idênticas)"
+    log "testes, passeio, Wine, app real e capturas Linux × Windows (precisam ser idênticas)"
     rm -rf "$OUT/crosscheck"
     questoes_roteiro
-    parallel_begin app
-    parallel_run "importação pelo app real (Linux e Wine) e smoke" check_app_real
-    parallel_run "bibliotecas (Linux e Wine)" check_bibliotecas
+    # Os mais longos primeiro: o passeio, o agente e o app real nos dois sistemas, depois os testes.
+    PAR_PESO=$PESO_PASSEIO parallel_run "passeio aleatório (trecho curto)" passeio_check
+    PAR_PESO=$PESO_WINE
     parallel_run "mentoria-agente (Linux e Wine)" check_agente
+    parallel_run "importação pelo app real (Linux e Wine) e smoke" check_app_real
+    test_run_jobs
+    parallel_run "bibliotecas (Linux e Wine)" check_bibliotecas
     parallel_run "rede sob demanda" check_rede
     parallel_run "pacote e instalação (prefixo temporário)" check_install
-    parallel_run "atualização automática de ponta a ponta (Linux e Wine)" cmd_atualizacao
     if command -v wine >/dev/null; then
         # Todas com o edital importado: os padrões (a janela de referência, 0,875 px por dp), 1,2 px
         # por dp com hover (150% no piso do ajuste da janela), onde as contas são mais frágeis, a

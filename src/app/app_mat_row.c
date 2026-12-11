@@ -46,7 +46,11 @@ typedef struct Mat_Preview {
                         // dados lê quando o cache de imagens não a tem; 0 = nenhuma
     UI_Id fade_id;      // chave da miniatura que chega (alfa em curto)
     i32 seconds; // o selo da duração (fora do vídeo, o tempo estimado: "~45 min"); 0 = nenhum
+    bool own;    // feito pelo agente (Db_Material.own): a estrela dourada no canto
 } Mat_Preview;
+
+// A estrela dourada do material feito pelo agente (app_estrela.c, que vem depois na unidade).
+static void app_star(App *app, f32 x, f32 y, f32 size, Color color);
 
 // O rótulo da imagem padronizada: o nome do tipo; num "Outro", o domínio do link (`label`), se há.
 static Str8 mat_preview_label(const Mat_Preview *p)
@@ -203,6 +207,12 @@ static void mat_preview(App *app, const Mat_Preview *p)
                     &(UI_ImageStyle) {
                         .width = p->width, .height = p->height, .radius = radius, .opaque = true});
             }
+        }
+        if (p->own && !p->empty) {
+            // O material que o agente fez: a estrela dourada no canto de cima, sutil.
+            f32 star = small ? 13.0f : 16.0f;
+            f32 inset = small ? 5.0f : 6.0f;
+            app_star(app, p->width - inset - star, inset, star, theme->gold);
         }
         if (p->seconds > 0 && !p->empty && str8_equal(p->type, S8("video"))) {
             // A duração do vídeo é a que o agente ou o dono declarou (o app não a busca no

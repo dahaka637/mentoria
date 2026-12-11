@@ -226,12 +226,14 @@ static u64 crono_art_hash(const Crono_ArtSpec *art)
 
 // ---- Os três estados -------------------------------------------------------------------------
 
-// O próximo dia planejado depois de `day` (o 1º da faixa, ou o primeiro depois dela); −1 = nenhum.
+// O próximo dia com plano a mostrar depois de `day` (o 1º da faixa, ou o primeiro depois dela): o
+// dia com todos os blocos superados não conta, a folga conta (como db_load_crono). −1 = nenhum.
 static i64 crono_next_planned(const App *app, i64 day)
 {
     for (u32 i = 0; i < app->crono.day_count; i++) {
         i64 candidate = app->crono_week + (i64) i;
-        if (candidate > day && app->crono.days[i].planned) {
+        const Db_CronoDay *planned = &app->crono.days[i];
+        if (candidate > day && planned->planned && !crono_day_replanned(planned)) {
             return candidate;
         }
     }
@@ -297,7 +299,8 @@ static void crono_empty_no_plan(App *app)
 }
 
 // Um dia sem plano: o que aconteceu nele (passado) ou que ainda não foi planejado, e o atalho para
-// o próximo dia planejado, se existe.
+// o próximo dia planejado, se existe. Também o dia que teve o plano todo superado
+// (crono_day_replanned), sem nada do plano antigo.
 static void crono_empty_day(Crono_Build *b)
 {
     App *app = b->app;
@@ -319,7 +322,8 @@ static void crono_empty_day(Crono_Build *b)
         .rule_icon = app_icon_for_name(app, S8("calendar")),
     };
     if (day < app->today) {
-        // O passado é registro: sem pedido de plano, só o que ficou do dia.
+        // O passado é registro: sem pedido de plano, só o que ficou do dia. O dia com o plano todo
+        // superado não fala do plano antigo, que não existe mais.
         i64 minutes = crono_day_study(app, day) / 60;
         art.badge = minutes > 0 ? app->icons[APP_ICON_CHECK] : (App_Icon) {0};
         if (minutes > 0) {
@@ -327,7 +331,8 @@ static void crono_empty_day(Crono_Build *b)
             s.text = str8_fmt(arena, "%.*s de estudo registrado neste dia, fora de um plano.",
                               (int) time.len, (const char *) time.data);
         } else {
-            s.text = S8("Nada foi planejado nem registrado neste dia.");
+            s.text = b->day->planned ? S8("Nenhum estudo registrado neste dia.")
+                                     : S8("Nada foi planejado nem registrado neste dia.");
         }
     }
     s.art_hash = crono_art_hash(&art);

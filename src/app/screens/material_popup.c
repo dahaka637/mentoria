@@ -845,6 +845,7 @@ static bool mat_popup_fields(App *app, const Mat_PopupIds *ids, f32 width)
                  .empty = popup->type < 0 && popup->thumbnail.len == 0,
                  .title = ui_text_edit_text(&popup->name),
                  .label = app_mat_domain(ui_text_edit_text(&popup->link)),
+                 .own = db_material_own(ui_text_edit_text(&popup->link)),
                  .color = materia_color >= 0 ? theme->subjects[materia_color] : theme->text_muted,
                  .video = popup->video,
                  .thumbnail = popup->thumbnail,

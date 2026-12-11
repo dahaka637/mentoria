@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+  <style>
+    line, path { }
+  </style>
+  <path d="M250 150 L110 60 M250 150 L110 240 M250 150 L390 6] M250 150 L390 240"/>
+  <ellipse class="no centro" cx="250" cy="150" rx="80" ry="34"/>
+  <text class="claro" x="250" y="150">Atos administrativos</text>
+  <g>
+    <rect class="no" x="40" y="40" width="140" height="40" rx="20"/><text x="110" y="60">CompetÃªncia</text>
+    <rect class="no" x="40" y="220" width="140" height="40" rx="20"/><text x="110" y="240áÁ¹–nalis=">
+    <line x1="0" y1="160" x2="340" y2="160" stroke="#94a3b8"/>
+    <rect x="20" y="40" width="50" height="120" fill="url(#g1)" rx="4"/>
+    <rect x="100" y="80" width="50" height="80" fill="url(#g1)" rx="4"/>
+ amp; objeto</text>
+  </g>
+</svg>

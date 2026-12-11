@@ -29,7 +29,10 @@ static const u8 inter_semibold[] = {
 #embed "../assets/fonts/Inter-SemiBold.ttf"
 };
 static const u8 noto_emoji[] = {
-#embed "../assets/fonts/NotoEmoji-Regular.ttf"
+#embed "../assets/fonts/NotoColorEmoji-Regular.ttf"
+};
+static const u8 last_resort[] = {
+#embed "../assets/fonts/LastResortHE-Regular.ttf"
 };
 static const u8 noto_symbols2[] = {
 #embed "../assets/fonts/NotoSansSymbols2-Regular.ttf"
@@ -478,7 +481,7 @@ TEST(test_raster_glyphs)
     const f64 scale = 0.05;
 
     // 'o': caixa (104, -24)-(1124, 1132), área 507873 unidades²; a cobertura é simétrica.
-    Font_GlyphBitmap o = font_cache_glyph(cache, face, glyph_of(face, 'o'), size, 0);
+    Font_GlyphBitmap o = font_cache_glyph(cache, face, glyph_of(face, 'o'), size, 0, 0xFF000000u);
     CHECK(o.coverage != nullptr && o.width > 0 && o.height > 0);
     CHECK_EQ_INT(o.offset_x, 5);   // floor(104 · 0,05)
     CHECK_EQ_INT(o.offset_y, -57); // floor(-1132 · 0,05)
@@ -490,7 +493,7 @@ TEST(test_raster_glyphs)
     CHECK_NEAR(centroid.y, -(1132.0 - 24.0) / 2.0 * scale, 0.05);
 
     // 'l': a haste (158, 0)-(338, 1490); área 268200 unidades².
-    Font_GlyphBitmap l = font_cache_glyph(cache, face, glyph_of(face, 'l'), size, 0);
+    Font_GlyphBitmap l = font_cache_glyph(cache, face, glyph_of(face, 'l'), size, 0, 0xFF000000u);
     CHECK_NEAR(bitmap_area(l), 268200.0 * scale * scale, 0.5);
     CHECK_EQ_INT(l.offset_x, 7);
     CHECK_EQ_INT(l.width, 17 - 7);
@@ -500,8 +503,9 @@ TEST(test_raster_glyphs)
     // 'á' é composto ('a' + acento): a área é a soma das partes (que não se sobrepõem).
     Str8 aacute = font_glyph_data(face, glyph_of(face, 0xE1));
     CHECK(aacute.len >= 10 && font_i16(aacute, 0) < 0);
-    Font_GlyphBitmap composite = font_cache_glyph(cache, face, glyph_of(face, 0xE1), size, 0);
-    Font_GlyphBitmap a = font_cache_glyph(cache, face, glyph_of(face, 'a'), size, 0);
+    Font_GlyphBitmap composite =
+        font_cache_glyph(cache, face, glyph_of(face, 0xE1), size, 0, 0xFF000000u);
+    Font_GlyphBitmap a = font_cache_glyph(cache, face, glyph_of(face, 'a'), size, 0, 0xFF000000u);
     f64 expected = (549545.0 + 51156.0) * scale * scale;
     CHECK_NEAR(bitmap_area(composite), expected, expected * 0.005);
     CHECK(bitmap_area(composite) > bitmap_area(a) + 100.0);
@@ -509,19 +513,24 @@ TEST(test_raster_glyphs)
     CHECK_EQ_INT(composite.offset_x, a.offset_x);
 
     // Espaço: sem contorno.
-    Font_GlyphBitmap space = font_cache_glyph(cache, face, glyph_of(face, ' '), size, 0);
+    Font_GlyphBitmap space =
+        font_cache_glyph(cache, face, glyph_of(face, ' '), size, 0, 0xFF000000u);
     CHECK(space.coverage == nullptr && space.width == 0 && space.height == 0);
 
     // .notdef tem contorno (é o que aparece no lugar de U+FFFD).
-    Font_GlyphBitmap notdef = font_cache_glyph(cache, face, 0, 14.0f, 0);
+    Font_GlyphBitmap notdef = font_cache_glyph(cache, face, 0, 14.0f, 0, 0xFF000000u);
     CHECK(notdef.coverage != nullptr && bitmap_area(notdef) > 10.0);
 
     // Glifo inexistente e tamanhos inválidos: máscara vazia.
-    CHECK(font_cache_glyph(cache, face, 99999, 14.0f, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), 0.0f, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), -3.0f, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), NAN, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), 1e9f, 0).coverage == nullptr);
+    CHECK(font_cache_glyph(cache, face, 99999, 14.0f, 0, 0xFF000000u).coverage == nullptr);
+    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), 0.0f, 0, 0xFF000000u).coverage ==
+          nullptr);
+    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), -3.0f, 0, 0xFF000000u).coverage ==
+          nullptr);
+    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), NAN, 0, 0xFF000000u).coverage ==
+          nullptr);
+    CHECK(font_cache_glyph(cache, face, glyph_of(face, 'o'), 1e9f, 0, 0xFF000000u).coverage ==
+          nullptr);
     font_cache_destroy(cache);
     arena_destroy(arena);
 }
@@ -542,7 +551,7 @@ TEST(test_subpixel_offset)
     const f64 scale = 14.0 / 2048.0;
     u32 l = glyph_of(face, 'l');
     for (u32 s = 0; s < FONT_SUBPIXEL_STEPS; s++) {
-        Font_GlyphBitmap b = font_cache_glyph(cache, face, l, 14.0f, s);
+        Font_GlyphBitmap b = font_cache_glyph(cache, face, l, 14.0f, s, 0xFF000000u);
         f64 shift = (f64) s / FONT_SUBPIXEL_STEPS;
         f64 left = 158.0 * scale + shift;
         f64 right = 338.0 * scale + shift;
@@ -559,11 +568,11 @@ TEST(test_subpixel_offset)
 
     // Glifo grande e curvo: o centro de massa anda subpixel / 4 px e a área não muda.
     u32 o = glyph_of(face, 'o');
-    Font_GlyphBitmap base = font_cache_glyph(cache, face, o, 102.4f, 0);
+    Font_GlyphBitmap base = font_cache_glyph(cache, face, o, 102.4f, 0, 0xFF000000u);
     V2 base_centroid = bitmap_centroid(base);
     f64 base_area = bitmap_area(base);
     for (u32 s = 1; s < FONT_SUBPIXEL_STEPS; s++) {
-        Font_GlyphBitmap shifted = font_cache_glyph(cache, face, o, 102.4f, s);
+        Font_GlyphBitmap shifted = font_cache_glyph(cache, face, o, 102.4f, s, 0xFF000000u);
         V2 centroid = bitmap_centroid(shifted);
         CHECK_NEAR(centroid.x - base_centroid.x, (f64) s / FONT_SUBPIXEL_STEPS, 0.01);
         CHECK_NEAR(centroid.y, base_centroid.y, 0.005);
@@ -586,30 +595,35 @@ TEST(test_cache)
     u32 glyph = glyph_of(regular, 'g');
 
     Font_Cache *cache = font_cache_create(0);
-    Font_GlyphBitmap first = font_cache_glyph(cache, regular, glyph, 14.0f, 1);
-    Font_GlyphBitmap again = font_cache_glyph(cache, regular, glyph, 14.0f, 1);
+    Font_GlyphBitmap first = font_cache_glyph(cache, regular, glyph, 14.0f, 1, 0xFF000000u);
+    Font_GlyphBitmap again = font_cache_glyph(cache, regular, glyph, 14.0f, 1, 0xFF000000u);
     CHECK(first.coverage != nullptr && first.coverage == again.coverage);
     // Tamanhos que caem no mesmo 1/64 px usam a mesma máscara; chaves diferentes, não.
-    CHECK(font_cache_glyph(cache, regular, glyph, 14.004f, 1).coverage == first.coverage);
-    CHECK(font_cache_glyph(cache, regular, glyph, 14.02f, 1).coverage != first.coverage);
-    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 2).coverage != first.coverage);
-    CHECK(font_cache_glyph(cache, medium, glyph, 14.0f, 1).coverage != first.coverage);
+    CHECK(font_cache_glyph(cache, regular, glyph, 14.004f, 1, 0xFF000000u).coverage ==
+          first.coverage);
+    CHECK(font_cache_glyph(cache, regular, glyph, 14.02f, 1, 0xFF000000u).coverage !=
+          first.coverage);
+    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 2, 0xFF000000u).coverage !=
+          first.coverage);
+    CHECK(font_cache_glyph(cache, medium, glyph, 14.0f, 1, 0xFF000000u).coverage != first.coverage);
     // Dentro do orçamento, o quadro seguinte mantém tudo.
     font_cache_begin_frame(cache);
-    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 1).coverage == first.coverage);
+    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 1, 0xFF000000u).coverage ==
+          first.coverage);
 
     // Muitas entradas: a tabela cresce (carga máxima 1/2) e todas continuam encontráveis.
     const u8 *masks[1500];
     for (u32 i = 0; i < ARRAY_COUNT(masks); i++) {
-        masks[i] = font_cache_glyph(cache, regular, 1 + i, 9.0f + (f32) (i % 7), i % 4).coverage;
+        masks[i] = font_cache_glyph(cache, regular, 1 + i, 9.0f + (f32) (i % 7), i % 4, 0xFF000000u)
+                       .coverage;
     }
     CHECK(cache->slot_count >= 4 * FONT_CACHE_INITIAL_SLOTS);
     CHECK(2 * cache->used_count <= cache->slot_count);
     bool stable = true;
     for (u32 i = 0; i < ARRAY_COUNT(masks); i++) {
         stable = stable &&
-                 font_cache_glyph(cache, regular, 1 + i, 9.0f + (f32) (i % 7), i % 4).coverage ==
-                     masks[i];
+                 font_cache_glyph(cache, regular, 1 + i, 9.0f + (f32) (i % 7), i % 4, 0xFF000000u)
+                         .coverage == masks[i];
     }
     CHECK(stable);
     font_cache_destroy(cache);
@@ -617,18 +631,19 @@ TEST(test_cache)
     // Orçamento minúsculo: o quadro seguinte começa com o cache vazio, e a máscara refeita é
     // igual à anterior.
     cache = font_cache_create(1);
-    first = font_cache_glyph(cache, regular, glyph, 14.0f, 0);
+    first = font_cache_glyph(cache, regular, glyph, 14.0f, 0, 0xFF000000u);
     u8 copy[4096];
     u64 bytes = (u64) first.stride * (u64) first.height;
     CHECK(bytes <= sizeof(copy));
     memcpy(copy, first.coverage, MIN(bytes, sizeof(copy)));
-    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 0).coverage == first.coverage);
+    CHECK(font_cache_glyph(cache, regular, glyph, 14.0f, 0, 0xFF000000u).coverage ==
+          first.coverage);
     CHECK_EQ_INT(cache->used_count, 1);
     font_cache_begin_frame(cache);
     CHECK_EQ_INT(cache->used_count, 0);
     CHECK_EQ_INT(arena_pos(cache->arena) - cache->base,
                  sizeof(Font_CacheSlot) * FONT_CACHE_INITIAL_SLOTS);
-    Font_GlyphBitmap redone = font_cache_glyph(cache, regular, glyph, 14.0f, 0);
+    Font_GlyphBitmap redone = font_cache_glyph(cache, regular, glyph, 14.0f, 0, 0xFF000000u);
     CHECK_EQ_INT(cache->used_count, 1);
     CHECK(redone.width == first.width && redone.height == first.height);
     CHECK(memcmp(redone.coverage, copy, MIN(bytes, sizeof(copy))) == 0);
@@ -806,8 +821,14 @@ enum {
 enum {
     SYNTH_CHAIN_LAST = SYNTH_CHAIN_9 + 8
 };
+// Os glifos coloridos, sem contorno: o desenho é o da COLR (synth_build_colr).
 enum {
-    SYNTH_GLYPH_COUNT = SYNTH_CHAIN_LAST + 1
+    SYNTH_COLOR_GRAPH = SYNTH_CHAIN_LAST + 1, // versão 1 com ClipBox: camadas, cores, degradê
+                                              // linear, transformação e composição (SRC_IN)
+    SYNTH_COLOR_LAYERS,                       // versão 0: RECT na cor 0, SQUIRCLE na do texto
+    SYNTH_COLOR_CYCLE,                        // versão 1: um PaintColrGlyph de si mesmo
+    SYNTH_COLOR_SWEEP,                        // versão 1 sem ClipBox: rotação e o cônico
+    SYNTH_GLYPH_COUNT
 };
 
 #define SYNTH_UNITS_PER_EM 1000
@@ -819,8 +840,8 @@ typedef struct SynthFont {
     u32 glyf_glyph_offsets[SYNTH_GLYPH_COUNT + 1];
 } SynthFont;
 
-static const char *const synth_table_tags[] = {"GPOS", "cmap", "glyf", "head",
-                                               "hhea", "hmtx", "loca", "maxp"};
+static const char *const synth_table_tags[] = {"GPOS", "cmap", "glyf", "head", "hhea",
+                                               "hmtx", "loca", "maxp", "COLR", "CPAL"};
 
 static void synth_build_glyf(Bytes *glyf, u32 *offsets)
 {
@@ -1080,6 +1101,193 @@ static void synth_build_gpos(Bytes *gpos)
     put_i16(gpos, 300);
 }
 
+static void put_u24(Bytes *b, u32 value)
+{
+    put_u8(b, (value >> 16u) & 0xFFu);
+    put_u16(b, value & 0xFFFFu);
+}
+static void patch_u24(Bytes *b, u32 at, u32 value)
+{
+    b->data[at] = (u8) (value >> 16u);
+    patch_u16(b, at + 1, value & 0xFFFFu);
+}
+static void patch_u32(Bytes *b, u32 at, u32 value)
+{
+    patch_u16(b, at, value >> 16u);
+    patch_u16(b, at + 2, value & 0xFFFFu);
+}
+
+// Uma pintura que aponta para a filha (Offset24 logo depois do formato): a filha vem em seguida
+// e o deslocamento é corrigido por synth_child.
+static u32 synth_paint(Bytes *b, u32 format)
+{
+    u32 at = b->len;
+    put_u8(b, format);
+    put_u24(b, 0);
+    return at;
+}
+static void synth_child(Bytes *b, u32 paint, u32 field)
+{
+    patch_u24(b, paint + field, b->len - paint);
+}
+
+// PaintGlyph(glyph) → PaintSolid(cor).
+static void synth_glyph_solid(Bytes *b, u32 glyph, u32 color, bool var)
+{
+    u32 paint = synth_paint(b, 10);
+    put_u16(b, glyph);
+    synth_child(b, paint, 1);
+    put_u8(b, var ? 3 : 2);
+    put_u16(b, color);
+    put_u16(b, 0x4000); // alfa 1,0
+    if (var) {
+        put_u32(b, 0); // varIndexBase (sem variação)
+    }
+}
+
+// ColorLine de duas paradas: preto (2) em 0 e branco (3) em 1.
+static void synth_color_line(Bytes *b)
+{
+    put_u8(b, 0); // pad
+    put_u16(b, 2);
+    put_u16(b, 0);
+    put_u16(b, 2);
+    put_u16(b, 0x4000);
+    put_u16(b, 0x4000);
+    put_u16(b, 3);
+    put_u16(b, 0x4000);
+}
+
+// COLR versão 1 com os quatro glifos coloridos (veja o enum) e a CPAL de 4 cores: 0 azul,
+// 1 vermelho, 2 preto, 3 branco.
+static void synth_build_colr(Bytes *colr, Bytes *cpal)
+{
+    put_u16(colr, 1);
+    put_u16(colr, 1);  // numBaseGlyphRecords (versão 0)
+    put_u32(colr, 34); // baseGlyphRecordsOffset
+    put_u32(colr, 40); // layerRecordsOffset
+    put_u16(colr, 2);  // numLayerRecords
+    put_u32(colr, 48); // baseGlyphListOffset
+    put_u32(colr, 0);  // layerListOffset, clipListOffset: corrigidos abaixo
+    put_u32(colr, 0);
+    put_u32(colr, 0); // varIndexMapOffset
+    put_u32(colr, 0); // itemVariationStoreOffset
+    // Versão 0: SYNTH_COLOR_LAYERS = RECT na cor 0 + SQUIRCLE na cor do texto.
+    put_u16(colr, SYNTH_COLOR_LAYERS);
+    put_u16(colr, 0);
+    put_u16(colr, 2);
+    put_u16(colr, SYNTH_RECT);
+    put_u16(colr, 0);
+    put_u16(colr, SYNTH_SQUIRCLE);
+    put_u16(colr, 0xFFFF);
+    // BaseGlyphList (em 48): GRAPH, CYCLE, SWEEP, em ordem de glifo.
+    const u32 list = 48;
+    put_u32(colr, 3);
+    const u32 bases[] = {SYNTH_COLOR_GRAPH, SYNTH_COLOR_CYCLE, SYNTH_COLOR_SWEEP};
+    for (u32 i = 0; i < 3; i++) {
+        put_u16(colr, bases[i]);
+        put_u32(colr, 0);
+    }
+    // LayerList: 3 camadas.
+    const u32 layers = colr->len;
+    patch_u32(colr, 18, layers);
+    put_u32(colr, 3);
+    for (u32 i = 0; i < 3; i++) {
+        put_u32(colr, 0);
+    }
+    // ClipList: a caixa (0, 0)-(400, 400) do GRAPH.
+    const u32 clips = colr->len;
+    patch_u32(colr, 22, clips);
+    put_u8(colr, 1);
+    put_u32(colr, 1);
+    put_u16(colr, SYNTH_COLOR_GRAPH);
+    put_u16(colr, SYNTH_COLOR_GRAPH);
+    put_u24(colr, 12);
+    put_u8(colr, 1);
+    put_i16(colr, 0);
+    put_i16(colr, 0);
+    put_i16(colr, 400);
+    put_i16(colr, 400);
+
+    // GRAPH: PaintColrLayers das 3 camadas.
+    patch_u32(colr, list + 4 + 2, colr->len - list);
+    put_u8(colr, 1);
+    put_u8(colr, 3);
+    put_u32(colr, 0);
+    // Camada 0: RECT em vermelho (PaintVarSolid).
+    patch_u32(colr, layers + 4, colr->len - layers);
+    synth_glyph_solid(colr, SYNTH_RECT, 1, true);
+    // Camada 1: PaintTransform (translação de 200 para cima) → RECT → degradê linear de preto
+    // (x = 0) a branco (x = 400).
+    patch_u32(colr, layers + 8, colr->len - layers);
+    u32 transform = synth_paint(colr, 12);
+    put_u24(colr, 0); // transformOffset
+    synth_child(colr, transform, 4);
+    const u32 affine[6] = {0x10000, 0, 0, 0x10000, 0, 200u << 16u};
+    for (u32 i = 0; i < 6; i++) {
+        put_u32(colr, affine[i]);
+    }
+    synth_child(colr, transform, 1);
+    u32 glyph = synth_paint(colr, 10);
+    put_u16(colr, SYNTH_RECT);
+    synth_child(colr, glyph, 1);
+    u32 linear = synth_paint(colr, 4);
+    const i32 points[6] = {0, 0, 400, 0, 0, 100};
+    for (u32 i = 0; i < 6; i++) {
+        put_i16(colr, points[i]);
+    }
+    synth_child(colr, linear, 1);
+    synth_color_line(colr);
+    // Camada 2: composição SRC_IN da fonte (SQUIRCLE em azul) no fundo (RECT em branco): fica o
+    // azul onde os dois se cruzam; o branco some.
+    patch_u32(colr, layers + 12, colr->len - layers);
+    u32 composite = colr->len;
+    put_u8(colr, 32);
+    put_u24(colr, 0);
+    put_u8(colr, 5);
+    put_u24(colr, 0);
+    patch_u24(colr, composite + 1, colr->len - composite);
+    synth_glyph_solid(colr, SYNTH_SQUIRCLE, 0, false);
+    patch_u24(colr, composite + 5, colr->len - composite);
+    synth_glyph_solid(colr, SYNTH_RECT, 3, false);
+
+    // CYCLE: PaintColrGlyph de si mesmo.
+    patch_u32(colr, list + 4 + 6 + 2, colr->len - list);
+    put_u8(colr, 11);
+    put_u16(colr, SYNTH_COLOR_CYCLE);
+
+    // SWEEP: PaintRotateAroundCenter (90° em volta de (200, 50)) → RECT → o cônico de 0° a 360°
+    // em volta de (200, 50) (os ângulos com o viés de 1,0: -1,0 = 0° e 1,0 = 360°).
+    patch_u32(colr, list + 4 + 12 + 2, colr->len - list);
+    u32 rotate = synth_paint(colr, 26);
+    put_u16(colr, 0x2000);
+    put_i16(colr, 200);
+    put_i16(colr, 50);
+    synth_child(colr, rotate, 1);
+    glyph = synth_paint(colr, 10);
+    put_u16(colr, SYNTH_RECT);
+    synth_child(colr, glyph, 1);
+    u32 sweep = synth_paint(colr, 8);
+    put_i16(colr, 200);
+    put_i16(colr, 50);
+    put_u16(colr, 0xC000);
+    put_u16(colr, 0x4000);
+    synth_child(colr, sweep, 1);
+    synth_color_line(colr);
+
+    // CPAL: 4 cores numa paleta, em BGRA.
+    put_u16(cpal, 0);
+    put_u16(cpal, 4);
+    put_u16(cpal, 1);
+    put_u16(cpal, 4);
+    put_u32(cpal, 14);
+    put_u16(cpal, 0);
+    const u32 bgra[4] = {0xFF0000FFu, 0x0000FFFFu, 0x000000FFu, 0xFFFFFFFFu};
+    for (u32 i = 0; i < 4; i++) {
+        put_u32(cpal, bgra[i]);
+    }
+}
+
 static void synth_font_build(SynthFont *font)
 {
     Bytes tables[ARRAY_COUNT(synth_table_tags)] = {0};
@@ -1089,6 +1297,7 @@ static void synth_font_build(SynthFont *font)
     synth_build_gpos(gpos);
     synth_build_cmap(cmap);
     synth_build_glyf(glyf, font->glyf_glyph_offsets);
+    synth_build_colr(&tables[8], &tables[9]);
 
     put_u32(head, 0x00010000);
     put_u32(head, 0x00010000);
@@ -1177,6 +1386,100 @@ static u32 synth_table_offset(const SynthFont *font, const char *tag)
 
 static SynthFont synth_font;
 
+// Os glifos coloridos da fonte sintética (synth_build_colr), a 100 px: 1 px = 10 unidades.
+TEST(test_synthetic_color)
+{
+    if (synth_font.file.len == 0) {
+        synth_font_build(&synth_font);
+    }
+    Arena *arena = arena_create(0);
+    Font_Face *face =
+        load_or_fail(arena, str8(synth_font.file.data, synth_font.file.len), S8("sintética"));
+    if (face == nullptr) {
+        CHECK(false);
+        arena_destroy(arena);
+        return;
+    }
+    Font_Cache *cache = font_cache_create(0);
+    font_cache_begin_frame(cache);
+    CHECK(font_glyph_is_color(face, SYNTH_COLOR_GRAPH));
+    CHECK(font_glyph_is_color(face, SYNTH_COLOR_LAYERS));
+    CHECK(!font_glyph_is_color(face, SYNTH_RECT));
+    // O retângulo comum continua máscara.
+    Font_GlyphBitmap rect = font_cache_glyph(cache, face, SYNTH_RECT, 100.0f, 0, 0xFF000000u);
+    CHECK(rect.coverage != nullptr && rect.pixels == nullptr);
+
+    // GRAPH: a ClipBox (0, 0)-(400, 400): 40 × 40 px a partir de (0, -40).
+    Font_GlyphBitmap g = font_cache_glyph(cache, face, SYNTH_COLOR_GRAPH, 100.0f, 0, 0xFF000000u);
+    CHECK(g.pixels != nullptr && g.coverage == nullptr);
+    CHECK(g.offset_x == 0 && g.offset_y == -40 && g.width == 40 && g.height == 40);
+    if (g.pixels != nullptr && g.width == 40 && g.height == 40) {
+        // A camada 0: o RECT vermelho embaixo (y 0 a 100: linhas 30 a 40).
+        CHECK_EQ_INT(g.pixels[35 * 40 + 25], 0xFFFF0000u);
+        // A camada 2: o azul onde o SQUIRCLE cruza o RECT; o branco do fundo some.
+        CHECK_EQ_INT(g.pixels[35 * 40 + 5], 0xFF0000FFu);
+        // A camada 1: o degradê, 200 acima (linhas 10 a 20), de preto a branco.
+        u32 left = g.pixels[15 * 40 + 0] & 0xFFu;
+        u32 middle = g.pixels[15 * 40 + 20] & 0xFFu;
+        u32 right = g.pixels[15 * 40 + 39] & 0xFFu;
+        CHECK(left < 8 && right > 247 && middle > 120 && middle < 140);
+        CHECK_EQ_INT(g.pixels[15 * 40 + 20] >> 24u, 255);
+        // Entre as camadas e fora delas: transparente.
+        CHECK_EQ_INT(g.pixels[25 * 40 + 20], 0);
+        CHECK_EQ_INT(g.pixels[0], 0);
+    }
+
+    // LAYERS (versão 0, sem ClipBox: a caixa dos contornos, 40 × 10 px): o RECT azul e o SQUIRCLE
+    // na cor do texto, que entra na chave do cache.
+    Font_GlyphBitmap green =
+        font_cache_glyph(cache, face, SYNTH_COLOR_LAYERS, 100.0f, 0, 0xFF00FF00u);
+    Font_GlyphBitmap red =
+        font_cache_glyph(cache, face, SYNTH_COLOR_LAYERS, 100.0f, 0, 0xFFFF0000u);
+    CHECK(green.pixels != nullptr && red.pixels != nullptr && green.pixels != red.pixels);
+    CHECK(green.width == 40 && green.height == 10 && green.offset_y == -10);
+    CHECK(font_cache_glyph(cache, face, SYNTH_COLOR_LAYERS, 100.0f, 0, 0xFF00FF00u).pixels ==
+          green.pixels);
+    if (green.pixels != nullptr && red.pixels != nullptr && green.width == 40) {
+        CHECK_EQ_INT(green.pixels[5 * 40 + 5], 0xFF00FF00u);
+        CHECK_EQ_INT(red.pixels[5 * 40 + 5], 0xFFFF0000u);
+        CHECK_EQ_INT(green.pixels[5 * 40 + 25], 0xFF0000FFu);
+        CHECK_EQ_INT(red.pixels[5 * 40 + 25], 0xFF0000FFu);
+    }
+    // A cor do texto pela metade: o verde a 50% sobre o azul.
+    Font_GlyphBitmap half =
+        font_cache_glyph(cache, face, SYNTH_COLOR_LAYERS, 100.0f, 0, 0x8000FF00u);
+    if (half.pixels != nullptr && half.width == 40) {
+        u32 p = half.pixels[5 * 40 + 5];
+        CHECK_EQ_INT(p >> 24u, 255);
+        CHECK_NEAR((f64) (p >> 8u & 0xFFu), 128.0, 2.0);
+        CHECK_NEAR((f64) (p & 0xFFu), 127.0, 2.0);
+    }
+
+    // CYCLE: o PaintColrGlyph de si mesmo para no limite, sem desenho.
+    Font_GlyphBitmap cycle = font_cache_glyph(cache, face, SYNTH_COLOR_CYCLE, 100.0f, 0, 0);
+    CHECK(cycle.pixels == nullptr && cycle.coverage == nullptr);
+
+    // SWEEP (sem ClipBox): o RECT girado 90° em volta de (200, 50) vai de x 150 a 250 e de y -150
+    // a 250: 10 × 40 px a partir de (15, -25). O cônico corre no espaço de antes da rotação.
+    Font_GlyphBitmap sweep = font_cache_glyph(cache, face, SYNTH_COLOR_SWEEP, 100.0f, 0, 0);
+    CHECK(sweep.pixels != nullptr);
+    CHECK_EQ_INT(sweep.offset_x, 15);
+    CHECK_EQ_INT(sweep.offset_y, -25);
+    CHECK_EQ_INT(sweep.width, 10);
+    CHECK_EQ_INT(sweep.height, 40);
+    if (sweep.pixels != nullptr && sweep.width == 10 && sweep.height == 40) {
+        // Em cima do centro (195, 205): perto de 0°, quase preto; embaixo (195, -95): perto de
+        // 180°, cinza médio.
+        u32 top = sweep.pixels[4 * 10 + 4];
+        u32 bottom = sweep.pixels[34 * 10 + 4];
+        CHECK_EQ_INT(top >> 24u, 255);
+        CHECK((top & 0xFFu) < 10);
+        CHECK((bottom & 0xFFu) > 115 && (bottom & 0xFFu) < 135);
+    }
+    font_cache_destroy(cache);
+    arena_destroy(arena);
+}
+
 TEST(test_synthetic_font)
 {
     synth_font_build(&synth_font);
@@ -1232,48 +1535,49 @@ TEST(test_synthetic_font)
 
     // Glifos, com 0,1 px por unidade (size 100): 10 unidades = 1 pixel.
     Font_Cache *cache = font_cache_create(0);
-    Font_GlyphBitmap b = font_cache_glyph(cache, face, SYNTH_RECT, 100.0f, 0);
+    Font_GlyphBitmap b = font_cache_glyph(cache, face, SYNTH_RECT, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 40 && b.height == 10);
     CHECK(b.offset_x == 0 && b.offset_y == -10);
 
     // Só pontos fora da curva: 4 arcos com pontos médios implícitos; área 8333,3 unidades².
     // Medida a 1 px por unidade, onde o erro do achatamento (cordas por dentro) é desprezível.
-    b = font_cache_glyph(cache, face, SYNTH_SQUIRCLE, 1000.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_SQUIRCLE, 1000.0f, 0, 0xFF000000u);
     CHECK_NEAR(bitmap_area(b), 8333.333, 8333.333 * 0.005);
     CHECK(b.width == 100 && b.height == 100);
 
     // Contorno que começa fora da curva (quadrado de 100) + retângulo de pontos repetidos.
-    b = font_cache_glyph(cache, face, SYNTH_OFF_START, 100.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_OFF_START, 100.0f, 0, 0xFF000000u);
     CHECK_NEAR(bitmap_area(b), 200.0, 0.01);
     CHECK(b.width == 30 && b.height == 10);
 
     // Escala 0,5 com deslocamento em bytes (10, 20): (10,20)-(210,70) → 20 x 5 px em (1, -7).
-    b = font_cache_glyph(cache, face, SYNTH_SCALED, 100.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_SCALED, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 20 && b.height == 5);
     CHECK(b.offset_x == 1 && b.offset_y == -7);
 
     // Escalas (0,5; 1,5) com deslocamento em words (-300, 1000): (-300,1000)-(-100,1150).
-    b = font_cache_glyph(cache, face, SYNTH_XY_SCALED, 100.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_XY_SCALED, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 20 && b.height == 15);
     CHECK(b.offset_x == -30 && b.offset_y == -115);
 
     // Rotação de 90°: (x, y) → (-y, x): (-100, 0)-(0, 400).
-    b = font_cache_glyph(cache, face, SYNTH_ROTATED, 100.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_ROTATED, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 10 && b.height == 40);
     CHECK(b.offset_x == -10 && b.offset_y == -40);
 
     // Casamento de pontos é ignorado; o outro componente fica em (0, 500)-(400, 600).
-    b = font_cache_glyph(cache, face, SYNTH_POINT_MATCH, 100.0f, 0);
+    b = font_cache_glyph(cache, face, SYNTH_POINT_MATCH, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 40 && b.height == 10);
     CHECK(b.offset_x == 0 && b.offset_y == -60);
 
     // Ciclo, profundidade demais e pontos demais: glifo inválido vira vazio.
-    CHECK(font_cache_glyph(cache, face, SYNTH_CYCLE, 100.0f, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, SYNTH_CHAIN_9, 100.0f, 0).coverage == nullptr);
-    CHECK(font_cache_glyph(cache, face, SYNTH_TOO_MANY_POINTS, 100.0f, 0).coverage == nullptr);
-    b = font_cache_glyph(cache, face, SYNTH_CHAIN_8, 100.0f, 0);
+    CHECK(font_cache_glyph(cache, face, SYNTH_CYCLE, 100.0f, 0, 0xFF000000u).coverage == nullptr);
+    CHECK(font_cache_glyph(cache, face, SYNTH_CHAIN_9, 100.0f, 0, 0xFF000000u).coverage == nullptr);
+    CHECK(font_cache_glyph(cache, face, SYNTH_TOO_MANY_POINTS, 100.0f, 0, 0xFF000000u).coverage ==
+          nullptr);
+    b = font_cache_glyph(cache, face, SYNTH_CHAIN_8, 100.0f, 0, 0xFF000000u);
     CHECK(bitmap_is_full(b) && b.width == 40 && b.height == 10);
-    CHECK(font_cache_glyph(cache, face, SYNTH_NOTDEF, 100.0f, 0).coverage == nullptr);
+    CHECK(font_cache_glyph(cache, face, SYNTH_NOTDEF, 100.0f, 0, 0xFF000000u).coverage == nullptr);
     font_cache_destroy(cache);
     arena_destroy(arena);
 }
@@ -1370,11 +1674,11 @@ static void exercise_face(const Font_Face *face, Font_Cache *cache, Arena *arena
     font_cache_begin_frame(cache);
     for (u32 i = 0; i < ARRAY_COUNT(codepoints); i++) {
         u32 glyph = font_glyph_index(face, codepoints[i]);
-        (void) font_cache_glyph(cache, face, glyph, 14.0f, i % FONT_SUBPIXEL_STEPS);
+        (void) font_cache_glyph(cache, face, glyph, 14.0f, i % FONT_SUBPIXEL_STEPS, 0xFF000000u);
         (void) font_glyph_advance(face, glyph, 14.0f);
     }
     for (u32 glyph = 0; glyph < face->glyph_count; glyph += 587) {
-        (void) font_cache_glyph(cache, face, glyph, 22.0f, 0);
+        (void) font_cache_glyph(cache, face, glyph, 22.0f, 0, 0xFF000000u);
     }
     TempArena temp = temp_begin(arena);
     Font_Run run = font_shape(arena, face, 13.5f, TEXT_PHRASE);
@@ -1523,43 +1827,62 @@ TEST(test_mutated_files)
 }
 
 // O corpus mínimo do fuzzer (tests/fuzz/font/, ./build.sh fuzz font) pelo mesmo alvo dele.
-// A reserva e as sequências de emoji: o Inter com o Noto Emoji e a Noto Sans Symbols 2 de reserva.
+// A reserva e as sequências de emoji: o Inter com a Noto Sans Symbols 2, o Noto Color Emoji e o
+// último recurso de reserva, na ordem do app.
 TEST(test_fallback_and_emoji)
 {
     Arena *arena = arena_create(0);
     Font_Face *inter = load_or_fail(arena, test_weights[0].file, S8("Inter"));
-    Font_Face *emoji = load_or_fail(arena, str8(noto_emoji, sizeof(noto_emoji)), S8("Emoji"));
     Font_Face *symbols =
         load_or_fail(arena, str8(noto_symbols2, sizeof(noto_symbols2)), S8("Símbolos"));
-    if (inter == nullptr || emoji == nullptr || symbols == nullptr) {
+    Font_Face *emoji = load_or_fail(arena, str8(noto_emoji, sizeof(noto_emoji)), S8("Emoji"));
+    Font_Face *resort = load_or_fail(arena, str8(last_resort, sizeof(last_resort)), S8("Último"));
+    if (inter == nullptr || emoji == nullptr || symbols == nullptr || resort == nullptr) {
         CHECK(false);
         arena_destroy(arena);
         return;
     }
-    const Font_Face *chain[] = {emoji, symbols};
+    const Font_Face *chain[] = {symbols, emoji, resort};
     font_face_set_fallbacks(inter, chain, ARRAY_COUNT(chain));
     const u32 shift = FONT_GLYPH_FALLBACK_SHIFT;
 
-    // O que o Inter tem continua dele; o ✔ vem do emoji (reserva 1) e o ✘, dos símbolos (2).
+    // O que o Inter tem continua dele; o ✔ e o ✘ (texto por padrão) vêm dos símbolos (reserva 1),
+    // o ✅ (emoji por padrão) da fonte colorida (2), e o que ninguém tem, do último recurso (3).
     u32 a = font_glyph_index(inter, 'a');
     CHECK(a != 0 && a >> shift == 0);
     u32 check = font_glyph_index(inter, 0x2714u);
     CHECK_EQ_INT(check >> shift, 1);
-    CHECK_EQ_INT(check & 0xFFFFu, font_glyph_index(emoji, 0x2714u));
-    CHECK_EQ_INT(font_glyph_index(inter, 0x2718u) >> shift, 2);
-    CHECK_EQ_INT(font_glyph_index(inter, 0x0378u), 0); // não atribuído: ninguém tem
+    CHECK_EQ_INT(check & 0xFFFFu, font_glyph_index(symbols, 0x2714u));
+    CHECK_EQ_INT(font_glyph_index(inter, 0x2718u) >> shift, 1);
+    CHECK_EQ_INT(font_glyph_index(inter, 0x2705u) >> shift, 2);
+    CHECK_EQ_INT(font_glyph_index(inter, 0x05D0u) >> shift, 3); // א: o glifo do bloco hebraico
+    CHECK_EQ_INT(font_glyph_index(inter, 0x0378u) >> shift, 3); // não atribuído: o do último
+    CHECK(!font_glyph_is_color(inter, a) && !font_glyph_is_color(inter, check));
+    CHECK(font_glyph_is_color(inter, font_glyph_index(inter, 0x2705u)));
+    // Sem o último recurso, o que ninguém tem é o .notdef.
+    font_face_set_fallbacks(inter, chain, 2);
+    CHECK_EQ_INT(font_glyph_index(inter, 0x0378u), 0);
+    font_face_set_fallbacks(inter, chain, ARRAY_COUNT(chain));
     // O avanço e a máscara são os da reserva (a mesma vaga do cache); sem kerning entre faces.
     CHECK(font_glyph_advance(inter, check, 20.0f) ==
-          font_glyph_advance(emoji, check & 0xFFFFu, 20.0f));
+          font_glyph_advance(symbols, check & 0xFFFFu, 20.0f));
     CHECK(font_kerning(inter, a, check, 20.0f) == 0.0f);
     Font_Cache *cache = font_cache_create(0);
     font_cache_begin_frame(cache);
-    Font_GlyphBitmap through = font_cache_glyph(cache, inter, check, 20.0f, 0);
-    Font_GlyphBitmap direct = font_cache_glyph(cache, emoji, check & 0xFFFFu, 20.0f, 0);
+    Font_GlyphBitmap through = font_cache_glyph(cache, inter, check, 20.0f, 0, 0xFF000000u);
+    Font_GlyphBitmap direct =
+        font_cache_glyph(cache, symbols, check & 0xFFFFu, 20.0f, 0, 0xFF000000u);
     CHECK(through.coverage != nullptr && through.coverage == direct.coverage);
+    CHECK(through.pixels == nullptr);
+    // O glifo colorido vem em pixels, o mesmo com qualquer cor do texto (o Noto não a usa).
+    u32 done = font_glyph_index(inter, 0x2705u);
+    Font_GlyphBitmap color = font_cache_glyph(cache, inter, done, 20.0f, 0, 0xFF000000u);
+    CHECK(color.pixels != nullptr && color.coverage == nullptr && color.id != 0);
+    CHECK(font_cache_glyph(cache, inter, done, 20.0f, 0, 0xFFFF0000u).pixels == color.pixels);
     // Um número de reserva que a face não tem é um glifo inválido: sem avanço e sem máscara.
-    CHECK(font_glyph_advance(inter, 5u << shift | 3u, 20.0f) == 0.0f);
-    CHECK(font_cache_glyph(cache, inter, 5u << shift | 3u, 20.0f, 0).coverage == nullptr);
+    CHECK(font_glyph_advance(inter, 6u << shift | 3u, 20.0f) == 0.0f);
+    CHECK(font_cache_glyph(cache, inter, 6u << shift | 3u, 20.0f, 0, 0xFF000000u).coverage ==
+          nullptr);
     font_cache_destroy(cache);
 
     // Os invisíveis.
@@ -1570,16 +1893,21 @@ TEST(test_fallback_and_emoji)
         CHECK(!font_is_ignorable(visible[i]));
     }
 
-    // As sequências viram um glifo só; os invisíveis soltos, nenhum; a bandeira, as duas letras.
+    // As sequências viram um glifo só (colorido); os invisíveis soltos, nenhum.
     static const struct {
         const char *text;
         u32 glyphs;
     } cases[] = {
-        {"1\xEF\xB8\x8F\xE2\x83\xA3", 1},                    // 1️⃣ (o keycap)
-        {"\xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x92\xBB", 1}, // 👨‍💻 (ZWJ)
-        {"\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD", 1},             // 👍🏽 (o tom de pele)
-        {"\xE2\x9D\xA4\xEF\xB8\x8F", 1},                     // ❤️ (o Inter tem o ❤ de texto)
-        {"\xF0\x9F\x87\xA7\xF0\x9F\x87\xB7", 2},             // 🇧🇷
+        {"1\xEF\xB8\x8F\xE2\x83\xA3", 1},                        // 1️⃣ (o keycap)
+        {"\xF0\x9F\x91\xA8\xE2\x80\x8D\xF0\x9F\x92\xBB", 1},     // 👨‍💻 (ZWJ)
+        {"\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD", 1},                 // 👍🏽 (o tom de pele)
+        {"\xE2\x9D\xA4\xEF\xB8\x8F", 1},                         // ❤️ (o Inter tem o ❤ de texto)
+        {"\xF0\x9F\x87\xA7\xF0\x9F\x87\xB7", 1},                 // 🇧🇷 (o par de indicadores)
+        {"\xF0\x9F\x87\xA7\xF0\x9F\x87\xB7\xF0\x9F\x87\xA7", 2}, // 🇧🇷 e um indicador sozinho
+        {"\xF0\x9F\x8F\xB4\xF3\xA0\x81\xA7\xF3\xA0\x81\xA2\xF3\xA0\x81\xA5\xF3\xA0\x81\xAE"
+         "\xF3\xA0\x81\xA7\xF3\xA0\x81\xBF",
+         1},                      // a bandeira da Inglaterra (a figura com as tags)
+        {"a\xF0\x9F\x8F\xBD", 2}, // o tom de pele solto: a amostra de cor
         {"a\xEF\xB8\x8F"
          "b\xE2\x80\x8D",
          2}, // o seletor e o ZWJ soltos
@@ -1595,26 +1923,38 @@ TEST(test_fallback_and_emoji)
         for (u32 g = 0; g < run.count; g++) {
             CHECK(run.glyphs[g].glyph != 0);
         }
+        if (cases[i].glyphs == 1) {
+            CHECK(font_glyph_is_color(inter, run.glyphs[0].glyph));
+        }
     }
 
     // O keycap: a ligadura do emoji, que cobre os 7 bytes.
     u64 size = 0;
     u32 keycap = font_glyph_at(inter, S8("1\xEF\xB8\x8F\xE2\x83\xA3!"), &size);
     CHECK_EQ_INT(size, 7);
-    CHECK(keycap >> shift == 1 && keycap != (font_glyph_index(emoji, '1') | 1u << shift));
-    // Em preto e branco, o tom de pele é a figura sem ele.
+    CHECK(keycap >> shift == 2 && keycap != (font_glyph_index(emoji, '1') | 2u << shift));
+    // O tom de pele é outra figura.
     u32 thumbs = font_glyph_at(inter, S8("\xF0\x9F\x91\x8D"), &size);
     CHECK_EQ_INT(size, 4);
-    CHECK_EQ_INT(font_glyph_at(inter, S8("\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD"), &size), thumbs);
+    u32 toned = font_glyph_at(inter, S8("\xF0\x9F\x91\x8D\xF0\x9F\x8F\xBD"), &size);
+    CHECK(toned != thumbs && toned >> shift == 2);
     CHECK_EQ_INT(size, 8);
+    // A bandeira da Inglaterra cobre os 28 bytes; sem o cancelamento, a figura e as tags soltas.
+    CHECK(font_glyph_at(inter, str8_cstr(cases[6].text), &size) >> shift == 2);
+    CHECK_EQ_INT(size, 28);
     // O ❤ sem seletor é o do Inter; com o U+FE0F, o do emoji; com o seletor de texto, o do Inter.
     u32 heart = font_glyph_at(inter, S8("\xE2\x9D\xA4"), &size);
     CHECK(heart != 0 && heart >> shift == 0);
-    CHECK_EQ_INT(font_glyph_at(inter, S8("\xE2\x9D\xA4\xEF\xB8\x8F"), &size) >> shift, 1);
+    CHECK_EQ_INT(font_glyph_at(inter, S8("\xE2\x9D\xA4\xEF\xB8\x8F"), &size) >> shift, 2);
     CHECK_EQ_INT(size, 6);
     Font_Run run = font_shape(arena, inter, 20.0f, S8("\xE2\x9D\xA4\xEF\xB8\x8E"));
     CHECK(run.count == 1 && run.glyphs[0].glyph == heart);
-    // As posições do Inter não mudam com um emoji no meio: o avanço da reserva vira unidades dele.
+    // O ✔ com o U+FE0F é o colorido; o ✅ com o seletor de texto continua o colorido (nenhuma
+    // fonte de texto o tem).
+    CHECK_EQ_INT(font_glyph_at(inter, S8("\xE2\x9C\x94\xEF\xB8\x8F"), &size) >> shift, 2);
+    CHECK_EQ_INT(font_glyph_at(inter, S8("\xE2\x9C\x85\xEF\xB8\x8E"), &size) >> shift, 2);
+    // As posições do Inter não mudam com um símbolo no meio: o avanço da reserva vira unidades
+    // dele.
     run = font_shape(arena, inter, 20.0f,
                      S8("a\xE2\x9C\x94"
                         "b"));
@@ -1624,6 +1964,43 @@ TEST(test_fallback_and_emoji)
         CHECK_NEAR(run.glyphs[2].x - run.glyphs[1].x, run.glyphs[1].advance, 0.0001f);
         CHECK_NEAR(run.glyphs[1].advance, font_glyph_advance(inter, check, 20.0f), 0.01f);
     }
+    arena_destroy(arena);
+}
+
+// O desenho do Noto Color Emoji: o 😀 a 32 px, com as cores dele e a caixa da ClipBox.
+TEST(test_color_emoji_render)
+{
+    Arena *arena = arena_create(0);
+    Font_Face *emoji = load_or_fail(arena, str8(noto_emoji, sizeof(noto_emoji)), S8("Emoji"));
+    if (emoji == nullptr) {
+        CHECK(false);
+        arena_destroy(arena);
+        return;
+    }
+    Font_Cache *cache = font_cache_create(0);
+    font_cache_begin_frame(cache);
+    u32 grin = font_glyph_index(emoji, 0x1F600u);
+    Font_GlyphBitmap g = font_cache_glyph(cache, emoji, grin, 32.0f, 0, 0xFF000000u);
+    // ClipBox (64, -192)-(1184, 896) em 1024 unidades: 35 × 34 px a partir de (2, -28).
+    CHECK(g.pixels != nullptr);
+    CHECK_EQ_INT(g.offset_x, 2);
+    CHECK_EQ_INT(g.offset_y, -28);
+    CHECK_EQ_INT(g.width, 35);
+    CHECK_EQ_INT(g.height, 34);
+    if (g.pixels != nullptr) {
+        // O canto é transparente; o meio da testa, amarelo opaco (vermelho e verde altos).
+        CHECK_EQ_INT(g.pixels[0], 0);
+        u32 forehead = g.pixels[7 * g.stride + 18];
+        CHECK_EQ_INT(forehead >> 24u, 255);
+        CHECK((forehead >> 16u & 0xFFu) > 200 && (forehead >> 8u & 0xFFu) > 150 &&
+              (forehead & 0xFFu) < 120);
+    }
+    // Subpixel e tamanho dão outros desenhos; o mesmo pedido, o mesmo.
+    CHECK(font_cache_glyph(cache, emoji, grin, 32.0f, 2, 0xFF000000u).pixels != g.pixels);
+    CHECK(font_cache_glyph(cache, emoji, grin, 32.0f, 0, 0xFF000000u).pixels == g.pixels);
+    // Um glifo de camada (sem desenho próprio na COLR) não é colorido.
+    CHECK(!font_glyph_is_color(emoji, 1));
+    font_cache_destroy(cache);
     arena_destroy(arena);
 }
 
@@ -1655,10 +2032,12 @@ int main(void)
     RUN_TEST(test_shape_and_measure);
     RUN_TEST(test_shape_controls_and_invalid_utf8);
     RUN_TEST(test_fallback_and_emoji);
+    RUN_TEST(test_color_emoji_render);
     RUN_TEST(test_raster_glyphs);
     RUN_TEST(test_subpixel_offset);
     RUN_TEST(test_cache);
     RUN_TEST(test_synthetic_font);
+    RUN_TEST(test_synthetic_color);
     RUN_TEST(test_load_errors);
     RUN_TEST(test_truncated_files);
     RUN_TEST(test_mutated_files);

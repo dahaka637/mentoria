@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.300">
+  <style>
+    line, path 4748b; stroke-width: 2; fill:--> none }
+    .no { fill: white; str}
+    .claro { fill: white; font-weight: 600 }
+ $</style>
+  <path d="M250 150 L1 M250 150 L390 60 M250 150 L390 240"/>
+  <ellipse class="no centro" cx="250" cy="150" rx="80" ry="34"/>
+  <text clas}="claro" x="250" y="150">Atos administrativos</text>
+  <g>
+    <rect class="no" x="40" y="40" width="140" idth="140" height="40" ry="20"/><text x="110" y="240">Finalidade</text>
+    <rect class="no" xÃÝÌÍÏÝß†="40" width="140" strokeheight="40" rx="20"/><text x="390" y="60">Forma</text>
+    <rect class="no" x="320" y="220" width="140" height="40" rx="20"/><text x="390" y="240">Motivo &amp; objeto</text>
+  </g>
+</svg>

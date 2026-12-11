@@ -1,6 +1,6 @@
 # Materiais
 
-A aba Materiais mostra, por matéria e por assunto do edital, os vídeos, PDFs e textos para estudar, com a caixa "Estudado". Quem acha e cadastra material são vocês; o dono também cadastra pelo app. Um material liga-se a **um** item do edital e tem tipo (`video`, `pdf`, `legislacao`, `outro`: a tabela `material_tipo`; **lei, decreto, resolução, súmula ou norma é `legislacao`**, no site oficial ou em PDF, e ganha a imagem do livro da lei na tela; o resto do texto na web é `outro`). **Ponha `duracao` em todo material**: no vídeo, a do YouTube; no PDF, na legislação e no outro, o tempo estimado de leitura ou estudo **do trecho que o bloco pede** (não do documento inteiro: o art. 37 da CF, não a Constituição), no mesmo formato `M:SS` ou `H:MM:SS`. A tela mostra "~45 min de leitura" e soma os tempos no resumo do bloco. Todos os campos, as mensagens e as regras de link e de duração estão em [O formato](#o-formato), abaixo.
+A aba Materiais mostra, por matéria e por assunto do edital, os vídeos, PDFs e textos para estudar, com a caixa "Estudado". Quem acha e cadastra material são vocês; o dono também cadastra pelo app. Um material liga-se a **um** item do edital e tem tipo (`video`, `pdf`, `legislacao`, `outro`: a tabela `material_tipo`; **lei, decreto, resolução, súmula ou norma é `legislacao`**, no site oficial ou em PDF, e ganha a imagem do livro da lei na tela; o resto do texto na web é `outro`). **Ponha `duracao` em todo material**: no vídeo, a do YouTube; no PDF, na legislação e no outro, o tempo estimado de leitura ou estudo **do trecho que o bloco pede** (não do documento inteiro: o art. 37 da CF, não a Constituição), no mesmo formato `M:SS` ou `H:MM:SS`. A tela mostra "~45 min de leitura" e soma os tempos no resumo do bloco. Um material também pode ser um PDF que você mesmo faz, com o desenho do MentorIA ([Materiais feitos por você](#materiais-feitos-por-você)). Todos os campos, as mensagens e as regras de link e de duração estão em [O formato](#o-formato), abaixo.
 
 O porquê das escolhas está no método: [03 — Preparar o dia](../../metodologias/03-preparar-o-dia.md), §2.
 
@@ -21,7 +21,7 @@ O porquê das escolhas está no método: [03 — Preparar o dia](../../metodolog
 }
 ```
 
-**Para quem é.** Antes de procurar, leia o nível do cargo (a ficha e o edital: fundamental, médio, técnico, superior) e quem é o aluno (`memoria/estudante.md`: os idiomas que ele lê, a base que ele tem). **Material em português do Brasil**, sempre: outro idioma só quando o edital cobra a língua ou o aluno disse que lê e pediu; um aluno de um cargo de nível médio, ou que não lê inglês, não recebe vídeo, artigo nem livro em inglês, por melhor que seja. **No nível que a banca cobra:** nada de manual universitário ou artigo acadêmico para um item que a prova cobra no básico, nem resumo raso para o que ela cobra a fundo. Sem material bom em português para um item, escreva uma nota de revisão ([notas.md](notas.md)) em vez de cadastrar um material que o aluno não consegue usar.
+**Para quem é.** Antes de procurar, leia o nível do cargo (a ficha e o edital: fundamental, médio, técnico, superior) e quem é o aluno (`memoria/estudante.md`: os idiomas que ele lê, a base que ele tem). **Material em português do Brasil**, sempre: outro idioma só quando o edital cobra a língua ou o aluno disse que lê e pediu; um aluno de um cargo de nível médio, ou que não lê inglês, não recebe vídeo, artigo nem livro em inglês, por melhor que seja. **No nível que a banca cobra:** nada de manual universitário ou artigo acadêmico para um item que a prova cobra no básico, nem resumo raso para o que ela cobra a fundo. Sem material bom em português para um item, faça você o material, em PDF ([Materiais feitos por você](#materiais-feitos-por-você)), ou escreva uma nota de revisão ([notas.md](notas.md)), em vez de cadastrar um material que o aluno não consegue usar.
 
 **O que procurar.** Primeiro a fonte oficial do que o edital cita: a lei no Planalto (com a âncora do artigo, `...constituicao.htm#art37`), o manual oficial, a página do órgão ou do município. Depois aulas de professores e canais de concurso conhecidos; para a banca do edital, prefira quem resolve questões dela. A profundidade segue o tempo até a prova ([método 03](../../metodologias/03-preparar-o-dia.md) §2): num prazo curto, aulas curtas e de um assunto só (uma aula de 20 minutos sobre modalidades serve mais que um aulão de 4 horas sobre a lei inteira); num prazo longo, a teoria a fundo, com cursos completos e playlists inteiras de aulas. Um curso entra aula por aula: cada vídeo é um material, com a duração dele e a `ordem` do curso, ligado ao item mais estreito que cobre, e o plano espalha as aulas pelos blocos do tópico. Conteúdo atualizado: nada de Lei 8.666 num edital da 14.133.
 
@@ -51,11 +51,30 @@ Na tela, o grupo de um material é o assunto (o filho da matéria) que contém o
 - **O dono manda no que é dele:** um material que ele editou no app tem `autor = 'dono'`. Mudar um material do dono só se ele pediu.
 - **Caminhos locais são da máquina:** um material com `/home/...` não abre no Windows (o app avisa "Arquivo não encontrado"). Cadastre arquivo local só a pedido do dono.
 
+## Materiais feitos por você
+
+Quando o aluno precisa aprender um conteúdo inteiro e falta material bom, você escreve a apostila: o tópico, ou a matéria do edital, do começo ao fim, em dezenas ou centenas de páginas, com partes, capítulos, questões e gabarito (um material curto, como um caderno de questões de um assunto, também serve). Você a escreve em HTML a partir do modelo do MentorIA, e a ferramenta imprime o PDF com o desenho do app, nas versões clara e escura: o passo a passo, a estrutura da apostila, os blocos, os temas, como calibrar o desenho e o que um bom material tem estão em [modelos/material/README.md](../modelos/material/README.md). Os PDFs ficam em `<brain>/materiais/<chave>.pdf` (o claro) e `<chave>.escuro.pdf` (o escuro), e o cadastro é o de um material comum, com o link `materiais/<chave>.pdf`; o app abre a versão do tema em que está.
+
+**Uma apostila longa se cadastra por capítulo** (ou por parte): um material para cada um, todos com o mesmo link, cada um com o título do capítulo, o item do edital que ele cobre e a duração dele. Assim o bloco do Cronograma cita o capítulo que pede, a soma do tempo do bloco fica certa, e o aluno marca cada capítulo como estudado. O PDF abre no começo; os marcadores dele levam ao capítulo. Um material curto tem um cadastro só.
+
+```json
+{ "chave": "da-processo-administrativo-cap-3",
+  "item": "concordia-2026/analista-gestao-administrativa/conhecimentos-especificos/administracao-publica/atos-administrativos",
+  "tipo": "pdf", "titulo": "Processo administrativo federal, cap. 3: o recurso administrativo",
+  "link": "materiais/da-processo-administrativo.pdf", "duracao": "1:10:00",
+  "descricao": "Capítulo 3 da apostila: cabimento, prazos, efeitos e limites do recurso (Lei 9.784/1999, arts. 56 a 65), com as questões no estilo da banca e o gabarito comentado." }
+```
+
+- O link é o caminho a partir do brain da pasta do banco, e vale em qualquer máquina: o app o abre de lá. Só o nome do arquivo, sem pasta, terminado em `.pdf`.
+- Na tela, a prévia ganha a estrela dourada no canto e a linha de apoio diz "Feito pelo agente" (`v_material.proprio` = 1, `origem` = `Feito pelo agente`).
+- A duração é a do estudo do que o cadastro cobre: o capítulo, numa apostila; o material inteiro, num curto (você sabe o tamanho: umas 3 a 4 páginas por 10 minutos de estudo atento).
+- Para atualizar, edite o HTML, imprima de novo (`material pdf`) e, se o título ou a descrição mudaram, reimporte o cadastro; o "Estudado" do aluno fica.
+
 **As visões dos materiais** (só os materiais vivos do cargo ativo; a tela lê as mesmas):
 
 | Visão | Colunas |
 |---|---|
-| `v_material` | `chave`, `item` (a chave gravada), `item_existe` (0 se saiu do edital), `grupo` (o item onde aparece: o próprio ou o acima que existe), `grupo_nome`, `grupo_rotulo` (caminho abaixo da matéria), `grupo_pos` (posição no edital), `geral` (1 = ligado à matéria), `assunto` e `assunto_nome` (o filho da matéria que contém o grupo, o grupo da tela; NULL no Geral), `materia`, `materia_nome`, `materia_ordem`, `tipo`, `tipo_nome`, `titulo`, `link`, `origem` (canal do YouTube, domínio sem www., nome do arquivo), `youtube`, `youtube_titulo`, `youtube_canal`, `youtube_situacao` (`buscando`, `pronto`, `parcial`, `indisponivel`; NULL fora do YouTube), `segundos`, `duracao` (`M:SS`/`H:MM:SS`), `descricao`, `ordem`, `autor`, `lote` (chave), `criado_em`, `alterado_em`, `estudado_em`, `json` (o material no formato do arquivo: importar o que ela devolve dá "igual") |
+| `v_material` | `chave`, `item` (a chave gravada), `item_existe` (0 se saiu do edital), `grupo` (o item onde aparece: o próprio ou o acima que existe), `grupo_nome`, `grupo_rotulo` (caminho abaixo da matéria), `grupo_pos` (posição no edital), `geral` (1 = ligado à matéria), `assunto` e `assunto_nome` (o filho da matéria que contém o grupo, o grupo da tela; NULL no Geral), `materia`, `materia_nome`, `materia_ordem`, `tipo`, `tipo_nome`, `titulo`, `link`, `origem` (canal do YouTube, domínio sem www., nome do arquivo, ou `Feito pelo agente`), `youtube`, `youtube_titulo`, `youtube_canal`, `youtube_situacao` (`buscando`, `pronto`, `parcial`, `indisponivel`; NULL fora do YouTube), `segundos`, `duracao` (`M:SS`/`H:MM:SS`), `descricao`, `ordem`, `autor`, `lote` (chave), `criado_em`, `alterado_em`, `estudado_em`, `json` (o material no formato do arquivo: importar o que ela devolve dá "igual"), `proprio` (1 = o PDF feito por você, em `brain/materiais`) |
 | `v_material_materia` | uma por matéria do cargo ativo, com ou sem material: `materia`, `nome`, `ordem`, `materiais`, `estudados`, `itens` (itens com material, sem o Geral), `segundos`, `segundos_estudados`, `sem_duracao` |
 | `v_material_topico` | cobertura, uma por tópico: `chave`, `nome`, `rotulo`, `pos`, `materia`, `materia_nome`, `materia_pontos`, `marcado_em`, `materiais` (ligados ao tópico ou a um assunto acima dele; a matéria inteira não conta, como em `v_bloco_topico`), `proprios` (ligados ao próprio tópico), `estudados`, `videos`, `textos` (pdf e legislação), `segundos` |
 | `v_material_por_estudar` | os não estudados: `chave`, `materia`, `materia_nome`, `grupo`, `grupo_rotulo`, `grupo_pos`, `tipo`, `titulo`, `duracao`, `segundos`, `link`, `youtube_situacao`, `topicos` (tópicos que o grupo cobre; 0 no Geral), `topicos_marcados` (quantos deles já estão estudados) |
@@ -130,7 +149,7 @@ Cada material do arquivo substitui o material inteiro no banco; os de fora do ar
 | `materiais[i].item` | sim, sem `apagar` | texto | chave completa de item de edital importado (matéria, assunto ou tópico) |
 | `materiais[i].tipo` | sim, sem `apagar` | texto | chave de `material_tipo`; `video` quando o link é do YouTube |
 | `materiais[i].titulo` | sim, sem `apagar` | texto | até 120, uma linha |
-| `materiais[i].link` | sim, sem `apagar` | texto | até 2000; regras em "Links" |
+| `materiais[i].link` | sim, sem `apagar` | texto | até 2000; regras em "Links" (o PDF feito por você: `materiais/<chave>.pdf`) |
 | `materiais[i].duracao` | não | texto | `M:SS` ou `H:MM:SS`, de 0:01 a 99:59:59 (em "Duração"); no vídeo, a do YouTube; nos outros tipos, o tempo estimado de leitura ou estudo (a tela mostra "~45 min") |
 | `materiais[i].descricao` | não | texto | até 300; pode ter quebra de linha (só LF), não nas pontas |
 | `materiais[i].ordem` | não | inteiro | 1 a 999: posição no grupo |
@@ -165,7 +184,7 @@ Cada material do arquivo substitui o material inteiro no banco; os de fora do ar
 | item | `materiais[0].item: "lingua-portuguesa/concordancia-regencia-crase/crase" não é chave de item de edital importado (use a chave completa: edital/cargo/matéria/...)` · `materiais[0].item: precisa ser um texto` |
 | tipo | `materiais[0].tipo: "aula" não é um tipo de material (use video, pdf, legislacao, outro)` · `materiais[0].tipo: tipo 'artigo' não existe mais: use 'outro'` · `materiais[0].tipo: o link é do YouTube; o tipo é "video", não "outro"` |
 | texto | `o texto está vazio` · `o texto tem caractere de controle (quebra de linha, tabulação...)` · `o texto tem espaço sobrando no início ou no fim` · `o texto tem um \u sem par (metade de um caractere UTF-16)` · `materiais[0].titulo: o texto tem 121 caracteres (máximo 120)` · na descrição: `o texto tem caractere de controle (só a quebra de linha é aceita)` |
-| link | `o link precisa começar com http:// ou https://, ou ser o caminho completo de um arquivo (/home/... ou C:\...)` · `use o caminho do arquivo (/home/... ou C:\...), não um endereço file://` · `o endereço do site está incompleto ou inválido (depois de https:// vem o domínio, como www.planalto.gov.br)` · `o link tem espaço; num endereço da web, o espaço vira %20` · `o arquivo é um programa (.exe, .bat, .sh...): um material é para ler ou assistir` · `o texto tem 2001 caracteres (máximo 2000)` |
+| link | `o material feito pelo agente é o PDF em brain/materiais: materiais/<nome>.pdf (o nome sem pasta, terminado em .pdf)` · `o link precisa começar com http:// ou https://, ou ser o caminho completo de um arquivo (/home/... ou C:\...)` · `use o caminho do arquivo (/home/... ou C:\...), não um endereço file://` · `o endereço do site está incompleto ou inválido (depois de https:// vem o domínio, como www.planalto.gov.br)` · `o link tem espaço; num endereço da web, o espaço vira %20` · `o arquivo é um programa (.exe, .bat, .sh...): um material é para ler ou assistir` · `o texto tem 2001 caracteres (máximo 2000)` |
 | duração | `materiais[0].duracao: "1h20" não é uma duração válida (use M:SS ou H:MM:SS, como o YouTube mostra: "42:18", "1:05:30")` · `precisa ser um texto (M:SS ou H:MM:SS, como o YouTube mostra)` · `a duração é zero` |
 | ordem | `materiais[0].ordem: 0 está fora da faixa (1 a 999)` · `precisa ser um número inteiro` |
 | apagar | `materiais[0].apagar: só aceita true (para manter o material, tire o campo)` · `materiais[0].apagar: um material com "apagar" leva só a chave` |
@@ -204,12 +223,13 @@ O resumo diz quantos materiais são novos, alterados, iguais e apagados (linha d
 
 **O link serve?** Depois das regras de texto (vazio, controle, espaço nas pontas, até 2000), na ordem:
 
+0. Começa por `materiais/`: é o PDF feito por você; o resto precisa ser só o nome do arquivo (sem `/` nem `\`, sem começar por `.`), terminado em `.pdf` sem diferença de maiúsculas, senão → **próprio**. Serve.
 1. Começa por `http://` ou `https://` (sem diferença de maiúsculas): com espaço (ou U+00A0) em qualquer lugar → **espaço**; a autoridade (até `/`, `?`, `#`) precisa casar `[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?`, senão → **endereço**. Serve.
 2. Começa por `file:` → **file**.
 3. Caminho completo: começa por `/`, por letra + `:\` ou `:/` (Windows), ou por `\\` (rede do Windows). O nome do arquivo (depois da última `/` ou `\`) é lido como o Windows o resolve: partido nos `:` (um fluxo do NTFS, como `a.exe::$DATA`, abre o programa) e cada parte sem os `.` e espaços do fim (`a.exe.` abre `a.exe`). Se alguma parte tem extensão de programa, sem diferença de maiúsculas (`exe msi bat cmd com scr pif cpl ps1 vbs vbe js jse wsf wsh hta lnk reg jar sh desktop appimage run`) → **programa**. Serve. O arquivo não precisa existir (o link pode ser de outra máquina; o app avisa "Arquivo não encontrado" ao acessar).
 4. Qualquer outra coisa (outro esquema, caminho relativo, `~/`) → **esquema**.
 
-As mensagens são as da tabela acima (**esquema**, **file**, **endereço**, **espaço**, **programa**): o popup mostra no campo, a importação depois do caminho.
+As mensagens são as da tabela acima (**próprio**, **esquema**, **file**, **endereço**, **espaço**, **programa**): o popup mostra no campo, a importação depois do caminho.
 
 | Entrada | Resultado |
 |---|---|
@@ -220,6 +240,8 @@ As mensagens são as da tabela acima (**esquema**, **file**, **endereço**, **es
 | `https:/exemplo.com`, `ftp://exemplo.com/a.pdf`, `javascript:alert(1)`, `mailto:alguem@exemplo.com`, `www.planalto.gov.br`, `Documentos/apostila.pdf`, `~/apostila.pdf`, `C:` | esquema |
 | `file:///home/dahaka/apostila.pdf`, `FILE:///C:/apostila.pdf` | file |
 | `/home/dahaka/Documentos/Lei 90 compilada.pdf`, `C:\Users\dahaka\Documents\apostila.pdf`, `C:/Users/dahaka/apostila.pdf`, `\\servidor\pasta\apostila.pdf`, `/home/dahaka/sem-extensao`, `/home/dahaka/pasta.exe/apostila.pdf`, `/home/dahaka/Aula 1: Crase.pdf`, `C:\x\a.pdf.` | serve |
+| `materiais/ce-recurso-administrativo.pdf`, `materiais/Resumo LRF.PDF` | serve (o PDF feito por você) |
+| `materiais/a/b.pdf`, `materiais/../x.pdf`, `materiais/.oculto.pdf`, `materiais/x.html`, `materiais/` | próprio |
 | `/home/dahaka/instalar.exe`, `C:\x\atalho.LNK`, `/home/dahaka/script.sh`, `/home/dahaka/app.AppImage`, `C:\x\a.exe.`, `C:\x\a.exe . .`, `C:\x\a.exe::$DATA`, `C:\x\a.pdf:b.exe:$DATA` | programa |
 
 #### Duração

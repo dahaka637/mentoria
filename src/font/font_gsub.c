@@ -4,8 +4,9 @@
 // junta os lookups dos recursos 'ccmp', 'liga' e 'rlig' sem repetição e em ordem crescente de
 // índice; de cada lookup tipo 4 — ou tipo 7 (extensão) apontando para o tipo 4 — guarda as
 // subtabelas LigatureSubst de formato 1 cujo cabeçalho cabe na tabela. As outras substituições
-// (inclusive as contextuais, tipos 5 e 6) ficam de fora: no Noto Emoji, só as bandeiras dependem
-// delas, e saem como as duas letras.
+// (inclusive as contextuais, tipos 5 e 6) ficam de fora: no Noto Color Emoji, elas só trocam as
+// sequências inválidas (um indicador regional sem par, uma bandeira de região desconhecida) pelo
+// glifo da bandeira desconhecida; sem elas, essas saem como os caracteres soltos.
 //
 // Aplicação (font_gsub_ligate): os lookups em ordem; em cada um, da esquerda para a direita, a
 // primeira subtabela cuja Coverage tem o glifo da posição e, no LigatureSet dele, a primeira
@@ -13,7 +14,7 @@
 // pelo glifo da ligadura; sem ligadura, a posição anda um glifo. As leituras dentro das
 // subtabelas são todas verificadas: uma ligadura que aponta para fora não se aplica.
 
-// Subtabelas de ligadura aproveitadas por face (o Noto Emoji usa 2).
+// Subtabelas de ligadura aproveitadas por face (o Noto Color Emoji usa 2).
 #define FONT_LIG_MAX_SUBTABLES 64u
 
 // Tipos de lookup usados.

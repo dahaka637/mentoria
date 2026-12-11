@@ -973,6 +973,11 @@ void ui_list_end(UI_State *ui);
 typedef void UI_PaintFn(void *user, R_Frame *render, Rect rect, Rect visible);
 void ui_node_paint(UI_State *ui, UI_PaintFn *paint, void *user);
 
+// Um glifo do cache de fontes com o canto em (x, y) px: a máscara pintada na cor `color`, ou o
+// glifo colorido (Font_GlyphBitmap.pixels) com o alfa de `color` como opacidade (o texto esmaecido
+// esmaece os emoji junto). Para quem desenha texto por conta própria (o documento das notas).
+void ui_draw_glyph(R_Frame *render, i32 x, i32 y, Font_GlyphBitmap glyph, Color color);
+
 // ---- Semântica (acessibilidade) -----------------------------------------------------
 //
 // O papel, o nome, o valor e o estado dos controles, para quem não vê os pixels: os testes (que

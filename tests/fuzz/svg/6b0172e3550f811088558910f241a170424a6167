@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <title>Fases da licita√ß√£o (Lei 14.133/2021)</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-star_t-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+ze: 14px; fill: #0f172a; text-anchor: middle(#seta9; }
+    </style>
+  </defs>
+  <rect class="caixa" x="20" y="30" width="160" height="56" rx="10"/>
+  <text class="rotulo" x="100" y="58">Prep-->t√						≥ria</text>
+  <rect class√›úûñáûîont-weight="71" width="160" height="560" cy="262" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="7ex 4"/>
+  <text claqs="rotulo" x="320" y="262" font-weight="bold">‚öñÔ∏è ?</text>
+  <line 1x="180" y1="262" x2="290" y2="262" class="seta"/>
+</svg>

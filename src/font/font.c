@@ -6,7 +6,8 @@
 //   font_gpos.c   kerning de pares da tabela GPOS
 //   font_gsub.c   ligaduras da tabela GSUB (as sequências de emoji)
 //   font_shape.c  o glifo de cada trecho (reserva, sequências) e o texto em uma linha
-//   font_cache.c  rasterização dos glifos e cache das máscaras
+//   font_cache.c  rasterização dos glifos e cache das máscaras (e dos glifos coloridos)
+//   font_colr.c   glifos coloridos (COLR e CPAL) desenhados na pintura do raster
 //   font_math.c   tabela MATH (fórmulas) e caixa dos glifos
 
 #include "font/font.h"
@@ -90,6 +91,7 @@ static inline Str8 font_tail(Str8 data, u64 at)
 typedef enum : u8 {
     FONT_CMAP_SEGMENTS = 4, // formato 4: segmentos do BMP
     FONT_CMAP_GROUPS = 12,  // formato 12: grupos de 32 bits
+    FONT_CMAP_RANGES = 13,  // formato 13: grupos de 32 bits, todo o grupo num glifo só
 } Font_CmapFormat;
 
 // Marca "glifo fora da cobertura" nos vetores do kerning.
@@ -159,6 +161,21 @@ struct Font_Face {
     const Font_Face *fallbacks[FONT_FALLBACK_MAX];
     u32 fallback_count;
 
+    // Glifos coloridos (font_colr.c): as listas da COLR com os cabeçalhos conferidos (vazias se
+    // ausentes ou inválidas) e a paleta 0 da CPAL.
+    Str8 colr_bases; // BaseGlyphList (versão 1)
+    u32 colr_base_count;
+    Str8 colr_layers; // LayerList
+    u32 colr_layer_count;
+    Str8 colr_clips; // ClipList
+    u32 colr_clip_count;
+    Str8 colr_v0_bases; // BaseGlyphRecords (versão 0)
+    u32 colr_v0_base_count;
+    Str8 colr_v0_layers; // LayerRecords
+    u32 colr_v0_layer_count;
+    Color *palette;
+    u32 palette_count;
+
     // Tabela MATH (font_math.c): fatias das subtabelas usadas, vazias se ausentes ou inválidas.
     Str8 math_constants;
     Str8 math_italics;     // MathItalicsCorrectionInfo
@@ -185,10 +202,23 @@ static void font_math_load(Font_Face *face, Str8 math);
 // font_math.c: o índice de `glyph` numa tabela Coverage (formatos 1 e 2); false se não está.
 static bool font_coverage_find(Str8 coverage, u32 glyph, u32 *index);
 
+// font_colr.c: guarda as listas da COLR e a paleta da CPAL (nada se ausentes; o que for inválido
+// fica de fora).
+static void font_colr_load(Font_Face *face, Arena *arena, Str8 colr, Str8 cpal);
+
+// font_colr.c: true se o glifo da própria face tem desenho na COLR.
+static bool font_colr_has(const Font_Face *face, u32 glyph);
+
+// font_colr.c: desenha o glifo colorido da própria face em `arena` (false: ele não é colorido).
+static bool font_colr_render(Arena *arena, const Font_Face *face, u32 glyph, f32 size_px,
+                             u32 subpixel, Color foreground, Font_GlyphBitmap *out,
+                             bool *used_foreground);
+
 #include "font/font_ttf.c"
 #include "font/font_glyf.c"
 #include "font/font_gpos.c"
 #include "font/font_gsub.c"
 #include "font/font_shape.c"
 #include "font/font_cache.c"
+#include "font/font_colr.c"
 #include "font/font_math.c"

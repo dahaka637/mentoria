@@ -29,6 +29,12 @@ static const u8 DB_SQL_IMPORTAR_MATERIAIS[] = {
 #define DB_LINK_SPACE "o link tem espaço; num endereço da web, o espaço vira %20"
 #define DB_LINK_PROGRAM \
     "o arquivo é um programa (.exe, .bat, .sh...): um material é para ler ou assistir"
+#define DB_LINK_OWN                                                                              \
+    "o material feito pelo agente é o PDF em brain/materiais: materiais/<nome>.pdf (o nome sem " \
+    "pasta, terminado em .pdf)"
+// O começo do link de um material feito pelo agente (db_material_own) e a origem dele na tela.
+#define DB_LINK_OWN_PREFIX "materiais/"
+#define DB_LINK_OWN_ORIGIN "Feito pelo agente"
 
 // Extensões de programa (em minúsculas): um material nunca roda nada ao ser aberto. A plataforma
 // confere de novo antes de abrir.
@@ -236,8 +242,24 @@ static bool db_is_web_authority(Str8 authority)
     return true;
 }
 
+bool db_material_own(Str8 link)
+{
+    Str8 prefix = S8(DB_LINK_OWN_PREFIX);
+    if (!str8_starts_with(link, prefix)) {
+        return false;
+    }
+    Str8 name = str8_skip(link, prefix.len);
+    if (name.len <= 4 || name.data[0] == '.' || db_find_any(name, "/\\") < name.len) {
+        return false;
+    }
+    return db_equal_nocase(str8_skip(name, name.len - 4), S8(".pdf"));
+}
+
 Str8 db_material_link_problem(Str8 link)
 {
+    if (str8_starts_with(link, S8(DB_LINK_OWN_PREFIX))) {
+        return db_material_own(link) ? (Str8) {} : S8(DB_LINK_OWN);
+    }
     Str8 rest = {};
     if (db_http_rest(link, &rest)) {
         if (db_find_any(link, " ") < link.len || str8_find(link, S8("\xC2\xA0"), 0) < link.len) {
@@ -704,6 +726,9 @@ static const char DB_SQL_MATERIAL_TODOS[] = DB_SQL_MATERIAL_GRUPOS(
 // fogo, 30 mil materiais, 80 ms). test_link_origin confere as duas sobre os casos difíceis.
 static Str8 db_material_link_origin(Arena *arena, Str8 link)
 {
+    if (db_material_own(link)) {
+        return S8(DB_LINK_OWN_ORIGIN);
+    }
     static const char *const schemes[] = {"http://", "https://"};
     u64 start = 0;
     for (u32 s = 0; s < ARRAY_COUNT(schemes) && start == 0; s++) {
@@ -778,6 +803,7 @@ static bool db_material_read(sqlite3_stmt *stmt, Arena *arena, Db_Material *mate
         return false;
     }
     material->seconds = MAX(seconds, 0); // NULL (sem duração) vira 0
+    material->own = db_material_own(material->link);
     material->playlist = sqlite3_column_int(stmt, 20) != 0;
     material->fetching = sqlite3_column_int(stmt, 23) != 0;
     material->thumbnail_size = (u32) thumbnail_bytes;

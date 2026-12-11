@@ -734,8 +734,8 @@ static void ui_text_draw_glyph_as(const UI_State *ui, R_Frame *render, const Fon
     f32 quantized = floorf(pen_x * steps + 0.5f);
     f32 pixel = floorf(quantized / steps);
     u32 subpixel = (u32) (quantized - pixel * steps);
-    Font_GlyphBitmap mask = font_cache_glyph(ui->font_cache, face, glyph, size_px, subpixel);
-    if (mask.coverage == nullptr) {
+    Font_GlyphBitmap mask = font_cache_glyph(ui->font_cache, face, glyph, size_px, subpixel, color);
+    if (mask.coverage == nullptr && mask.pixels == nullptr) {
         return;
     }
     i32 x = ui_i32(pixel) + mask.offset_x;
@@ -743,7 +743,28 @@ static void ui_text_draw_glyph_as(const UI_State *ui, R_Frame *render, const Fon
     bool outside = (f32) x >= clip.x1 || (f32) (x + mask.width) <= clip.x0 || (f32) y >= clip.y1 ||
                    (f32) (y + mask.height) <= clip.y0;
     if (!outside) {
-        r_mask(render, x, y, mask.coverage, mask.width, mask.height, mask.stride, color);
+        ui_draw_glyph(render, x, y, mask, color);
+    }
+}
+
+void ui_draw_glyph(R_Frame *render, i32 x, i32 y, Font_GlyphBitmap glyph, Color color)
+{
+    ASSERT(render != nullptr);
+    if (glyph.coverage != nullptr) {
+        r_mask(render, x, y, glyph.coverage, glyph.width, glyph.height, glyph.stride, color);
+        return;
+    }
+    if (glyph.pixels == nullptr || color_a(color) == 0) {
+        return;
+    }
+    Bitmap image = {(u32 *) glyph.pixels, glyph.width, glyph.height, glyph.stride, glyph.id};
+    bool faded = color_a(color) < 255;
+    if (faded) {
+        r_push_alpha(render, (f32) color_a(color) / 255.0f);
+    }
+    r_image(render, x, y, image, (R_Corners) {0}, false);
+    if (faded) {
+        r_pop_alpha(render);
     }
 }
 
@@ -1021,13 +1042,10 @@ static void ui_icon_draw(const UI_State *ui, R_Frame *render, const UI_Node *nod
     f32 em = icon->ascent + icon->descent;
     f32 baseline = box.y0 + ui_round((rect_height(box) - em) * 0.5f + icon->ascent);
     Font_GlyphBitmap mask =
-        font_cache_glyph(ui->font_cache, icon->font, icon->glyph, icon->size_px, 0);
-    if (mask.coverage == nullptr) {
-        return;
-    }
+        font_cache_glyph(ui->font_cache, icon->font, icon->glyph, icon->size_px, 0, icon->color);
     i32 x = ui_i32(pen) + mask.offset_x;
     i32 y = ui_i32(baseline) + mask.offset_y;
-    r_mask(render, x, y, mask.coverage, mask.width, mask.height, mask.stride, icon->color);
+    ui_draw_glyph(render, x, y, mask, icon->color);
 }
 
 // ---- Imagens --------------------------------------------------------------------------------

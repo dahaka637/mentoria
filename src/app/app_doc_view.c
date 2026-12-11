@@ -151,12 +151,27 @@ static f32 app_doc_measure(const App_Doc *doc, App_DocBox *box, f32 left, f32 to
     return box->height;
 }
 
-// O id de um alvo: derivado do id do documento (o mesmo antes e dentro do nó dele).
-static UI_Id app_doc_target_id(const App_Doc *doc, const App_DocTarget *target)
+// O id de um alvo: derivado do id do documento (o mesmo antes e dentro do nó dele) e de quem o
+// alvo é (os botões de um baralho têm o mesmo id em todas as páginas: o foco fica ao trocar).
+static UI_Id app_doc_target_key(const App_Doc *doc, App_DocTargetKind kind, u32 index, u32 part)
 {
-    u64 key = (u64) target->kind << 60u ^ (u64) target->index << 24u ^ (u64) target->part;
+    u64 key = (u64) kind << 60u ^ (u64) index << 24u ^ (u64) part;
     UI_Id id = hash_u64(doc->id ^ hash_u64(key + 0x7461726765ULL));
     return id != 0 ? id : 1;
+}
+
+static UI_Id app_doc_target_id(const App_Doc *doc, const App_DocTarget *target)
+{
+    return app_doc_target_key(doc, target->kind, target->index, target->part);
+}
+
+// O alvo está no quadro: a folha dele aparece (fora de um recolhível fechado, na página à vista de
+// um baralho) e o recolhível de que ele depende está como ele pede (as alternativas até a resposta,
+// o Refazer depois). Os outros não recebem clique, hover nem Tab.
+static bool app_doc_target_live(const App_DocLayout *layout, const App_DocTarget *target)
+{
+    return target->leaf->shown > 0.0f &&
+           (target->gate == 0 || layout->folds[target->gate - 1u].open == target->gate_open);
 }
 
 static UI_Id app_doc_fold_id(const App_Doc *doc, u32 fold)
@@ -167,25 +182,85 @@ static UI_Id app_doc_fold_id(const App_Doc *doc, u32 fold)
 
 // ---- Ações --------------------------------------------------------------------------------------
 
-// Lembra o estado de um recolhível na sessão.
-static void app_doc_remember_fold(App *app, u64 doc, u32 node, bool open)
+// Lembra na sessão o estado `kind` do nó `node` do documento `doc` (App_DocState).
+static void app_doc_remember(App *app, u64 doc, App_DocStateKind kind, u32 node, bool open,
+                             u32 value)
 {
-    for (App_DocFoldState *state = app->doc_folds; state != nullptr; state = state->next) {
-        if (state->doc == doc && state->node == node) {
+    for (App_DocState *state = app->doc_states; state != nullptr; state = state->next) {
+        if (state->doc == doc && state->kind == kind && state->node == node) {
             state->open = open;
+            state->value = value;
             return;
         }
     }
-    App_DocFoldState *state = PUSH_STRUCT(app->doc_keep_arena, App_DocFoldState);
-    *state = (App_DocFoldState) {.next = app->doc_folds, .doc = doc, .node = node, .open = open};
-    app->doc_folds = state;
+    App_DocState *state = PUSH_STRUCT(app->doc_keep_arena, App_DocState);
+    *state = (App_DocState) {.next = app->doc_states,
+                             .doc = doc,
+                             .node = node,
+                             .kind = kind,
+                             .open = open,
+                             .value = value};
+    app->doc_states = state;
 }
 
 static void app_doc_toggle(App *app, App_Doc *doc, u32 fold, bool open)
 {
     App_DocFold *f = &doc->layout.folds[fold];
     f->open = open;
-    app_doc_remember_fold(app, doc->key, f->node, open);
+    app_doc_remember(app, doc->key, APP_DOC_STATE_FOLD, f->node, open, 0);
+}
+
+// Põe o cartão `card` à vista no baralho `deck` (o que sai desvira).
+static void app_doc_deck_go(App *app, App_Doc *doc, u32 deck, u32 card)
+{
+    App_DocLayout *layout = &doc->layout;
+    App_DocDeck *d = &layout->decks[deck];
+    if (card == d->current || card >= d->count) {
+        return;
+    }
+    u32 back = d->fold + 2u * d->current + 1u;
+    if (layout->folds[back].open) {
+        app_doc_toggle(app, doc, back, false);
+    }
+    layout->folds[d->fold + 2u * d->current].open = false;
+    layout->folds[d->fold + 2u * card].open = true;
+    d->current = card;
+    app_doc_remember(app, doc->key, APP_DOC_STATE_DECK, d->node, false, card);
+}
+
+// Responde o teste `quiz` com a alternativa `chosen` (1 + o índice; 0 = de novo, sem resposta).
+static void app_doc_quiz_answer(App *app, App_Doc *doc, u32 quiz, u32 chosen)
+{
+    App_DocLayout *layout = &doc->layout;
+    App_DocQuiz *q = &layout->quizzes[quiz];
+    q->chosen = chosen;
+    layout->folds[q->fold].open = chosen != 0;
+    for (u32 k = 0; k < q->count; k++) {
+        layout->folds[q->fold + 1u + k].open = chosen == k + 1u;
+    }
+    app_doc_remember(app, doc->key, APP_DOC_STATE_QUIZ, q->node, false, chosen);
+}
+
+// O veredito de um teste respondido ("Você acertou: B." ou "Você marcou A; a certa é B."), na
+// arena do quadro; vazio sem resposta.
+static Str8 app_doc_quiz_verdict(App *app, const App_DocQuiz *q)
+{
+    if (q->chosen == 0) {
+        return (Str8) {0};
+    }
+    u32 mine = q->chosen - 1u;
+    Str8 letter = str8_prefix(q->names[mine], 1);
+    if (q->right[mine]) {
+        return str8_fmt(app->frame_arena, "Você acertou: %.*s.", (int) letter.len,
+                        (const char *) letter.data);
+    }
+    u32 right = 0;
+    while (right + 1u < q->count && !q->right[right]) {
+        right++;
+    }
+    Str8 good = str8_prefix(q->names[right], 1);
+    return str8_fmt(app->frame_arena, "Você marcou %.*s; a certa é %.*s.", (int) letter.len,
+                    (const char *) letter.data, (int) good.len, (const char *) good.data);
 }
 
 // Rola o contêiner do documento até `y` px do topo dele (com a margem do salto).
@@ -213,8 +288,14 @@ static bool app_doc_open_around(App *app, App_Doc *doc, App_DocBox *box, const A
     }
     for (App_DocBox *child = box->first; child != nullptr; child = child->next) {
         if (app_doc_open_around(app, doc, child, target)) {
-            if (box->kind == APP_DOC_FOLD && !box->invert && !doc->layout.folds[box->fold].open) {
-                app_doc_toggle(app, doc, box->fold, true);
+            const App_DocFold *fold =
+                box->kind == APP_DOC_FOLD ? &doc->layout.folds[box->fold] : nullptr;
+            if (fold != nullptr && !box->invert && !fold->open) {
+                if (fold->role == APP_DOC_FOLD_PAGE) {
+                    app_doc_deck_go(app, doc, fold->owner, fold->slot); // o cartão de dentro
+                } else {
+                    app_doc_toggle(app, doc, box->fold, true);
+                }
             }
             return true;
         }
@@ -346,6 +427,32 @@ static void app_doc_activate(App *app, App_Doc *doc, u32 index, bool keyboard,
         }
         break;
     }
+    case APP_DOC_TARGET_DECK: {
+        App_DocDeck *deck = &layout->decks[target->index];
+        if (target->part == APP_DOC_DECK_FLIP) {
+            u32 back = deck->fold + 2u * deck->current + 1u;
+            app_doc_toggle(app, doc, back, !layout->folds[back].open);
+        } else {
+            u32 step = target->part == APP_DOC_DECK_NEXT ? 1u : deck->count - 1u;
+            app_doc_deck_go(app, doc, target->index, (deck->current + step) % deck->count);
+        }
+        events->fold_toggled = true;
+        break;
+    }
+    case APP_DOC_TARGET_QUIZ: {
+        bool redo = target->part == APP_DOC_QUIZ_REDO;
+        app_doc_quiz_answer(app, doc, target->index, redo ? 0u : target->part + 1u);
+        events->fold_toggled = true;
+        // O foco vai para onde a ação continua: o Refazer depois da resposta, a primeira
+        // alternativa depois do Refazer (o alvo clicado sai do quadro).
+        if (keyboard) {
+            ui_focus_set(app->ui,
+                         app_doc_target_key(doc, APP_DOC_TARGET_QUIZ, target->index,
+                                            redo ? 0u : APP_DOC_QUIZ_REDO),
+                         true);
+        }
+        break;
+    }
     case APP_DOC_TARGET_CHART:
     case APP_DOC_TARGET_SCROLL:
         break;
@@ -410,30 +517,65 @@ typedef struct App_DocHit {
     f32 dx;
 } App_DocHit;
 
-// O texto do documento sem as linhas das folhas escondidas (dentro de um recolhível fechado): os
-// trechos delas, em App_DocLayout.text, saem; o resto fica na ordem (em `arena`).
+// Um trecho do fluxo que sai do texto à vista: as linhas de uma folha escondida, ou a resposta
+// de uma lacuna fechada (que vira "…").
+typedef struct App_DocCut {
+    u32 begin, end;
+    bool cloze;
+} App_DocCut;
+
+static int app_doc_cut_order(const void *a, const void *b)
+{
+    u32 x = ((const App_DocCut *) a)->begin;
+    u32 y = ((const App_DocCut *) b)->begin;
+    return x < y ? -1 : (x > y ? 1 : 0);
+}
+
+// O texto do documento sem o que não está à vista: as linhas das folhas escondidas (dentro de um
+// recolhível fechado, numa página do baralho que não aparece) e as respostas das lacunas fechadas;
+// o resto fica na ordem (em `arena`).
 static Str8 app_doc_visible_text(Arena *arena, const App_DocLayout *layout)
 {
-    u8 *out = PUSH_ARRAY_NO_ZERO(arena, u8, layout->text_len + 1u);
-    u32 len = 0;
-    u32 cursor = 0;
+    TempArena scratch = scratch_begin(&arena, 1);
+    App_DocCut *cuts = PUSH_ARRAY_NO_ZERO(scratch.arena, App_DocCut,
+                                          layout->sel_line_count + layout->fold_count + 1u);
+    u32 count = 0;
     for (u32 i = 0; i < layout->sel_line_count; i++) {
         const App_DocSelLine *line = &layout->sel_lines[i];
-        if (line->count == 0 || line->leaf->shown > 0.0f) {
-            continue;
+        if (line->count > 0 && line->leaf->shown <= 0.0f) {
+            const App_DocSelAtom *atoms = &layout->sel_atoms[line->first];
+            cuts[count++] = (App_DocCut) {atoms[0].begin, atoms[line->count - 1].end, false};
         }
-        const App_DocSelAtom *atoms = &layout->sel_atoms[line->first];
-        u32 begin = MIN(atoms[0].begin, layout->text_len);
-        u32 end = MIN(MAX(atoms[line->count - 1].end, begin), layout->text_len);
-        if (begin < cursor) {
-            begin = cursor; // as linhas vêm na ordem da leitura; um trecho já pulado não volta
+    }
+    for (u32 i = 0; i < layout->fold_count; i++) {
+        const App_DocFold *fold = &layout->folds[i];
+        if (fold->role == APP_DOC_FOLD_CLOZE && !fold->open && fold->text_end > fold->text_begin) {
+            cuts[count++] = (App_DocCut) {fold->text_begin, fold->text_end, true};
         }
+    }
+    qsort(cuts, count, sizeof(*cuts), app_doc_cut_order);
+    static const Str8 hidden = APP_STR8_INIT("…");
+    u8 *out = PUSH_ARRAY_NO_ZERO(arena, u8, layout->text_len + (u64) count * hidden.len + 1u);
+    u32 len = 0;
+    u32 cursor = 0;
+    for (u32 i = 0; i < count; i++) {
+        u32 begin = MIN(cuts[i].begin, layout->text_len);
+        u32 end = MIN(MAX(cuts[i].end, begin), layout->text_len);
+        if (end <= cursor) {
+            continue; // dentro de um trecho já pulado (a lacuna numa folha escondida)
+        }
+        begin = MAX(begin, cursor);
         memcpy(out + len, layout->text + cursor, begin - cursor);
         len += begin - cursor;
-        cursor = MAX(cursor, end);
+        if (cuts[i].cloze) {
+            memcpy(out + len, hidden.data, hidden.len);
+            len += (u32) hidden.len;
+        }
+        cursor = end;
     }
     memcpy(out + len, layout->text + cursor, layout->text_len - cursor);
     len += layout->text_len - cursor;
+    scratch_end(scratch);
     return str8(out, len);
 }
 
@@ -574,7 +716,7 @@ static bool app_doc_press_area(const App *app, const App_Doc *doc, V2 p)
     for (u32 i = 0; i < layout->target_count; i++) {
         const App_DocTarget *target = &layout->targets[i];
         const App_DocBox *leaf = target->leaf;
-        if (leaf->shown <= 0.0f) {
+        if (!app_doc_target_live(layout, target)) {
             continue;
         }
         f32 shift = target->scrolls && leaf->scroller != 0
@@ -651,19 +793,65 @@ static void app_doc_target_semantic(App *app, const App_DocLayout *layout,
     }
     case APP_DOC_TARGET_FOLD: {
         // Cada botão diz o que abre: a pergunta pelo número, o recolhível pelo título, o gráfico
-        // pela troca (eram todos "Mostrar a resposta" ou "Recolhível").
+        // pela troca, a lacuna pela resposta quando aberta (eram todos "Mostrar a resposta" ou
+        // "Recolhível").
         const App_DocFold *fold = &layout->folds[target->index];
-        Str8 name = fold->question
-                        ? app_semantic_fmt(app, "%s a resposta da pergunta %u",
-                                           fold->open ? "Esconder" : "Mostrar", fold->number)
-                    : fold->instant      ? (fold->open ? S8("Ver gráfico") : S8("Ver tabela"))
-                    : fold->name.len > 0 ? fold->name
-                                         : S8("Recolhível");
+        Str8 name = fold->name.len > 0 ? fold->name : S8("Recolhível");
+        Str8 description = {0};
+        switch (fold->role) {
+        case APP_DOC_FOLD_QUESTION:
+            name = app_semantic_fmt(app, "%s a resposta da pergunta %u",
+                                    fold->open ? "Esconder" : "Mostrar", fold->number);
+            break;
+        case APP_DOC_FOLD_CHART:
+            name = fold->open ? S8("Ver gráfico") : S8("Ver tabela");
+            break;
+        case APP_DOC_FOLD_CLOZE:
+            name = fold->open ? fold->name : S8("Mostrar a lacuna");
+            description = fold->open ? S8("Lacuna")
+                          : fold->hint.len > 0
+                              ? app_semantic_fmt(app, "Dica: %.*s", (int) fold->hint.len,
+                                                 (const char *) fold->hint.data)
+                              : (Str8) {0};
+            break;
+        default:
+            break;
+        }
         s = (UI_Semantic) {
             .role = UI_ROLE_BUTTON,
             .name = name,
+            .description = description,
             .states = fold->open ? (u16) UI_SEM_EXPANDED : (u16) UI_SEM_COLLAPSED,
         };
+        break;
+    }
+    case APP_DOC_TARGET_DECK: {
+        const App_DocDeck *deck = &layout->decks[target->index];
+        if (target->part == APP_DOC_DECK_FLIP) {
+            bool open = layout->folds[deck->fold + 2u * deck->current + 1u].open;
+            s = (UI_Semantic) {
+                .role = UI_ROLE_BUTTON,
+                .name = app_semantic_fmt(app, "%s o verso do cartão %u de %u",
+                                         open ? "Esconder" : "Mostrar", deck->current + 1u,
+                                         deck->count),
+                .states = open ? (u16) UI_SEM_EXPANDED : (u16) UI_SEM_COLLAPSED,
+            };
+        } else {
+            s = (UI_Semantic) {.role = UI_ROLE_BUTTON,
+                               .name = target->part == APP_DOC_DECK_NEXT ? S8("Próximo cartão")
+                                                                         : S8("Cartão anterior")};
+        }
+        break;
+    }
+    case APP_DOC_TARGET_QUIZ: {
+        const App_DocQuiz *quiz = &layout->quizzes[target->index];
+        if (target->part == APP_DOC_QUIZ_REDO) {
+            s = (UI_Semantic) {.role = UI_ROLE_BUTTON,
+                               .name = app_semantic_fmt(app, "Refazer o teste %u", quiz->number),
+                               .description = app_doc_quiz_verdict(app, quiz)};
+        } else {
+            s = (UI_Semantic) {.role = UI_ROLE_RADIO, .name = quiz->names[target->part]};
+        }
         break;
     }
     case APP_DOC_TARGET_NOTE_REF:
@@ -842,8 +1030,8 @@ static void app_doc_draw_glyph(Font_Cache *cache, R_Frame *render, const Font_Fa
     f32 quantized = floorf(pen_x * steps + 0.5f);
     f32 pixel = floorf(quantized / steps);
     u32 subpixel = (u32) (quantized - pixel * steps);
-    Font_GlyphBitmap mask = font_cache_glyph(cache, face, glyph, size, subpixel);
-    if (mask.coverage == nullptr) {
+    Font_GlyphBitmap mask = font_cache_glyph(cache, face, glyph, size, subpixel, color);
+    if (mask.coverage == nullptr && mask.pixels == nullptr) {
         return;
     }
     i32 x = (i32) pixel + mask.offset_x;
@@ -852,7 +1040,7 @@ static void app_doc_draw_glyph(Font_Cache *cache, R_Frame *render, const Font_Fa
         (f32) (y + mask.height) <= clip.y0) {
         return;
     }
-    r_mask(render, x, y, mask.coverage, mask.width, mask.height, mask.stride, color);
+    ui_draw_glyph(render, x, y, mask, color);
 }
 
 static Rect app_doc_offset(Rect r, f32 x, f32 y)
@@ -962,6 +1150,10 @@ static void app_doc_draw_ops(App_Doc *doc, R_Frame *render, const App_DocBox *bo
         case APP_DOC_OP_MASK:
             r_mask(render, (i32) rect.x0, (i32) rect.y0, op->mask.coverage, op->mask.width,
                    op->mask.height, op->mask.width, op->color);
+            break;
+        case APP_DOC_OP_BITMAP:
+            r_image(render, (i32) floorf(rect.x0), (i32) floorf(rect.y0), op->drawing.bitmap,
+                    (R_Corners) {0}, false);
             break;
         }
         if (scrolls) {
@@ -1074,6 +1266,9 @@ static void app_doc_paint(void *user, R_Frame *render, Rect rect, Rect visible)
     doc->hover_link = 0;
     for (u32 i = 0; i < layout->target_count; i++) {
         App_DocTarget *target = &layout->targets[i];
+        if (!app_doc_target_live(layout, target)) {
+            continue; // fora do quadro anterior (e os botões das outras páginas têm o mesmo id)
+        }
         UI_Id tid = app_doc_target_id(doc, target);
         UI_Signal signal = ui_signal(ui, tid);
         if (signal.hovered) {
@@ -1093,6 +1288,21 @@ static void app_doc_paint(void *user, R_Frame *render, Rect rect, Rect visible)
             while (ui_key_take(ui, tid, KEY_RIGHT, 0)) {
                 app_doc_scroll_by(doc, target->index, step);
             }
+        }
+        if (target->kind == APP_DOC_TARGET_DECK && signal.focused) {
+            // ← e → trocam de cartão com o foco em qualquer botão do baralho.
+            App_DocDeck *deck = &layout->decks[target->index];
+            bool moved = false;
+            while (ui_key_take(ui, tid, KEY_LEFT, 0)) {
+                app_doc_deck_go(app, doc, target->index,
+                                (deck->current + deck->count - 1u) % deck->count);
+                moved = true;
+            }
+            while (ui_key_take(ui, tid, KEY_RIGHT, 0)) {
+                app_doc_deck_go(app, doc, target->index, (deck->current + 1u) % deck->count);
+                moved = true;
+            }
+            events.fold_toggled = events.fold_toggled || moved;
         }
     }
     // 2. As frações dos recolhíveis (o gráfico ⇄ a tabela troca na hora).
@@ -1129,8 +1339,8 @@ static void app_doc_paint(void *user, R_Frame *render, Rect rect, Rect visible)
         for (u32 i = 0; i < layout->target_count; i++) {
             const App_DocTarget *target = &layout->targets[i];
             const App_DocBox *leaf = target->leaf;
-            if (leaf->shown <= 0.0f) {
-                continue; // dentro de um recolhível fechado: nem clique nem Tab
+            if (!app_doc_target_live(layout, target)) {
+                continue; // dentro de um recolhível fechado, ou fora de hora: nem clique nem Tab
             }
             f32 shift = 0.0f;
             if (target->scrolls && leaf->scroller != 0) {

@@ -156,7 +156,7 @@ static void sheet_glyph(Sheet *sheet, Font_Cache *cache, const Font_Face *face, 
 {
     f32 pen = floorf(x);
     u32 subpixel = (u32) ((x - pen) * (f32) FONT_SUBPIXEL_STEPS) % FONT_SUBPIXEL_STEPS;
-    Font_GlyphBitmap bitmap = font_cache_glyph(cache, face, glyph, size_px, subpixel);
+    Font_GlyphBitmap bitmap = font_cache_glyph(cache, face, glyph, size_px, subpixel, 0xFF000000u);
     if (bitmap.coverage == nullptr) {
         return;
     }
@@ -362,7 +362,7 @@ TEST(test_math_table)
     CHECK_EQ_INT(paren.variants[1].glyph, 497);
     CHECK_NEAR(paren.variants[12].advance, 3821, 0);
     CHECK_EQ_INT(paren.part_count, 3);
-    CHECK_EQ_INT(paren.parts[0].glyph, 2762);
+    CHECK_EQ_INT(paren.parts[0].glyph, gid(0x239D)); // ⎝, o gancho de baixo
     CHECK(!paren.parts[0].extender && paren.parts[1].extender && !paren.parts[2].extender);
     CHECK_NEAR(paren.parts[0].end_connector, 250, 0);
     CHECK_NEAR(paren.parts[1].start_connector, 1000, 0);
@@ -867,7 +867,8 @@ TEST(test_delimiters_and_limits)
         if (!glyph->clip_vertical) {
             continue;
         }
-        CHECK(glyph->glyph == 2760 || glyph->glyph == 2761 || glyph->glyph == 2762);
+        CHECK(glyph->glyph == gid(0x239B) || glyph->glyph == gid(0x239C) ||
+              glyph->glyph == gid(0x239D)); // as peças ⎛ ⎜ ⎝
         CHECK(glyph->clip_from < glyph->clip_to);
         if (previous != nullptr) {
             CHECK_NEAR(glyph->clip_to, previous->clip_from, 1e-6f); // de baixo para cima

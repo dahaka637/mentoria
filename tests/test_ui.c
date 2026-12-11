@@ -2113,7 +2113,8 @@ TEST(test_draw_text_subpixel)
             node = test_text(t.ui, S8("I"), &style);
         }
         test_end(&t);
-        Font_GlyphBitmap mask = font_cache_glyph(t.cache, test_font, glyph, 20, (k + 1) % 4);
+        Font_GlyphBitmap mask =
+            font_cache_glyph(t.cache, test_font, glyph, 20, (k + 1) % 4, 0xFF000000u);
         CHECK(mask.coverage != nullptr);
         i32 left = 10 + (i32) ((k + 1) / 4) + mask.offset_x;
         i32 top = (i32) ui_round(node->axis[UI_AXIS_Y].pos + node->text->baseline) + mask.offset_y;

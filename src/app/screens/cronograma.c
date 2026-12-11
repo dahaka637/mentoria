@@ -228,8 +228,7 @@ static void crono_offer_preparation(Crono_Build *b, const Crono_DayPrep *prep)
 // espera do agente (a correção das discursivas enviadas, os objetivos dele).
 static bool crono_block_pending(const Db_CronoBlock *block)
 {
-    if (block->extra || crono_block_done(block) || block->moved_to.len > 0 ||
-        block->discard_reason.len > 0) {
+    if (block->extra || crono_block_done(block) || crono_block_decided(block)) {
         return false;
     }
     return block->items == 0 ||
@@ -431,12 +430,12 @@ static void crono_preparation(Crono_Build *b)
     }
 }
 
-// O plano do dia escolhido: a nota do dia, o que falta preparar e os blocos (ou o estado vazio do
-// dia).
+// O plano do dia escolhido: a nota do dia, o que falta preparar e os blocos que a tela mostra
+// (crono_block_shown), ou o estado vazio do dia: sem plano, ou com o plano todo superado.
 static void crono_day(Crono_Build *b)
 {
     App *app = b->app;
-    if (!b->day->planned) {
+    if (!b->day->planned || crono_day_replanned(b->day)) {
         crono_empty_day(b);
         return;
     }
@@ -453,7 +452,7 @@ static void crono_day(Crono_Build *b)
     UI_NODE(app->ui, 0, 0, &blocks)
     {
         for (u32 i = 0; i < b->day->block_count; i++) {
-            if (!b->day->blocks[i].extra) {
+            if (crono_block_shown(&b->day->blocks[i])) {
                 crono_block(b, i);
             }
         }

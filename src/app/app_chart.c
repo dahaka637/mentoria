@@ -145,7 +145,7 @@ static void app_chart_mask(App_DocBuild *b, App_DocOps *ops, Raster_Path *path, 
 {
     i32 width = (i32) (rect.x1 - rect.x0);
     i32 height = (i32) (rect.y1 - rect.y0);
-    if (width <= 0 || height <= 0 || path->line_count == 0) {
+    if (width <= 0 || height <= 0 || path->point_count == 0) {
         return;
     }
     u8 *coverage = PUSH_ARRAY(b->arena, u8, (u64) width * (u64) height);

@@ -108,10 +108,22 @@ static const char DB_SQL_CRONO_DIAS[] =
     "FROM faixa AS f LEFT JOIN crono_dia AS d ON d.data = f.data "
     "ORDER BY f.data";
 
+// O bloco `b` superado (Db_CronoBlock.superseded): o agente o retomou noutro dia (a origem de outro
+// bloco) ou o descartou, e nada foi estudado nele (v_bloco_tempo). Só se retoma ou descarta um
+// bloco de hoje ou de um dia que passou (a importação recusa o resto), então a regra não depende
+// da data. Uma definição só, para os blocos e para o próximo dia com plano.
+#define DB_SQL_CRONO_SUPERADO                                       \
+    "((EXISTS (SELECT 1 FROM crono_bloco_origem AS so "             \
+    "WHERE so.origem_data = b.data AND so.origem_bloco = b.chave) " \
+    "OR EXISTS (SELECT 1 FROM crono_bloco_descarte AS sd "          \
+    "WHERE sd.data = b.data AND sd.bloco = b.chave)) "              \
+    "AND coalesce((SELECT st.segundos FROM v_bloco_tempo AS st "    \
+    "WHERE st.data = b.data AND st.bloco = b.chave), 0) = 0)"
+
 // Os blocos de [?1, ?2] na ordem do arquivo, com o progresso, o tempo de estudo, a matéria (quando
 // todos os itens são de uma só), a situação de um bloco passado (destino: a data do primeiro
-// bloco que o retoma; descarte: o motivo; as mesmas regras de v_bloco) e quantas tarefas e itens
-// do edital ele tem.
+// bloco que o retoma; descarte: o motivo; as mesmas regras de v_bloco), quantas tarefas e itens
+// do edital ele tem e se ele foi superado (DB_SQL_CRONO_SUPERADO).
 static const char DB_SQL_CRONO_BLOCOS[] =
     "SELECT b.data, b.chave, b.tipo, t.nome, t.icone, b.titulo, b.inicio, b.minutos, b.principal, "
     "b.adicional, b.nota, b.objetivo, f.concluido_em, "
@@ -127,7 +139,7 @@ static const char DB_SQL_CRONO_BLOCOS[] =
     "(SELECT count(*) FROM crono_tarefa AS x WHERE x.data = b.data AND x.bloco = b.chave), "
     "(SELECT count(*) FROM crono_bloco_item AS x WHERE x.data = b.data AND x.bloco = b.chave), "
     "f.por, f.nota, coalesce(an.itens, 0), coalesce(an.feitos, 0), coalesce(an.aguardando, 0), "
-    "coalesce(an.agente, 0) "
+    "coalesce(an.agente, 0), " DB_SQL_CRONO_SUPERADO " "
     "FROM crono_bloco AS b "
     "JOIN crono_tipo AS t ON t.chave = b.tipo "
     "LEFT JOIN crono_bloco_feito AS f ON f.data = b.data AND f.bloco = b.chave "
@@ -171,9 +183,15 @@ static const char DB_SQL_CRONO_ITENS[] =
     "WHERE bi.data BETWEEN ?1 AND ?2 "
     "ORDER BY bi.data, b.ordem, bi.ordem";
 
-// O primeiro dia com plano depois de ?2 (NULL = nenhum) e se há plano em algum dia.
+// O primeiro dia com plano a mostrar depois de ?2 (NULL = nenhum) e se há plano em algum dia. Não
+// conta o dia que teve todos os blocos superados (os adicionais não contam): ele não tem mais
+// plano a mostrar. A folga (dia sem blocos) conta.
 static const char DB_SQL_CRONO_VIZINHOS[] =
-    "SELECT (SELECT min(data) FROM crono_dia WHERE data > ?2), EXISTS (SELECT 1 FROM crono_dia)";
+    "SELECT (SELECT d.data FROM crono_dia AS d WHERE d.data > ?2 "
+    "AND NOT (EXISTS (SELECT 1 FROM crono_bloco AS b WHERE b.data = d.data AND NOT b.adicional) "
+    "AND NOT EXISTS (SELECT 1 FROM crono_bloco AS b WHERE b.data = d.data AND NOT b.adicional "
+    "AND NOT " DB_SQL_CRONO_SUPERADO ")) "
+    "ORDER BY d.data LIMIT 1), EXISTS (SELECT 1 FROM crono_dia)";
 
 // Teto de blocos de um dia e de tarefas ou itens de um bloco aceito na leitura. A importação não
 // passa de 12; o esquema, de 100 (ordem de 0 a 99). O teto só impede que um banco adulterado peça
@@ -328,6 +346,7 @@ static bool db_crono_read_block(Db_CronoLoad *load, sqlite3_stmt *stmt, Db_Crono
     block->study_seconds = sqlite3_column_int64(stmt, 13);
     block->main = sqlite3_column_int(stmt, 8) != 0;
     block->extra = sqlite3_column_int(stmt, 9) != 0;
+    block->superseded = sqlite3_column_int(stmt, 25) != 0;
     if (minutes < 0 || minutes > INT32_MAX || block->study_seconds < 0 ||
         !db_column_utf8(stmt, 1, arena, &block->key) ||
         !db_column_utf8(stmt, 2, arena, &block->type) ||

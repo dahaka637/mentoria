@@ -1,0 +1,58 @@
+/* 09-icones.css — os ícones do app (Font Awesome Free, os mesmos das telas): <i class="icone
+   i-gavel"></i>, cheio; com .contorno, o desenho vazado (só os que o têm: os outros saem cheios). O
+   nome de cada um está em brain/API/icones.txt (a primeira coluna); as classes i-<nome> saem dele
+   (09-icones-nomes.css, feito pelo build). O tamanho e a cor são os do texto em volta. */
+
+.icone {
+    display: inline-block;
+    font-family: var(--icones);
+    font-weight: 900;
+    font-style: normal;
+    font-variant: normal;
+    line-height: 1;
+    text-rendering: auto;
+    -webkit-font-smoothing: antialiased;
+}
+.icone.contorno { font-family: "Icones Contorno", var(--icones); font-weight: 400; }
+/* Tamanhos e cores prontos. */
+.icone.grande { font-size: 1.4em; vertical-align: -0.12em; }
+.icone.enorme { font-size: 2.2em; vertical-align: -0.3em; }
+.icone.na-cor { color: var(--cor); }
+/* O ícone num ladrilho redondo (antes de um título, num cartão). */
+.icone.ladrilho {
+    width: 2.1em;
+    height: 2.1em;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cor) var(--mistura-fundo), var(--papel));
+    color: var(--cor);
+    text-align: center;
+    line-height: 2.1em;
+    font-size: 0.9em;
+}
+
+/* A legenda dos símbolos (o que cada ícone quer dizer no material), em grade:
+   <ul class="legenda-icones"><li><i class="icone i-gavel"></i> Jurisprudência</li>...</ul>. */
+ul.legenda-icones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40mm, 1fr));
+    gap: 2mm 4mm;
+    margin: 1mm 0 4.4mm;
+    padding: 0;
+    list-style: none;
+    font: 400 8.6pt/1.3 var(--sem-serifa);
+    color: var(--suave);
+    break-inside: avoid;
+}
+ul.legenda-icones > li {
+    display: flex;
+    align-items: center;
+    gap: 2.2mm;
+    margin: 0;
+}
+ul.legenda-icones .icone {
+    flex: none;
+    width: 1.5em;
+    text-align: center;
+    font-size: 1.15em;
+    color: var(--cor);
+}

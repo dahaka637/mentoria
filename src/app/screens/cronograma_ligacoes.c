@@ -118,7 +118,7 @@ static Str8 crono_day_name(App *app, i64 day_number)
 // retomado noutro dia e o descartado não esperam nada.
 static u8 crono_block_missing(App *app, Str8 date, const Db_CronoBlock *block)
 {
-    if (block->extra || block->moved_to.len > 0 || block->discard_reason.len > 0) {
+    if (block->extra || crono_block_decided(block)) {
         return 0;
     }
     const Db_CronoBlockLinks *links = app_crono_links(app, date, block->key);

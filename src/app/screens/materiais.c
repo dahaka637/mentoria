@@ -889,6 +889,7 @@ static void mat_row(Mat_Build *b, const App_MatRow *row, const Db_Material *m, u
                                  .type = m->type,
                                  .title = m->title,
                                  .label = app_mat_domain(m->link),
+                                 .own = m->own,
                                  .color = b->color,
                                  .video = m->youtube,
                                  .thumbnail = m->thumbnail,

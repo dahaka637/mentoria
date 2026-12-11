@@ -120,6 +120,7 @@ RANGES = (
     (0x2200, 0x22FF),  # operadores (≤ ≥ ≠ ≈ − ∞)
     (0x2300, 0x23FF),  # técnicos (⌘ ⌥ ⏎, para as teclas)
     (0x2460, 0x24FF),  # alfanuméricos circulados (①)
+    (0x2500, 0x259F),  # desenhos de caixa e blocos (as árvores ├── e os diagramas em texto)
     (0x25A0, 0x25FF),  # formas geométricas (■ ▲ ●)
     (0x2600, 0x27BF),  # símbolos e dingbats (★ ✓ ✗)
     (0xFB00, 0xFB06),  # ligaduras prontas (ﬁ ﬂ)

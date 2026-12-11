@@ -1,0 +1,280 @@
+/* 02-capa.css — o começo e a armação do material: a capa (no alto da primeira página ou numa
+   página inteira), o sumário e o roteiro (preenchidos pelo js/material.js), os objetivos, e as
+   partes e os capítulos de uma apostila, com as aberturas deles. */
+
+/* ---- A capa no alto da primeira página (um material curto, que já começa a ensinar ali) ----- */
+
+.capa {
+    margin: 0 0 var(--espaco-5);
+    padding-bottom: var(--espaco-4);
+    border-bottom: var(--regua-fina) solid var(--borda);
+}
+/* A marca do app: a ferramenta põe a imagem em --logo. */
+.marca {
+    display: flex;
+    align-items: center;
+    font: 600 9pt var(--sem-serifa);
+    color: var(--texto);
+    letter-spacing: 0.01em;
+}
+.marca::before {
+    content: "";
+    width: 6.6mm;
+    height: 6.6mm;
+    margin-right: 2.2mm;
+    background: var(--logo, none) center / contain no-repeat;
+}
+.marca b { font-weight: 600; color: var(--acento); }
+/* A matéria: com a régua curta em sálvia antes dela, a assinatura das aberturas. */
+.capa .materia {
+    margin-top: var(--espaco-5);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cor);
+}
+.capa .materia::before {
+    content: "";
+    display: block;
+    width: var(--regua-abertura);
+    margin-bottom: var(--espaco-2);
+    border-top: 0.8pt solid var(--cor);
+}
+.capa h1 {
+    margin: var(--espaco-2) 0 0;
+    font-size: 26pt;
+    line-height: 1.14;
+    letter-spacing: -0.005em;
+}
+.capa .subtitulo {
+    margin: var(--espaco-2) 0 0;
+    font: 400 12pt/1.4 var(--serifa);
+    color: var(--suave);
+}
+.capa .fatos {
+    margin-top: var(--espaco-3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.6mm 2.6mm;
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--suave);
+}
+.capa .fatos > span + span::before {
+    content: "·";
+    margin-right: 2.6mm;
+    color: var(--fraco);
+}
+/* A estrela dourada: o material foi feito pelo agente (a mesma marca da aba Materiais). O
+   dourado é só dela: a procedência. */
+.estrela {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.2mm;
+    color: var(--dourado);
+    font-weight: 600;
+}
+.estrela svg { width: 3.2mm; height: 3.2mm; fill: var(--dourado); }
+
+/* ---- A capa numa página inteira (.capa.pagina-inteira): a de uma apostila ------------------ */
+/* Na mesma coluna do miolo: a marca no alto; a régua, a matéria, o título e a linha fina no
+   meio; e na base a procedência, o concurso, o cargo e a data (.rodape-capa). */
+
+@page capa {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+}
+.capa.pagina-inteira {
+    page: capa;
+    break-after: page;
+    height: 297mm;
+    margin: 0;
+    padding: 24mm var(--margem-lado) 22mm;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--papel);
+}
+.capa.pagina-inteira .materia { margin-top: 62mm; }
+.capa.pagina-inteira h1 {
+    margin-top: var(--espaco-3);
+    font-size: var(--tipo-capa);
+    line-height: 1.12;
+}
+.capa.pagina-inteira .subtitulo {
+    margin-top: var(--espaco-4);
+    font-size: 13pt;
+    max-width: 125mm;
+}
+.capa.pagina-inteira .fatos {
+    margin-top: auto;
+    padding-top: var(--espaco-3);
+    border-top: var(--regua-fina) solid var(--borda);
+    font-size: 8.5pt;
+}
+.capa.pagina-inteira .rodape-capa {
+    margin: var(--espaco-2) 0 0;
+    font: 400 8.5pt/1.5 var(--sem-serifa);
+    color: var(--suave);
+}
+
+/* ---- O sumário (<nav class="sumario"></nav>, preenchido pelo js/material.js) --------------- */
+/* Aberto, sem caixa, e pode ocupar várias páginas: as partes como grupos, os capítulos e (com
+   data-niveis="3") as seções. Os números são de seção, nunca de página (o navegador não sabe
+   em que página cada título cai): no PDF, cada linha leva ao título. */
+
+.sumario {
+    margin: 0 0 var(--espaco-5);
+}
+.sumario > .titulo, .roteiro > .titulo {
+    margin: 0 0 var(--espaco-2);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+.sumario ol, .roteiro ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.sumario li, .roteiro li { margin: 0; break-inside: avoid; }
+.sumario a, .roteiro a {
+    display: flex;
+    gap: 3mm;
+    color: var(--texto);
+    text-decoration: none;
+}
+.sumario .num, .roteiro .num {
+    flex: none;
+    min-width: 9mm;
+    font: 600 0.92em var(--sem-serifa);
+    color: var(--info);
+}
+/* Os capítulos (ou as seções de um material curto), na Literata. */
+.sumario li.capitulo {
+    padding: 1.4mm 0;
+    border-bottom: var(--regua-fina) solid var(--linha);
+    font: 400 10.5pt/1.4 var(--serifa);
+}
+.sumario li.capitulo > a { font-weight: 600; }
+/* As seções de um capítulo, menores, embaixo dele. */
+.sumario li.capitulo > ol { margin: 0.8mm 0 0.4mm 12mm; }
+.sumario li.secao { font: 400 9pt/1.5 var(--sem-serifa); }
+.sumario li.secao a { color: var(--suave); }
+.sumario li.secao .num { min-width: 9mm; font-size: 1em; color: var(--fraco); }
+/* As partes: o rótulo e o título, com os capítulos dela embaixo. */
+.sumario li.parte { margin-top: var(--espaco-4); }
+.sumario li.parte:first-child { margin-top: 0; }
+.sumario li.parte > a {
+    display: block;
+    margin-bottom: var(--espaco-1);
+    padding-bottom: var(--espaco-1);
+    border-bottom: var(--regua-forte) solid var(--info);
+    font: 600 11pt/1.3 var(--titulo);
+}
+.sumario li.parte > a .num {
+    display: block;
+    margin-bottom: 0.6mm;
+    font-size: 7.6pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* O roteiro de um capítulo (<nav class="roteiro"></nav> na abertura dele): as seções; na abertura
+   de uma parte, os capítulos dela. */
+.roteiro {
+    margin: 0 0 var(--espaco-5);
+    font: 400 9.5pt/1.55 var(--sem-serifa);
+}
+.roteiro li { padding: 0.6mm 0; }
+.roteiro a { color: var(--suave); }
+
+/* ---- Os objetivos: o que o aluno consegue fazer no fim -------------------------------------- */
+
+.objetivos { margin: 0 0 var(--espaco-4); }
+.objetivos > .titulo {
+    margin: 0 0 var(--espaco-1);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cor);
+}
+.objetivos ul { margin: 0; padding-left: 5mm; }
+.objetivos li { margin-bottom: 0.8mm; }
+.objetivos li::marker { content: "– "; color: var(--cor); }
+
+/* ---- As partes (<section class="parte"><h1>...</h1>...</section>) -------------------------- */
+/* Uma página só dela: o rótulo "Parte II", o título, uma linha do que ela cobre e (com
+   <nav class="roteiro"></nav>) os capítulos dela. O espaço vazio tem função: não o encha. */
+
+@page parte {
+    @top-left { content: none; }
+    @top-right { content: none; }
+}
+section.parte {
+    break-before: page;
+    break-after: page;
+    padding-top: 58mm;
+}
+/* A régua curta, o rótulo "Parte II" (de data-numero, que o js/material.js põe) e o título. */
+section.parte::before {
+    content: "";
+    display: block;
+    width: var(--regua-abertura);
+    margin-bottom: var(--espaco-3);
+    border-top: 0.8pt solid var(--info);
+}
+section.parte > h1 {
+    margin: 0;
+    font: 600 var(--tipo-parte)/1.12 var(--titulo);
+}
+section.parte > h1[data-numero]::before {
+    content: attr(data-numero);
+    display: block;
+    margin-bottom: var(--espaco-3);
+    font: 600 10pt var(--sem-serifa);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--info);
+}
+section.parte > h1 + p {
+    margin-top: var(--espaco-4);
+    max-width: 120mm;
+    font-size: 12pt;
+    color: var(--suave);
+}
+section.parte > .roteiro { margin-top: var(--espaco-6); max-width: 120mm; }
+
+/* ---- Os capítulos (<section class="capitulo"><h2>...</h2>...</section>) -------------------- */
+/* Cada um começa numa página nova (o js/material.js dá a ele o cabeçalho com o título). A
+   abertura: o rótulo "Capítulo", o número em sálvia na linha do título grande, e a régua curta;
+   depois, se houver, os objetivos e o roteiro, e o ensino começa na mesma página. */
+
+section.capitulo { break-before: page; }
+section.capitulo > h2 {
+    margin: 6mm 0 var(--espaco-5);
+    font: 600 var(--tipo-capitulo)/1.15 var(--titulo);
+}
+section.capitulo > h2::after {
+    content: "";
+    display: block;
+    width: var(--regua-abertura);
+    margin-top: var(--espaco-4);
+    border-top: 0.8pt solid var(--info);
+}
+section.capitulo > h2::before {
+    content: "Capítulo " attr(data-numero);
+    display: block;
+    margin-bottom: var(--espaco-2);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--info);
+}
+/* Num material numerado, o número já está no título: o rótulo fica só "Capítulo". */
+body.numerado section.capitulo > h2::before { content: "Capítulo"; }
+section.capitulo > h2 .num-titulo { font: inherit; color: var(--info); }

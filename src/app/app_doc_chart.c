@@ -268,7 +268,7 @@ static App_DocBox *app_doc_chart(App_DocBuild *b, const Md_Node *node, f32 x, f3
                      (const char *) node->text.data, (int) error.len, (const char *) error.data);
         return app_doc_code(b, text, S8("grafico"), x, width, true);
     }
-    u32 fold = app_doc_fold(b, node->begin, false, true);
+    u32 fold = app_doc_fold(b, APP_DOC_FOLD_CHART, node->begin, false, true);
     App_DocBox *box = app_doc_new_box(b, APP_DOC_STACK, x, width);
 
     // Cabeçalho.

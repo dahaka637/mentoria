@@ -118,7 +118,7 @@ static const Ag_Param AG_TOPICOS_PARAMS[] = {
     "'duracao', m.duracao, 'descricao', m.descricao, 'youtube_titulo', m.youtube_titulo, "     \
     "'youtube_canal', m.youtube_canal, 'youtube_situacao', m.youtube_situacao, "               \
     "'autor', m.autor, 'criado_em', m.criado_em, 'alterado_em', m.alterado_em, "               \
-    "'estudado_em', m.estudado_em)"
+    "'estudado_em', m.estudado_em, 'proprio', json(iif(m.proprio, 'true', 'false')))"
 static const Ag_Filter AG_MATERIAIS_FILTERS[] = {
     {"materia", "m.materia = ?1"},
     {"topico", AG_SUBTREE("m.item")},
@@ -835,6 +835,10 @@ static int ag_run_list_op(Ag_Ctx *ctx) { return ag_run_list(ctx); }
 #define AG_NO_PARAMS     .params = nullptr, .param_count = 0
 #define AG_PARAMS(array) .params = (array), .param_count = ARRAY_COUNT(array)
 
+static const Ag_Param AG_P_MATERIAL_PDF[] = {
+    AG_P("tema", AG_P_ENUM, false, "claro|escuro",
+         "só esta versão (a outra, de antes, sai); padrão: as duas, e o app abre a do tema dele"),
+};
 static const Ag_Param AG_P_ESQUEMA[] = {
     AG_P("visoes", AG_P_FLAG, false, nullptr, "as visões SQL com as colunas (para a operação sql)"),
 };
@@ -1086,6 +1090,7 @@ static int ag_op_assistente_cancelar(Ag_Ctx *ctx);
 static int ag_op_assistente_nova(Ag_Ctx *ctx);
 static int ag_op_assistente_historico(Ag_Ctx *ctx);
 static int ag_op_brain_preparar(Ag_Ctx *ctx);
+static int ag_op_material_pdf(Ag_Ctx *ctx);
 
 static int ag_op_notificar(Ag_Ctx *ctx);
 static int ag_op_notificacao_atualizar(Ag_Ctx *ctx);
@@ -1316,6 +1321,18 @@ static const Ag_Op AG_OPS[] = {
      .example = "mentoria-agente material ce-lrf-lei",
      .run = ag_run_detail,
      .detail = AG_MATERIAL_DETAIL},
+    {.name = "material pdf",
+     .class = AG_ESCRITA,
+     .summary = "imprime o material que você escreveu em brain/materiais/<chave>/material.html no "
+                "PDF do MentorIA, nas versões clara e escura (brain/materiais/<chave>.pdf e "
+                "<chave>.escuro.pdf; o link materiais/<chave>.pdf, e o app abre a do tema dele)",
+     AG_PARAMS(AG_P_MATERIAL_PDF),
+     .positional = "chave",
+     .positional_min = 1,
+     .positional_max = 1,
+     .example = "mentoria-agente material pdf ce-recurso-administrativo",
+     .run = ag_op_material_pdf,
+     .own_txn = true},
     {.name = "notas",
      .class = AG_LEITURA,
      .summary =

@@ -26,6 +26,7 @@ Valem para todo o código em `src/` e `tests/`. O objetivo é que o projeto pare
 app ──► ui ──► render ──► base
  │       └───► font ──► raster ──► base
  ├───► raster (as imagens padronizadas de Materiais, as formas dos gráficos das notas)
+ ├───► svg ──► font, raster (os desenhos das notas)
  ├───► db ──► base, markdown (e SQLite; o markdown confere as imagens das notas)
  ├───► markdown ──► base (o texto das notas, para o renderizador de documento)
  ├───► math ──► font (as fórmulas das notas)
@@ -48,7 +49,7 @@ Uma camada só inclui as que estão abaixo dela. `base` não depende de nada; `r
 | Constantes, enums, macros | `MAIÚSCULAS` com prefixo do módulo | `UI_SIZE_GROW`, `R_MAX_CLIP_DEPTH` |
 | Variáveis e campos | `snake_case`, palavras inteiras | `line_height`, `glyph_count` |
 
-Prefixos: `os_`/`platform_` (plataforma), `r_`/`R_` (render), `raster_`, `font_`, `math_`, `ui_`, `png_`, `jpeg_`/`JPEG_`, `md_`/`Md_`/`MD_` (markdown), `db_`/`Db_`, `app_`. Identificadores em inglês; domínio do app em português (`APP_SCREEN_CRONOGRAMA`, `screen_questoes`). Comentários e mensagens em **português**, com acentuação correta.
+Prefixos: `os_`/`platform_` (plataforma), `r_`/`R_` (render), `raster_`, `font_`, `math_`, `svg_`/`Svg_`, `ui_`, `png_`, `jpeg_`/`JPEG_`, `md_`/`Md_`/`MD_` (markdown), `db_`/`Db_`, `app_`. Identificadores em inglês; domínio do app em português (`APP_SCREEN_CRONOGRAMA`, `screen_questoes`). Comentários e mensagens em **português**, com acentuação correta.
 
 ## Memória
 

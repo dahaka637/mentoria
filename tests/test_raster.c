@@ -185,12 +185,12 @@ TEST(test_circle_of_quadratics_area)
     f64 default_error = fabs(measured - exact);
 
     // Tolerância menor: mais retas por curva e erro menor.
-    u32 default_lines = path.line_count;
+    u32 default_points = path.point_count;
     raster_path_begin(&path, arena, 0.02f);
     (void) path_circle(&path, v2(104.0f, 104.0f), 100.0f, 16);
     raster_fill(&path, pixels, SIDE, SIDE, SIDE);
     measured = coverage_area(pixels, SIDE, SIDE, SIDE);
-    CHECK(path.line_count > default_lines);
+    CHECK(path.point_count > default_points);
     CHECK(fabs(measured - exact) < default_error);
     CHECK_NEAR(measured, exact, exact * 0.0005);
     arena_destroy(arena);
@@ -210,8 +210,6 @@ static f32 distance_to_segment(V2 p, V2 a, V2 b)
 
 TEST(test_flattening_tolerance)
 {
-    // Curvas assimétricas: nenhuma corda sai exatamente horizontal (essas seriam descartadas
-    // pelo caminho e a medição de distância abaixo não as encontraria).
     static const V2 curves[][3] = {
         {{0.0f, 0.0f}, {60.0f, 80.0f}, {100.0f, 10.0f}},
         {{3.0f, 3.0f}, {3.5f, 9.0f}, {4.2f, 3.7f}},
@@ -234,8 +232,8 @@ TEST(test_flattening_tolerance)
                 V2 p = {u * u * q[0].x + 2.0f * u * t * q[1].x + t * t * q[2].x,
                         u * u * q[0].y + 2.0f * u * t * q[1].y + t * t * q[2].y};
                 f32 best = INFINITY;
-                for (u32 l = 0; l < path.line_count; l++) {
-                    best = MIN(best, distance_to_segment(p, path.lines[l].p0, path.lines[l].p1));
+                for (u32 l = 0; l + 1 < path.point_count; l++) {
+                    best = MIN(best, distance_to_segment(p, path.points[l], path.points[l + 1]));
                 }
                 worst = MAX(worst, best);
             }
@@ -244,7 +242,7 @@ TEST(test_flattening_tolerance)
             f32 dx = q[0].x - 2.0f * q[1].x + q[2].x;
             f32 dy = q[0].y - 2.0f * q[1].y + q[2].y;
             f32 needed = ceilf(sqrtf(sqrtf(dx * dx + dy * dy) / (4.0f * tolerances[k])));
-            CHECK(path.line_count <= (u32) MAX(needed, 1.0f));
+            CHECK(path.point_count - 1 <= (u32) MAX(needed, 1.0f));
         }
     }
     arena_destroy(arena);
@@ -509,7 +507,7 @@ TEST(test_huge_and_non_finite)
 
 TEST(test_path_growth)
 {
-    // Polígono de 20 000 lados (quase um círculo): o vetor de retas dobra muitas vezes.
+    // Polígono de 20 000 lados (quase um círculo): o vetor de pontos dobra muitas vezes.
     Arena *arena = arena_create(KB(64));
     enum {
         SIDES = 20000,
@@ -524,8 +522,8 @@ TEST(test_path_growth)
                                  32.0f + (f32) (30.0 * sin(step * (f64) i))));
     }
     raster_close(&path);
-    CHECK(path.line_count > SIDES - 64); // só as horizontais exatas são descartadas
-    CHECK(path.line_capacity >= path.line_count);
+    CHECK_EQ_INT(path.point_count, SIDES);
+    CHECK(path.point_capacity >= path.point_count);
     u8 *pixels = PUSH_ARRAY(arena, u8, SIDE * SIDE);
     raster_fill(&path, pixels, SIDE, SIDE, SIDE);
     f64 area = 3.14159265358979323846 * 30.0 * 30.0;
@@ -548,6 +546,503 @@ TEST(test_scratch_conflict)
     scratch_end(scratch);
 }
 
+TEST(test_cubic_flattening)
+{
+    // As cordas de uma cúbica ficam a até `tolerance` da curva, sem retas demais.
+    static const V2 curves[][4] = {
+        {{0.0f, 0.0f}, {30.0f, 90.0f}, {70.0f, -40.0f}, {100.0f, 10.0f}},
+        {{5.0f, 5.0f}, {5.5f, 9.0f}, {6.0f, 2.0f}, {7.0f, 6.0f}},
+        {{0.0f, 0.0f}, {100.0f, 0.0f}, {0.0f, 100.0f}, {100.0f, 100.0f}},
+    };
+    static const f32 tolerances[] = {0.2f, 0.05f, 1.0f};
+    Arena *arena = arena_create(0);
+    for (u32 c = 0; c < ARRAY_COUNT(curves); c++) {
+        for (u32 k = 0; k < ARRAY_COUNT(tolerances); k++) {
+            const V2 *q = curves[c];
+            Raster_Path path;
+            raster_path_begin(&path, arena, tolerances[k]);
+            raster_move_to(&path, q[0]);
+            raster_cubic_to(&path, q[1], q[2], q[3]);
+            f32 worst = 0.0f;
+            for (u32 i = 0; i <= 2000; i++) {
+                f32 t = (f32) i / 2000.0f;
+                f32 u = 1.0f - t;
+                f32 w0 = u * u * u, w1 = 3.0f * u * u * t, w2 = 3.0f * u * t * t, w3 = t * t * t;
+                V2 p = {w0 * q[0].x + w1 * q[1].x + w2 * q[2].x + w3 * q[3].x,
+                        w0 * q[0].y + w1 * q[1].y + w2 * q[2].y + w3 * q[3].y};
+                f32 best = INFINITY;
+                for (u32 l = 0; l + 1 < path.point_count; l++) {
+                    best = MIN(best, distance_to_segment(p, path.points[l], path.points[l + 1]));
+                }
+                worst = MAX(worst, best);
+            }
+            CHECK(worst <= tolerances[k] * 1.001f + 1e-4f);
+            CHECK(path.point_count - 1 <= RASTER_MAX_CURVE_LINES);
+            CHECK(path.point_count > 2);
+        }
+    }
+    // A cúbica degenerada numa reta vira uma reta só.
+    Raster_Path line;
+    raster_path_begin(&line, arena, 0.2f);
+    raster_move_to(&line, v2(0, 0));
+    raster_cubic_to(&line, v2(1, 1), v2(2, 2), v2(3, 3));
+    CHECK_EQ_INT(line.point_count, 2);
+    arena_destroy(arena);
+}
+
+TEST(test_fill_rules)
+{
+    // Dois quadrados no mesmo sentido, um dentro do outro: não-zero enche tudo, par-ímpar fura.
+    Arena *arena = arena_create(0);
+    Raster_Path path;
+    raster_path_begin(&path, arena, 0.0f);
+    path_rect(&path, 2.0f, 2.0f, 14.0f, 14.0f, true);
+    path_rect(&path, 5.0f, 5.0f, 11.0f, 11.0f, true);
+    Mask mask;
+    raster_fill_area(&path, mask.pixels, (RectI) {0, 0, MASK_SIDE, MASK_SIDE}, MASK_SIDE,
+                     RASTER_NONZERO);
+    CHECK(mask_matches_box(&mask, 2, 2, 14, 14, 255, 0));
+    raster_fill_area(&path, mask.pixels, (RectI) {0, 0, MASK_SIDE, MASK_SIDE}, MASK_SIDE,
+                     RASTER_EVENODD);
+    CHECK_EQ_INT(mask_at(&mask, 3, 3), 255);
+    CHECK_EQ_INT(mask_at(&mask, 8, 8), 0);
+    CHECK_NEAR(coverage_area(mask.pixels, MASK_SIDE, MASK_SIDE, MASK_SIDE), 144.0 - 36.0, 0.01);
+    // Em sentidos opostos, as duas regras furam.
+    raster_path_begin(&path, arena, 0.0f);
+    path_rect(&path, 2.0f, 2.0f, 14.0f, 14.0f, true);
+    path_rect(&path, 5.0f, 5.0f, 11.0f, 11.0f, false);
+    raster_fill_area(&path, mask.pixels, (RectI) {0, 0, MASK_SIDE, MASK_SIDE}, MASK_SIDE,
+                     RASTER_NONZERO);
+    CHECK_EQ_INT(mask_at(&mask, 8, 8), 0);
+    // Três voltas: par-ímpar enche (ímpar), não-zero também.
+    raster_path_begin(&path, arena, 0.0f);
+    for (u32 i = 0; i < 3; i++) {
+        path_rect(&path, 4.0f, 4.0f, 12.0f, 12.0f, true);
+    }
+    raster_fill_area(&path, mask.pixels, (RectI) {0, 0, MASK_SIDE, MASK_SIDE}, MASK_SIDE,
+                     RASTER_EVENODD);
+    CHECK(mask_matches_box(&mask, 4, 4, 12, 12, 255, 0));
+    arena_destroy(arena);
+}
+
+TEST(test_fill_area_offset)
+{
+    // A máscara de um trecho é o mesmo trecho da máscara inteira, com o caminho onde está.
+    Arena *arena = arena_create(0);
+    Raster_Path path;
+    raster_path_begin(&path, arena, 0.0f);
+    (void) path_circle(&path, v2(30.3f, 20.7f), 17.2f, 12);
+    enum {
+        W = 64,
+        H = 48
+    };
+    u8 *full = PUSH_ARRAY(arena, u8, W * H);
+    raster_fill(&path, full, W, H, W);
+    RectI area = {13, 9, 41, 33};
+    i32 aw = area.x1 - area.x0;
+    i32 ah = area.y1 - area.y0;
+    u8 *part = PUSH_ARRAY(arena, u8, aw * ah);
+    raster_fill_area(&path, part, area, aw, RASTER_NONZERO);
+    bool same = true;
+    for (i32 y = 0; y < ah; y++) {
+        for (i32 x = 0; x < aw; x++) {
+            i32 a = part[y * aw + x];
+            i32 b = full[(y + area.y0) * W + x + area.x0];
+            same = same && abs(a - b) <= 1;
+        }
+    }
+    CHECK(same);
+    Rect box = raster_path_bounds(&path);
+    CHECK(box.x0 < 13.2f && box.x1 > 47.4f && box.y0 < 3.6f && box.y1 > 37.8f);
+    Raster_Path empty;
+    raster_path_begin(&empty, arena, 0.0f);
+    CHECK(rect_is_empty(raster_path_bounds(&empty)));
+    arena_destroy(arena);
+}
+
+// A área coberta pelo traço de `path` numa máscara SIDE × SIDE.
+static f64 stroke_area(Raster_Path *path, const Raster_Stroke *style, u8 *pixels, i32 side)
+{
+    Raster_Path out;
+    raster_path_begin(&out, path->arena, 0.01f);
+    raster_stroke(path, &out, style);
+    raster_fill(&out, pixels, side, side, side);
+    return coverage_area(pixels, side, side, side);
+}
+
+TEST(test_stroke_caps_and_joins)
+{
+    Arena *arena = arena_create(0);
+    enum {
+        SIDE = 64
+    };
+    u8 *pixels = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    Raster_Stroke style = {.width = 4.0f, .miter_limit = 4.0f};
+    Raster_Path path;
+
+    // Uma reta de 30 px: as três pontas.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(10.0f, 20.0f));
+    raster_line_to(&path, v2(40.0f, 20.0f));
+    style.cap = RASTER_CAP_BUTT;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 120.0, 0.05);
+    style.cap = RASTER_CAP_SQUARE;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 136.0, 0.05);
+    style.cap = RASTER_CAP_ROUND;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 120.0 + 3.14159265 * 4.0, 0.1);
+
+    // Um anel quadrado fechado (lado 30 no eixo do traço): por fora 34, por dentro 26.
+    raster_path_begin(&path, arena, 0.0f);
+    path_rect(&path, 15.0f, 15.0f, 45.0f, 45.0f, true);
+    style.cap = RASTER_CAP_BUTT;
+    style.join = RASTER_JOIN_MITER;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 34.0 * 34.0 - 26.0 * 26.0, 0.05);
+    CHECK_EQ_INT(pixels[30 * SIDE + 30], 0); // o meio do anel fica vazio
+    // Chanfrado: cada canto de fora perde um triângulo de 2 × 2.
+    style.join = RASTER_JOIN_BEVEL;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 34.0 * 34.0 - 26.0 * 26.0 - 8.0, 0.05);
+    // Redondo: cada canto de fora é um quarto de disco de raio 2.
+    style.join = RASTER_JOIN_ROUND;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE),
+               34.0 * 34.0 - 26.0 * 26.0 - 16.0 + 4.0 * 3.14159265, 0.1);
+    // No sentido contrário, o mesmo anel.
+    raster_path_begin(&path, arena, 0.0f);
+    path_rect(&path, 15.0f, 15.0f, 45.0f, 45.0f, false);
+    style.join = RASTER_JOIN_MITER;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 34.0 * 34.0 - 26.0 * 26.0, 0.05);
+
+    // A ponta de um ângulo agudo passa do limite e vira chanfro; com limite alto, fica em ponta.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(10.0f, 50.0f));
+    raster_line_to(&path, v2(50.0f, 30.0f));
+    raster_line_to(&path, v2(10.0f, 40.0f));
+    style.join = RASTER_JOIN_MITER;
+    style.miter_limit = 4.0f;
+    f64 beveled = stroke_area(&path, &style, pixels, SIDE);
+    style.miter_limit = 50.0f;
+    f64 mitered = stroke_area(&path, &style, pixels, SIDE);
+    CHECK(mitered > beveled + 10.0);
+    // Sem furo no lado de dentro da dobra (os pixels na bissetriz, perto da ponta).
+    CHECK_EQ_INT(pixels[31 * SIDE + 45], 255);
+    CHECK_EQ_INT(pixels[32 * SIDE + 42], 255);
+    arena_destroy(arena);
+}
+
+TEST(test_stroke_union_and_dots)
+{
+    Arena *arena = arena_create(0);
+    enum {
+        SIDE = 64
+    };
+    u8 *pixels = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    Raster_Stroke style = {.width = 4.0f, .cap = RASTER_CAP_BUTT, .miter_limit = 4.0f};
+
+    // Um X em dois contornos: o cruzamento soma, não fura.
+    Raster_Path path;
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(10.0f, 10.0f));
+    raster_line_to(&path, v2(50.0f, 50.0f));
+    raster_move_to(&path, v2(50.0f, 10.0f));
+    raster_line_to(&path, v2(10.0f, 50.0f));
+    f64 area = stroke_area(&path, &style, pixels, SIDE);
+    CHECK_EQ_INT(pixels[30 * SIDE + 30], 255);
+    f64 each = 4.0 * sqrt(2.0) * 40.0;
+    CHECK_NEAR(area, 2.0 * each - 16.0, 1.0); // as duas tiras menos o quadrado do meio
+
+    // Uma reta que volta sobre si mesma não fura.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(10.0f, 30.0f));
+    raster_line_to(&path, v2(50.0f, 30.0f));
+    raster_line_to(&path, v2(20.0f, 30.0f));
+    (void) stroke_area(&path, &style, pixels, SIDE);
+    CHECK_EQ_INT(pixels[30 * SIDE + 30], 255);
+    CHECK_EQ_INT(pixels[30 * SIDE + 15], 255);
+
+    // Contorno de comprimento zero: o ponto redondo ou quadrado; com a ponta reta, nada.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(30.0f, 30.0f));
+    raster_line_to(&path, v2(30.0f, 30.0f));
+    style.cap = RASTER_CAP_ROUND;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 3.14159265 * 4.0, 0.1);
+    style.cap = RASTER_CAP_SQUARE;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 16.0, 0.01);
+    style.cap = RASTER_CAP_BUTT;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 0.0, 0.001);
+    // Só o move_to: nada, nem com ponta redonda.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(30.0f, 30.0f));
+    style.cap = RASTER_CAP_ROUND;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 0.0, 0.001);
+    // Largura zero ou NaN: nada.
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(10.0f, 30.0f));
+    raster_line_to(&path, v2(50.0f, 30.0f));
+    style.width = 0.0f;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 0.0, 0.001);
+    style.width = NAN;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 0.0, 0.001);
+    arena_destroy(arena);
+}
+
+TEST(test_stroke_dashes)
+{
+    Arena *arena = arena_create(0);
+    enum {
+        SIDE = 64
+    };
+    u8 *pixels = PUSH_ARRAY(arena, u8, SIDE * SIDE);
+    Raster_Path path;
+    raster_path_begin(&path, arena, 0.0f);
+    raster_move_to(&path, v2(2.0f, 20.0f));
+    raster_line_to(&path, v2(26.0f, 20.0f)); // 24 px
+    f32 dashes[] = {4.0f, 4.0f};
+    Raster_Stroke style = {
+        .width = 2.0f, .cap = RASTER_CAP_BUTT, .dashes = dashes, .dash_count = 2};
+    // Três traços de 4 px.
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 3.0 * 4.0 * 2.0, 0.05);
+    CHECK_EQ_INT(pixels[20 * SIDE + 3], 255);
+    CHECK_EQ_INT(pixels[20 * SIDE + 7], 0);
+    // Deslocado em 2: começa no meio de um traço (2 px), depois dois inteiros e mais 2 px.
+    style.dash_offset = 2.0f;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), (2.0 + 4.0 + 4.0 + 2.0) * 2.0, 0.05);
+    CHECK_EQ_INT(pixels[20 * SIDE + 3], 255);
+    CHECK_EQ_INT(pixels[20 * SIDE + 5], 0);
+    // Deslocamento negativo vale o mesmo que o positivo equivalente.
+    style.dash_offset = -6.0f;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), (2.0 + 4.0 + 4.0 + 2.0) * 2.0, 0.05);
+    // Lista ímpar repete: {4} = {4, 4}.
+    f32 odd[] = {4.0f};
+    style.dashes = odd;
+    style.dash_count = 1;
+    style.dash_offset = 0.0f;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 3.0 * 4.0 * 2.0, 0.05);
+    // Traço de comprimento zero com ponta redonda: os pontos (em 0, 5, 10, 15 e 20).
+    f32 dots[] = {0.0f, 5.0f};
+    style.dashes = dots;
+    style.dash_count = 2;
+    style.cap = RASTER_CAP_ROUND;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 5.0 * 3.14159265, 0.15);
+    // Padrão inválido (negativo, ou soma zero): contínuo.
+    f32 bad[] = {4.0f, -1.0f};
+    style.dashes = bad;
+    style.cap = RASTER_CAP_BUTT;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 48.0, 0.05);
+    f32 zero[] = {0.0f, 0.0f};
+    style.dashes = zero;
+    CHECK_NEAR(stroke_area(&path, &style, pixels, SIDE), 48.0, 0.05);
+    arena_destroy(arena);
+}
+
+// ---- Pintura ----------------------------------------------------------------------------------
+
+static Bitmap image_new(Arena *arena, i32 width, i32 height)
+{
+    return (Bitmap) {PUSH_ARRAY(arena, u32, width * height), width, height, width, 0};
+}
+
+static u32 channel(u32 pixel, u32 shift) { return (pixel >> shift) & 0xFFu; }
+
+TEST(test_paint_solid_and_mask)
+{
+    Arena *arena = arena_create(0);
+    Bitmap image = image_new(arena, 8, 8);
+    // Vermelho a 50% numa máscara de cobertura 255 e 128: pré-multiplicado.
+    u8 mask[4] = {255, 128, 0, 255};
+    Raster_Paint red = {.kind = RASTER_PAINT_SOLID, .color = 0x80FF0000u};
+    raster_paint_fill(image, mask, (RectI) {2, 3, 6, 4}, 4, &red);
+    u32 *row = image.pixels + 24; // a linha 3
+    CHECK_EQ_INT(row[2], 0x80800000u);
+    CHECK_EQ_INT(channel(row[3], 24), 64);
+    CHECK_EQ_INT(row[4], 0);
+    CHECK_EQ_INT(row[1], 0);
+    // Por cima, verde opaco sem máscara numa área que passa da imagem: só o que cabe.
+    Raster_Paint green = {.kind = RASTER_PAINT_SOLID, .color = 0xFF00FF00u};
+    raster_paint_fill(image, nullptr, (RectI) {6, 6, 20, 20}, 0, &green);
+    CHECK_EQ_INT(image.pixels[7 * 8 + 7], 0xFF00FF00u);
+    CHECK_EQ_INT(image.pixels[5 * 8 + 7], 0);
+    // Verde a 50% sobre o vermelho a 50%.
+    Raster_Paint half = {.kind = RASTER_PAINT_SOLID, .color = 0x8000FF00u};
+    raster_paint_fill(image, nullptr, (RectI) {2, 3, 3, 4}, 0, &half);
+    u32 p = image.pixels[3 * 8 + 2];
+    CHECK_EQ_INT(channel(p, 24), 192);
+    CHECK_EQ_INT(channel(p, 16), 64);
+    CHECK_EQ_INT(channel(p, 8), 128);
+    raster_image_unpremultiply(image);
+    p = image.pixels[3 * 8 + 2];
+    CHECK_EQ_INT(channel(p, 16), 85);
+    CHECK_EQ_INT(channel(p, 8), 170);
+    CHECK_EQ_INT(image.pixels[0], 0);
+    arena_destroy(arena);
+}
+
+TEST(test_paint_gradients)
+{
+    Arena *arena = arena_create(0);
+    Bitmap image = image_new(arena, 100, 1);
+    Raster_Stop stops[] = {{0.0f, 0xFF000000u}, {1.0f, 0xFFFFFFFFu}};
+    Raster_Paint linear = {
+        .kind = RASTER_PAINT_LINEAR,
+        .stops = stops,
+        .stop_count = 2,
+        .transform = raster_affine_identity(),
+        .p0 = {20.0f, 0.0f},
+        .p1 = {80.0f, 0.0f},
+    };
+    // Pad: preto antes de 20, branco depois de 80, a rampa no meio (no centro de cada pixel).
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(image.pixels[5], 0xFF000000u);
+    CHECK_EQ_INT(image.pixels[95], 0xFFFFFFFFu);
+    CHECK_EQ_INT(channel(image.pixels[50], 0), 130); // t = 30,5/60: 129,6
+    // Repeat e reflect: a mesma rampa vai de novo, ou volta.
+    memset(image.pixels, 0, 100 * sizeof(u32));
+    linear.extend = RASTER_EXTEND_REPEAT;
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(channel(image.pixels[85], 0), channel(image.pixels[25], 0));
+    memset(image.pixels, 0, 100 * sizeof(u32));
+    linear.extend = RASTER_EXTEND_REFLECT;
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(channel(image.pixels[85], 0), channel(image.pixels[74], 0));
+    CHECK_EQ_INT(channel(image.pixels[14], 0), channel(image.pixels[25], 0));
+    // A transformação: a mesma rampa, escalada em 2 a partir da origem.
+    memset(image.pixels, 0, 100 * sizeof(u32));
+    linear.extend = RASTER_EXTEND_PAD;
+    linear.p0 = v2(10.0f, 0.0f);
+    linear.p1 = v2(40.0f, 0.0f);
+    linear.transform = (Raster_Affine) {2.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f};
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(channel(image.pixels[50], 0), 130);
+    // Paradas no mesmo offset: um degrau (abaixo a primeira, a partir dele a última).
+    Raster_Stop hard[] = {
+        {0.0f, 0xFFFF0000u}, {0.5f, 0xFFFF0000u}, {0.5f, 0xFF0000FFu}, {1.0f, 0xFF0000FFu}};
+    linear.stops = hard;
+    linear.stop_count = 4;
+    memset(image.pixels, 0, 100 * sizeof(u32));
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(image.pixels[49], 0xFFFF0000u);
+    CHECK_EQ_INT(image.pixels[50], 0xFF0000FFu);
+    // Sem direção (p0 = p1): nada.
+    memset(image.pixels, 0, 100 * sizeof(u32));
+    linear.p1 = linear.p0;
+    raster_paint_fill(image, nullptr, (RectI) {0, 0, 100, 1}, 0, &linear);
+    CHECK_EQ_INT(image.pixels[50], 0);
+
+    // Radial concêntrico: o centro na primeira cor, a borda na última; fora dela, o pad.
+    Bitmap square = image_new(arena, 41, 41);
+    Raster_Paint radial = {
+        .kind = RASTER_PAINT_RADIAL,
+        .stops = stops,
+        .stop_count = 2,
+        .transform = raster_affine_identity(),
+        .p0 = {20.5f, 20.5f},
+        .p1 = {20.5f, 20.5f},
+        .r0 = 0.0f,
+        .r1 = 20.0f,
+    };
+    raster_paint_fill(square, nullptr, (RectI) {0, 0, 41, 41}, 0, &radial);
+    CHECK_EQ_INT(square.pixels[20 * 41 + 20], 0xFF000000u);
+    CHECK_EQ_INT(channel(square.pixels[20 * 41 + 30], 0), 128); // a meio raio
+    CHECK_EQ_INT(square.pixels[0], 0xFFFFFFFFu);
+    // Cone aberto (os círculos lado a lado, um fora do outro): fora do cone, nada.
+    memset(square.pixels, 0, sizeof(u32) * 41 * 41);
+    radial.p0 = v2(10.0f, 20.5f);
+    radial.r0 = 2.0f;
+    radial.p1 = v2(30.0f, 20.5f);
+    radial.r1 = 6.0f;
+    raster_paint_fill(square, nullptr, (RectI) {0, 0, 41, 41}, 0, &radial);
+    CHECK_EQ_INT(square.pixels[20 * 41 + 30], 0xFFFFFFFFu);
+    CHECK_EQ_INT(square.pixels[0 * 41 + 0], 0);
+    CHECK(square.pixels[20 * 41 + 10] != 0);
+    // Os dois raios zero: nada (nem a reta entre os centros).
+    memset(square.pixels, 0, sizeof(u32) * 41 * 41);
+    radial.r0 = 0.0f;
+    radial.r1 = 0.0f;
+    raster_paint_fill(square, nullptr, (RectI) {0, 0, 41, 41}, 0, &radial);
+    CHECK_EQ_INT(square.pixels[20 * 41 + 20], 0);
+    radial.r0 = 2.0f;
+    radial.r1 = 6.0f;
+    // Os dois círculos iguais: nada.
+    memset(square.pixels, 0, sizeof(u32) * 41 * 41);
+    radial.p1 = radial.p0;
+    radial.r1 = radial.r0;
+    raster_paint_fill(square, nullptr, (RectI) {0, 0, 41, 41}, 0, &radial);
+    CHECK_EQ_INT(square.pixels[20 * 41 + 10], 0);
+
+    // Cônico: de 0° a 360° no sentido anti-horário a partir de +x, no espaço do degradê (y para
+    // cima: a transformação inverte o y).
+    memset(square.pixels, 0, sizeof(u32) * 41 * 41);
+    Raster_Paint sweep = {
+        .kind = RASTER_PAINT_SWEEP,
+        .stops = stops,
+        .stop_count = 2,
+        .transform = {1.0f, 0.0f, 0.0f, -1.0f, 20.5f, 20.5f},
+        .p0 = {0.0f, 0.0f},
+        .start = 0.0f,
+        .end = 360.0f,
+    };
+    raster_paint_fill(square, nullptr, (RectI) {0, 0, 41, 41}, 0, &sweep);
+    u32 east = channel(square.pixels[20 * 41 + 40], 0);  // perto de 0°
+    u32 north = channel(square.pixels[0 * 41 + 20], 0);  // 90°: em cima na tela
+    u32 west = channel(square.pixels[20 * 41 + 0], 0);   // 180°
+    u32 south = channel(square.pixels[40 * 41 + 20], 0); // 270°
+    CHECK(east < 10);
+    CHECK_NEAR((f64) north, 64.0, 2.0);
+    CHECK_NEAR((f64) west, 128.0, 2.0);
+    CHECK_NEAR((f64) south, 191.0, 2.0);
+    arena_destroy(arena);
+}
+
+TEST(test_composite_modes)
+{
+    Arena *arena = arena_create(0);
+    Bitmap back = image_new(arena, 1, 1);
+    Bitmap src = image_new(arena, 1, 1);
+    struct {
+        Raster_Composite mode;
+        u32 source, backdrop, expected;
+    } cases[] = {
+        {RASTER_COMPOSITE_CLEAR, 0xFFFF0000u, 0xFF00FF00u, 0x00000000u},
+        {RASTER_COMPOSITE_SRC, 0x80800000u, 0xFF00FF00u, 0x80800000u},
+        {RASTER_COMPOSITE_DEST, 0x80800000u, 0xFF00FF00u, 0xFF00FF00u},
+        {RASTER_COMPOSITE_SRC_OVER, 0x80800000u, 0xFF00FF00u, 0xFF807F00u},
+        {RASTER_COMPOSITE_DEST_OVER, 0xFFFF0000u, 0x80008000u, 0xFF7F8000u},
+        {RASTER_COMPOSITE_SRC_IN, 0xFFFF0000u, 0x80008000u, 0x80800000u},
+        {RASTER_COMPOSITE_DEST_IN, 0x80800000u, 0xFF00FF00u, 0x80008000u},
+        {RASTER_COMPOSITE_SRC_OUT, 0xFFFF0000u, 0x80008000u, 0x7F7F0000u},
+        {RASTER_COMPOSITE_DEST_OUT, 0x80800000u, 0xFF00FF00u, 0x7F007F00u},
+        {RASTER_COMPOSITE_XOR, 0xFFFF0000u, 0xFF00FF00u, 0x00000000u},
+        {RASTER_COMPOSITE_PLUS, 0xFF800000u, 0xFF900000u, 0xFFFF0000u},
+        {RASTER_COMPOSITE_MULTIPLY, 0xFF808080u, 0xFF808080u, 0xFF404040u},
+        {RASTER_COMPOSITE_SCREEN, 0xFF808080u, 0xFF808080u, 0xFFC0C0C0u},
+        {RASTER_COMPOSITE_DARKEN, 0xFF20C020u, 0xFF808080u, 0xFF208020u},
+        {RASTER_COMPOSITE_LIGHTEN, 0xFF20C020u, 0xFF808080u, 0xFF80C080u},
+        {RASTER_COMPOSITE_DIFFERENCE, 0xFFFFFFFFu, 0xFF204060u, 0xFFDFBF9Fu},
+        {RASTER_COMPOSITE_SOFT_LIGHT, 0xFF808080u, 0xFF808080u, 0xFF808080u},
+        {RASTER_COMPOSITE_LUMINOSITY, 0xFF000000u, 0xFFFF0000u, 0xFF000000u},
+        {RASTER_COMPOSITE_COLOR, 0xFFFF0000u, 0xFF000000u, 0xFF000000u},
+        // Sobre o fundo transparente, toda mistura dá a fonte.
+        {RASTER_COMPOSITE_HUE, 0xFF336699u, 0x00000000u, 0xFF336699u},
+        {RASTER_COMPOSITE_OVERLAY, 0xFF336699u, 0x00000000u, 0xFF336699u},
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(cases); i++) {
+        src.pixels[0] = cases[i].source;
+        back.pixels[0] = cases[i].backdrop;
+        raster_composite(back, src, cases[i].mode, 1.0f);
+        if (back.pixels[0] != cases[i].expected) {
+            fprintf(stderr, "modo %u: %08X, esperado %08X\n", cases[i].mode, back.pixels[0],
+                    cases[i].expected);
+        }
+        CHECK_EQ_INT(back.pixels[0], cases[i].expected);
+    }
+    // A opacidade multiplica a fonte antes da composição.
+    src.pixels[0] = 0xFFFF0000u;
+    back.pixels[0] = 0;
+    raster_composite(back, src, RASTER_COMPOSITE_SRC_OVER, 0.5f);
+    CHECK_EQ_INT(back.pixels[0], 0x80800000u);
+    raster_composite(back, src, RASTER_COMPOSITE_SRC_OVER, NAN);
+    CHECK_EQ_INT(back.pixels[0], 0x80800000u);
+    arena_destroy(arena);
+}
+
 int main(void)
 {
     RUN_TEST(test_aligned_square);
@@ -563,6 +1058,15 @@ int main(void)
     RUN_TEST(test_huge_and_non_finite);
     RUN_TEST(test_path_growth);
     RUN_TEST(test_scratch_conflict);
+    RUN_TEST(test_cubic_flattening);
+    RUN_TEST(test_fill_rules);
+    RUN_TEST(test_fill_area_offset);
+    RUN_TEST(test_stroke_caps_and_joins);
+    RUN_TEST(test_stroke_union_and_dots);
+    RUN_TEST(test_stroke_dashes);
+    RUN_TEST(test_paint_solid_and_mask);
+    RUN_TEST(test_paint_gradients);
+    RUN_TEST(test_composite_modes);
     scratch_release_thread();
     return test_finish("raster");
 }

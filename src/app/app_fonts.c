@@ -3,9 +3,10 @@
 // convertidos (sólidos e de contorno) e as da leitura das notas: Literata 3.103 de texto (Regular,
 // Italic, SemiBold e SemiBold Italic), os itálicos da Inter, a JetBrains Mono 2.304 (código), e a
 // de matemática (o STIX Two Math recortado). As de texto, recortadas por
-// scripts/recortar_fontes.py. No fim da cadeia de reserva de todo texto, as de emoji e símbolos
-// (Noto Emoji em preto e branco, Noto Sans Symbols 2 e Noto Sans Symbols, recortadas por
-// scripts/recortar_simbolos.py). Licenças em assets/fonts/; origem em docs/dependencias.md.
+// scripts/recortar_fontes.py. No fim da cadeia de reserva de todo texto, as de símbolos (Noto Sans
+// Symbols 2 e Noto Sans Symbols, recortadas), a de emoji (Noto Color Emoji em COLRv1) e a do último
+// recurso (Last Resort HE), por scripts/recortar_simbolos.py. Licenças em assets/fonts/; origem em
+// docs/dependencias.md.
 
 static const u8 APP_FONT_FILE_REGULAR[] = {
 #embed "../../assets/fonts/Inter-Regular.ttf"
@@ -50,13 +51,16 @@ static const u8 APP_FONT_FILE_MATH[] = {
 #embed "../../assets/fonts/ConcurseiroMatematica.ttf"
 };
 static const u8 APP_FONT_FILE_EMOJI[] = {
-#embed "../../assets/fonts/NotoEmoji-Regular.ttf"
+#embed "../../assets/fonts/NotoColorEmoji-Regular.ttf"
 };
 static const u8 APP_FONT_FILE_SYMBOLS2[] = {
 #embed "../../assets/fonts/NotoSansSymbols2-Regular.ttf"
 };
 static const u8 APP_FONT_FILE_SYMBOLS[] = {
 #embed "../../assets/fonts/NotoSansSymbols-Regular.ttf"
+};
+static const u8 APP_FONT_FILE_LAST_RESORT[] = {
+#embed "../../assets/fonts/LastResortHE-Regular.ttf"
 };
 
 typedef struct App_FontFile {
@@ -65,7 +69,7 @@ typedef struct App_FontFile {
 } App_FontFile;
 
 // Uma face por campo de App_Fonts, na ordem dos campos.
-#define APP_FONT_COUNT 17u
+#define APP_FONT_COUNT 18u
 
 // Carrega as faces de `files` em `arena`; as faces apontam para os bytes de `files`, que
 // precisam viver tanto quanto elas. Em falha, registra o motivo e devolve false.
@@ -81,7 +85,7 @@ static bool app_fonts_load(Arena *arena, const App_FontFile files[static APP_FON
         &fonts->read_semibold, &fonts->read_semibold_italic,
         &fonts->mono,          &fonts->math,
         &fonts->emoji,         &fonts->symbols2,
-        &fonts->symbols,
+        &fonts->symbols,       &fonts->last_resort,
     };
     Font_Face *loaded[APP_FONT_COUNT];
     for (u32 i = 0; i < APP_FONT_COUNT; i++) {
@@ -97,7 +101,9 @@ static bool app_fonts_load(Arena *arena, const App_FontFile files[static APP_FON
     }
     // A cadeia de reserva de cada face de texto (docs/arquitetura.md, "Documentos"): a leitura, os
     // títulos e o código caem primeiro na Inter do mesmo peso e inclinação; todas, depois, na de
-    // matemática, na de emoji e nas de símbolos.
+    // matemática, nas de símbolos, na mono (os desenhos de caixa, os blocos e o U+FFFD), na de
+    // emoji e no último recurso. O emoji por padrão e as sequências pulam direto para a de emoji
+    // (font_glyph_at).
     const struct {
         const Font_Face *face;
         const Font_Face *inter; // nullptr nas da própria Inter
@@ -121,9 +127,13 @@ static bool app_fonts_load(Arena *arena, const App_FontFile files[static APP_FON
             chain[count++] = chains[c].inter;
         }
         chain[count++] = fonts->math;
-        chain[count++] = fonts->emoji;
         chain[count++] = fonts->symbols2;
         chain[count++] = fonts->symbols;
+        if (chains[c].face != fonts->mono) {
+            chain[count++] = fonts->mono;
+        }
+        chain[count++] = fonts->emoji;
+        chain[count++] = fonts->last_resort;
         for (u32 i = 0; i < APP_FONT_COUNT; i++) {
             if (loaded[i] == chains[c].face) {
                 font_face_set_fallbacks(loaded[i], chain, count);
@@ -152,9 +162,10 @@ static bool app_fonts_load_embedded(Arena *arena, App_Fonts *fonts)
         APP_FONT_EMBEDDED("Literata SemiBold Italic", APP_FONT_FILE_READ_SEMIBOLD_ITALIC),
         APP_FONT_EMBEDDED("JetBrains Mono Regular", APP_FONT_FILE_MONO),
         APP_FONT_EMBEDDED("Concurseiro Matematica", APP_FONT_FILE_MATH),
-        APP_FONT_EMBEDDED("Noto Emoji", APP_FONT_FILE_EMOJI),
+        APP_FONT_EMBEDDED("Noto Color Emoji", APP_FONT_FILE_EMOJI),
         APP_FONT_EMBEDDED("Noto Sans Symbols 2", APP_FONT_FILE_SYMBOLS2),
         APP_FONT_EMBEDDED("Noto Sans Symbols", APP_FONT_FILE_SYMBOLS),
+        APP_FONT_EMBEDDED("Last Resort High-Efficiency", APP_FONT_FILE_LAST_RESORT),
     };
     return app_fonts_load(arena, files, fonts);
 }

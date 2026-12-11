@@ -19,6 +19,8 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 | montar o edital a partir do PDF | [conteudo/edital.md](conteudo/edital.md) |
 | montar o plano dos dias (o Cronograma) | [conteudo/plano.md](conteudo/plano.md) |
 | cadastrar materiais | [conteudo/materiais.md](conteudo/materiais.md) |
+| fazer um material em PDF (uma apostila de um tópico ou de uma matéria, um caderno de questões): o modelo, os blocos, os temas, a impressão | [modelos/material/README.md](modelos/material/README.md) |
+| replanejar: a fila que anda, o arranjo fino, um bloco só | [fluxos.md](fluxos.md#replanejar-o-atraso), [conteudo/plano.md](conteudo/plano.md#replanejar-e-realocar) |
 | escrever notas de revisão | [conteudo/notas.md](conteudo/notas.md) |
 | o markdown das notas, das questões e das observações, com as fórmulas e os gráficos | [conteudo/markdown.md](conteudo/markdown.md) |
 | escrever questões, baterias e simulados | [conteudo/questoes.md](conteudo/questoes.md) |
@@ -42,7 +44,7 @@ O que estudar e por quê está no método ([`metodologias/`](../metodologias/REA
 5. **Escreva só pela ferramenta.** `importar`, `dia definir`, `bloco mover`... validam o arquivo inteiro e gravam numa transação: tudo entra ou nada entra. O `sql` é só leitura (recusa escrita, `ATTACH`, `PRAGMA` que escreve e funções que tocam arquivo). Nunca abra o banco do dono em modo de escrita, nem com o `sqlite3`.
 6. **Ensaie num banco temporário.** `--banco /tmp/ensaio.db` abre outro arquivo; para ter dados reais, `mentoria-agente copia` e trabalhe na cópia (`<pasta do banco>/backup/…-manual-….db`).
 7. **Reconfira pela ficha.** Cada trabalho tem a ficha de conferência dele ([../fichas/README.md](../fichas/README.md)): as perguntas do que uma entrega completa tem, para reconferir no fim, na fonte. Ela é guia, não trava: nada se preenche nem se marca. A `conferir` mostra o que falta na entrega do edital e na preparação de um dia, só como informação. Leia um arquivo por vez: a CLI corta a saída grande, e o cortado não chega a você.
-8. **Textos de gente.** Curtos e com informação (o que fazer, qual lei, quantas questões); sem slogan, incentivo nem emoji. **Evite emoji em tudo que o app mostra** (o chat, as notas, as questões, os planos, as notificações, as observações): para dar ênfase, use o markdown (negrito, listas, chamadas). Se um aparecer, o app o desenha em preto e branco, na cor do texto, sem as cores: 🔴 e 🟢 não dizem bom e ruim (use palavras, ou ✔ e ✘).
+8. **Textos de gente.** Curtos e com informação (o que fazer, qual lei, quantas questões); sem slogan, incentivo nem emoji. **Evite emoji em tudo que o app mostra** (o chat, as notas, as questões, os planos, as notificações, as observações): para dar ênfase, use o markdown (negrito, listas, chamadas). Se um aparecer, o app o desenha colorido (todos os emoji do Unicode, as bandeiras inclusive), e ele puxa o olho mais que o texto em volta; os símbolos de texto (✔ ✘ ➜ ①, sem o seletor U+FE0F) saem na cor do texto.
 
 **Sem `--banco`, toda operação age no banco do dono.** Ensaios, testes e exemplos levam sempre `--banco` com um arquivo temporário ou com a cópia que o `copia` devolve.
 

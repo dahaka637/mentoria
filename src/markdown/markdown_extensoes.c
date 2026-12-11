@@ -118,6 +118,10 @@ static const Md_Callout_Name md_callout_names[] = {
     {MD_LIT("question"), MD_CALLOUT_PERGUNTA},
     {MD_LIT("resposta"), MD_CALLOUT_RESPOSTA},
     {MD_LIT("answer"), MD_CALLOUT_RESPOSTA},
+    {MD_LIT("cartao"), MD_CALLOUT_CARTAO},
+    {MD_LIT("flashcard"), MD_CALLOUT_CARTAO},
+    {MD_LIT("teste"), MD_CALLOUT_TESTE},
+    {MD_LIT("quiz"), MD_CALLOUT_TESTE},
 };
 
 // O tipo pelo nome, sem caixa nem acento ("ATENÇÃO" = "atencao"); false se não é um tipo.

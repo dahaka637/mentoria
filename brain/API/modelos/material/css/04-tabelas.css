@@ -1,0 +1,157 @@
+/* 04-tabelas.css — as tabelas, abertas como no app: a régua sob o cabeçalho, divisórias finas, sem
+   linhas verticais nem caixa, os números alinhados. O título vem em cima, no <caption>, com
+   "Tabela 3.2." (o js/material.js numera, por capítulo; .sem-numero tira o número); a fonte e as
+   observações, embaixo, num <p class="fonte-tabela">. O cabeçalho se repete na página seguinte.
+   Variantes (classe na <table>): listrada, comparativa (as células sim/não/parcial), prazos (o
+   número grande), chave-valor (a ficha), grade (a matriz com todas as linhas), compacta e os
+   destaques (a célula, a linha). Uma tabela larga se divide em duas, ou vai deitada (.paisagem),
+   antes de ficar compacta. */
+
+table {
+    width: 100%;
+    text-align: left;
+    margin: var(--espaco-2) 0 var(--espaco-4);
+    border-collapse: collapse;
+    font: 400 var(--tipo-tabela)/1.4 var(--sem-serifa);
+    break-inside: auto;
+}
+/* Uma tabela curta (até 5 linhas) não se parte entre duas páginas; uma longa se parte entre as
+   linhas, com o cabeçalho repetido (.junto segura uma maior, se for preciso). */
+table:not(:has(tr:nth-child(6))) { break-inside: avoid; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+    letter-spacing: 0.02em;
+    color: var(--suave);
+    padding: 1.6mm 2.6mm 1.8mm 0;
+    border-bottom: 0.9pt solid var(--borda);
+    vertical-align: bottom;
+}
+td {
+    padding: 2mm 2.6mm 2mm 0;
+    border-bottom: var(--regua-fina) solid var(--linha);
+    vertical-align: top;
+    color: var(--corpo);
+}
+tbody th {
+    font-size: var(--tipo-tabela);
+    letter-spacing: 0;
+    color: var(--texto);
+    border-bottom: var(--regua-fina) solid var(--linha);
+    vertical-align: top;
+    padding-top: 2mm;
+}
+td:first-child { font-weight: 500; color: var(--texto); }
+table.livre td:first-child { font-weight: 400; color: var(--corpo); }
+caption {
+    caption-side: top;
+    padding-bottom: var(--espaco-1);
+    text-align: left;
+    font: 400 var(--tipo-apoio)/1.4 var(--sem-serifa);
+    color: var(--suave);
+}
+/* A fonte da tabela, logo embaixo dela. */
+.fonte-tabela {
+    margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-4);
+    font: 400 var(--tipo-apoio)/1.4 var(--sem-serifa);
+    color: var(--fraco);
+}
+
+/* Números: à direita, com os algarismos da mesma largura. */
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.centro, th.centro { text-align: center; }
+
+/* ---- Listrada: as linhas alternadas num fundo leve ------------------------------------------ */
+
+table.listrada tbody tr:nth-child(odd) td,
+table.listrada tbody tr:nth-child(odd) th { background: var(--fundo-neutro); }
+table.listrada td, table.listrada th { padding-left: 2.4mm; }
+table.listrada td, table.listrada tbody th { border-bottom: 0; }
+
+/* ---- Comparativa: as linhas são os critérios, as colunas o que se compara -------------------- */
+
+/* As colunas do meio no centro, menos a de texto marcada com .esquerda (uma observação). */
+table.comparativa th:not(:first-child, .esquerda),
+table.comparativa td:not(:first-child, .esquerda) { text-align: center; }
+table.comparativa thead th:not(:first-child) {
+    color: var(--texto);
+    font-size: 8pt;
+    border-bottom-color: var(--cor);
+    border-bottom-width: 1.2pt;
+}
+td.sim::before, td.nao::before, td.parcial::before {
+    font-family: var(--icones);
+    font-weight: 900;
+    margin-right: 1.4mm;
+}
+td.sim::before { content: "\f00c"; color: var(--certo); }
+td.nao::before { content: "\f00d"; color: var(--erro); }
+td.parcial::before { content: "\f068"; color: var(--alerta); }
+td.sim:empty::before, td.nao:empty::before, td.parcial:empty::before { margin-right: 0; }
+
+/* ---- Prazos: o número grande à esquerda ----------------------------------------------------- */
+
+table.prazos td:first-child {
+    width: 26mm;
+    font: 600 17pt/1.1 var(--titulo);
+    color: var(--cor);
+    white-space: nowrap;
+}
+table.prazos td:first-child small {
+    display: block;
+    font: 500 7.4pt var(--sem-serifa);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fraco);
+}
+
+/* ---- Chave-valor: a ficha (o nome em cima do valor, em duas colunas) ------------------------- */
+
+table.chave-valor { font-size: 9pt; }
+table.chave-valor th {
+    width: 36%;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 8.4pt;
+    color: var(--suave);
+    font-weight: 500;
+    vertical-align: top;
+    border-bottom: 0.5pt solid var(--linha);
+    padding-top: 2mm;
+}
+table.chave-valor td:first-child { font-weight: 400; color: var(--corpo); }
+
+/* ---- Grade: a matriz, com todas as linhas ---------------------------------------------------- */
+
+table.grade th, table.grade td {
+    border: 0.5pt solid var(--borda);
+    padding: 1.8mm 2.2mm;
+}
+table.grade thead th { background: var(--fundo-neutro); border-bottom-width: 0.9pt; }
+
+/* ---- Compacta: menor e mais justa ----------------------------------------------------------- */
+
+table.compacta { font-size: 8.5pt; line-height: 1.35; }
+table.compacta th { font-size: 7.8pt; padding: 1.2mm 2mm 1.2mm 0; }
+table.compacta td { padding: 1.3mm 2mm 1.3mm 0; }
+
+/* ---- O destaque: a célula, a coluna ou a linha em destaque ----------------------------------- */
+
+/* No tom de --cor (o sálvia; .cor-alerta, .cor-2... na célula, na linha ou na tabela mudam). */
+td.destaque, th.destaque, tr.destaque td, tr.destaque th,
+table.listrada tbody tr.destaque td, table.listrada tbody tr.destaque th {
+    background: color-mix(in srgb, var(--cor) var(--mistura-fundo), var(--papel));
+    color: var(--texto);
+    font-weight: 600;
+}
+/* O fundo de uma célula no tom (o texto continua o da tabela). */
+td.fundo-alerta { background: var(--fundo-alerta); }
+td.fundo-erro { background: var(--fundo-erro); }
+td.fundo-certo { background: var(--fundo-certo); }
+td.fundo-neutro { background: var(--fundo-neutro); }
+table.listrada tbody td.destaque {
+    background: color-mix(in srgb, var(--cor) var(--mistura-fundo), var(--papel));
+}

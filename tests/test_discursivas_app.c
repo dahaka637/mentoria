@@ -16,6 +16,7 @@
 #include "raster/raster.c"
 #include "font/font.c"
 #include "math/math.c"
+#include "svg/svg.c"
 #include "render/render.c"
 #include "jpeg/jpeg.c"
 #include "import/import.c" // o pedido de análise (Configurações)

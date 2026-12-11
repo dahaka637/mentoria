@@ -349,6 +349,45 @@ TEST(test_math)
     CHECK(color_mix(color_hex(0x000000), color_hex(0xFFFFFF), 0.5f) == 0xFF808080u);
 }
 
+TEST(test_trigonometry)
+{
+    // Contra a libm em f64: o erro fica no arredondamento do f32 em toda a faixa usada.
+    f64 worst_sin = 0.0;
+    f64 worst_cos = 0.0;
+    for (i32 i = -200000; i <= 200000; i++) {
+        f32 x = (f32) i * 0.0005f; // de −100 a 100 radianos
+        f32 s, c;
+        f32_sincos(x, &s, &c);
+        worst_sin = MAX(worst_sin, fabs((f64) s - sin((f64) x)));
+        worst_cos = MAX(worst_cos, fabs((f64) c - cos((f64) x)));
+    }
+    CHECK(worst_sin < 4e-7);
+    CHECK(worst_cos < 4e-7);
+    CHECK(f32_sin(0.0f) == 0.0f && f32_cos(0.0f) == 1.0f);
+    CHECK_NEAR(f32_sin(F32_PI / 2.0f), 1.0, 1e-7);
+    CHECK_NEAR(f32_sin(99999.0f), sin(99999.0), 1e-5);
+    f32 s, c;
+    f32_sincos(INFINITY, &s, &c);
+    CHECK(isnan(s) && isnan(c));
+    CHECK(isnan(f32_sin(NAN)));
+
+    f64 worst_atan = 0.0;
+    for (i32 a = -400; a <= 400; a++) {
+        for (i32 b = -400; b <= 400; b += 7) {
+            f32 y = (f32) a * 0.37f;
+            f32 x = (f32) b * 0.53f;
+            worst_atan = MAX(worst_atan, fabs((f64) f32_atan2(y, x) - atan2((f64) y, (f64) x)));
+        }
+    }
+    CHECK(worst_atan < 4e-7);
+    CHECK(f32_atan2(0.0f, 0.0f) == 0.0f);
+    CHECK_NEAR(f32_atan2(1.0f, 0.0f), 1.5707963267949, 1e-7);
+    CHECK_NEAR(f32_atan2(0.0f, -1.0f), 3.14159265358979, 1e-7);
+    CHECK_NEAR(f32_atan2(-1.0f, -1.0f), -2.35619449019234, 1e-7);
+    CHECK_NEAR(f32_atan2(1e-30f, 1e30f), 0.0, 1e-7);
+    CHECK(isnan(f32_atan2(NAN, 1.0f)));
+}
+
 TEST(test_fold_search)
 {
     // Letras latinas sem caixa nem acento; o resto fica.
@@ -1292,6 +1331,7 @@ int main(void)
     RUN_TEST(test_utf8_repair_and_clip);
     RUN_TEST(test_hash);
     RUN_TEST(test_math);
+    RUN_TEST(test_trigonometry);
     RUN_TEST(test_fold_search);
     RUN_TEST(test_compose);
     RUN_TEST(test_log_sink);

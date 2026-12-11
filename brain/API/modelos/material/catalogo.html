@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- O catálogo do modelo: cada bloco pronto, em uso. Leia o código deste arquivo para copiar a
+     marcação de um bloco; o README.md diz quando usar cada um. Para ver o PDF: copie este arquivo
+     para <brain>/materiais/catalogo/material.html e rode `mentoria-agente material pdf catalogo`
+     (sai nas duas versões, catalogo.pdf e catalogo.escuro.pdf; nenhuma cor aqui tem número). -->
+<title>Catálogo dos blocos do material</title>
+</head>
+<body class="numerado">
+
+<header class="capa">
+  <div class="marca">Mentor<b>IA</b></div>
+  <div class="materia">Modelo dos materiais em PDF</div>
+  <h1>Catálogo dos blocos</h1>
+  <p class="subtitulo">Tudo o que o modelo traz pronto, em uso, com o conteúdo de um material de verdade</p>
+  <div class="fatos">
+    <span class="estrela"><svg viewBox="0 0 16 16"><path d="M8 0Q9 7 16 8Q9 9 8 16Q7 9 0 8Q7 7 8 0Z"/></svg>Feito pelo seu agente</span>
+    <span data-tempo-de-leitura></span>
+    <span>Conferido em 11/12/2026</span>
+  </div>
+</header>
+
+<nav class="sumario"></nav>
+
+<section class="objetivos">
+  <p class="titulo">Ao fim deste material, você consegue</p>
+  <ul>
+    <li>dizer o prazo do recurso administrativo e de onde ele conta;</li>
+    <li>separar o efeito devolutivo do suspensivo e saber quando cabe cada um;</li>
+    <li>resolver as questões da banca sobre o tema sem consultar a lei.</li>
+  </ul>
+</section>
+
+<h2>O texto</h2>
+
+<p>O texto corrido é Literata, alinhado à esquerda (com <code>&lt;body class="justificado"&gt;</code>, justificado), com <strong>negrito</strong>, <em>itálico</em>, <a href="https://www.planalto.gov.br/ccivil_03/leis/l9784.htm">links</a>, <code>código</code>, a tecla <kbd>Ctrl</kbd> + <kbd>F</kbd>, a sigla <abbr title="Supremo Tribunal Federal">STF</abbr> com a explicação, H<sub>2</sub>O e 10<sup>3</sup>. A <dfn title="o pedido de reexame de uma decisão à autoridade superior">recurso hierárquico</dfn> é um termo definido (vai para o glossário no fim).</p>
+
+<h3>Os títulos</h3>
+<p>O <code>&lt;h2&gt;</code> abre uma seção; o <code>&lt;h3&gt;</code>, uma parte dela. Com <code>&lt;body class="numerado"&gt;</code>, eles se numeram sozinhos (1, 1.1).</p>
+<h4>O h4, em Inter</h4>
+<h5>O h5, o rótulo pequeno</h5>
+
+<h3>Listas</h3>
+<ul>
+  <li>a lista com marcador;</li>
+  <li>com um item que tem uma lista dentro:
+    <ul><li>o item de dentro.</li></ul>
+  </li>
+</ul>
+<ol>
+  <li>a lista numerada;</li>
+  <li>o segundo item.</li>
+</ol>
+<dl>
+  <dt>Lista de definições</dt>
+  <dd>o termo em negrito e a definição recuada embaixo.</dd>
+</dl>
+
+<h3>Fórmulas (MathML)</h3>
+<p>Em linha: <math><mi>J</mi><mo>=</mo><mi>C</mi><mo>·</mo><mi>i</mi><mo>·</mo><mi>t</mi></math>. Em destaque, numa caixa:</p>
+<div class="formula">
+  <math display="block"><mi>M</mi><mo>=</mo><mi>C</mi><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>i</mi><mo>)</mo></mrow><mi>t</mi></msup></math>
+  <span class="legenda">O montante a juros compostos</span>
+</div>
+
+<h2>As marcações</h2>
+
+<p>O marca-texto: <mark>amarelo</mark>, <mark class="info">sálvia</mark>, <mark class="certo">verde</mark>, <mark class="alerta">âmbar</mark>, <mark class="erro">vermelho</mark>, <mark class="suave">cinza</mark> e <mark class="dourado">dourado</mark>. O texto no tom: <span class="info">o conceito</span>, <span class="certo">o permitido</span>, <span class="alerta">o prazo, a exceção</span>, <span class="erro">o vedado</span>, <span class="suave">o detalhe</span>, <strong class="erro">vedado em negrito</strong>.</p>
+
+<p>As etiquetas: <span class="etiqueta">neutra</span> <span class="etiqueta info">STF</span> <span class="etiqueta certo">Lei seca</span> <span class="etiqueta alerta">Cai muito</span> <span class="etiqueta erro">Pegadinha</span> <span class="etiqueta dourado">Novidade</span> <span class="etiqueta contorno info">contorno</span> <span class="etiqueta cor-2">cor da matéria</span> <span class="etiqueta info"><i class="icone i-gavel"></i> com ícone</span>.</p>
+
+<p>A caneta: <span class="sublinhado">sublinhado</span>, <span class="sublinhado cor-alerta">no âmbar</span>, <span class="sublinhado ondulado cor-erro">ondulado</span>, <span class="circulado cor-info">circulado</span>, <span class="riscado">riscado</span>, a <span class="sigla">Sigla Em Versalete</span> e a <span class="chave">palavra-chave</span>.</p>
+
+<h2>Os blocos</h2>
+
+<section class="resumo">
+  <p class="titulo">Em resumo</p>
+  <ul>
+    <li>O recurso cabe em <strong>10 dias</strong>, da ciência ou da divulgação oficial (art. 59).</li>
+    <li>Quem decidiu pode reconsiderar em <strong>5 dias</strong>; senão, sobe à autoridade superior.</li>
+    <li>A regra é o efeito <span class="certo">devolutivo</span>; o <span class="alerta">suspensivo</span> é exceção.</li>
+  </ul>
+</section>
+
+<h3>As chamadas</h3>
+<p>Três intensidades. A corrente fica no fluxo, sem caixa: só o rótulo na cor do tipo. A de atenção tem o fundo leve do tom e o ícone. A de consulta tem só a régua. Escreva no rótulo o que a chamada ensina, não só o tipo dela.</p>
+<aside class="chamada nota"><p class="titulo">A lista do art. 2º é exemplificativa</p><p>A nota (<code>.nota</code>): a observação ao lado do texto.</p></aside>
+<aside class="chamada dica"><p class="titulo">Publicidade está na Constituição, não na lei</p><p>A dica (<code>.dica</code>, e também <code>.importante</code> e <code>.lembre</code>, no sálvia): o atalho de memória.</p></aside>
+<aside class="chamada exemplo"><p class="titulo">Um caso concreto</p><p>O exemplo (<code>.exemplo</code>): a regra aplicada.</p></aside>
+<aside class="chamada certo"><p class="titulo">Pode agravar, com ciência prévia</p><p>O permitido (<code>.certo</code>), que faz par com o vedado.</p></aside>
+<aside class="chamada atencao"><p class="titulo">Pegadinha: "salvo disposição legal específica"</p><p>A atenção (<code>.atencao</code>): o prazo de 10 dias é a regra, e leis especiais podem fixar outro.</p></aside>
+<aside class="chamada cuidado"><p class="titulo">Não confunda revogação com anulação</p><p>O cuidado (<code>.cuidado</code>): o erro comum.</p></aside>
+<aside class="chamada vedado"><p class="titulo">Não pode exigir depósito prévio</p><p>O vedado (<code>.vedado</code>): Súmula Vinculante 21.</p></aside>
+<aside class="chamada borda dica"><p class="titulo">Uma chamada de consulta</p><p>Com <code>.borda</code>, qualquer chamada fica só com a régua.</p></aside>
+
+<h3>Definição e mnemônico</h3>
+<div class="definicao">
+  <dfn data-classe="ato administrativo" title="a manifestação unilateral de vontade da Administração que produz efeitos jurídicos">Ato administrativo</dfn>
+  <p>A manifestação unilateral de vontade da Administração, no exercício da função administrativa, que produz efeitos jurídicos imediatos.</p>
+</div>
+<div class="mnemonico cor-4">
+  <span class="sigla">LIMPE</span>
+  <ul>
+    <li><b>L</b>egalidade</li>
+    <li><b>I</b>mpessoalidade</li>
+    <li><b>M</b>oralidade</li>
+    <li><b>P</b>ublicidade</li>
+    <li><b>E</b>ficiência</li>
+  </ul>
+</div>
+
+<h3>A letra da lei</h3>
+<blockquote class="lei">
+  <p><span class="artigo">Art. 59.</span> Salvo disposição legal específica, é de <span class="grifo">dez dias</span> o prazo para interposição de recurso administrativo, contado a partir da ciência ou divulgação oficial da decisão recorrida.</p>
+  <p class="paragrafo"><b>§ 1º</b> Quando a lei não fixar prazo diferente, o recurso administrativo deverá ser decidido no prazo máximo de <span class="grifo">trinta dias</span>, a partir do recebimento dos autos pelo órgão competente.</p>
+  <p class="paragrafo"><b>§ 2º</b> O prazo mencionado no parágrafo anterior poderá ser prorrogado por igual período, ante justificativa explícita.</p>
+  <p class="inciso"><b>I –</b> um inciso, recuado;</p>
+  <p class="alinea"><b>a)</b> uma alínea, mais recuada;</p>
+  <p class="inciso revogado"><b>II –</b> um trecho revogado, apagado e riscado.</p>
+  <span class="fonte">Lei 9.784/1999, art. 59 (Planalto, conferido em 11/12/2026)</span>
+</blockquote>
+
+<h3>Jurisprudência e como cai na prova</h3>
+<div class="jurisprudencia">
+  <p class="titulo">STF · Súmula Vinculante 21</p>
+  <p class="tese">É inconstitucional a exigência de depósito ou arrolamento prévios de dinheiro ou bens para admissibilidade de recurso administrativo.</p>
+  <span class="referencia">Aprovada em 29/10/2009</span>
+</div>
+<div class="na-prova">
+  <p class="titulo">Como cai na prova</p>
+  <p>A banca troca o efeito: diz que o recurso tem <span data-indice>efeito suspensivo</span> "em regra". Também cobra a contagem do prazo, da ciência e não da publicação.</p>
+</div>
+
+<h3>Exemplo resolvido</h3>
+<div class="exemplo-resolvido">
+  <p class="titulo">Exemplo resolvido</p>
+  <p>A decisão foi publicada em 02/03 e o servidor tomou ciência em 05/03. Até quando ele pode recorrer?</p>
+  <ol>
+    <li>O prazo conta da ciência (05/03), não da publicação.</li>
+    <li>Na contagem, exclui-se o dia do começo e inclui-se o do vencimento (art. 66).</li>
+    <li>Dez dias a partir de 06/03.</li>
+  </ol>
+  <p class="resposta">até 15/03 (ou o primeiro dia útil seguinte, se cair em dia sem expediente).</p>
+</div>
+
+<h3>Citação e números</h3>
+<p class="citacao">A Administração pode anular seus próprios atos, quando eivados de vícios que os tornam ilegais.<span class="autor">Súmula 473 do STF</span></p>
+<div class="numeros">
+  <div class="numero"><span class="valor">10 dias</span><span class="rotulo">para recorrer</span></div>
+  <div class="numero cor-alerta"><span class="valor">5 dias</span><span class="rotulo">para reconsiderar</span></div>
+  <div class="numero cor-2"><span class="valor">30 dias</span><span class="rotulo">para decidir (+30)</span></div>
+  <div class="numero cor-4"><span class="valor">3</span><span class="rotulo">instâncias, no máximo</span></div>
+</div>
+
+<h3>Cartões de informação</h3>
+<div class="cartoes-info">
+  <div class="cartao-info cor-info" style="--icone: '\f0e3'"><p class="titulo">Quem decide</p><p>A autoridade superior à que proferiu a decisão.</p></div>
+  <div class="cartao-info cor-alerta" style="--icone: '\f017'"><p class="titulo">Quando</p><p>Em até 30 dias, prorrogáveis por igual período.</p></div>
+  <div class="cartao-info cor-2" style="--icone: '\f24e'"><p class="titulo">Com que efeito</p><p>Devolutivo, em regra; suspensivo se houver risco.</p></div>
+</div>
+
+<h3>Colunas</h3>
+<div class="colunas">
+  <div><h4>Revogação</h4><p>Ato válido, por conveniência e oportunidade. Efeitos <em>ex nunc</em>. Só a Administração.</p></div>
+  <div><h4>Anulação</h4><p>Ato ilegal. Efeitos <em>ex tunc</em>. A Administração ou o Judiciário.</p></div>
+</div>
+<div class="tres-colunas">
+  <div><h4>Legitimidade</h4><p>Quem é parte ou tem interesse.</p></div>
+  <div><h4>Prazo</h4><p>Dez dias da ciência.</p></div>
+  <div><h4>Forma</h4><p>Requerimento com os fundamentos.</p></div>
+</div>
+
+<h2>As tabelas</h2>
+
+<table>
+  <caption>A tabela padrão: a régua sob o cabeçalho, divisórias finas</caption>
+  <thead><tr><th></th><th>Regra</th><th>Exceção</th></tr></thead>
+  <tbody>
+    <tr><td>Efeito</td><td><span class="certo">devolutivo</span></td><td><span class="alerta">suspensivo</span>, se houver risco de prejuízo de difícil reparação</td></tr>
+    <tr><td>Instâncias</td><td>até três</td><td>lei diversa</td></tr>
+    <tr><td>Agravar a situação</td><td><span class="erro">possível</span>, com ciência prévia</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<table class="comparativa">
+  <caption>A comparativa: os critérios nas linhas, o que se compara nas colunas</caption>
+  <thead><tr><th>Critério</th><th>Revogação</th><th>Anulação</th><th>Convalidação</th></tr></thead>
+  <tbody>
+    <tr><td>A Administração faz</td><td class="sim"></td><td class="sim"></td><td class="sim"></td></tr>
+    <tr><td>O Judiciário faz</td><td class="nao"></td><td class="sim"></td><td class="nao"></td></tr>
+    <tr><td>Retroage</td><td class="nao">ex nunc</td><td class="sim">ex tunc</td><td class="sim">ex tunc</td></tr>
+    <tr><td>Tem prazo</td><td class="nao"></td><td class="parcial">5 anos (favoráveis)</td><td class="nao"></td></tr>
+  </tbody>
+</table>
+
+<table class="prazos">
+  <caption>Os prazos: o número grande à esquerda</caption>
+  <tbody>
+    <tr><td>10 <small>dias</small></td><td>Para interpor o recurso, da ciência ou da divulgação oficial (art. 59).</td></tr>
+    <tr><td>5 <small>dias</small></td><td>Para a autoridade que decidiu reconsiderar (art. 56, § 1º).</td></tr>
+    <tr><td>30 <small>dias</small></td><td>Para decidir o recurso, prorrogáveis por igual período (art. 59, § 1º e § 2º).</td></tr>
+  </tbody>
+</table>
+<p class="fonte-tabela">Fonte: Lei 9.784/1999, arts. 56 e 59. A fonte de uma tabela vai logo embaixo dela, em <code>.fonte-tabela</code>.</p>
+
+<div class="colunas">
+  <table class="chave-valor sem-numero">
+    <tbody>
+      <tr><th>Lei</th><td>9.784/1999</td></tr>
+      <tr><th>Âmbito</th><td>Administração Pública Federal</td></tr>
+      <tr><th>Recurso</th><td>arts. 56 a 65</td></tr>
+    </tbody>
+  </table>
+  <table class="listrada sem-numero compacta">
+    <thead><tr><th>Ano</th><th class="num">Questões</th></tr></thead>
+    <tbody>
+      <tr><td>2022</td><td class="num">14</td></tr>
+      <tr class="destaque"><td>2023</td><td class="num">21</td></tr>
+      <tr><td>2024</td><td class="num">17</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<table class="grade">
+  <caption>A grade: a matriz com todas as linhas (e uma célula em destaque)</caption>
+  <thead><tr><th></th><th class="centro">Vinculado</th><th class="centro">Discricionário</th></tr></thead>
+  <tbody>
+    <tr><th>Revogável</th><td class="centro fundo-erro">não</td><td class="centro fundo-certo">sim</td></tr>
+    <tr><th>Anulável</th><td class="centro">sim</td><td class="centro destaque">sim</td></tr>
+  </tbody>
+</table>
+
+<h2>Os esquemas</h2>
+
+<h3>O fluxo</h3>
+<ol class="fluxo">
+  <li><b>Decisão</b>A autoridade decide e o interessado toma ciência.</li>
+  <li><b>Recurso</b>Em 10 dias, à mesma autoridade.</li>
+  <li><b>Reconsideração</b>Em 5 dias; se não reconsiderar, encaminha.</li>
+  <li><b>Julgamento</b>A superior decide em 30 dias.</li>
+</ol>
+<ol class="fluxo cor-2">
+  <li><b>Na cor de uma matéria</b>Use .cor-1 a .cor-6.</li>
+  <li><b>Ou de um tom</b>.cor-alerta, .cor-erro...</li>
+</ol>
+
+<h3>A linha do tempo</h3>
+<ol class="linha-do-tempo">
+  <li class="marco"><span class="data">1988</span>A Constituição consagra o contraditório e a ampla defesa no processo administrativo (art. 5º, LV).</li>
+  <li><span class="data">1999</span>A Lei 9.784 regula o processo administrativo federal.</li>
+  <li><span class="data">2009</span>A Súmula Vinculante 21 proíbe o depósito prévio para recorrer.</li>
+  <li class="marco"><span class="data">2021</span>A Lei 14.133 traz o recurso nas licitações.</li>
+</ol>
+
+<h3>A árvore</h3>
+<ul class="arvore cor-4">
+  <li><b>Atos administrativos</b>
+    <ul>
+      <li><b>Elementos</b>
+        <ul><li>competência, finalidade, forma</li><li>motivo, objeto</li></ul>
+      </li>
+      <li><b>Atributos</b>
+        <ul><li>presunção de legitimidade</li><li>imperatividade, autoexecutoriedade, tipicidade</li></ul>
+      </li>
+      <li><b>Extinção</b>
+        <ul><li>anulação, revogação, cassação, caducidade</li></ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h3>A pirâmide</h3>
+<ol class="piramide cor-2">
+  <li>Constituição Federal</li>
+  <li>Emendas e tratados de direitos humanos (rito do art. 5º, § 3º)</li>
+  <li>Leis complementares e ordinárias, medidas provisórias</li>
+  <li>Decretos regulamentares</li>
+  <li>Portarias, instruções normativas, resoluções</li>
+</ol>
+
+<h3>X versus Y</h3>
+<div class="versus">
+  <div><h4>Revogação</h4><p>Ato válido; conveniência e oportunidade; efeitos para a frente.</p></div>
+  <div><h4>Anulação</h4><p>Ato ilegal; dever de anular; efeitos para trás.</p></div>
+</div>
+
+<h3>As etapas</h3>
+<ol class="etapas cor-6">
+  <li><b>Leia a lei seca</b>Os arts. 56 a 65 da Lei 9.784, duas vezes.</li>
+  <li><b>Faça o mapa</b>Prazos, efeitos e quem decide, numa folha.</li>
+  <li><b>Resolva questões</b>Vinte da banca, marcando onde errou.</li>
+</ol>
+
+<h2>Os gráficos</h2>
+<p>Escreva os números numa tabela dentro de <code>&lt;figure class="grafico" data-tipo="..."&gt;</code>: o modelo desenha o gráfico (e esconde a tabela, a não ser com <code>data-tabela="mostrar"</code>).</p>
+
+<figure class="grafico" data-tipo="colunas" data-unidade="%" data-destaque="3">
+  <table>
+    <tr><th>Assunto</th><th>Acerto</th></tr>
+    <tr><td>Princípios</td><td>82</td></tr>
+    <tr><td>Atos</td><td>64</td></tr>
+    <tr><td>Recurso</td><td>41</td></tr>
+    <tr><td>Licitação</td><td>73</td></tr>
+    <tr><td>Contratos</td><td>58</td></tr>
+  </table>
+  <figcaption>Colunas, com uma em destaque (data-destaque)</figcaption>
+</figure>
+
+<figure class="grafico" data-tipo="barras" data-unidade=" questões">
+  <table>
+    <tr><th>Banca</th><th>2023</th><th>2024</th></tr>
+    <tr><td>CEBRASPE</td><td>21</td><td>17</td></tr>
+    <tr><td>FGV</td><td>12</td><td>15</td></tr>
+    <tr><td>FEPESE</td><td>9</td><td>11</td></tr>
+  </table>
+  <figcaption>Barras, com duas séries</figcaption>
+</figure>
+
+<figure class="grafico" data-tipo="linhas" data-unidade="%" data-tabela="mostrar">
+  <table>
+    <tr><th>Semana</th><th>Acerto</th></tr>
+    <tr><td>1ª</td><td>48</td></tr>
+    <tr><td>2ª</td><td>55</td></tr>
+    <tr><td>3ª</td><td>61</td></tr>
+    <tr><td>4ª</td><td>70</td></tr>
+  </table>
+  <figcaption>Linhas, com a tabela embaixo (data-tabela="mostrar")</figcaption>
+</figure>
+
+<div class="colunas">
+  <figure class="grafico" data-tipo="pizza" data-altura="180">
+    <table>
+      <tr><th>Matéria</th><th>Questões</th></tr>
+      <tr><td>Português</td><td>10</td></tr>
+      <tr><td>Específicas</td><td>20</td></tr>
+      <tr><td>Raciocínio</td><td>5</td></tr>
+    </table>
+    <figcaption>Pizza</figcaption>
+  </figure>
+  <figure class="grafico" data-tipo="rosca" data-altura="180" data-centro="" data-centro-rotulo="questões">
+    <table>
+      <tr><th>Matéria</th><th>Questões</th></tr>
+      <tr><td>Português</td><td>10</td></tr>
+      <tr><td>Específicas</td><td>20</td></tr>
+      <tr><td>Raciocínio</td><td>5</td></tr>
+    </table>
+    <figcaption>Rosca, com o total no centro</figcaption>
+  </figure>
+</div>
+
+<h2>Figuras em SVG</h2>
+<p class="junto-ao-proximo">Desenhe com as classes <code>d-*</code> (as cores do tema, sem número nenhum): a figura sai certa no claro e no escuro.</p>
+<figure>
+  <svg viewBox="0 0 580 110" width="580" role="img" aria-label="O caminho do recurso">
+    <rect class="d-caixa" x="10" y="30" width="130" height="46" rx="9"/>
+    <text class="d-texto d-centro" x="75" y="58">Decisão</text>
+    <line class="d-linha" x1="140" y1="53" x2="204" y2="53"/>
+    <path class="d-ponta" d="M204 49 L212 53 L204 57 Z"/>
+    <text class="d-legenda d-centro" x="176" y="44">10 dias</text>
+    <rect class="d-caixa-cor cor-alerta" x="214" y="30" width="130" height="46" rx="9"/>
+    <text class="d-texto d-centro" x="279" y="58">Recurso</text>
+    <line class="d-linha" x1="344" y1="53" x2="408" y2="53"/>
+    <path class="d-ponta" d="M408 49 L416 53 L408 57 Z"/>
+    <text class="d-legenda d-centro" x="380" y="44">5 dias</text>
+    <rect class="d-cheia" x="418" y="30" width="152" height="46" rx="9"/>
+    <text class="d-texto-cheia d-centro" x="494" y="58">Autoridade superior</text>
+    <line class="d-guia" x1="75" y1="84" x2="494" y2="84"/>
+    <text class="d-legenda d-centro" x="285" y="102">até 30 dias para decidir, prorrogáveis</text>
+  </svg>
+  <figcaption>Um esquema em SVG com as classes do modelo</figcaption>
+</figure>
+
+<h2>As questões</h2>
+<section class="questoes">
+  <p class="titulo">Treine</p>
+  <div class="questao" data-gabarito="Errado">
+    <p><span class="banca">Estilo CEBRASPE · elaborada pelo agente</span> Salvo disposição legal em contrário, o recurso administrativo tem efeito suspensivo.</p>
+    <ol class="alternativas certo-errado"><li>Certo</li><li>Errado</li></ol>
+    <div class="autoavaliacao"><span>Acertei</span><span>Errei</span><span>Revisar</span></div>
+    <div class="comentario"><p>A regra é o efeito <strong>devolutivo</strong> (art. 61); o suspensivo é exceção.</p></div>
+  </div>
+  <div class="questao" data-gabarito="C">
+    <p><span class="banca">Estilo FGV · elaborada pelo agente</span> Para admitir o recurso administrativo, a Administração pode exigir:</p>
+    <ol class="alternativas">
+      <li>depósito prévio de 30% do valor em discussão;</li>
+      <li>arrolamento de bens;</li>
+      <li>nenhuma garantia prévia;</li>
+      <li>caução, se o recorrente for pessoa jurídica;</li>
+      <li>fiança bancária, nos recursos tributários.</li>
+    </ol>
+    <div class="comentario"><p>A Súmula Vinculante 21 proíbe exigir depósito ou arrolamento prévio para recorrer.</p></div>
+  </div>
+  <div class="questao" data-gabarito="B">
+    <p>Alternativas curtas cabem em duas colunas:</p>
+    <ol class="alternativas em-colunas"><li>5 dias</li><li>10 dias</li><li>15 dias</li><li>30 dias</li></ol>
+  </div>
+</section>
+
+<div class="discursiva">
+  <p><strong>Discursiva.</strong> Explique a diferença entre revogação e anulação do ato administrativo, com os efeitos de cada uma.</p>
+  <p class="criterios">Até 10 linhas. Critérios: conceito (2 pontos), efeitos (2), quem pode (1).</p>
+  <div class="linhas l5"></div>
+</div>
+
+<section class="gabarito" data-automatico data-formato="grade"></section>
+
+<h2>Para estudar com a caneta</h2>
+
+<h3>Cartões para recortar</h3>
+<div class="cartoes-recortaveis cor-2">
+  <p class="instrucao">Recorte na linha tracejada e dobre na pontilhada: a pergunta de um lado, a resposta do outro.</p>
+  <div class="cartao"><div class="frente" data-assunto="Recurso">Prazo para recorrer?</div><div class="verso"><p><strong>10 dias</strong>, da ciência ou da divulgação oficial (art. 59).</p></div></div>
+  <div class="cartao"><div class="frente" data-assunto="Recurso">Quem julga se não houver reconsideração?</div><div class="verso"><p>A autoridade <strong>superior</strong>, em até 30 dias.</p></div></div>
+</div>
+
+<h3>Lista de conferir</h3>
+<ul class="checklist">
+  <li class="feito">Li os arts. 56 a 65 da Lei 9.784.</li>
+  <li>Sei o prazo do recurso e de onde ele conta.</li>
+  <li>Resolvi as questões da banca.</li>
+</ul>
+
+<h3>Revisão espaçada</h3>
+<div class="revisao-espacada cor-info">
+  <div><b>1ª revisão</b>no dia seguinte</div>
+  <div><b>2ª revisão</b>em 7 dias</div>
+  <div><b>3ª revisão</b>em 30 dias</div>
+  <div><b>4ª revisão</b>antes da prova</div>
+</div>
+
+<div class="anotacoes" style="--linhas: 5"><p class="titulo">Anotações</p></div>
+
+<h2>Os ícones</h2>
+<p>Os ícones do app, pelo nome do índice <code>brain/API/icones.txt</code>: <code>&lt;i class="icone i-gavel"&gt;&lt;/i&gt;</code>. Eles seguem o tamanho e a cor do texto, ou ficam num ladrilho.</p>
+<p>No meio do texto, o ícone segue a letra: <i class="icone i-clock alerta"></i> prazo, <i class="icone i-circle-check certo"></i> permitido, <i class="icone i-circle-xmark erro"></i> vedado, <i class="icone i-lightbulb contorno"></i> dica (o contorno), <i class="icone i-star dourado"></i> destaque. Maiores: <i class="icone grande i-landmark"></i> e <i class="icone enorme na-cor i-book-open"></i>. A legenda dos símbolos do material:</p>
+<ul class="legenda-icones">
+  <li><i class="icone i-gavel"></i> Jurisprudência</li>
+  <li><i class="icone i-scale-balanced"></i> Princípio</li>
+  <li><i class="icone i-landmark"></i> Constituição</li>
+  <li><i class="icone i-book-open"></i> Lei seca</li>
+  <li><i class="icone i-lightbulb"></i> Dica</li>
+  <li><i class="icone i-clock"></i> Prazo</li>
+  <li><i class="icone i-calendar-check"></i> Data</li>
+  <li><i class="icone i-triangle-exclamation"></i> Pegadinha</li>
+  <li><i class="icone i-ban"></i> Vedado</li>
+  <li><i class="icone i-circle-check"></i> Permitido</li>
+  <li><i class="icone i-user-tie"></i> Servidor</li>
+  <li><i class="icone i-building-columns"></i> Órgão</li>
+  <li><i class="icone i-money-bill"></i> Valor</li>
+  <li><i class="icone i-percent"></i> Percentual</li>
+  <li><i class="icone i-calculator"></i> Cálculo</li>
+  <li><i class="icone i-brain"></i> Memorize</li>
+  <li><i class="icone i-bullseye"></i> Foco da banca</li>
+  <li><i class="icone i-sitemap"></i> Estrutura</li>
+  <li><i class="icone i-handshake"></i> Contrato</li>
+  <li><i class="icone i-file-contract"></i> Edital</li>
+</ul>
+<p><i class="icone ladrilho cor-info i-gavel"></i> <i class="icone ladrilho cor-alerta i-clock"></i> <i class="icone ladrilho cor-erro i-ban"></i> <i class="icone ladrilho cor-certo i-check"></i> <i class="icone ladrilho cor-2 i-book"></i> <i class="icone ladrilho cor-4 i-brain"></i></p>
+
+<h2>Notas, glossário e referências</h2>
+<p>Uma nota vai no texto entre <code>&lt;span class="nota"&gt;</code><span class="nota">Lei 9.784/1999, art. 66: na contagem, exclui-se o dia do começo e inclui-se o do vencimento.</span> e vira o número; as notas se juntam no fim (numa apostila, no fim de cada capítulo). O glossário junta os <code>&lt;dfn title="..."&gt;</code> do texto, e o índice remissivo, os termos marcados com <code>data-indice</code>, com as seções onde aparecem: <span data-indice>nota</span>, <span data-indice="índice remissivo">índice</span>.</p>
+
+<section class="glossario" data-automatico></section>
+<section class="indice" data-automatico></section>
+
+<section class="referencias">
+  <p class="titulo">Referências</p>
+  <p>Lei 9.784/1999, arts. 56 a 65: https://www.planalto.gov.br/ccivil_03/leis/l9784.htm (conferido em 11/12/2026).</p>
+  <p>Súmula Vinculante 21 do STF.</p>
+</section>
+
+<section class="notas"></section>
+
+</body>
+</html>

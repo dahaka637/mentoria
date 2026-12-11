@@ -7,11 +7,13 @@
 // e 2, inclusive dentro de lookups de extensão tipo 9) e MATH (o que a composição de fórmulas
 // do módulo math usa: constantes, correção itálica, acento superior, kerns de canto, variantes
 // de tamanho e montagens de glifos extensíveis) e, da GSUB, as ligaduras (lookups tipo 4) dos
-// recursos 'ccmp', 'liga' e 'rlig', que formam as sequências de emoji. Instruções de hinting são
-// ignoradas; a suavização vem do antisserrilhado analítico com posicionamento subpixel horizontal.
-// Uma face pode ter faces de reserva para os caracteres que ela não tem (abaixo, "Reserva").
-// Fora do escopo: CFF/OTF, fontes variáveis, shaping complexo (scripts não latinos, as outras
-// substituições da GSUB, inclusive as contextuais), cores.
+// recursos 'ccmp', 'liga' e 'rlig', que formam as sequências de emoji, e os glifos coloridos da
+// COLR (versões 0 e 1, com a paleta 0 da CPAL: abaixo, "Glifos coloridos"). Instruções de hinting
+// são ignoradas; a suavização vem do antisserrilhado analítico com posicionamento subpixel
+// horizontal. Uma face pode ter faces de reserva para os caracteres que ela não tem (abaixo,
+// "Reserva"). Fora do escopo: CFF/OTF, fontes variáveis, shaping complexo (scripts não latinos,
+// as outras substituições da GSUB, inclusive as contextuais), os glifos coloridos em bitmap (CBDT,
+// sbix) ou em SVG.
 //
 // O arquivo é entrada não confiável: toda leitura é verificada contra os limites do
 // arquivo e das tabelas. Uma fonte inválida faz font_face_load falhar com mensagem; um glifo
@@ -24,6 +26,7 @@
 #define FONT_H
 
 #include "base/base.h"
+#include "raster/raster.h"
 
 typedef struct Font_Face Font_Face;
 
@@ -59,7 +62,7 @@ Font_VMetrics font_vmetrics(const Font_Face *face, f32 size_px);
 // As reservas de uma reserva não são consultadas, e as métricas da linha (font_vmetrics) são as
 // da face principal. Não há kerning entre glifos de faces diferentes.
 
-#define FONT_FALLBACK_MAX         6u
+#define FONT_FALLBACK_MAX         8u
 #define FONT_GLYPH_FALLBACK_SHIFT 16u
 
 // Troca as reservas de `face` pelas `count` de `fallbacks` (até FONT_FALLBACK_MAX, nenhuma igual
@@ -77,14 +80,18 @@ f32 font_kerning(const Font_Face *face, u32 left_glyph, u32 right_glyph, f32 siz
 bool font_is_ignorable(u32 codepoint);
 
 // O glifo do começo de `text` (UTF-8; inválido = U+FFFD) na face e nas reservas, e em *size os
-// bytes que ele representa. Uma sequência de emoji que começa ali (a figura com o seletor U+FE0F,
-// com o tom de pele ou com o keycap U+20E3, e as figuras unidas por ZWJ, com as tags) vira um glifo
-// só quando a primeira face da cadeia com ligaduras (a de emoji) tem todos os caracteres dela e as
-// ligaduras a reduzem a um glifo (o seletor U+FE0F sozinho já leva a figura dessa face, mesmo que
-// a principal tenha o caractere em texto); *size cobre a sequência inteira. Senão, o glifo do
-// primeiro caractere, como font_glyph_index, e *size, os bytes dele: o resto da sequência fica
-// para as chamadas seguintes (os invisíveis dela, para quem chama pular). `text` não vazio; um
-// controle ou um invisível no começo dele é responsabilidade de quem chama (font_shape os pula).
+// bytes que ele representa. A apresentação segue o Unicode (UTS #51): o caractere que é emoji por
+// padrão (Emoji_Presentation: ✅ 💡 ⭐) e a sequência de emoji que começa ali (a figura com o
+// seletor U+FE0F, com o tom de pele ou com o keycap U+20E3, as figuras unidas por ZWJ, o par de
+// indicadores regionais da bandeira e a bandeira de região com as tags) saem da primeira face da
+// cadeia que os desenha em cor (font_glyph_is_color), a sequência inteira num glifo quando as
+// ligaduras dela a formam (*size cobre a sequência); senão, só o primeiro caractere colorido. O
+// resto (✔ ❤ ™ sem o seletor, e todo caractere com o seletor de texto U+FE0E) é texto: o glifo
+// do primeiro caractere, como font_glyph_index (a fonte colorida, no fim da cadeia, só desenha o
+// que nenhuma outra tem). Fora a sequência formada, *size são os bytes do primeiro caractere: o
+// resto fica para as chamadas seguintes (os invisíveis dela, para quem chama pular). `text` não
+// vazio; um controle ou um invisível no começo dele é responsabilidade de quem chama (font_shape
+// os pula).
 u32 font_glyph_at(const Font_Face *face, Str8 text, u64 *size);
 
 // ---- Texto em uma linha ------------------------------------------------------------
@@ -120,10 +127,14 @@ f32 font_measure(const Font_Face *face, f32 size_px, Str8 text);
 typedef struct Font_Cache Font_Cache;
 
 typedef struct Font_GlyphBitmap {
-    const u8 *coverage; // A8 (0 = vazio, 255 = cheio); nullptr se o glifo não tem contorno
+    const u8 *coverage; // A8 (0 = vazio, 255 = cheio); nullptr sem contorno ou no glifo colorido
+    // O glifo colorido: 0xAARRGGBB não pré-multiplicados (o formato de r_image), com o id do
+    // conteúdo (Bitmap.id); nullptr nos outros.
+    const u32 *pixels;
+    u64 id;
     i32 width;
     i32 height;
-    i32 stride; // bytes por linha
+    i32 stride; // por linha: bytes (coverage) ou pixels (pixels)
     // Canto superior esquerdo da máscara relativo à origem do glifo na linha de base
     // (pixels, y para baixo): desenhe em (round_down(pen_x) + offset_x, baseline + offset_y).
     i32 offset_x;
@@ -143,9 +154,39 @@ void font_cache_begin_frame(Font_Cache *cache);
 // subpixel_x em [0, FONT_SUBPIXEL_STEPS): deslocamento horizontal de subpixel_x/STEPS px
 // aplicado ao contorno antes de rasterizar. O tamanho é quantizado em 1/64 px. Glifo
 // inexistente ou inválido, tamanho fora de (0, 2048] px e máscara com mais de 2048 px de
-// lado devolvem máscara vazia (coverage nullptr).
+// lado devolvem máscara vazia (coverage e pixels nullptr). O glifo colorido vem em `pixels`
+// (font_glyph_is_color), desenhado com `foreground` onde a fonte pede a cor do texto (só esses
+// ficam no cache por cor; os outros ignoram `foreground`, como as máscaras).
 Font_GlyphBitmap font_cache_glyph(Font_Cache *cache, const Font_Face *face, u32 glyph, f32 size_px,
-                                  u32 subpixel_x);
+                                  u32 subpixel_x, Color foreground);
+
+// ---- Glifos coloridos --------------------------------------------------------------------
+// Um glifo com desenho na COLR da face dele é colorido: as camadas de cor chapada da versão 0 ou o
+// grafo da versão 1 (camadas, cores, degradês linear, radial e cônico, transformações e os 28
+// modos de composição), na paleta 0 da CPAL, desenhados pela pintura do raster na caixa do glifo
+// (a ClipBox; sem ela, a dos contornos). A entrada 0xFFFF da paleta é a cor do texto. As variações
+// (os formatos Var) valem pelo valor base. Quem desenha texto usa r_image com os pixels de
+// font_cache_glyph (com o alfa da cor do texto como opacidade, para o texto esmaecido esmaecer
+// junto).
+
+// true se o glifo (da face ou de uma reserva, ver "Reserva") é colorido.
+bool font_glyph_is_color(const Font_Face *face, u32 glyph);
+
+// ---- Glifos em qualquer transformação ------------------------------------------------------
+// Para quem desenha texto fora da linha de base em pixels (o texto dos desenhos SVG, girado ou
+// esticado): o glifo no tamanho `size` (unidades de quem desenha por em), com a origem dele em
+// (0, 0) e y para baixo, como numa linha de texto, levado por `m` ao espaço de quem desenha.
+
+// Acrescenta a `path` o contorno do glifo (da face ou de uma reserva), em contornos fechados para
+// preencher pela regra não-zero. false (nada acrescentado) se o glifo não tem contorno, é
+// inválido ou o tamanho não é positivo.
+bool font_glyph_outline(const Font_Face *face, u32 glyph, f32 size, Raster_Path *path,
+                        Raster_Affine m);
+
+// Pinta o glifo colorido em `image` (pixels pré-multiplicados, a pintura do raster), por cima do
+// que há, com `foreground` na cor do texto. false (nada pintado) se ele não é colorido.
+bool font_glyph_paint(const Font_Face *face, u32 glyph, f32 size, Bitmap image, Raster_Affine m,
+                      Color foreground);
 
 // ---- Matemática (tabela MATH do OpenType) ------------------------------------------------
 // O que a composição de fórmulas (módulo math) lê da fonte. Medidas em pixels para o tamanho

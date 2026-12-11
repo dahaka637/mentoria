@@ -1,21 +1,22 @@
-// raster.c — rasterização de contornos em máscara de cobertura (ver raster.h).
+// raster.c — rasterização vetorial (ver raster.h): o caminho, o preenchimento e as partes do
+// traço (raster_traco.c) e da pintura (raster_pintura.c).
 //
-// O caminho guarda apenas retas: raster_quad_to achata a curva no momento em que ela entra.
-// raster_fill recorta cada reta à máscara e deposita, numa grade de acumulação com
-// width + 2 colunas por linha, a área e a cobertura com sinal de cada pedaço (técnica do
-// font-rs). Uma soma de prefixo por linha transforma a grade em cobertura. As duas colunas
-// extras recebem o que cai exatamente na borda direita sem afetar nenhum pixel visível.
+// O caminho guarda pontos, contorno a contorno: as curvas são achatadas no momento em que entram.
+// raster_fill_area recorta cada reta à máscara e deposita, numa grade de acumulação com width + 2
+// colunas por linha, a área e a cobertura com sinal de cada pedaço (técnica do font-rs). Uma soma
+// de prefixo por linha transforma a grade em cobertura. As duas colunas extras recebem o que cai
+// exatamente na borda direita sem afetar nenhum pixel visível.
 
 #include "raster/raster.h"
 
 #define RASTER_DEFAULT_TOLERANCE 0.2f
 
-// Capacidade inicial do vetor de retas; depois ela dobra a cada estouro.
-#define RASTER_INITIAL_LINE_CAPACITY 64u
+// Capacidade inicial dos vetores de pontos e de contornos; depois ela dobra a cada estouro.
+#define RASTER_INITIAL_CAPACITY 64u
 
 // Teto de retas por curva. Só é atingido por curvas com centenas de milhares de pixels de
 // desvio (coordenadas absurdas); limita o trabalho sem afetar nenhum contorno real.
-#define RASTER_MAX_QUAD_LINES 1024u
+#define RASTER_MAX_CURVE_LINES 1024u
 
 // Lado máximo da máscara: até 2^24 a conversão para f32 é exata, o que garante que as
 // coordenadas recortadas nunca apontem para fora da grade de acumulação.
@@ -34,33 +35,75 @@ void raster_path_begin(Raster_Path *path, Arena *arena, f32 tolerance)
 
 static bool raster_point_is_finite(V2 p) { return isfinite(p.x) && isfinite(p.y); }
 
-static void raster_path_push_line(Raster_Path *path, V2 p0, V2 p1)
+// Dobra a capacidade de um vetor da arena do caminho (o antigo fica para trás).
+static void *raster_path_grow(Raster_Path *path, void *items, u32 count, u32 *capacity, u64 size)
 {
-    // Retas horizontais não depositam nada; coordenadas não finitas são descartadas.
-    if (!raster_point_is_finite(p0) || !raster_point_is_finite(p1) || p0.y == p1.y) {
-        return;
+    if (*capacity > UINT32_MAX / 2) {
+        base_fatal("caminho grande demais (%u)", *capacity);
     }
-    if (path->line_count == path->line_capacity) {
-        if (path->line_capacity > UINT32_MAX / 2) {
-            base_fatal("caminho com retas demais (%u)", path->line_capacity);
-        }
-        u32 capacity =
-            path->line_capacity == 0 ? RASTER_INITIAL_LINE_CAPACITY : path->line_capacity * 2;
-        Raster_Line *lines = PUSH_ARRAY_NO_ZERO(path->arena, Raster_Line, capacity);
-        if (path->line_count > 0) {
-            memcpy(lines, path->lines, sizeof(Raster_Line) * path->line_count);
-        }
-        path->lines = lines;
-        path->line_capacity = capacity;
+    u32 grown = *capacity == 0 ? RASTER_INITIAL_CAPACITY : *capacity * 2;
+    void *array = arena_push_array_no_zero(path->arena, size, grown, alignof(V2));
+    if (count > 0) {
+        memcpy(array, items, size * count);
     }
-    path->lines[path->line_count++] = (Raster_Line) {p0, p1};
+    *capacity = grown;
+    return array;
 }
 
-// Sem move_to anterior, o contorno começa no ponto atual (de início, a origem).
+static void raster_path_push_point(Raster_Path *path, V2 point)
+{
+    if (path->point_count == path->point_capacity) {
+        path->points = raster_path_grow(path, path->points, path->point_count,
+                                        &path->point_capacity, sizeof(V2));
+    }
+    path->points[path->point_count++] = point;
+}
+
+// O índice do primeiro ponto do contorno `contour` (o aberto é o de número contour_count).
+static u32 raster_contour_first(const Raster_Path *path, u32 contour)
+{
+    return contour == 0 ? 0 : path->contour_ends[contour - 1] & ~RASTER_CONTOUR_CLOSED;
+}
+
+// Os contornos do caminho, o aberto incluído (como não fechado).
+static u32 raster_contour_total(const Raster_Path *path)
+{
+    return path->contour_count + (path->contour_open ? 1u : 0u);
+}
+
+// O contorno `contour`: os pontos [*first, *end) e se foi fechado.
+static void raster_contour_range(const Raster_Path *path, u32 contour, u32 *first, u32 *end,
+                                 bool *closed)
+{
+    *first = raster_contour_first(path, contour);
+    if (contour < path->contour_count) {
+        *end = path->contour_ends[contour] & ~RASTER_CONTOUR_CLOSED;
+        *closed = (path->contour_ends[contour] & RASTER_CONTOUR_CLOSED) != 0;
+    } else {
+        *end = path->point_count;
+        *closed = false;
+    }
+}
+
+static void raster_path_end_contour(Raster_Path *path, bool closed)
+{
+    if (!path->contour_open) {
+        return;
+    }
+    if (path->contour_count == path->contour_capacity) {
+        path->contour_ends = raster_path_grow(path, path->contour_ends, path->contour_count,
+                                              &path->contour_capacity, sizeof(u32));
+    }
+    path->contour_ends[path->contour_count++] =
+        path->point_count | (closed ? RASTER_CONTOUR_CLOSED : 0u);
+    path->contour_open = false;
+}
+
+// Sem contorno aberto, um começa no ponto atual.
 static void raster_path_ensure_open(Raster_Path *path)
 {
     if (!path->contour_open) {
-        path->start = path->cursor;
+        raster_path_push_point(path, path->cursor);
         path->contour_open = true;
     }
 }
@@ -68,18 +111,29 @@ static void raster_path_ensure_open(Raster_Path *path)
 void raster_move_to(Raster_Path *path, V2 point)
 {
     ASSERT(path != nullptr);
-    raster_close(path);
-    path->start = point;
-    path->cursor = point;
+    raster_path_end_contour(path, false);
+    raster_path_push_point(path, point);
     path->contour_open = true;
+    path->cursor = point;
 }
 
 void raster_line_to(Raster_Path *path, V2 point)
 {
     ASSERT(path != nullptr);
     raster_path_ensure_open(path);
-    raster_path_push_line(path, path->cursor, point);
+    raster_path_push_point(path, point);
     path->cursor = point;
+}
+
+// Quantas retas iguais em t achatam uma curva cuja derivada segunda tem módulo até `bound`: cada
+// corda de passo 1/n se afasta da curva no máximo bound / (8n²).
+static u32 raster_curve_lines(f32 bound, f32 tolerance)
+{
+    f32 needed = sqrtf(bound / (8.0f * tolerance));
+    if (!(needed > 1.0f)) { // também para NaN: uma reta só, descartada adiante se não é finita
+        return 1;
+    }
+    return needed >= (f32) RASTER_MAX_CURVE_LINES ? RASTER_MAX_CURVE_LINES : (u32) ceilf(needed);
 }
 
 void raster_quad_to(Raster_Path *path, V2 control, V2 point)
@@ -88,25 +142,41 @@ void raster_quad_to(Raster_Path *path, V2 control, V2 point)
     raster_path_ensure_open(path);
     V2 p0 = path->cursor;
 
-    // B(t) = p0 + 2t(c - p0) + t²D, com D = p0 - 2c + p2. Como B'' = 2D é constante, cada
-    // uma das n cordas de mesmo passo em t se afasta da curva no máximo |D| / (4n²); o menor
-    // n com erro <= tolerance é ceil(sqrt(|D| / (4 tolerance))).
+    // B(t) = p0 + 2t(c - p0) + t²D, com D = p0 - 2c + p2: B'' = 2D é constante.
     V2 d = {p0.x - 2.0f * control.x + point.x, p0.y - 2.0f * control.y + point.y};
-    f32 needed = sqrtf(sqrtf(d.x * d.x + d.y * d.y) / (4.0f * path->tolerance));
-    u32 n = 1;
-    if (needed > 1.0f) { // falso também para NaN: a reta única será descartada adiante
-        n = needed >= (f32) RASTER_MAX_QUAD_LINES ? RASTER_MAX_QUAD_LINES : (u32) ceilf(needed);
-    }
-
+    u32 n = raster_curve_lines(2.0f * sqrtf(d.x * d.x + d.y * d.y), path->tolerance);
     V2 b = {2.0f * (control.x - p0.x), 2.0f * (control.y - p0.y)};
-    V2 previous = p0;
     for (u32 i = 1; i < n; i++) {
         f32 t = (f32) i / (f32) n;
-        V2 p = {p0.x + t * (b.x + t * d.x), p0.y + t * (b.y + t * d.y)};
-        raster_path_push_line(path, previous, p);
-        previous = p;
+        raster_path_push_point(path, (V2) {p0.x + t * (b.x + t * d.x), p0.y + t * (b.y + t * d.y)});
     }
-    raster_path_push_line(path, previous, point);
+    raster_path_push_point(path, point);
+    path->cursor = point;
+}
+
+void raster_cubic_to(Raster_Path *path, V2 control1, V2 control2, V2 point)
+{
+    ASSERT(path != nullptr);
+    raster_path_ensure_open(path);
+    V2 p0 = path->cursor;
+
+    // B''(t) = 6[(1 − t)·d1 + t·d2], com d1 = p0 − 2c1 + c2 e d2 = c1 − 2c2 + p3: |B''| ≤ 6·max.
+    V2 d1 = {p0.x - 2.0f * control1.x + control2.x, p0.y - 2.0f * control1.y + control2.y};
+    V2 d2 = {control1.x - 2.0f * control2.x + point.x, control1.y - 2.0f * control2.y + point.y};
+    f32 bound = 6.0f * sqrtf(MAX(d1.x * d1.x + d1.y * d1.y, d2.x * d2.x + d2.y * d2.y));
+    u32 n = raster_curve_lines(bound, path->tolerance);
+    // B(t) = ((a3·t + a2)·t + a1)·t + p0.
+    V2 a1 = {3.0f * (control1.x - p0.x), 3.0f * (control1.y - p0.y)};
+    V2 a2 = {3.0f * (control2.x - 2.0f * control1.x + p0.x),
+             3.0f * (control2.y - 2.0f * control1.y + p0.y)};
+    V2 a3 = {point.x - p0.x + 3.0f * (control1.x - control2.x),
+             point.y - p0.y + 3.0f * (control1.y - control2.y)};
+    for (u32 i = 1; i < n; i++) {
+        f32 t = (f32) i / (f32) n;
+        raster_path_push_point(path, (V2) {((a3.x * t + a2.x) * t + a1.x) * t + p0.x,
+                                           ((a3.y * t + a2.y) * t + a1.y) * t + p0.y});
+    }
+    raster_path_push_point(path, point);
     path->cursor = point;
 }
 
@@ -114,10 +184,55 @@ void raster_close(Raster_Path *path)
 {
     ASSERT(path != nullptr);
     if (path->contour_open) {
-        raster_path_push_line(path, path->cursor, path->start);
-        path->cursor = path->start;
-        path->contour_open = false;
+        path->cursor = path->points[raster_contour_first(path, path->contour_count)];
+        raster_path_end_contour(path, true);
     }
+}
+
+Rect raster_path_bounds(const Raster_Path *path)
+{
+    ASSERT(path != nullptr);
+    Rect box = {INFINITY, INFINITY, -INFINITY, -INFINITY};
+    for (u32 i = 0; i < path->point_count; i++) {
+        V2 p = path->points[i];
+        if (raster_point_is_finite(p)) {
+            box.x0 = MIN(box.x0, p.x);
+            box.y0 = MIN(box.y0, p.y);
+            box.x1 = MAX(box.x1, p.x);
+            box.y1 = MAX(box.y1, p.y);
+        }
+    }
+    return box;
+}
+
+bool raster_affine_invert(Raster_Affine m, Raster_Affine *inverse)
+{
+    ASSERT(inverse != nullptr);
+    f32 det = m.xx * m.yy - m.xy * m.yx;
+    if (!isfinite(det) || det == 0.0f || !isfinite(m.dx) || !isfinite(m.dy)) {
+        *inverse = raster_affine_identity();
+        return false;
+    }
+    f32 inv = 1.0f / det;
+    Raster_Affine r = {m.yy * inv, -m.yx * inv, -m.xy * inv, m.xx * inv, 0.0f, 0.0f};
+    r.dx = -(r.xx * m.dx + r.xy * m.dy);
+    r.dy = -(r.yx * m.dx + r.yy * m.dy);
+    if (!isfinite(r.xx) || !isfinite(r.yx) || !isfinite(r.xy) || !isfinite(r.yy) ||
+        !isfinite(r.dx) || !isfinite(r.dy)) {
+        *inverse = raster_affine_identity();
+        return false;
+    }
+    *inverse = r;
+    return true;
+}
+
+void raster_path_transform(Raster_Path *path, Raster_Affine m)
+{
+    ASSERT(path != nullptr);
+    for (u32 i = 0; i < path->point_count; i++) {
+        path->points[i] = raster_affine_apply(m, path->points[i]);
+    }
+    path->cursor = raster_affine_apply(m, path->cursor);
 }
 
 // ---- Acumulação ----------------------------------------------------------------------
@@ -234,10 +349,11 @@ static void raster_add_cut(V2 *points, u32 *count, V2 top, V2 bottom, f32 cut)
     points[(*count)++] = (V2) {cut, y};
 }
 
-static void raster_grid_add_line(Raster_Grid *grid, Raster_Line line)
+static void raster_grid_add_line(Raster_Grid *grid, V2 a, V2 b)
 {
-    V2 a = line.p0;
-    V2 b = line.p1;
+    if (!raster_point_is_finite(a) || !raster_point_is_finite(b)) {
+        return;
+    }
     f32 direction = 1.0f;
     if (a.y > b.y) {
         V2 swap = a;
@@ -277,8 +393,10 @@ static void raster_grid_add_line(Raster_Grid *grid, Raster_Line line)
     }
 }
 
-// Soma de prefixo por linha: cobertura = round(min(1, |soma|) * 255).
-static void raster_grid_resolve(const Raster_Grid *grid, u8 *coverage, i32 stride)
+// Soma de prefixo por linha: o número de voltas de cada pixel, levado à cobertura pela regra
+// (não-zero: min(1, |voltas|); par-ímpar: a distância de |voltas| ao par mais próximo).
+static void raster_grid_resolve(const Raster_Grid *grid, u8 *coverage, i32 stride,
+                                Raster_FillRule rule)
 {
     for (i32 y = 0; y < grid->rows; y++) {
         const f32 *row = grid->cells + (u64) y * grid->row_cells;
@@ -287,6 +405,12 @@ static void raster_grid_resolve(const Raster_Grid *grid, u8 *coverage, i32 strid
         for (i32 x = 0; x < grid->columns; x++) {
             sum += row[x];
             f32 amount = fabsf(sum);
+            if (rule == RASTER_EVENODD) {
+                amount -= 2.0f * floorf(amount * 0.5f);
+                if (amount > 1.0f) {
+                    amount = 2.0f - amount;
+                }
+            }
             if (!(amount < 1.0f)) { // também segura NaN
                 amount = 1.0f;
             }
@@ -295,17 +419,20 @@ static void raster_grid_resolve(const Raster_Grid *grid, u8 *coverage, i32 strid
     }
 }
 
-void raster_fill(Raster_Path *path, u8 *coverage, i32 width, i32 height, i32 stride)
+void raster_fill_area(const Raster_Path *path, u8 *coverage, RectI area, i32 stride,
+                      Raster_FillRule rule)
 {
     ASSERT(path != nullptr);
-    raster_close(path);
+    i32 width = area.x1 - area.x0;
+    i32 height = area.y1 - area.y0;
     if (width <= 0 || height <= 0) {
         return;
     }
     ASSERT(coverage != nullptr && stride >= width);
     ASSERT(width <= RASTER_MAX_SIDE && height <= RASTER_MAX_SIDE);
 
-    TempArena scratch = scratch_begin(&path->arena, 1);
+    Arena *conflict = path->arena;
+    TempArena scratch = scratch_begin(&conflict, 1);
     Raster_Grid grid = {
         .row_cells = (u64) width + 2,
         .columns = width,
@@ -314,9 +441,31 @@ void raster_fill(Raster_Path *path, u8 *coverage, i32 width, i32 height, i32 str
         .height = (f32) height,
     };
     grid.cells = PUSH_ARRAY(scratch.arena, f32, grid.row_cells * (u64) height);
-    for (u32 i = 0; i < path->line_count; i++) {
-        raster_grid_add_line(&grid, path->lines[i]);
+    V2 origin = {(f32) area.x0, (f32) area.y0};
+    u32 contours = raster_contour_total(path);
+    for (u32 c = 0; c < contours; c++) {
+        u32 first, end;
+        bool closed;
+        raster_contour_range(path, c, &first, &end, &closed);
+        if (end - first < 2) {
+            continue;
+        }
+        // Todo contorno conta como fechado: a última reta volta ao primeiro ponto.
+        for (u32 i = first; i < end; i++) {
+            V2 a = path->points[i];
+            V2 b = path->points[i + 1 < end ? i + 1 : first];
+            raster_grid_add_line(&grid, v2_sub(a, origin), v2_sub(b, origin));
+        }
     }
-    raster_grid_resolve(&grid, coverage, stride);
+    raster_grid_resolve(&grid, coverage, stride, rule);
     scratch_end(scratch);
 }
+
+void raster_fill(Raster_Path *path, u8 *coverage, i32 width, i32 height, i32 stride)
+{
+    ASSERT(path != nullptr);
+    raster_fill_area(path, coverage, (RectI) {0, 0, width, height}, stride, RASTER_NONZERO);
+}
+
+#include "raster/raster_traco.c"
+#include "raster/raster_pintura.c"

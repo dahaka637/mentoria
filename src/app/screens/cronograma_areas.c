@@ -538,6 +538,7 @@ static void crono_material_row(Crono_Build *b, Db_CronoBlockLinks *links, u32 in
                                  .type = m->type,
                                  .title = m->title,
                                  .label = app_mat_domain(m->link),
+                                 .own = m->own,
                                  .color = color,
                                  .video = m->youtube,
                                  .thumbnail = m->thumbnail,

@@ -75,14 +75,23 @@ typedef struct App_DocEvents {
     Str8 anchor;
 } App_DocEvents;
 
-// O aberto ou fechado de um recolhível de um documento, lembrado durante a sessão (nunca
-// gravado), pela chave do documento e pelo começo do nó no texto.
-typedef struct App_DocFoldState App_DocFoldState;
-struct App_DocFoldState {
-    App_DocFoldState *next;
+// O que o dono mexeu num documento, lembrado durante a sessão (nunca gravado), pela chave do
+// documento, pelo começo do nó no texto e pelo tipo: o aberto de um recolhível (de uma lacuna, do
+// verso de um cartão), o cartão à vista de um baralho, a alternativa escolhida num teste.
+typedef enum : u8 {
+    APP_DOC_STATE_FOLD, // open
+    APP_DOC_STATE_DECK, // value: o cartão à vista
+    APP_DOC_STATE_QUIZ, // value: 1 + a alternativa escolhida (0 = sem resposta)
+} App_DocStateKind;
+
+typedef struct App_DocState App_DocState;
+struct App_DocState {
+    App_DocState *next;
     u64 doc;  // hash da chave do documento
-    u32 node; // Md_Node.begin do recolhível
+    u32 node; // Md_Node.begin do recolhível, do primeiro cartão ou do teste
+    App_DocStateKind kind;
     bool open;
+    u32 value;
 };
 
 #define APP_DOC_VIEWS 4u // documentos na tela num quadro (a roda horizontal procura neles)

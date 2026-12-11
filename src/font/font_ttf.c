@@ -1,6 +1,7 @@
 // font_ttf.c — carga da face TrueType: diretório de tabelas, validação das tabelas
-// obrigatórias (head, maxp, hhea, hmtx, loca, glyf, cmap) e opcionais (OS/2, GPOS, MATH), métricas
-// e mapeamento de caracteres (cmap formatos 4 e 12, com tabela direta para codepoints baixos).
+// obrigatórias (head, maxp, hhea, hmtx, loca, glyf, cmap) e opcionais (OS/2, GPOS, GSUB, MATH,
+// COLR, CPAL), métricas e mapeamento de caracteres (cmap formatos 4, 12 e 13, com tabela direta
+// para codepoints baixos).
 //
 // Tudo o que as outras partes leem sem verificar de novo (tamanhos das tabelas, loca dentro
 // da glyf, ordem dos grupos do cmap) é validado aqui; qualquer violação recusa a fonte.
@@ -75,8 +76,9 @@ static bool font_optional_table(Str8 file, u32 table_count, const char *name, St
 
 // ---- cmap ----------------------------------------------------------------------------------
 // Formato 4: segCountX2 em 6; endCode[] em 14; reservedPad; startCode[], idDelta[],
-// idRangeOffset[] e glyphIdArray[] em seguida. Formato 12: numGroups em 12; grupos
-// {startCharCode, endCharCode, startGlyphID} de 12 bytes a partir de 16.
+// idRangeOffset[] e glyphIdArray[] em seguida. Formatos 12 e 13: numGroups em 12; grupos
+// {startCharCode, endCharCode, startGlyphID} de 12 bytes a partir de 16 (no 13, o grupo inteiro
+// vai para startGlyphID: a fonte do último recurso, um glifo por bloco).
 
 static u32 font_cmap4_segment_count(Str8 cmap) { return font_u16(cmap, 6) / 2u; }
 
@@ -138,16 +140,20 @@ static inline Font_CmapGroup font_cmap12_group(Str8 cmap, u32 index)
     return (Font_CmapGroup) {font_u32(cmap, at), font_u32(cmap, at + 4), font_u32(cmap, at + 8)};
 }
 
-static u32 font_cmap12_glyph(u32 glyph_count, const Font_CmapGroup *group, u32 codepoint)
+static u32 font_cmap12_glyph(const Font_Face *face, const Font_CmapGroup *group, u32 codepoint)
 {
-    return font_glyph_or_notdef((u64) group->start_glyph + (codepoint - group->start), glyph_count);
+    u64 glyph = group->start_glyph;
+    if (face->cmap_format == FONT_CMAP_GROUPS) {
+        glyph += codepoint - group->start;
+    }
+    return font_glyph_or_notdef(glyph, face->glyph_count);
 }
 
 // Busca binária: os segmentos e grupos foram validados em ordem crescente e sem sobreposição.
 static u32 font_cmap_lookup(const Font_Face *face, u32 codepoint)
 {
     Str8 cmap = face->cmap;
-    if (face->cmap_format == FONT_CMAP_GROUPS) {
+    if (face->cmap_format != FONT_CMAP_SEGMENTS) {
         u32 count = font_u32(cmap, 12);
         u32 lo = 0;
         u32 hi = count;
@@ -163,8 +169,7 @@ static u32 font_cmap_lookup(const Font_Face *face, u32 codepoint)
             return 0;
         }
         Font_CmapGroup group = font_cmap12_group(cmap, lo);
-        return codepoint < group.start ? 0
-                                       : font_cmap12_glyph(face->glyph_count, &group, codepoint);
+        return codepoint < group.start ? 0 : font_cmap12_glyph(face, &group, codepoint);
     }
 
     if (codepoint > 0xFFFFu) {
@@ -194,7 +199,7 @@ static u32 font_cmap_lookup(const Font_Face *face, u32 codepoint)
 static Str8 font_cmap_validate(Str8 cmap, u64 offset, u16 format)
 {
     Str8 table = font_tail(cmap, offset);
-    if (format == 12) {
+    if (format == 12 || format == 13) {
         u64 length = font_u32(table, 4);
         u64 group_count = font_u32(table, 12);
         if (length < 16 || length > table.len || 16 + 12 * group_count > length) {
@@ -231,7 +236,8 @@ static Str8 font_cmap_validate(Str8 cmap, u64 offset, u16 format)
     return font_slice(table, 0, length);
 }
 
-// Escolhe o formato 12 com (3,10) ou (0,4); senão o formato 4 com (3,1) ou (0,3).
+// Escolhe o formato 12 com (3,10) ou (0,4), ou o 13 com (0,6) (a fonte do último recurso); senão o
+// formato 4 com (3,1) ou (0,3).
 static bool font_cmap_select(Font_Face *face, Str8 cmap, Font_Error *error)
 {
     u32 record_count = font_u16(cmap, 2);
@@ -247,19 +253,23 @@ static bool font_cmap_select(Font_Face *face, Str8 cmap, Font_Error *error)
         u16 format = font_u16(font_tail(cmap, offset), 0);
         bool full_unicode = (platform == 3 && encoding == 10) || (platform == 0 && encoding == 4);
         bool bmp_unicode = (platform == 3 && encoding == 1) || (platform == 0 && encoding == 3);
-        u32 rank = format == 12 && full_unicode ? 2 : (format == 4 && bmp_unicode ? 1 : 0);
+        bool ranges = format == 13 && platform == 0 && encoding == 6;
+        u32 rank =
+            (format == 12 && full_unicode) || ranges ? 2 : (format == 4 && bmp_unicode ? 1 : 0);
         if (rank <= best_rank) {
             continue;
         }
         Str8 table = font_cmap_validate(cmap, offset, format);
         if (table.len > 0) {
             face->cmap = table;
-            face->cmap_format = format == 12 ? FONT_CMAP_GROUPS : FONT_CMAP_SEGMENTS;
+            face->cmap_format = format == 12   ? FONT_CMAP_GROUPS
+                                : format == 13 ? FONT_CMAP_RANGES
+                                               : FONT_CMAP_SEGMENTS;
             best_rank = rank;
         }
     }
     if (best_rank == 0) {
-        return font_fail(error, "cmap sem subtabela Unicode válida (formato 4 ou 12)");
+        return font_fail(error, "cmap sem subtabela Unicode válida (formato 4, 12 ou 13)");
     }
     return true;
 }
@@ -271,7 +281,7 @@ static void font_cmap_fill_direct(Font_Face *face, Arena *arena)
     u16 *direct = PUSH_ARRAY(arena, u16, FONT_CMAP_DIRECT_COUNT);
     Str8 cmap = face->cmap;
     u32 glyph_count = face->glyph_count;
-    if (face->cmap_format == FONT_CMAP_GROUPS) {
+    if (face->cmap_format != FONT_CMAP_SEGMENTS) {
         u32 count = font_u32(cmap, 12);
         for (u32 i = 0; i < count; i++) {
             Font_CmapGroup group = font_cmap12_group(cmap, i);
@@ -280,7 +290,7 @@ static void font_cmap_fill_direct(Font_Face *face, Arena *arena)
             }
             u32 end = MIN(group.end, FONT_CMAP_DIRECT_COUNT - 1);
             for (u32 c = group.start; c <= end; c++) {
-                direct[c] = (u16) font_cmap12_glyph(glyph_count, &group, c);
+                direct[c] = (u16) font_cmap12_glyph(face, &group, c);
             }
         }
     } else {
@@ -322,7 +332,7 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
         return font_fail(error, "diretório de tabelas fora dos limites do arquivo");
     }
 
-    Str8 head, maxp, hhea, hmtx, loca, glyf, cmap, os2, gpos, gsub, math;
+    Str8 head, maxp, hhea, hmtx, loca, glyf, cmap, os2, gpos, gsub, math, colr, cpal;
     if (!font_require_table(file, table_count, "head", &head, error) ||
         !font_require_table(file, table_count, "maxp", &maxp, error) ||
         !font_require_table(file, table_count, "hhea", &hhea, error) ||
@@ -333,7 +343,9 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
         !font_optional_table(file, table_count, "OS/2", &os2, error) ||
         !font_optional_table(file, table_count, "GPOS", &gpos, error) ||
         !font_optional_table(file, table_count, "GSUB", &gsub, error) ||
-        !font_optional_table(file, table_count, "MATH", &math, error)) {
+        !font_optional_table(file, table_count, "MATH", &math, error) ||
+        !font_optional_table(file, table_count, "COLR", &colr, error) ||
+        !font_optional_table(file, table_count, "CPAL", &cpal, error)) {
         return false;
     }
 
@@ -431,6 +443,7 @@ static bool font_face_parse(Font_Face *face, Arena *arena, Str8 file, Font_Error
     font_gpos_load(face, arena, gpos);
     font_gsub_load(face, arena, gsub);
     font_math_load(face, math);
+    font_colr_load(face, arena, colr, cpal);
     return true;
 }
 

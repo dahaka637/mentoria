@@ -3365,6 +3365,169 @@ TEST(test_mcp_fronteiras)
 }
 #endif
 
+// Os marcadores do PDF (ag_pdf_fix_outline): o título que o Chromium repete num marcador (inteiro,
+// ou o texto depois do número) volta a ser um, com espaços no lugar da repetição (o tamanho não
+// muda), também em UTF-16 e com escapes; o título do documento, um texto sem repetição e uma
+// repetição curta ou no meio de uma palavra ficam como estão.
+TEST(test_material_pdf_marcadores)
+{
+    char pdf[] =
+        "1 0 obj\n<</Title (TituloTitulo)\n/Creator (x)>>\nendobj\n"
+        "2 0 obj\n<</Title (As tabelasAs tabelas)\n/Dest [3 0 R]\n/Parent 9 0 R>>\nendobj\n"
+        "4 0 obj\n<</Title <FEFF004F0073002000ED0063006F006E00650073004F0073002000ED"
+        "0063006F006E00650073>\n/Parent 9 0 R>>\nendobj\n"
+        "5 0 obj\n<</Title (Os blocos)\n/Parent 9 0 R>>\nendobj\n"
+        "6 0 obj\n<</Title (a\\\\a\\\\)\n/Parent 9 0 R>>\nendobj\n"
+        "7 0 obj\n<</Title (\\(x\\)\\(x\\))\n/Parent 9 0 R>>\nendobj\n"
+        "8 0 obj\n<</Title (1.3 RecupereRecupere)\n/Parent 9 0 R>>\nendobj\n"
+        "10 0 obj\n<</Title (Saara)\n/Parent 9 0 R>>\nendobj\n"
+        "11 0 obj\n<</Title (Ana anana)\n/Parent 9 0 R>>\nendobj\n";
+    u64 len = strlen(pdf);
+    CHECK_EQ_INT((int) ag_pdf_fix_outline((u8 *) pdf, len), 5);
+    CHECK_EQ_INT((int) strlen(pdf), (int) len);
+    CHECK(strstr(pdf, "(TituloTitulo)") != nullptr);
+    CHECK(strstr(pdf, "(As tabelas          )") != nullptr);
+    CHECK(
+        strstr(pdf,
+               "<FEFF004F0073002000ED0063006F006E00650073002000200020002000200020002000200020>") !=
+        nullptr);
+    CHECK(strstr(pdf, "(Os blocos)") != nullptr);
+    CHECK(strstr(pdf, "(a\\\\   )") != nullptr);
+    CHECK(strstr(pdf, "(\\(x\\)     )") != nullptr);
+    CHECK(strstr(pdf, "(1.3 Recupere        )") != nullptr);
+    CHECK(strstr(pdf, "(Saara)") != nullptr);     // a repetição curta, no meio da palavra, fica
+    CHECK(strstr(pdf, "(Ana anana)") != nullptr); // "anana" não começa num espaço repetido
+}
+
+// material pdf (agente_material.c): o material.html do brain vira os PDFs em brain/materiais pelo
+// navegador (aqui um falso, que guarda o HTML que recebeu e grava um PDF mínimo), nas versões clara
+// (<chave>.pdf, o link do cadastro) e escura (<chave>.escuro.pdf), ou só na de --tema; o HTML
+// impresso começa pelo tema, pela política de segurança e pelo desenho, o título vai escapado no
+// cabeçalho e os .css da pasta do material entram (o com o nome de um módulo ou de um tema no lugar
+// dele). Os erros: a chave inválida, o HTML que falta, o navegador que falha e o que não existe.
+#ifndef _WIN32
+TEST(test_material_pdf)
+{
+    Arena *arena = arena_create(MB(64));
+    Test t = test_begin(arena, "material-pdf");
+    test_import_all(&t);
+    setenv("MENTORIA_BRAIN", str8_to_cstr(arena, test_abs(arena, "brain")), 1);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "Chave_Ruim"), AG_USO);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-sem-html"), AG_NAO_ENCONTRADO);
+    CHECK(test_contains(t.out, "materiais/ce-sem-html/material.html"));
+    CHECK_EQ_INT(RUN(&t, "brain", "preparar"), 0);
+    Str8 brain = jq(arena, t.out, "$.resultado.brain");
+    Str8 error = {};
+    Str8 folder = str8_fmt(arena, "%.*s/materiais/ce-teste", (int) brain.len, brain.data);
+    CHECK(file_make_dirs(arena, folder, &error));
+    CHECK(file_write_atomic(
+        arena, str8_fmt(arena, "%.*s/material.html", (int) folder.len, folder.data),
+        S8("\xEF\xBB\xBF <!DOCTYPE html>\n<html lang=\"pt-BR\"><head><title>Prazo \"curto\" "
+           "</style> a\\b</title></head><body><p>CONTEUDO-DO-MATERIAL</p></body></html>\n"),
+        &error));
+    // Os estilos do agente: um a mais, um no lugar de um módulo e um no lugar do tema escuro.
+    CHECK(file_write_atomic(arena, str8_fmt(arena, "%.*s/meu.css", (int) folder.len, folder.data),
+                            S8(".ESTILO-A-MAIS{}"), &error));
+    CHECK(file_write_atomic(arena,
+                            str8_fmt(arena, "%.*s/05-marcacoes.css", (int) folder.len, folder.data),
+                            S8(".MODULO-TROCADO{}"), &error));
+    CHECK(file_write_atomic(arena,
+                            str8_fmt(arena, "%.*s/escuro.css", (int) folder.len, folder.data),
+                            S8(".TEMA-TROCADO{}"), &error));
+    // O navegador falso: guarda o HTML que recebeu (o endereço file:// decodificado), com o nome
+    // dele, e grava o PDF.
+    Str8 dir = test_temp_dir(arena);
+    Str8 fake = str8_fmt(arena, "%.*s/navegador.sh", (int) dir.len, dir.data);
+    CHECK(file_write_atomic(
+        arena, fake,
+        str8_fmt(
+            arena,
+            "#!/bin/bash\n"
+            "for a in \"$@\"; do case \"$a\" in --print-to-pdf=*) out=\"${a#--print-to-pdf=}\";; "
+            "file://*) url=\"${a#file://}\";; esac; done\n"
+            "html=\"$(printf '%%b' \"${url//%%/\\\\x}\")\"\n"
+            "cp \"$html\" '%.*s/'\"$(basename \"$html\")\"\n"
+            "[ -n \"$FALHAR\" ] && { echo 'quebrou' >&2; exit 3; }\n"
+            "printf '%%%%PDF-1.4\\n1 0 obj\\n<< /Type /Page >>\\nendobj\\n' > \"$out\"\n",
+            (int) dir.len, dir.data),
+        &error));
+    CHECK(file_set_executable(arena, fake, &error));
+    setenv("MENTORIA_NAVEGADOR", str8_to_cstr(arena, fake), 1);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.link"), S8("materiais/ce-teste.pdf"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.versoes[0].tema"), S8("claro"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.versoes[0].paginas"), S8("1"));
+    CHECK_STR8(jq(arena, t.out, "$.resultado.versoes[1].tema"), S8("escuro"));
+    CHECK(test_contains(jq(arena, t.out, "$.resultado.versoes[1].pdf"), "ce-teste.escuro.pdf"));
+    CHECK(test_contains(jq(arena, t.out, "$.resultado.aviso"), "faltam fontes do modelo"));
+    Str8 pdf = {};
+    Str8 light_pdf = str8_fmt(arena, "%.*s/materiais/ce-teste.pdf", (int) brain.len, brain.data);
+    Str8 dark_pdf =
+        str8_fmt(arena, "%.*s/materiais/ce-teste.escuro.pdf", (int) brain.len, brain.data);
+    CHECK(file_read_all(arena, light_pdf, MB(1), &pdf, &error) &&
+          str8_starts_with(pdf, S8("%PDF-")));
+    CHECK(file_read_all(arena, dark_pdf, MB(1), &pdf, &error) &&
+          str8_starts_with(pdf, S8("%PDF-")));
+    Str8 light = {};
+    Str8 dark = {};
+    CHECK(file_read_all(arena, str8_fmt(arena, "%.*s/ce-teste.claro.html", (int) dir.len, dir.data),
+                        MB(8), &light, &error));
+    CHECK(file_read_all(arena,
+                        str8_fmt(arena, "%.*s/ce-teste.escuro.html", (int) dir.len, dir.data),
+                        MB(8), &dark, &error));
+    CHECK(str8_starts_with(light, S8("<!DOCTYPE html><html data-tema=\"claro\"><meta "
+                                     "charset=\"utf-8\"><meta http-equiv=\"Content-Security-"
+                                     "Policy\" content=\"default-src 'none';")));
+    CHECK(str8_starts_with(dark, S8("<!DOCTYPE html><html data-tema=\"escuro\">")));
+    CHECK(test_contains(light, "content:\"Prazo \\\"curto\\\" \\3c /style\\3e  a\\\\b\""));
+    CHECK(test_contains(light, "CONTEUDO-DO-MATERIAL"));
+    CHECK(str8_find(light, S8("<!DOCTYPE"), 1) >= light.len); // o doctype do material saiu
+    // O tema de cada versão (o escuro, trocado pelo do agente), os módulos (o 05, trocado) e o
+    // estilo a mais nas duas.
+    CHECK(test_contains(light, "color-scheme: light"));
+    CHECK(!test_contains(light, ".TEMA-TROCADO"));
+    CHECK(test_contains(dark, ".TEMA-TROCADO") && !test_contains(dark, "color-scheme: dark"));
+    CHECK(test_contains(light, "01-base.css") && test_contains(dark, "10-impressao.css"));
+    CHECK(test_contains(light, ".MODULO-TROCADO") && !test_contains(light, "05-marcacoes.css —"));
+    CHECK(test_contains(light, ".ESTILO-A-MAIS") && test_contains(dark, ".ESTILO-A-MAIS"));
+    // O HTML impresso não fica.
+    FileInfo info = {};
+    CHECK(file_info(arena,
+                    str8_fmt(arena, "%.*s/materiais/.impressao/ce-teste.claro.html",
+                             (int) brain.len, brain.data),
+                    &info, &error) &&
+          info.kind == FILE_KIND_MISSING);
+    // Só a escura: a clara, de antes, sai (ficaria velha).
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste", "--tema", "escuro"), 0);
+    CHECK_STR8(jq(arena, t.out, "$.resultado.versoes[0].tema"), S8("escuro"));
+    CHECK(file_info(arena, light_pdf, &info, &error) && info.kind == FILE_KIND_MISSING);
+    CHECK(file_info(arena, dark_pdf, &info, &error) && info.kind == FILE_KIND_REGULAR);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste", "--tema", "cinza"), AG_USO);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste"), 0);
+    // O navegador que falha: o erro com o que ele disse, e os PDFs de antes ficam.
+    setenv("FALHAR", "1", 1);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste"), AG_BANCO);
+    CHECK(test_contains(t.out, "quebrou") && test_contains(t.out, "a versão claro"));
+    unsetenv("FALHAR");
+    CHECK(file_read_all(arena, light_pdf, MB(1), &pdf, &error) &&
+          str8_starts_with(pdf, S8("%PDF-")));
+    CHECK(file_read_all(arena, dark_pdf, MB(1), &pdf, &error) &&
+          str8_starts_with(pdf, S8("%PDF-")));
+    // Nenhum navegador: nem a variável, nem um Chromium no PATH.
+    unsetenv("MENTORIA_NAVEGADOR");
+    const char *path = getenv("PATH");
+    Str8 saved = str8_copy(arena, str8_cstr(path != nullptr ? path : ""));
+    setenv("PATH", str8_to_cstr(arena, dir), 1);
+    CHECK_EQ_INT(RUN(&t, "material", "pdf", "ce-teste"), AG_NAO_ENCONTRADO);
+    CHECK(test_contains(t.out, "MENTORIA_NAVEGADOR"));
+    setenv("PATH", str8_to_cstr(arena, saved), 1);
+    unsetenv("MENTORIA_BRAIN");
+    test_remove_tree(arena, dir);
+    arena_destroy(t.io.arena);
+    arena_destroy(arena);
+}
+#endif
+
 // O corpus mínimo do fuzzer das importações (tests/fuzz/importar/), repassado pelo alvo dele num
 // banco com o edital de verdade: cada entrada que o fuzzer guardou vira teste de regressão.
 typedef struct TestFuzzImport {
@@ -3438,7 +3601,9 @@ int main(void)
     RUN_TEST(test_mcp_restrito);
 #ifndef _WIN32
     RUN_TEST(test_mcp_fronteiras);
+    RUN_TEST(test_material_pdf);
 #endif
+    RUN_TEST(test_material_pdf_marcadores);
     RUN_TEST(test_fuzz_corpus_importar);
     sqlite3_close(test_sql);
     Arena *cleanup = arena_create(MB(1));

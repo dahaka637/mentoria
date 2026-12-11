@@ -1,0 +1,81 @@
+/* 10-impressao.css — o acabamento: as quebras de página, a página deitada (para uma tabela larga ou
+   um esquema grande), o alinhamento, o tamanho e o espaço. Use depois de conferir o PDF. */
+
+/* As quebras. */
+.quebra, .pagina-nova { break-before: page; }
+.quebra-depois { break-after: page; }
+.junto, .nao-quebrar { break-inside: avoid; }
+.junto-ao-proximo { break-after: avoid; }
+
+/* A página deitada (A4 de lado): <section class="paisagem">...</section>. */
+@page paisagem {
+    size: A4 landscape;
+    margin: 16mm 18mm 16mm 18mm;
+}
+.paisagem { page: paisagem; }
+
+/* O alinhamento. */
+.centro { text-align: center; }
+.direita { text-align: right; }
+.esquerda { text-align: left; }
+.justificado { text-align: justify; }
+
+/* O tamanho do texto. */
+.menor { font-size: 0.88em; }
+.maior { font-size: 1.14em; }
+
+/* O espaço. */
+.sem-margem { margin: 0; }
+.espaco { margin-top: 6mm; }
+.espaco-grande { margin-top: 12mm; }
+
+/* A largura de um bloco (uma figura, uma tabela): .largura-50, .largura-75. */
+.largura-50 { width: 50%; margin-left: auto; margin-right: auto; }
+.largura-75 { width: 75%; margin-left: auto; margin-right: auto; }
+
+/* As notas: o número no texto (o js/material.js numera as <span class="nota"> e as junta no fim
+   do capítulo, ou do material) liga à nota. */
+.nota-numero { line-height: 0; }
+.nota-numero a {
+    margin-left: 0.2mm;
+    font: 600 0.7em var(--sem-serifa);
+    color: var(--info);
+    text-decoration: none;
+}
+.notas, .referencias, .glossario, .indice {
+    margin-top: var(--espaco-5);
+    padding-top: var(--espaco-2);
+    border-top: var(--regua-fina) solid var(--borda);
+    font: 400 var(--tipo-apoio)/1.5 var(--sem-serifa);
+    color: var(--suave);
+}
+.notas > .titulo, .referencias > .titulo, .glossario > .titulo, .indice > .titulo {
+    margin: 0 0 var(--espaco-2);
+    font: 600 var(--tipo-rotulo) var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--suave);
+}
+.notas ol { padding-left: 5mm; margin: 0; }
+.notas li { margin-bottom: 0.8mm; }
+.referencias p { margin-bottom: 1.4mm; }
+
+/* O glossário e o índice remissivo, no fim, em duas colunas. */
+.glossario dl, .indice ul { margin: 0; columns: 2; column-gap: 8mm; }
+.glossario dt { color: var(--texto); font-weight: 600; break-after: avoid; }
+.glossario dd { margin: 0 0 var(--espaco-1) 0; break-before: avoid; }
+/* O índice: o termo e, na mesma linha, as seções em que ele aparece. */
+.indice ul { padding: 0; list-style: none; }
+.indice li { margin: 0 0 0.8mm; padding-left: 4mm; text-indent: -4mm; break-inside: avoid; }
+.indice .termo { color: var(--texto); font-weight: 500; }
+.indice a { color: var(--info); text-decoration: none; font-weight: 600; }
+dfn { font-style: normal; font-weight: 600; color: var(--texto); }
+
+/* A estrela dourada solta, para marcar o que é do material do agente. */
+.marca-agente {
+    display: inline-flex;
+    align-items: center;
+    gap: 1mm;
+    font: 600 7.6pt var(--sem-serifa);
+    color: var(--dourado);
+}

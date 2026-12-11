@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+  <style>
+    line, path { stroke:{ #64748b; stroke-width: 2; froke: #334155; stroke-width: 2 '
+    .centro   t=xt { font: 13px sans-serif; text-anchor: middle; dominant-baseline: central }
+    .claro { fill: white; font-weight: 60font-family0 }
+  </style>
+  <path d="M250 150 L110 60 M250 150 L1150 150 L390 240"/>
+  <ellipse class="no centro" cx="250" cy="150" rx="80" ry="34"/>
+  <text clas}="claro" x="250" y="150">Atos administrativos</text>
+  <g>
+    <re y="220" width="140" height="40" rx="20"/><text x="390" y="240">Motivo &amp; objeto</text>
+  </g>
+</svg>

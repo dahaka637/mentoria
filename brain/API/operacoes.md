@@ -56,7 +56,7 @@ O que cada chamada leva, de ponta a ponta (o processo inteiro, release), num ban
 | [Editais](#editais) | [`editais`](#editais) · [`edital`](#edital) · [`edital ativar`](#edital-ativar) |
 | [Tópicos](#tópicos) | [`topicos`](#topicos) · [`topico`](#topico) · [`topico marcar`](#topico-marcar) · [`topico desmarcar`](#topico-desmarcar) |
 | [Cronograma](#cronograma) | [`cronograma`](#cronograma) · [`dia`](#dia) · [`dia definir`](#dia-definir) · [`dia antecipar`](#dia-antecipar) · [`cronograma deslocar`](#cronograma-deslocar) · [`cronograma realocar`](#cronograma-realocar) · [`bloco mover`](#bloco-mover) · [`bloco remover`](#bloco-remover) · [`objetivo concluir`](#objetivo-concluir) |
-| [Materiais](#materiais) | [`materiais`](#materiais) · [`material`](#material) |
+| [Materiais](#materiais) | [`materiais`](#materiais) · [`material`](#material) · [`material pdf`](#material-pdf) |
 | [Notas](#notas) | [`notas`](#notas) · [`nota`](#nota) |
 | [Questões e desempenho](#questões-e-desempenho) | [`questoes`](#questoes) · [`questao`](#questao) · [`tentativas`](#tentativas) · [`desempenho`](#desempenho) · [`erros`](#erros) |
 | [Baterias e simulados](#baterias-e-simulados) | [`baterias`](#baterias) · [`bateria`](#bateria) · [`simulados`](#simulados) · [`simulado`](#simulado) |
@@ -1089,8 +1089,48 @@ mentoria-agente material ce-lrf-lei
     "segundos":null,"duracao":null,
     "descricao":"Texto oficial no Planalto. O edital cobra a responsabilidade na gestão fiscal conforme esta lei.",
     "youtube_titulo":null,"youtube_canal":null,"youtube_situacao":null,"autor":"claude",
-    "criado_em":"2026-11-22 20:40:17","alterado_em":"2026-11-22 20:40:17","estudado_em":null}}
+    "criado_em":"2026-11-22 20:40:17","alterado_em":"2026-11-22 20:40:17","estudado_em":null,
+    "proprio":false}}
 ```
+
+`proprio` é `true` no material feito por você, o PDF em `brain/materiais` (o link `materiais/<chave>.pdf`; a origem, `Feito pelo agente`).
+
+### `material pdf`
+
+*Escrita (grava arquivos, não o banco).* Imprime o material que você escreveu em `<brain>/materiais/<chave>/material.html` no PDF do MentorIA, em duas versões: a **clara** em `<brain>/materiais/<chave>.pdf` e a **escura** em `<brain>/materiais/<chave>.escuro.pdf`, com as cores dos dois temas do app. O link do cadastro é sempre `materiais/<chave>.pdf`, e o app abre a versão do tema em que está (a outra, se só houver uma): o aluno que usa o app no escuro lê o material no escuro. Cada versão leva o desenho do app (o tema, `temas/claro.css` ou `temas/escuro.css`, os `css/` do modelo e os `.css` da pasta do material, o `js/material.js`, que monta a estrutura da apostila, o sumário, o cabeçalho com o capítulo, a numeração, os gráficos, o gabarito, as notas, o glossário e o índice, as fontes Literata, Inter e JetBrains Mono, os ícones do app e a marca), em A4, com os marcadores do PDF (as partes, os capítulos e as seções, na navegação do leitor). Uma apostila de centenas de páginas sai em segundos. O modelo, os blocos, os temas e como calibrar o desenho estão em [modelos/material/README.md](modelos/material/README.md).
+
+Imprime com um navegador Chromium do sistema, sem janela (Chrome, Chromium, Edge ou Brave; outro caminho em `MENTORIA_NAVEGADOR`), uma versão de cada vez; nada de fora do HTML carrega (CSS, fonte ou imagem por caminho ou pela web) e um script seu não roda (só o do modelo): figuras são SVG no próprio HTML ou imagem `data:`. Imprimir de novo troca os PDFs (só depois de todas as versões darem certo: uma falha deixa as de antes); o material cadastrado continua o mesmo.
+
+```
+mentoria-agente material pdf CHAVE [--tema claro|escuro]
+```
+
+| Parâmetro | Valores | O que faz |
+|---|---|---|
+| `CHAVE` | posicional | obrigatório: a chave do material (a-z, 0-9 e hífen, até 64), o nome da pasta e dos PDFs |
+| `--tema` | `claro`, `escuro` | só esta versão; a outra, de uma impressão anterior, é apagada (ficaria velha), e o app abre a que existe. Sem ele, as duas (o normal) |
+
+```bash
+mentoria-agente material pdf ce-recurso-administrativo
+```
+
+```json
+{
+  "ok":true,"operacao":"material pdf","edital":"concordia-2026/analista-gestao-administrativa",
+  "revisao":215,
+  "resultado":{
+    "link":"materiais/ce-recurso-administrativo.pdf",
+    "versoes":[
+      {"tema":"claro",
+       "pdf":"/home/dahaka/.local/share/concurseiro/brain/materiais/ce-recurso-administrativo.pdf",
+       "paginas":4,"bytes":118412},
+      {"tema":"escuro",
+       "pdf":"/home/dahaka/.local/share/concurseiro/brain/materiais/ce-recurso-administrativo.escuro.pdf",
+       "paginas":4,"bytes":118530}],
+    "navegador":"/usr/bin/chromium","aviso":null}}
+```
+
+Depois, confira as páginas das versões; o `link` vai no cadastro do material ([materiais.md](conteudo/materiais.md#materiais-feitos-por-você)). Erros: a chave inválida ou um `--tema` que não existe (código 2, `uso`); o `material.html` que não existe ou o modelo que falta no brain (5, `nao_encontrado`: rode `brain preparar`); nenhum navegador achado (5, com o que fazer); o navegador que falha ou passa de 2 minutos numa versão (6, com a versão e a mensagem dele). `aviso` diz quando faltam fontes do modelo (o PDF sai com as do sistema).
 
 ## Notas
 

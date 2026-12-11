@@ -22,10 +22,12 @@ typedef struct App_Fonts {
     const Font_Face *read_semibold_italic; // Literata SemiBold Italic
     const Font_Face *mono;                 // JetBrains Mono Regular: código
     const Font_Face *math;                 // Concurseiro Matematica (STIX Two Math recortado)
-    // O fim da cadeia de reserva de todo texto (app_fonts.c): os emoji e os símbolos.
-    const Font_Face *emoji;    // Noto Emoji (em preto e branco: na cor do texto)
-    const Font_Face *symbols2; // Noto Sans Symbols 2, recortada
-    const Font_Face *symbols;  // Noto Sans Symbols, recortada
+    // O fim da cadeia de reserva de todo texto (app_fonts.c): os símbolos, os emoji e o último
+    // recurso.
+    const Font_Face *emoji;       // Noto Color Emoji (COLRv1: os emoji coloridos)
+    const Font_Face *symbols2;    // Noto Sans Symbols 2, recortada
+    const Font_Face *symbols;     // Noto Sans Symbols, recortada
+    const Font_Face *last_resort; // Last Resort HE: o glifo do bloco do que ninguém tem
 } App_Fonts;
 
 // ---- Ícones --------------------------------------------------------------------------
@@ -234,6 +236,8 @@ typedef struct App_Theme {
     f32 chart_dim_alpha;    // barras não destacadas de um gráfico de uma série
     Color subjects[APP_SUBJECT_COLOR_COUNT]; // cores das matérias, pela ordem na prova
     Color review; // o bloco de revisão do Cronograma (a linha do tempo e os ícones dele)
+    Color gold;   // a estrela do material feito pelo agente (na prévia, em Materiais e no
+                  // Cronograma): o dourado, longe do âmbar da atenção
 } App_Theme;
 
 // Estilos de texto do quadro, derivados das fontes, do tema e do modo compacto (app_text_styles).

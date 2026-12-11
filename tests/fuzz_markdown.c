@@ -59,6 +59,10 @@ int LLVMFuzzerTestOneInput(const u8 *data, size_t size)
         if (n->type == MD_CODE_BLOCK) {
             fuzz_check_text(n->code.info);
         }
+        if (n->type == MD_CLOZE) {
+            ASSERT(n->text.len > 0 && n->first == nullptr);
+            fuzz_check_text(n->cloze.hint);
+        }
         if ((options & MD_EXTENSOES) != 0) {
             ASSERT(n->type != MD_HTML_BLOCK && n->type != MD_HTML_INLINE);
         }

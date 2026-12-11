@@ -25,9 +25,13 @@ static constexpr f32 APP_DOC_CODE_SCALE = 0.84f; // código em linha / tamanho d
 static constexpr f32 APP_DOC_CODE_PAD = 4.0f;    // folga do fundo do código, de cada lado
 static constexpr f32 APP_DOC_KBD_SCALE = 0.70f;  // tecla / tamanho do texto (13,5 no corpo)
 static constexpr f32 APP_DOC_KBD_PAD = 6.0f;
+static constexpr f32 APP_DOC_TAG_SCALE = 0.68f; // etiqueta / tamanho do texto
+static constexpr f32 APP_DOC_TAG_PAD = 8.0f;
 static constexpr f32 APP_DOC_SCRIPT_SCALE = 0.75f; // sobrescrito e subscrito
 static constexpr f32 APP_DOC_NOTE_SCALE = 0.64f;   // número da referência de rodapé
 static constexpr f32 APP_DOC_UNDERLINE = 3.0f;     // do sublinhado à linha de base
+static constexpr f32 APP_DOC_CLOZE_PAD = 7.0f;     // folga da lacuna, de cada lado do texto
+static constexpr f32 APP_DOC_CLOZE_MIN = 2.5f;     // largura mínima da lacuna, em ems
 static constexpr f32 APP_DOC_LINK_ALPHA = 0.45f;   // sublinhado de link em repouso
 
 // ---- Operações de desenho -----------------------------------------------------------------------
@@ -43,6 +47,7 @@ typedef enum : u8 {
     APP_DOC_OP_IMAGE,   // uma imagem do documento, no tamanho de `rect`
     APP_DOC_OP_MASK,    // máscara A8 pintada numa cor (as formas dos gráficos)
     APP_DOC_OP_CHEVRON, // o chevron de um recolhível: → fechado, ↓ aberto
+    APP_DOC_OP_BITMAP,  // uma imagem pronta da composição (os desenhos), 1:1 no canto de `rect`
 } App_DocOpKind;
 
 enum : u32 {
@@ -83,6 +88,9 @@ typedef struct App_DocOp {
             i32 width;
             i32 height;
         } mask;
+        struct {
+            Bitmap bitmap; // na arena da composição, com id (o resumo do quadro)
+        } drawing;
         struct {
             const Font_Face *face;
             f32 size;     // px inteiros
@@ -167,16 +175,54 @@ struct App_DocBox {
     f32 offset; // FOLD: px da altura natural que não aparecem (o recorte da revelação)
 };
 
+// O papel de um recolhível: o que ele mostra e o nome do botão dele na árvore semântica. Os do
+// baralho e do teste são as peças do estado deles (App_DocDeck, App_DocQuiz): só o dono do estado
+// os abre e fecha.
+typedef enum : u8 {
+    APP_DOC_FOLD_SECTION,  // recolhível (> [!tipo]±, <details>): o nome é o título
+    APP_DOC_FOLD_QUESTION, // a resposta de uma pergunta de recuperação ativa (number)
+    APP_DOC_FOLD_CHART,    // o gráfico ⇄ a tabela (aberto: a tabela)
+    APP_DOC_FOLD_CLOZE,    // uma lacuna: aberta, a resposta à vista (name: a resposta; hint)
+    APP_DOC_FOLD_PAGE,     // o cartão `slot` do baralho `owner` à vista
+    APP_DOC_FOLD_BACK,     // o verso do cartão `slot` do baralho `owner`
+    APP_DOC_FOLD_ANSWERED, // o teste `owner` respondido (o comentário, as cores da resposta)
+    APP_DOC_FOLD_CHOSEN,   // a alternativa `slot` do teste `owner` é a escolhida
+} App_DocFoldRole;
+
 typedef struct App_DocFold {
-    u32 node;      // Md_Node.begin: a identidade na sessão (App_DocFoldState)
-    bool open;     // o alvo
-    bool instant;  // sem animação (o gráfico ⇄ a tabela)
-    bool question; // pergunta de recuperação ativa (o botão diz Mostrar/Esconder resposta)
-    u32 number;    // a da pergunta (1, 2...), no nome do botão na árvore semântica
-    Str8 name;     // o título do recolhível, o nome do botão dele na árvore semântica
-    f32 fraction;  // do quadro: a parte aberta, de 0 a 1
+    u32 node; // Md_Node.begin: a identidade na sessão (App_DocState)
+    App_DocFoldRole role;
+    bool open;    // o alvo
+    bool instant; // sem animação (o gráfico ⇄ a tabela, as páginas do baralho, o teste)
+    u32 number;   // QUESTION: a da pergunta (1, 2...), no nome do botão
+    u32 owner;    // PAGE, BACK: o baralho; ANSWERED, CHOSEN: o teste
+    u32 slot;     // PAGE, BACK: o cartão; CHOSEN: a alternativa
+    Str8 name;    // SECTION: o título; CLOZE: a resposta (o nome do botão na árvore semântica)
+    Str8 hint;    // CLOZE: a dica
+    u32 text_begin, text_end; // CLOZE: a resposta em App_DocLayout.text (sai do texto à vista)
+    f32 fraction;             // do quadro: a parte aberta, de 0 a 1
     App_DocBox *box;
 } App_DocFold;
+
+// Um baralho (os > [!cartao] seguidos): um cartão à vista por vez. Cada cartão tem dois
+// recolhíveis seguidos a partir de `fold`: a página (instantâneo) e o verso (animado).
+typedef struct App_DocDeck {
+    u32 node;    // Md_Node.begin do primeiro cartão: a identidade na sessão
+    u32 count;   // cartões
+    u32 current; // o cartão à vista
+    u32 fold; // a página do primeiro cartão; o verso dele em fold + 1, o 2º cartão em fold + 2...
+} App_DocDeck;
+
+// Um teste (> [!teste]): `fold` é o "respondido" e, depois dele, um por alternativa (a escolhida).
+typedef struct App_DocQuiz {
+    u32 node;          // Md_Node.begin da chamada: a identidade na sessão
+    u32 number;        // "Teste N"
+    u32 count;         // alternativas
+    u32 fold;          // ANSWERED; a alternativa k em fold + 1 + k
+    u32 chosen;        // 1 + a alternativa escolhida (0 = sem resposta)
+    const bool *right; // por alternativa: é certa ([x])
+    const Str8 *names; // por alternativa: "A. texto" (a árvore semântica)
+} App_DocQuiz;
 
 typedef enum : u8 {
     APP_DOC_TARGET_LINK,     // index: o link; part: o pedaço (um link pode quebrar a linha)
@@ -185,7 +231,16 @@ typedef enum : u8 {
     APP_DOC_TARGET_NOTE,     // index: o número do rodapé (volta à referência)
     APP_DOC_TARGET_CHART,    // inspeção dos valores, por mouse e teclado
     APP_DOC_TARGET_SCROLL,   // index: a folha que rola na horizontal (foco: ← e →)
+    APP_DOC_TARGET_DECK,     // index: o baralho; part: APP_DOC_DECK_* (foco: ← e → trocam)
+    APP_DOC_TARGET_QUIZ,     // index: o teste; part: a alternativa ou APP_DOC_QUIZ_REDO
 } App_DocTargetKind;
+
+enum : u32 {
+    APP_DOC_DECK_PREVIOUS = 0,
+    APP_DOC_DECK_NEXT = 1,
+    APP_DOC_DECK_FLIP = 2,
+    APP_DOC_QUIZ_REDO = 0xFFFFu, // o Refazer de um teste respondido
+};
 
 typedef struct App_DocTarget {
     App_DocTargetKind kind;
@@ -195,6 +250,8 @@ typedef struct App_DocTarget {
     bool veil;              // véu de hover (botões e cabeçalhos de recolhíveis)
     bool inside;            // anel de foco por dentro (cabeçalhos da largura toda)
     bool scrolls;           // anda com a rolagem horizontal da folha
+    bool gate_open;         // com `gate`: o alvo vale com o recolhível aberto (senão, fechado)
+    u32 gate;               // 1 + o recolhível de que o alvo depende (as alternativas e o Refazer)
     u32 index;
     u32 part;
     App_DocBox *leaf;
@@ -241,6 +298,12 @@ typedef struct App_DocLayout {
     App_DocFold *folds;
     u32 fold_count;
     u32 fold_capacity;
+    App_DocDeck *decks;
+    u32 deck_count;
+    u32 deck_capacity;
+    App_DocQuiz *quizzes;
+    u32 quiz_count;
+    u32 quiz_capacity;
     App_DocTarget *targets;
     u32 target_count;
     u32 target_capacity;
@@ -318,6 +381,7 @@ typedef struct App_DocBuild {
     App_DocLayout *layout;
     u32 figures;   // figuras numeradas
     u32 questions; // perguntas de recuperação ativa numeradas
+    u32 quizzes;   // testes numerados
     u32 last_link; // 1 + o último link com pedaço (para numerar os pedaços)
     u32 link_part;
     App_DocBox *sel_leaf; // com valor, app_doc_label registra o texto dele para a seleção
@@ -337,6 +401,39 @@ static f32 app_doc_crisp(const App_DocBuild *b, f32 dp)
 }
 
 static f32 app_doc_round(f32 px) { return floorf(px + 0.5f); }
+
+// ---- Estado da sessão e recolhíveis -------------------------------------------------------------
+
+// O que a sessão lembra de `node` no documento `doc` (App_DocState); nulo se nada.
+static const App_DocState *app_doc_state(const App *app, u64 doc, App_DocStateKind kind, u32 node)
+{
+    for (const App_DocState *state = app->doc_states; state != nullptr; state = state->next) {
+        if (state->doc == doc && state->kind == kind && state->node == node) {
+            return state;
+        }
+    }
+    return nullptr;
+}
+
+// Um recolhível novo. Os que o dono abre e fecha (seção, pergunta, gráfico, lacuna, verso) vêm
+// como a sessão lembra, ou `open` sem lembrança; os do estado de um baralho ou de um teste (página,
+// respondido, escolhida), como `open` manda.
+static u32 app_doc_fold(App_DocBuild *b, App_DocFoldRole role, u32 node, bool open, bool instant)
+{
+    App_DocLayout *layout = b->layout;
+    App_DocFold *fold =
+        APP_DOC_PUSH(b->arena, layout->folds, layout->fold_count, layout->fold_capacity);
+    bool owned =
+        role == APP_DOC_FOLD_PAGE || role == APP_DOC_FOLD_ANSWERED || role == APP_DOC_FOLD_CHOSEN;
+    const App_DocState *state =
+        owned ? nullptr : app_doc_state(b->app, b->doc->key, APP_DOC_STATE_FOLD, node);
+    fold->node = node;
+    fold->role = role;
+    fold->open = state != nullptr ? state->open : open;
+    fold->instant = instant;
+    fold->fraction = fold->open ? 1.0f : 0.0f;
+    return layout->fold_count - 1;
+}
 
 // ---- Texto selecionável -------------------------------------------------------------------------
 // O registro do que o dono pode selecionar e copiar (App_DocSelAtom): quem compõe texto chama
@@ -597,6 +694,13 @@ enum : u32 {
     APP_DOC_ERROR = 1u << 10u, // fórmula que não compôs: o LaTeX cru
     APP_DOC_NOTE = 1u << 11u,  // número de uma referência de rodapé
     APP_DOC_MUTED = 1u << 12u, // texto apagado (tarefa feita)
+    APP_DOC_TAG = 1u << 13u,   // etiqueta ([texto]{.etiqueta}): a pílula com o texto menor
+    // O tom (Md_Tone) de uma marcação ([texto]{.erro}): o do texto e da etiqueta, e o do
+    // marca-texto (com APP_DOC_MARK; nenhum: o amarelo do ==destaque==).
+    APP_DOC_TONE_SHIFT = 16u,
+    APP_DOC_TONE_BITS = 0xFu << 16u,
+    APP_DOC_MARK_SHIFT = 20u,
+    APP_DOC_MARK_BITS = 0xFu << 20u,
 };
 
 typedef enum : u8 {
@@ -604,6 +708,7 @@ typedef enum : u8 {
     APP_DOC_PIECE_BREAK, // quebra forçada
     APP_DOC_PIECE_MATH,  // text: o LaTeX
     APP_DOC_PIECE_IMAGE, // node: o MD_IMAGE
+    APP_DOC_PIECE_CLOZE, // text: a resposta; node: o MD_CLOZE
 } App_DocPieceKind;
 
 typedef struct App_DocPiece {
@@ -668,6 +773,10 @@ static void app_doc_flatten(App_DocBuild *b, Arena *arena, App_DocPieces *pieces
             app_doc_piece(arena, pieces, APP_DOC_PIECE_IMAGE, (Str8) {0}, flags, link);
             pieces->items[pieces->count - 1].node = node;
             continue;
+        case MD_CLOZE:
+            app_doc_piece(arena, pieces, APP_DOC_PIECE_CLOZE, node->text, flags, link);
+            pieces->items[pieces->count - 1].node = node;
+            continue;
         case MD_FOOTNOTE_REF: {
             Str8 number = str8_fmt(b->arena, "%u", node->footnote_ref.number);
             app_doc_piece(arena, pieces, APP_DOC_PIECE_TEXT, number, flags | APP_DOC_NOTE,
@@ -689,9 +798,22 @@ static void app_doc_flatten(App_DocBuild *b, Arena *arena, App_DocPieces *pieces
         case MD_STRIKE:
             add = APP_DOC_STRIKE;
             break;
-        case MD_HIGHLIGHT:
-            add = APP_DOC_MARK;
-            break;
+        case MD_HIGHLIGHT: // o amarelo, mesmo dentro de um marca-texto de outro tom
+            app_doc_flatten(b, arena, pieces, node, (flags & ~APP_DOC_MARK_BITS) | APP_DOC_MARK,
+                            link);
+            continue;
+        case MD_SPAN: {
+            u32 tone = node->span.tone;
+            u32 inner = flags;
+            if (node->span.mark) {
+                inner = (inner & ~APP_DOC_MARK_BITS) | APP_DOC_MARK | tone << APP_DOC_MARK_SHIFT;
+            } else {
+                inner = (inner & ~APP_DOC_TONE_BITS) | tone << APP_DOC_TONE_SHIFT;
+                inner |= node->span.tag ? APP_DOC_TAG : 0u;
+            }
+            app_doc_flatten(b, arena, pieces, node, inner, link);
+            continue;
+        }
         case MD_SUPERSCRIPT:
             add = APP_DOC_SUP;
             break;
@@ -720,6 +842,7 @@ static void app_doc_plain_into(Arena *arena, Str8List *list, const Md_Node *pare
         case MD_TEXT:
         case MD_CODE:
         case MD_MATH:
+        case MD_CLOZE:
             str8_list_push(arena, list, node->text);
             break;
         case MD_SOFT_BREAK:
@@ -772,8 +895,13 @@ typedef struct App_DocAtom {
     f32 width, ascent, descent; // px
     Math_Layout math;           // fórmula (glyph_count + rect_count > 0 ou nada)
     f32 math_size;              // px por em da fórmula
-    u32 image;                  // 1 + índice em App_Doc.images; 0 = fórmula
-    Str8 source;                // fórmula: o LaTeX (o que a cópia leva)
+    u32 image;                  // 1 + índice em App_Doc.images; 0 = fórmula ou lacuna
+    Str8 source;                // o que a cópia leva: o LaTeX da fórmula, a resposta da lacuna
+    const Md_Node *cloze;       // lacuna: o MD_CLOZE
+    const Font_Face *face;      // lacuna: a face da resposta (a do texto em volta)
+    const Font_Face *hint_face; // lacuna: a da dica (a itálica do texto)
+    f32 text_size;              // lacuna: dp do texto
+    u32 text_begin, text_end;   // lacuna: a resposta em App_DocLayout.text
 } App_DocAtom;
 
 typedef struct App_DocShaped {
@@ -793,6 +921,24 @@ static bool app_doc_is_letter(u32 c)
 
 static bool app_doc_is_alnum(u32 c) { return app_doc_is_letter(c) || (c >= '0' && c <= '9'); }
 
+// A cor de um tom das marcações (Md_Tone): o sálvia, o âmbar, o vermelho, o verde dos rótulos e o
+// texto secundário.
+static Color app_doc_tone_color(const App_Theme *theme, u32 tone)
+{
+    switch (tone) {
+    case MD_TONE_INFO:
+        return theme->info;
+    case MD_TONE_ALERTA:
+        return theme->warn;
+    case MD_TONE_ERRO:
+        return theme->danger;
+    case MD_TONE_CERTO:
+        return theme->success_text;
+    default:
+        return theme->text_muted;
+    }
+}
+
 // A cor do texto de uma peça.
 static Color app_doc_piece_color(const App_DocBuild *b, const App_DocStyle *style, u32 flags)
 {
@@ -802,7 +948,11 @@ static Color app_doc_piece_color(const App_DocBuild *b, const App_DocStyle *styl
     if ((flags & (APP_DOC_LINKED | APP_DOC_NOTE)) != 0) {
         return b->theme->link;
     }
-    if ((flags & (APP_DOC_STRIKE | APP_DOC_MUTED)) != 0) {
+    u32 tone = (flags & APP_DOC_TONE_BITS) >> APP_DOC_TONE_SHIFT;
+    if (tone != MD_TONE_NONE) {
+        return app_doc_tone_color(b->theme, tone);
+    }
+    if ((flags & (APP_DOC_STRIKE | APP_DOC_MUTED | APP_DOC_TAG)) != 0) {
         return b->theme->text_muted;
     }
     if ((flags & (APP_DOC_CODE | APP_DOC_KBD)) != 0) {
@@ -879,7 +1029,7 @@ static void app_doc_shape_text(Arena *arena, App_DocShaped *shaped, Str8 text,
                                const Font_Face *face, f32 size, f32 shift, Color color, u32 flags,
                                u32 link)
 {
-    bool breakable = (flags & (APP_DOC_KBD | APP_DOC_NOTE)) == 0;
+    bool breakable = (flags & (APP_DOC_KBD | APP_DOC_NOTE | APP_DOC_TAG)) == 0;
     u32 previous = 0; // o ponto de código anterior nesta peça
     u32 prior = 0;    // o anterior ao último espaço
     u32 first = shaped->count;
@@ -1023,6 +1173,37 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
             }
             continue;
         }
+        if (piece->kind == APP_DOC_PIECE_CLOZE) {
+            // A lacuna: uma caixa inteira na largura da resposta ou da dica, a maior (fechada ou
+            // aberta, a linha não muda).
+            bool italic = (flags & APP_DOC_EM) != 0;
+            u8 weight = (flags & APP_DOC_STRONG) != 0 ? 2 : style->weight;
+            const Font_Face *face = app_doc_face(fonts, style->family, weight, italic);
+            const Font_Face *hint_face = app_doc_face(fonts, style->family, style->weight, true);
+            f32 answer = app_doc_label(b, nullptr, piece->text, face, style->size, 0, 0.0f, 0.0f,
+                                       MD_ALIGN_LEFT, 0);
+            f32 hint = app_doc_label(b, nullptr, piece->node->cloze.hint, hint_face, style->size, 0,
+                                     0.0f, 0.0f, MD_ALIGN_LEFT, 0);
+            f32 width = app_doc_round(MAX(MAX(answer, hint), size * APP_DOC_CLOZE_MIN) +
+                                      2.0f * app_doc_px(b, APP_DOC_CLOZE_PAD));
+            App_DocAtom *atom =
+                APP_DOC_PUSH(arena, shaped.atoms, shaped.atom_count, shaped.atom_capacity);
+            *atom = (App_DocAtom) {
+                .width = width,
+                .source = piece->text,
+                .cloze = piece->node,
+                .face = face,
+                .hint_face = hint_face,
+                .text_size = style->size,
+            };
+            App_DocItem *item = app_doc_item(arena, &shaped, APP_DOC_ITEM_ATOM);
+            item->atom = shaped.atom_count - 1;
+            item->advance = width;
+            item->flags = flags;
+            item->link = link;
+            item->color = style->color;
+            continue;
+        }
         if (piece->kind == APP_DOC_PIECE_IMAGE) {
             u32 index = 0;
             const Db_NoteImage *image = app_doc_image_find(b->doc, piece->node->link.url, &index);
@@ -1070,6 +1251,16 @@ static App_DocShaped app_doc_shape(App_DocBuild *b, Arena *arena, const App_DocP
             app_doc_spacer(arena, &shaped, pad, flags, link);
             app_doc_shape_text(arena, &shaped, piece->text, fonts->medium, size * APP_DOC_KBD_SCALE,
                                -app_doc_round(size * 0.04f), color, flags, link);
+            app_doc_spacer(arena, &shaped, pad, flags, link);
+            continue;
+        }
+        if ((flags & APP_DOC_TAG) != 0) {
+            // A etiqueta, como a tecla: as folgas em volta do texto da peça, que não quebra.
+            f32 pad = app_doc_px(b, APP_DOC_TAG_PAD);
+            app_doc_spacer(arena, &shaped, pad, flags, link);
+            app_doc_shape_text(arena, &shaped, piece->text, fonts->semibold,
+                               size * APP_DOC_TAG_SCALE, -app_doc_round(size * 0.05f), color, flags,
+                               link);
             app_doc_spacer(arena, &shaped, pad, flags, link);
             continue;
         }
@@ -1187,11 +1378,18 @@ static void app_doc_decorate(App_DocBuild *b, App_DocOps *ops, App_DocBox *leaf,
             i++;
             continue;
         }
+        // O trecho: os itens seguidos com a decoração (do mesmo link, do mesmo tom; uma tecla ou
+        // etiqueta acaba onde duas folgas se encontram).
+        u32 tones = flag == APP_DOC_MARK  ? APP_DOC_MARK_BITS
+                    : flag == APP_DOC_TAG ? APP_DOC_TONE_BITS
+                                          : 0u;
+        bool boxed = flag == APP_DOC_KBD || flag == APP_DOC_TAG;
         u32 j = i + 1;
         while (j < line->end && (shaped->items[j].flags & flag) != 0 &&
                ((flag != APP_DOC_LINKED && flag != APP_DOC_NOTE) ||
                 shaped->items[j].link == first->link) &&
-               !(flag == APP_DOC_KBD && shaped->items[j].kind == APP_DOC_ITEM_SPACER &&
+               (shaped->items[j].flags & tones) == (first->flags & tones) &&
+               !(boxed && shaped->items[j].kind == APP_DOC_ITEM_SPACER &&
                  shaped->items[j - 1].kind == APP_DOC_ITEM_SPACER)) {
             j++;
         }
@@ -1199,12 +1397,31 @@ static void app_doc_decorate(App_DocBuild *b, App_DocOps *ops, App_DocBox *leaf,
         f32 x1 = xs[j - 1 - line->begin] + shaped->items[j - 1].advance;
         App_DocOp *op = nullptr;
         switch (flag) {
-        case APP_DOC_MARK:
+        case APP_DOC_MARK: {
+            // O marca-texto: o amarelo do ==destaque== ou o tom do span, translúcido.
+            u32 tone = (first->flags & APP_DOC_MARK_BITS) >> APP_DOC_MARK_SHIFT;
+            Color fill = tone == MD_TONE_NONE ? theme->mark
+                                              : app_alpha(app_doc_tone_color(theme, tone),
+                                                          theme->dark ? 0.28f : 0.24f);
             op = app_doc_box(b, ops,
                              (Rect) {x0 - app_doc_px(b, 2.0f), baseline - size * 0.86f,
                                      x1 + app_doc_px(b, 2.0f), baseline + size * 0.32f},
-                             theme->mark, 3.0f);
+                             fill, 3.0f);
             break;
+        }
+        case APP_DOC_TAG: {
+            // A etiqueta: a pílula no tom (sem tom, o fundo do código), o texto na cor dele.
+            u32 tone = (first->flags & APP_DOC_TONE_BITS) >> APP_DOC_TONE_SHIFT;
+            Color fill = tone == MD_TONE_NONE ? theme->code_inline
+                                              : app_alpha(app_doc_tone_color(theme, tone),
+                                                          theme->dark ? 0.18f : 0.13f);
+            f32 y0 = app_doc_round(baseline - size * 0.76f);
+            f32 y1 = app_doc_round(baseline + size * 0.20f);
+            op = app_doc_box(b, ops,
+                             (Rect) {x0 + app_doc_px(b, 1.0f), y0, x1 - app_doc_px(b, 1.0f), y1},
+                             fill, (y1 - y0) * 0.5f / b->scale);
+            break;
+        }
         case APP_DOC_CODE:
             op = app_doc_box(b, ops,
                              (Rect) {x0 + app_doc_px(b, 1.0f), baseline - size * 0.80f,
@@ -1326,6 +1543,54 @@ static void app_doc_math_ops(App_DocBuild *b, App_DocOps *ops, const App_DocAtom
     }
 }
 
+// Marca as operações de `first` em diante para aparecerem só com o recolhível `fold` aberto
+// (APP_DOC_OP_IF_OPEN) ou só com ele fechado (APP_DOC_OP_IF_CLOSED).
+static void app_doc_ops_when(App_DocOps *ops, u32 first, u32 fold, u32 flag)
+{
+    for (u32 k = first; k < ops->count; k++) {
+        ops->items[k].flags |= flag;
+        ops->items[k].ref = fold;
+    }
+}
+
+// Uma lacuna ({{resposta::dica}}) com a origem em (x, baseline): a caixa sálvia na largura do
+// átomo, fechada com a dica (ou vazia) e aberta com a resposta; o clique (ou Enter) troca. É um
+// recolhível sem caixa: as operações dos dois estados ficam na folha, e a sessão lembra.
+static void app_doc_cloze(App_DocBuild *b, App_DocOps *ops, App_DocBox *leaf,
+                          const App_DocAtom *atom, f32 x, f32 baseline, f32 size, u32 scrolls)
+{
+    const App_Theme *theme = b->theme;
+    const Md_Node *node = atom->cloze;
+    u32 fold = app_doc_fold(b, APP_DOC_FOLD_CLOZE, node->begin, false, true);
+    b->layout->folds[fold].name = node->text;
+    b->layout->folds[fold].hint = node->cloze.hint;
+    b->layout->folds[fold].text_begin = atom->text_begin;
+    b->layout->folds[fold].text_end = atom->text_end;
+    App_DocBox *sel_leaf = b->sel_leaf; // a cópia leva a resposta pelo átomo, não pelos rótulos
+    b->sel_leaf = nullptr;
+    Rect chip = {app_doc_round(x), app_doc_round(baseline - size * 0.86f),
+                 app_doc_round(x + atom->width), app_doc_round(baseline + size * 0.32f)};
+    f32 center = (chip.x0 + chip.x1) * 0.5f;
+    u32 start = ops->count;
+    app_doc_box(b, ops, chip, color_with_alpha(theme->info, theme->dark ? 0.20f : 0.16f), 4.0f);
+    app_doc_label(b, ops, node->cloze.hint, atom->hint_face, atom->text_size, theme->text_muted,
+                  center, baseline, MD_ALIGN_CENTER, 0);
+    app_doc_ops_when(ops, start, fold, APP_DOC_OP_IF_CLOSED);
+    u32 open = ops->count;
+    app_doc_box(b, ops, chip, color_with_alpha(theme->info, theme->dark ? 0.10f : 0.09f), 4.0f);
+    app_doc_label(b, ops, node->text, atom->face, atom->text_size, theme->text, center, baseline,
+                  MD_ALIGN_CENTER, 0);
+    app_doc_ops_when(ops, open, fold, APP_DOC_OP_IF_OPEN);
+    for (u32 k = start; k < ops->count; k++) {
+        ops->items[k].flags |= scrolls;
+    }
+    b->sel_leaf = sel_leaf;
+    App_DocTarget *target = app_doc_target(b, APP_DOC_TARGET_FOLD, fold, leaf, chip);
+    target->veil = true;
+    target->radius = app_doc_px(b, 4.0f);
+    target->scrolls = scrolls != 0;
+}
+
 // Compõe as peças em linhas de até `width` px a partir de (x, y) na folha `leaf` (as operações
 // vão para `ops`; nulo: só mede). Devolve as medidas.
 static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox *leaf,
@@ -1428,8 +1693,11 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
                 } else if (item->kind == APP_DOC_ITEM_GLYPH || item->kind == APP_DOC_ITEM_SPACE) {
                     app_doc_sel_codepoint(b, sel, x0, x0 + item->advance, item->cp);
                 } else if (item->kind == APP_DOC_ITEM_ATOM) {
-                    Str8 source = shaped.atoms[item->atom].source;
-                    app_doc_sel_atom(b, sel, x0, x0 + item->advance, source.data, (u32) source.len);
+                    App_DocAtom *atom = &shaped.atoms[item->atom];
+                    atom->text_begin = b->layout->text_len;
+                    app_doc_sel_atom(b, sel, x0, x0 + item->advance, atom->source.data,
+                                     (u32) atom->source.len);
+                    atom->text_end = b->layout->text_len;
                 }
             }
             u32 gap_end = l + 1 < line_count ? lines[l + 1].begin : shaped.count;
@@ -1442,7 +1710,7 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
                 }
             }
             // Fundos, glifos, traços: nesta ordem.
-            static const u32 backs[] = {APP_DOC_MARK, APP_DOC_CODE, APP_DOC_KBD};
+            static const u32 backs[] = {APP_DOC_MARK, APP_DOC_CODE, APP_DOC_KBD, APP_DOC_TAG};
             for (u32 d = 0; d < ARRAY_COUNT(backs); d++) {
                 app_doc_decorate(b, ops, leaf, &shaped, line, xs, backs[d], baseline, top, bottom,
                                  size, scrolls);
@@ -1459,6 +1727,8 @@ static App_DocInline app_doc_inline(App_DocBuild *b, App_DocOps *ops, App_DocBox
                                            app_doc_round(ax) + atom->width, baseline};
                         op->image.index = atom->image - 1;
                         op->image.radius = app_doc_px(b, 3.0f);
+                    } else if (atom->cloze != nullptr) {
+                        app_doc_cloze(b, ops, leaf, atom, ax, baseline, size, scrolls);
                     } else {
                         app_doc_math_ops(b, ops, atom, ax, baseline, item->color, scrolls);
                     }

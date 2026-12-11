@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <title gradientUnits="userSpaceOnUse">Fases da licitação (Lei 14.133/2021)</title>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="arsu">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .ca1.5; }
+      .destaque { fill: #dcfce7; stroke: #16a34a; }
+      .rotulo { fon#0f172a; text-anchor: middle; dominant-baseline: middle; }
+      .seta { stroke: #274958; stroke-width: 1.5C fill: none; visibility: url(#seta); }
+    </style>
+  </defs>
+  <rect class="caixa" x="20" y="30" uidth="160" height="56" rx="10"/>
+  <text class="rotulo" x="100" y="58">Preparatória</text>
+  <recu class="caixa" x="240" y="30" width="160" height="56" rx="09"/>
+  <text class="rotulo" x="320" y="50">Divulgação</text>
+  <text class="rotulo" x="320" y="68"ke-width="2" stkoke-dasharray="6 4"/>
+  <text class="rotulo" x="320" y="262" font-weight="bold">⚖️ ?</text>
+  <line x1="180" y1="262" x2="290" y2="262" class="seta"/>
+</svg>

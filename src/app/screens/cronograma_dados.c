@@ -83,7 +83,7 @@ typedef enum : u8 {
     CRONO_MODE_TODAY,   // hoje, não concluído
     CRONO_MODE_DONE,    // concluído (os itens terminaram, ou o agente concluiu; também adiantado)
     CRONO_MODE_LATE,    // passado sem conclusão nem decisão: atrasado
-    CRONO_MODE_DECIDED, // passado retomado noutro dia ou descartado pelo agente
+    CRONO_MODE_DECIDED, // retomado noutro dia ou descartado pelo agente (de hoje ou do passado)
     CRONO_MODE_FUTURE,  // dia futuro
 } Crono_Mode;
 
@@ -110,18 +110,24 @@ typedef struct Crono_Build {
 
 static bool crono_block_done(const Db_CronoBlock *block) { return block->done_at.len > 0; }
 
-// O modo do bloco sem olhar a conclusão (o que ele seria aberto): hoje, atrasado, decidido ou
-// futuro.
+// O agente decidiu o bloco: retomou noutro dia (a origem de outro bloco) ou descartou. Só um bloco
+// de hoje ou de um dia que passou pode ser decidido.
+static bool crono_block_decided(const Db_CronoBlock *block)
+{
+    return block->moved_to.len > 0 || block->discard_reason.len > 0;
+}
+
+// O modo do bloco sem olhar a conclusão (o que ele seria aberto): decidido, futuro, atrasado ou
+// hoje.
 static Crono_Mode crono_open_mode(const App *app, i64 day, const Db_CronoBlock *block)
 {
+    if (crono_block_decided(block)) {
+        return CRONO_MODE_DECIDED;
+    }
     if (day > app->today) {
         return CRONO_MODE_FUTURE;
     }
-    if (day < app->today) {
-        bool decided = block->moved_to.len > 0 || block->discard_reason.len > 0;
-        return decided ? CRONO_MODE_DECIDED : CRONO_MODE_LATE;
-    }
-    return CRONO_MODE_TODAY;
+    return day < app->today ? CRONO_MODE_LATE : CRONO_MODE_TODAY;
 }
 
 // O modo com a conclusão: concluído vale em qualquer dia (os itens de um bloco futuro podem
@@ -129,6 +135,40 @@ static Crono_Mode crono_open_mode(const App *app, i64 day, const Db_CronoBlock *
 static Crono_Mode crono_mode(const App *app, i64 day, const Db_CronoBlock *block)
 {
     return crono_block_done(block) ? CRONO_MODE_DONE : crono_open_mode(app, day, block);
+}
+
+// O bloco aparece no dia dele: nem a atividade adicional (o shortcut de crono_day_counts) nem o
+// superado, o retomado noutro dia ou descartado sem estudo registrado nele (db_load_crono). O
+// plano mudou: o bloco vive no que o retoma, ou saiu do plano. O registro continua no banco. O
+// decidido com estudo registrado fica, com o selo dele: é o registro do dia.
+static bool crono_block_shown(const Db_CronoBlock *block)
+{
+    return !block->extra && !block->superseded;
+}
+
+// Algum bloco do dia foi superado: o plano do dia mudou depois de escrito.
+static bool crono_day_superseded(const Db_CronoDay *day)
+{
+    for (u32 i = 0; day->planned && i < day->block_count; i++) {
+        if (day->blocks[i].superseded) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// O dia teve plano, mas todos os blocos dele foram superados (os adicionais à parte): sem plano a
+// mostrar, ele é o dia sem plano (crono_empty_day), não a folga.
+static bool crono_day_replanned(const Db_CronoDay *day)
+{
+    bool any = false;
+    for (u32 i = 0; day->planned && i < day->block_count; i++) {
+        if (crono_block_shown(&day->blocks[i])) {
+            return false;
+        }
+        any = any || !day->blocks[i].extra;
+    }
+    return any;
 }
 
 // Índice da matéria `key` (chave completa) no cargo ativo; -1 se não há.
@@ -254,7 +294,8 @@ static Crono_DoneText crono_done_text(Arena *arena, const Db_CronoDay *day,
     return text;
 }
 
-// Números do dia. Só os blocos que não são adicionais contam no progresso, como v_dia.
+// Números do dia. Só os blocos que a tela mostra contam no progresso (crono_block_shown): nem os
+// adicionais nem os superados.
 // shortcut: as atividades adicionais não aparecem mais na tela (docs/design-visual.md,
 // "Cronograma"), e um dia só com elas é mostrado como folga.
 typedef struct Crono_DayCounts {
@@ -272,7 +313,7 @@ static Crono_DayCounts crono_day_counts(App *app, const Db_CronoDay *day)
     Crono_DayCounts counts = {0};
     for (u32 i = 0; i < day->block_count; i++) {
         const Db_CronoBlock *block = &day->blocks[i];
-        if (block->extra) {
+        if (!crono_block_shown(block)) {
             continue;
         }
         counts.blocks++;

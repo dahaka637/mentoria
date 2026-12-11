@@ -602,8 +602,8 @@ struct App {
     App_Ink ink;                     // as marcações nas questões (app_tinta.c)
 
     // Documentos (app_doc*.c).
-    Arena *doc_keep_arena;             // vale a sessão inteira: o aberto ou fechado dos recolhíveis
-    App_DocFoldState *doc_folds;       // em doc_keep_arena
+    Arena *doc_keep_arena;    // vale a sessão inteira: os recolhíveis, os cartões, os testes
+    App_DocState *doc_states; // em doc_keep_arena
     App_Doc *doc_views[APP_DOC_VIEWS]; // desenhados no quadro anterior (a roda horizontal)
     u32 doc_view_count;
     App_Doc *doc_views_next[APP_DOC_VIEWS]; // os deste quadro

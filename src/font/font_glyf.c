@@ -1,6 +1,7 @@
 // font_glyf.c — contornos dos glifos: a tabela glyf (glifos simples e compostos) vira uma
 // lista de pontos em unidades da fonte, com a marcação de "na curva" e o fim de cada contorno;
-// font_outline_emit leva esses pontos a um Raster_Path em pixels.
+// font_outline_emit leva esses pontos a um Raster_Path, por uma transformação afim (a escala e a
+// origem de um glifo comum; a do grafo de um glifo colorido).
 //
 // Glifo inválido (dados truncados, contagens incoerentes, limites estourados) faz a
 // decodificação falhar, e quem chama o trata como vazio. Contra fontes maliciosas: a
@@ -323,12 +324,6 @@ static bool font_outline_decode(const Font_Face *face, u32 glyph, Arena *arena,
 
 // ---- Emissão ----------------------------------------------------------------------------
 
-// Pixels da máscara: x·scale + origin.x e origin.y - y·scale (y para baixo).
-static V2 font_outline_point(V2 p, f32 scale, V2 origin)
-{
-    return (V2) {p.x * scale + origin.x, origin.y - p.y * scale};
-}
-
 static V2 font_midpoint(V2 a, V2 b) { return (V2) {0.5f * (a.x + b.x), 0.5f * (a.y + b.y)}; }
 
 // Um contorno TrueType: entre dois pontos fora da curva consecutivos há um ponto na curva
@@ -336,21 +331,21 @@ static V2 font_midpoint(V2 a, V2 b) { return (V2) {0.5f * (a.x + b.x), 0.5f * (a
 // fora da curva, no último ponto (se estiver na curva) ou no ponto médio entre o último e o
 // primeiro.
 static void font_contour_emit(Raster_Path *path, const V2 *points, const u8 *on_curve, u32 count,
-                              f32 scale, V2 origin)
+                              Raster_Affine m)
 {
     V2 start;
     u32 first = 0; // primeiro ponto percorrido depois do início
     u32 steps = 0; // quantos pontos são percorridos
     if (on_curve[0] != 0) {
-        start = font_outline_point(points[0], scale, origin);
+        start = raster_affine_apply(m, points[0]);
         first = 1;
         steps = count - 1;
     } else if (on_curve[count - 1] != 0) {
-        start = font_outline_point(points[count - 1], scale, origin);
+        start = raster_affine_apply(m, points[count - 1]);
         steps = count - 1;
     } else {
-        start = font_midpoint(font_outline_point(points[count - 1], scale, origin),
-                              font_outline_point(points[0], scale, origin));
+        start = font_midpoint(raster_affine_apply(m, points[count - 1]),
+                              raster_affine_apply(m, points[0]));
         steps = count;
     }
     raster_move_to(path, start);
@@ -358,7 +353,7 @@ static void font_contour_emit(Raster_Path *path, const V2 *points, const u8 *on_
     V2 control = start;
     for (u32 k = 0; k < steps; k++) {
         u32 i = first + k;
-        V2 p = font_outline_point(points[i], scale, origin);
+        V2 p = raster_affine_apply(m, points[i]);
         if (on_curve[i] != 0) {
             if (has_control) {
                 raster_quad_to(path, control, p);
@@ -380,15 +375,36 @@ static void font_contour_emit(Raster_Path *path, const V2 *points, const u8 *on_
     raster_close(path);
 }
 
-static void font_outline_emit(const Font_Outline *outline, Raster_Path *path, f32 scale, V2 origin)
+static void font_outline_emit(const Font_Outline *outline, Raster_Path *path, Raster_Affine m)
 {
     u32 begin = 0;
     for (u32 c = 0; c < outline->contour_count; c++) {
         u32 end = outline->contour_ends[c];
         if (end > begin) {
             font_contour_emit(path, outline->points + begin, outline->on_curve + begin, end - begin,
-                              scale, origin);
+                              m);
         }
         begin = end;
     }
+}
+
+bool font_glyph_outline(const Font_Face *face, u32 glyph, f32 size, Raster_Path *path,
+                        Raster_Affine m)
+{
+    ASSERT(face != nullptr && path != nullptr);
+    face = font_resolve(face, &glyph);
+    if (glyph >= face->glyph_count || !(size > 0.0f) || !isfinite(size)) {
+        return false;
+    }
+    f32 scale = font_scale(face, size);
+    m = raster_affine_multiply(m, (Raster_Affine) {scale, 0.0f, 0.0f, -scale, 0.0f, 0.0f});
+    TempArena scratch = scratch_begin(&path->arena, 1);
+    Font_Outline outline;
+    bool drawn =
+        font_outline_decode(face, glyph, scratch.arena, &outline) && outline.point_count > 0;
+    if (drawn) {
+        font_outline_emit(&outline, path, m);
+    }
+    scratch_end(scratch);
+    return drawn;
 }

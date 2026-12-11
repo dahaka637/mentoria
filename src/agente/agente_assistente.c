@@ -223,8 +223,7 @@ static Str8 ag_ai_preamble(Ag_Ctx *ctx, Str8 brain, const Db_AssistantRun *run)
         ctx->arena,
         "Você é o assistente de IA integrado ao MentorIA, o app de estudo para concursos do dono. "
         "Ele fala com você pelo chat do app: responda em português do Brasil, direto, em markdown "
-        "(listas e títulos curtos), sem enrolar e sem emojis (as fontes do app não os têm: viram "
-        "um quadrado).\n\n"
+        "(listas e títulos curtos), sem enrolar e sem emojis.\n\n"
         "- O brain (o método de estudo, a API da ferramenta, a sua memória e o diário) está em "
         "\"%.*s\". Comece pelo README.md dele, que diz o que ler para cada trabalho.\n"
         "- O método (metodologias/ no brain) é o norte do trabalho: siga-o, e se o dono combinar "

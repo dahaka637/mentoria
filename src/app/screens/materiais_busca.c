@@ -436,6 +436,7 @@ static void mat_hit_row(App *app, const Mat_Hit *hit, u32 rank, const App_Search
                              .type = m->type,
                              .title = m->title,
                              .label = app_mat_domain(m->link),
+                             .own = m->own,
                              .color = theme->text_muted,
                              .video = m->youtube,
                              .thumbnail = m->thumbnail,

@@ -1031,6 +1031,101 @@ TEST(test_discard_and_origin)
     arena_destroy(arena);
 }
 
+// O recomeço de quinta: a licitação de segunda (estudada em parte) e a concordância vão para a
+// segunda seguinte, e o resto de segunda e de terça é descartado.
+static const char TEST_RECOMECO[] =
+    "{\"formato\": \"concurseiro-cronograma\", \"versao\": 1, "
+    "\"plano\": {\"chave\": \"recomeco\", \"autor\": \"claude\", "
+    "\"escrito_em\": \"2026-11-19 22:29:00\"}, "
+    "\"dias\": [{\"data\": \"2026-11-23\", \"blocos\": ["
+    "{\"chave\": \"ce-licitacao-fim\", \"tipo\": \"teoria\", "
+    "\"titulo\": \"Licitação: o que faltou\", \"minutos\": 60, "
+    "\"origem\": [\"2026-11-16/ce-licitacao\"]}, "
+    "{\"chave\": \"lp-concordancia\", \"tipo\": \"teoria\", "
+    "\"titulo\": \"Concordância\", \"minutos\": 60, "
+    "\"origem\": [\"2026-11-16/lp-concordancia\"]}]}], "
+    "\"descartar\": ["
+    "{\"data\": \"2026-11-16\", \"bloco\": \"rl-porcentagem\", "
+    "\"motivo\": \"Porcentagem volta na revisão.\"}, "
+    "{\"data\": \"2026-11-17\", \"bloco\": \"ce-modalidades\", "
+    "\"motivo\": \"As modalidades entram com a licitação.\"}, "
+    "{\"data\": \"2026-11-17\", \"bloco\": \"lp-concordancia-nominal\", "
+    "\"motivo\": \"A nominal vai junto da concordância.\"}, "
+    "{\"data\": \"2026-11-17\", \"bloco\": \"cg-concordia\", "
+    "\"motivo\": \"O município entra na revisão de Gerais.\"}]}";
+
+// O bloco superado (retomado noutro dia ou descartado, sem estudo registrado nele) vem marcado da
+// carga, que a tela não mostra; o retomado com estudo registrado no dia dele continua (é registro
+// do dia); e o próximo dia com plano pula o dia que teve todos os blocos superados (a revisão
+// adicional dele não conta).
+TEST(test_superseded)
+{
+    Arena *arena = arena_create(0);
+    Db *db = test_base(arena);
+    if (db == nullptr) {
+        arena_destroy(arena);
+        return;
+    }
+    Db_CronoImportStats stats = {};
+    CHECK(test_import(db, arena, test_semana, "2026-11-15 20:41:00", &stats));
+    // Dois materiais na licitação de segunda; um deles estudado na própria segunda.
+    Str8 error = {};
+    Str8 keys[2] = {};
+    for (u32 i = 0; i < 2; i++) {
+        Db_MaterialInput in = {.item = S8(C "/conhecimentos-especificos"),
+                               .type = S8("pdf"),
+                               .title = i == 0 ? S8("Lei 14.133") : S8("Apostila de licitações"),
+                               .link = S8("https://exemplo.com/licitacoes.pdf"),
+                               .seconds = 1800};
+        CHECK(db_save_material(db, arena, (Str8) {}, (Str8) {}, &in, S8("2026-11-15 20:45:00"),
+                               &keys[i], &error));
+    }
+    Str8 days = str8_fmt(arena,
+                         "json_array(json_set(json_extract(?1, '$.dias[0]'), "
+                         "'$.blocos[0].materiais', json_array('%.*s', '%.*s')))",
+                         (int) keys[0].len, (const char *) keys[0].data, (int) keys[1].len,
+                         (const char *) keys[1].data);
+    CHECK(test_import(db, arena,
+                      test_file(arena, "materiais", "claude", "2026-11-15 20:50:00",
+                                str8_to_cstr(arena, days), nullptr),
+                      "2026-11-15 20:51:00", &stats));
+    CHECK(db_set_material_studied(db, arena, keys[0], true, S8("2026-11-16 10:00:00"), &error));
+    test_clock_set(db, arena, "2026-11-19 15:00:00", "2026-11-19");
+    CHECK(test_import(db, arena, str8_cstr(TEST_RECOMECO), "2026-11-19 22:30:00", &stats));
+    CHECK_STR8(test_stats(arena, &stats), S8("1 0 0 0 4"));
+
+    Db_Crono crono = {};
+    CHECK(db_load_crono(db, arena, S8("2026-11-16"), 2, &crono, &error));
+    CHECK_EQ_INT(crono.day_count, 2);
+    if (crono.day_count == 2 && crono.days[0].block_count == 4 && crono.days[1].block_count == 4) {
+        const Db_CronoBlock *monday = crono.days[0].blocks;
+        CHECK_STR8(monday[0].key, S8("ce-licitacao"));
+        CHECK_STR8(monday[0].moved_to, S8("2026-11-23"));
+        CHECK_EQ_INT(monday[0].study_seconds, 1800);
+        CHECK(!monday[0].superseded); // estudado em parte na segunda: é registro do dia
+        CHECK_STR8(monday[1].moved_to, S8("2026-11-23"));
+        CHECK(monday[1].superseded);
+        CHECK(monday[2].discard_reason.len > 0);
+        CHECK(monday[2].superseded);
+        CHECK(monday[3].extra && !monday[3].superseded); // nem retomada nem descartada
+        const Db_CronoBlock *tuesday = crono.days[1].blocks;
+        CHECK(tuesday[0].superseded && tuesday[1].superseded && tuesday[2].superseded);
+        CHECK(tuesday[3].extra && !tuesday[3].superseded);
+    }
+    // O próximo dia com plano depois de segunda pula a terça; depois de domingo, é a segunda.
+    CHECK(db_load_crono(db, arena, S8("2026-11-16"), 1, &crono, &error));
+    CHECK_STR8(crono.next_planned, S8("2026-11-18"));
+    CHECK(db_load_crono(db, arena, S8("2026-11-15"), 1, &crono, &error));
+    CHECK_STR8(crono.next_planned, S8("2026-11-16"));
+    // Os blocos que retomam não são superados.
+    CHECK(db_load_crono(db, arena, S8("2026-11-23"), 1, &crono, &error));
+    if (crono.day_count == 1 && crono.days[0].block_count == 2) {
+        CHECK(!crono.days[0].blocks[0].superseded && !crono.days[0].blocks[1].superseded);
+    }
+    db_close(db);
+    arena_destroy(arena);
+}
+
 // Um arquivo velho (escrito antes de outra importação mexer no dia) não desfaz o trabalho de outro
 // agente; o dia que ninguém mexeu passa; acrescentar lendo o dia por v_crono_dia_json mantém o que
 // o outro pôs.
@@ -2888,6 +2983,7 @@ int main(void)
     RUN_TEST(test_today_changed);
     RUN_TEST(test_refused_by_database);
     RUN_TEST(test_discard_and_origin);
+    RUN_TEST(test_superseded);
     RUN_TEST(test_stale_file);
     RUN_TEST(test_two_cargos_isolated);
     RUN_TEST(test_round_trip_and_move);

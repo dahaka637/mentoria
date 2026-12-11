@@ -3,21 +3,22 @@
 //
 // Uma fonte inteira não cabe no tamanho das entradas do libFuzzer; a entrada são trocas de bytes
 // numa fonte real e o texto a moldar. As fontes: o Inter Italic recortado (920 glifos, cmap, glyf
-// composto, kerning na GPOS) e o Noto Emoji (as ligaduras da GSUB das sequências). Entrada: um
+// composto, kerning na GPOS) e o Noto Color Emoji (as ligaduras da GSUB das sequências, a COLRv1 e
+// a CPAL: os glifos coloridos). Entrada: um
 // byte com o número de trocas (o resto da divisão por 17: até 16) e a fonte (o quociente: par, o
 // Inter; ímpar, o emoji); cada troca são 4 bytes: a tabela (o índice no diretório, módulo o número
 // de tabelas; 255 = o diretório), o deslocamento de 16 bits dentro dela (módulo o tamanho) e o byte
 // novo; o resto é o texto (UTF-8 qualquer). A fonte mutada é carregada; se carrega, o texto é
 // moldado e medido nela sozinha e com a reserva (o Inter mutado com o emoji intacto de reserva, ou
 // o Inter intacto com o emoji mutado), e cada glifo rasterizado em dois tamanhos com o cache de
-// glifos: os sanitizers acusam leitura fora dos limites e comportamento indefinido, e o alvo
-// confere que as medidas saem finitas.
+// glifos (os coloridos desenhados pelo grafo da COLR): os sanitizers acusam leitura fora dos
+// limites e comportamento indefinido, e o alvo confere que as medidas saem finitas.
 
 static const u8 fuzz_font_inter[] = {
 #embed "../assets/fonts/Inter-Italic.ttf"
 };
 static const u8 fuzz_font_emoji[] = {
-#embed "../assets/fonts/NotoEmoji-Regular.ttf"
+#embed "../assets/fonts/NotoColorEmoji-Regular.ttf"
 };
 
 typedef struct Fuzz_FontFile {
@@ -31,7 +32,7 @@ typedef struct Fuzz_FontFile {
 
 typedef struct Fuzz_Font {
     Arena *arena;
-    Fuzz_FontFile files[2]; // o Inter Italic e o Noto Emoji
+    Fuzz_FontFile files[2]; // o Inter Italic e o Noto Color Emoji
     Font_Face *intact[2];   // as mesmas, sem trocas
 } Fuzz_Font;
 
@@ -86,8 +87,10 @@ static void fuzz_font_run(Arena *arena, const Font_Face *face, Str8 text)
         for (u32 i = 0; i < run.count; i++) {
             const Font_Glyph *g = &run.glyphs[i];
             ASSERT(isfinite(g->x) && isfinite(g->advance) && g->byte_offset < text.len);
-            Font_GlyphBitmap mask = font_cache_glyph(cache, face, g->glyph, sizes[s], i % 4u);
-            ASSERT(mask.coverage == nullptr ||
+            Font_GlyphBitmap mask =
+                font_cache_glyph(cache, face, g->glyph, sizes[s], i % 4u, 0xFF000000u);
+            ASSERT(mask.coverage == nullptr || mask.pixels == nullptr);
+            ASSERT((mask.coverage == nullptr && mask.pixels == nullptr) ||
                    (mask.width > 0 && mask.height > 0 && mask.stride >= mask.width));
         }
     }

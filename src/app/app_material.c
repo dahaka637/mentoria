@@ -1150,12 +1150,46 @@ static void app_mat_youtube_dispatch(App *app)
     }
 }
 
+// O PDF do material feito pelo agente (o link materiais/<nome>.pdf) no brain de `folder`, a pasta
+// do banco: a versão do tema do app (<nome>.pdf, a clara; <nome>.escuro.pdf, a escura), ou a outra
+// se o agente imprimiu só uma. Sem nenhuma das duas, a clara (o aviso diz o nome do link).
+static Str8 app_mat_own_file(Arena *arena, Str8 folder, Str8 link, bool dark)
+{
+    Str8 light = str8_path_join(
+        arena, folder, str8_fmt(arena, "brain/%.*s", (int) link.len, (const char *) link.data));
+    if (!str8_ends_with(light, S8(".pdf"))) {
+        return light;
+    }
+    Str8 escuro = str8_fmt(arena, "%.*s.escuro.pdf", (int) (light.len - 4u), light.data);
+    Str8 order[2] = {dark ? escuro : light, dark ? light : escuro};
+    for (u32 i = 0; i < 2; i++) {
+        FileInfo info = {0};
+        Str8 error = {0};
+        if (file_info(arena, order[i], &info, &error) && info.kind == FILE_KIND_REGULAR) {
+            return order[i];
+        }
+    }
+    return light;
+}
+
+// O que Acessar abre: o link, ou, no material feito pelo agente, o PDF no brain da pasta do banco
+// aberto (o mesmo link vale em qualquer máquina), na versão do tema do app.
+static Str8 app_mat_target(App *app, const Db_Material *m)
+{
+    Str8 folder = m->own && app->db != nullptr ? db_folder(app->db, app->frame_arena) : (Str8) {0};
+    if (folder.len == 0) {
+        return m->link;
+    }
+    return app_mat_own_file(app->frame_arena, folder, m->link, app->theme->dark);
+}
+
 // Acessar: abre o link (ou o arquivo) com o programa padrão; o aviso, se falhar, vem depois.
 static void app_mat_access(App *app, const Db_Material *m)
 {
     App_Mat *mat = &app->mat;
-    mat->open_request = app_open(app, m->link);
-    Str8 name = app_mat_is_local_path(m->link) ? app_mat_file_name(m->link) : m->link;
+    Str8 target = app_mat_target(app, m);
+    mat->open_request = app_open(app, target);
+    Str8 name = app_mat_is_local_path(target) ? app_mat_file_name(target) : target;
     mat->open_name_len = (u32) MIN(name.len, (u64) sizeof(mat->open_name));
     // Cortado num caractere inteiro (o nome vai para o aviso).
     while (mat->open_name_len > 0 && mat->open_name_len < name.len &&

@@ -1,0 +1,316 @@
+/* 03-blocos.css — os blocos do texto, em três intensidades: a corrente (no fluxo, sem caixa: as
+   chamadas de nota, exemplo, dica, a definição, o exemplo resolvido, o mnemônico, a fórmula, a
+   citação, os números), a de consulta (a régua à esquerda: a letra da lei, a jurisprudência, o
+   "como cai na prova", o resumo) e a de atenção (o fundo leve do tom e o ícone: a pegadinha, o
+   cuidado, o vedado). A variedade é do conteúdo, não da embalagem: uma página com cinco tipos de
+   destaque cansa, e o que precisa de muitas chamadas seguidas é texto. */
+
+/* O rótulo de um bloco: <p class="titulo">, na Inter, na cor do tipo. Escreva o que ele ensina
+   ("O prazo conta da ciência"), não só o tipo ("Dica"). */
+.chamada > .titulo,
+.resumo > .titulo,
+.na-prova > .titulo,
+.exemplo-resolvido > .titulo,
+.jurisprudencia > .titulo,
+.cartao-info > .titulo {
+    margin: 0 0 var(--espaco-1);
+    font: 600 9.5pt/1.35 var(--sem-serifa);
+    color: var(--cor);
+}
+/* O ícone antes do rótulo: só nos sinais (a atenção, o "pode" e o "não pode") e onde o bloco o
+   pedir em --icone (o código do índice de ícones). */
+.chamada > .titulo::before,
+.cartao-info > .titulo::before {
+    content: var(--icone, none);
+    margin-right: 1.6mm;
+    font-family: var(--icones);
+    font-weight: 900;
+}
+:is(.chamada, .resumo, .na-prova, .exemplo-resolvido, .jurisprudencia, .cartao-info, .definicao)
+    > :last-child { margin-bottom: 0; }
+/* O rótulo de um bloco fica com o que vem depois (não sobra sozinho no pé da página). */
+.titulo { break-after: avoid; }
+
+/* ---- Em resumo: o essencial (uma régua em cima, sem caixa) ----------------------------------- */
+
+.resumo {
+    --cor: var(--info);
+    margin: var(--espaco-4) 0 var(--espaco-5);
+    padding-top: var(--espaco-2);
+    border-top: var(--regua-forte) solid var(--info);
+    break-inside: avoid;
+}
+.resumo ul { padding-left: 5mm; }
+
+/* ---- As chamadas (<aside class="chamada dica">) ----------------------------------------------- */
+
+/* A corrente: o rótulo na cor do tipo e o texto no corpo da leitura, sem caixa. */
+.chamada {
+    --cor: var(--suave);
+    margin: var(--espaco-4) 0;
+}
+.chamada.dica, .chamada.importante, .chamada.lembre { --cor: var(--info); }
+.chamada.certo { --cor: var(--certo); --icone: "\f058"; }
+/* A atenção: o fundo leve do tom e o ícone. */
+.chamada.atencao, .chamada.cuidado, .chamada.vedado {
+    padding: var(--espaco-2) 4mm;
+    border-radius: var(--raio);
+    break-inside: avoid;
+}
+.chamada.atencao { --cor: var(--alerta); --icone: "\f071"; background: var(--fundo-alerta); }
+.chamada.cuidado { --cor: var(--alerta); --icone: "\f256"; background: var(--fundo-alerta); }
+.chamada.vedado { --cor: var(--erro); --icone: "\f05e"; background: var(--fundo-erro); }
+/* A de consulta: a régua à esquerda, sem fundo (.borda, em qualquer chamada). */
+.chamada.borda {
+    padding: 0.4mm 0 0.4mm 4mm;
+    background: none;
+    border-left: var(--regua-forte) solid var(--cor);
+    border-radius: 0;
+}
+
+/* ---- A definição: o termo e o que ele é ------------------------------------------------------ */
+
+.definicao {
+    margin: var(--espaco-4) 0;
+    break-inside: avoid;
+}
+.definicao > dfn,
+.definicao > .termo {
+    display: block;
+    margin-bottom: 1mm;
+    font: 600 12pt/1.3 var(--serifa);
+    font-style: normal;
+    color: var(--texto);
+}
+.definicao > dfn::after,
+.definicao > .termo::after {
+    content: "  " attr(data-classe);
+    font: 500 7.6pt var(--sem-serifa);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fraco);
+}
+.definicao > dfn:not([data-classe])::after,
+.definicao > .termo:not([data-classe])::after { content: none; }
+
+/* ---- O mnemônico: a sigla grande e o que cada letra é ----------------------------------------- */
+
+.mnemonico {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 7mm;
+    margin: var(--espaco-4) 0;
+    padding: var(--espaco-2) 0;
+    border-top: var(--regua-fina) solid var(--borda);
+    border-bottom: var(--regua-fina) solid var(--borda);
+    break-inside: avoid;
+}
+.mnemonico > .sigla {
+    font: 600 26pt/1 var(--titulo);
+    letter-spacing: 0.06em;
+    color: var(--cor);
+}
+.mnemonico ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 400 9.5pt/1.55 var(--sem-serifa);
+}
+.mnemonico li { margin: 0; }
+.mnemonico li > b:first-child {
+    font-weight: 700;
+    color: var(--cor);
+}
+
+/* ---- A letra da lei (<blockquote class="lei">): o artigo, os incisos, os parágrafos ----------- */
+
+blockquote, .lei {
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    padding: 0.4mm 0 0.4mm 4.4mm;
+    border-left: var(--regua-forte) solid color-mix(in srgb, var(--info) 60%, var(--papel));
+    color: var(--corpo);
+}
+blockquote p:last-child, .lei p:last-child { margin-bottom: 1.4mm; }
+.lei .artigo { font-weight: 600; color: var(--texto); }
+.lei .inciso, .lei .paragrafo, .lei .alinea { margin-bottom: 1.6mm; }
+.lei .inciso { padding-left: 5mm; }
+.lei .alinea { padding-left: 10mm; }
+.lei .paragrafo { padding-left: 0; }
+.lei .paragrafo > b:first-child, .lei .inciso > b:first-child, .lei .alinea > b:first-child {
+    font-weight: 600;
+    color: var(--texto);
+}
+/* O trecho que cai: sublinhado de caneta no sálvia. */
+.lei .grifo {
+    text-decoration: underline;
+    text-decoration-color: var(--info);
+    text-decoration-thickness: var(--espessura-grifo, 1.4pt);
+    text-underline-offset: 2pt;
+    font-weight: 500;
+}
+/* O trecho revogado: apagado e riscado. */
+.lei .revogado { color: var(--fraco); text-decoration: line-through; }
+.lei .fonte, blockquote .fonte, blockquote footer {
+    display: block;
+    margin-top: 1mm;
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--fraco);
+}
+
+/* ---- A jurisprudência: o tribunal, o número e a tese ----------------------------------------- */
+
+.jurisprudencia {
+    --cor: var(--info);
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    padding: 0.4mm 0 0.4mm 4.4mm;
+    border-left: var(--regua-forte) solid var(--info);
+    break-inside: avoid;
+}
+.jurisprudencia .tese { color: var(--texto); }
+.jurisprudencia .referencia {
+    display: block;
+    margin-top: 1mm;
+    font: 500 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--fraco);
+}
+
+/* ---- Como cai na prova: o que a banca cobra e como (o sálvia; o dourado é só da procedência) - */
+
+.na-prova {
+    --cor: var(--info);
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    padding: 0.4mm 0 0.4mm 4.4mm;
+    border-left: var(--regua-forte) solid var(--info);
+    break-inside: avoid;
+}
+
+/* ---- O exemplo resolvido: o enunciado, os passos e a resposta -------------------------------- */
+
+.exemplo-resolvido {
+    --cor: var(--suave);
+    margin: var(--espaco-4) 0;
+}
+.exemplo-resolvido ol {
+    padding-left: 0;
+    list-style: none;
+    counter-reset: passo;
+}
+.exemplo-resolvido ol > li {
+    counter-increment: passo;
+    position: relative;
+    padding-left: 6mm;
+}
+.exemplo-resolvido ol > li::before {
+    content: counter(passo);
+    position: absolute;
+    left: 0;
+    font: 600 9pt var(--sem-serifa);
+    color: var(--info);
+}
+.exemplo-resolvido .resposta {
+    margin: var(--espaco-2) 0 0;
+    padding-top: var(--espaco-1);
+    border-top: var(--regua-fina) solid var(--borda);
+    color: var(--texto);
+}
+.exemplo-resolvido .resposta::before {
+    content: "Resposta: ";
+    font: 600 9pt var(--sem-serifa);
+    color: var(--certo);
+}
+
+/* ---- A fórmula em destaque ------------------------------------------------------------------ */
+
+.formula {
+    margin: var(--espaco-3) 0 var(--espaco-4);
+    text-align: center;
+    font-size: 12.5pt;
+    break-inside: avoid;
+}
+.formula .legenda {
+    display: block;
+    margin-top: var(--espaco-1);
+    font: 400 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--suave);
+}
+
+/* ---- A citação: recuada, sem aspas de enfeite ------------------------------------------------- */
+
+.citacao {
+    margin: var(--espaco-3) 0 var(--espaco-4) 8mm;
+    font: italic 400 1em/1.5 var(--serifa);
+    color: var(--texto);
+    break-inside: avoid;
+}
+.citacao .autor {
+    display: block;
+    margin-top: var(--espaco-1);
+    font: normal 500 var(--tipo-apoio) var(--sem-serifa);
+    color: var(--suave);
+}
+
+/* ---- Números em destaque: "10 dias", "3 instâncias", lado a lado com divisórias -------------- */
+
+.numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(30mm, 1fr));
+    margin: var(--espaco-4) 0;
+    break-inside: avoid;
+}
+.numero { padding: 0 4mm; border-left: var(--regua-fina) solid var(--borda); }
+.numero:first-child { padding-left: 0; border-left: 0; }
+.numero > .valor {
+    display: block;
+    font: 600 20pt/1.1 var(--titulo);
+    color: var(--cor);
+}
+.numero > .rotulo {
+    display: block;
+    margin-top: 1mm;
+    font: 400 8.5pt/1.35 var(--sem-serifa);
+    color: var(--suave);
+}
+
+/* ---- Os cartões de informação: três ou quatro fatos lado a lado ------------------------------ */
+
+.cartoes-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(45mm, 1fr));
+    gap: 6mm;
+    margin: var(--espaco-4) 0;
+}
+.cartao-info {
+    padding-top: var(--espaco-1);
+    border-top: var(--regua-forte) solid var(--cor);
+    break-inside: avoid;
+}
+.cartao-info p { font-size: 9.5pt; }
+
+/* ---- Colunas --------------------------------------------------------------------------------- */
+
+.colunas, .tres-colunas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+    margin: 0 0 var(--espaco-4);
+}
+.tres-colunas { grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
+.colunas > *, .tres-colunas > * { break-inside: avoid; }
+.colunas > div > :is(h4, h5):first-child, .tres-colunas > div > :is(h4, h5):first-child {
+    margin-top: 0;
+}
+/* O texto corrido em duas colunas (o fluxo passa de uma para a outra). */
+.texto-em-colunas {
+    columns: 2;
+    column-gap: 7mm;
+    column-rule: var(--regua-fina) solid var(--linha);
+}
+
+/* No material justificado (<body class="justificado">), os blocos e as colunas continuam à
+   esquerda: numa medida curta, o justificado sem hifenização abre buracos. */
+body.justificado :is(.chamada, .resumo, .objetivos, .definicao, .jurisprudencia, .na-prova,
+    .exemplo-resolvido, .questao, .discursiva, .gabarito, .colunas, .tres-colunas, .texto-em-colunas,
+    .versus, .cartoes-info, .cartoes-recortaveis) p {
+    text-align: left;
+}

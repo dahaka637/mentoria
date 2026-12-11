@@ -119,7 +119,7 @@ O formato e a operação estão em [discursivas.md](../API/conteudo/discursivas.
 
 Atraso não se resolve empilhando. Quando os sinais discordam, a ordem é: mínimo eliminatório em risco; regra ou data que mudou; capacidade contra demanda; desempenho por matéria.
 
-**Dia perdido:** a fila continua de onde parou, sem dívida. Releia o que ficou para trás (`v_atrasado`), replaneje o que importa (o bloco não terminado fica como registro, e o novo leva só o que falta) e descarte o resto, com o motivo.
+**Dia perdido:** a fila continua de onde parou, sem dívida. Releia o que ficou para trás (`v_atrasado`), replaneje o que importa (o bloco não terminado fica como registro, e o novo leva só o que falta) e descarte o resto, com o motivo. A parte mecânica é da ferramenta, sempre ensaiada antes com `--simular`: `cronograma deslocar` anda com a fila pelos dias de estudo, `cronograma realocar` faz o arranjo fino e `bloco mover` retoma um bloco só ([API/fluxos.md](../API/fluxos.md#replanejar-o-atraso)). Os dias que passaram ficam limpos: o bloco levado a outro dia ou descartado, sem estudo registrado nele, sai da tela do dia de antes.
 
 **Adesão baixa:** em 70% a 84%, a semana seguinte sai pela média realizada, mais 10% no máximo. Abaixo de 70% por duas semanas, refaça o plano a partir do realizado e converse sobre a rotina. Antes, ache a causa: evento pontual (semana leve, com a data de volta), rotina menor que a declarada (capacidade refeita pelo que ele fez), blocos não terminados (blocos menores, tópico em partes), cansaço (acerto caindo com a adesão alta).
 

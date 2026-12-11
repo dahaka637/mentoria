@@ -1,0 +1,103 @@
+/* 05-marcacoes.css — as marcações do texto, as mesmas das notas do app e com o mesmo sentido: o
+   marca-texto (amarelo e nos tons), o texto no tom, as etiquetas, o sublinhado de caneta, o
+   círculo, o riscado, a sigla e a palavra-chave. O vermelho é sempre o vedado; o verde, o certo;
+   o âmbar, a atenção (prazos, exceções); o sálvia, o conceito. */
+
+/* ---- O marca-texto (<mark>, <mark class="certo">...) ---------------------------------------- */
+
+mark {
+    background: var(--marca-texto);
+    color: inherit;
+    padding: 0 0.6mm;
+    border-radius: 0.6mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+mark.info { background: color-mix(in srgb, var(--info) var(--mistura-marca), var(--papel)); }
+mark.alerta { background: color-mix(in srgb, var(--alerta) var(--mistura-marca), var(--papel)); }
+mark.erro { background: color-mix(in srgb, var(--erro) var(--mistura-marca), var(--papel)); }
+mark.certo { background: color-mix(in srgb, var(--certo) var(--mistura-marca), var(--papel)); }
+mark.suave { background: color-mix(in srgb, var(--suave) var(--mistura-marca), var(--papel)); }
+mark.dourado { background: color-mix(in srgb, var(--dourado) var(--mistura-marca), var(--papel)); }
+
+/* ---- O texto no tom (<span class="erro">, <strong class="certo">) --------------------------- */
+/* Só nos elementos de texto: num bloco (.chamada.certo, a etiqueta) o tom é do bloco. */
+
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).info { color: var(--info); }
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).alerta { color: var(--alerta); }
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).erro { color: var(--erro); }
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).certo { color: var(--certo); }
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).suave { color: var(--suave); }
+:is(span, strong, b, em, i, small, abbr, dfn, sup, sub, code, a).dourado {
+    color: var(--dourado);
+}
+
+/* ---- As etiquetas (<span class="etiqueta info">STF</span>) ---------------------------------- */
+
+/* Inline-block: a justificação não alarga os espaços de dentro (o js/material.js prende a
+   pontuação logo depois dela, que senão pode quebrar para a linha de baixo). */
+.etiqueta {
+    display: inline-block;
+    padding: 0.2mm 2mm;
+    border-radius: 9pt;
+    font: 600 7.2pt var(--sem-serifa);
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    vertical-align: 0.4pt;
+    background: var(--fundo-etiqueta);
+    color: var(--suave);
+    white-space: nowrap;
+    text-indent: 0;
+}
+.etiqueta.info { --cor: var(--info); }
+.etiqueta.alerta { --cor: var(--alerta); }
+.etiqueta.erro { --cor: var(--erro); }
+.etiqueta.certo { --cor: var(--certo); }
+.etiqueta.dourado { --cor: var(--dourado); }
+/* Na cor de uma matéria (.cor-1 a .cor-6, com o fundo claro dela). */
+.etiqueta:is(.info, .alerta, .erro, .certo, .dourado, [class*="cor-"]) {
+    background: color-mix(in srgb, var(--cor) var(--mistura-fundo), var(--papel));
+    color: var(--cor);
+}
+/* Só o contorno. */
+.etiqueta.contorno {
+    background: none;
+    border: 0.6pt solid currentColor;
+    padding: 0 1.8mm;
+}
+/* Com um ícone dentro (<span class="etiqueta info"><i class="icone i-gavel"></i> STF</span>). */
+.etiqueta .icone { margin-right: 0.6mm; font-size: 0.95em; }
+
+/* ---- Caneta: o sublinhado, o círculo, o riscado --------------------------------------------- */
+
+.sublinhado {
+    text-decoration: underline;
+    text-decoration-color: var(--cor);
+    text-decoration-thickness: var(--espessura-grifo, 1.4pt);
+    text-underline-offset: 2pt;
+}
+.sublinhado.ondulado { text-decoration-style: wavy; text-decoration-thickness: 0.8pt; }
+.circulado {
+    padding: 0 1.2mm;
+    border: 0.9pt solid var(--cor);
+    border-radius: 3mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.riscado {
+    text-decoration: line-through;
+    text-decoration-color: var(--erro);
+    text-decoration-thickness: 1pt;
+}
+
+/* ---- A sigla e a palavra-chave --------------------------------------------------------------- */
+
+.sigla {
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+}
+.chave {
+    font-weight: 600;
+    color: var(--cor);
+}

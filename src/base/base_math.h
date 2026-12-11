@@ -30,6 +30,99 @@ static inline f32 f32_ease_out_cubic(f32 t)
     return 1.0f - u * u * u;
 }
 
+// ---- Trigonometria determinística ------------------------------------------------
+// Seno, cosseno e arco-tangente só com + − × ÷ e roundf (os polinômios de Cephes, erro abaixo de
+// 2·10⁻⁷ nos intervalos reduzidos): o mesmo resultado bit a bit em qualquer compilador e sistema,
+// o que a sinf e a atan2f da libm não garantem. Para os caminhos de desenho (os degradês, as
+// rotações e os arcos dos emoji e dos desenhos).
+
+static constexpr f32 F32_PI = 3.14159265358979f;
+
+// Seno e cosseno de x (radianos). A redução é exata para |x| ≤ 10⁵; NaN e infinito dão NaN.
+static inline void f32_sincos(f32 x, f32 *sine, f32 *cosine)
+{
+    if (!isfinite(x)) {
+        *sine = NAN;
+        *cosine = NAN;
+        return;
+    }
+    // x = k·π/2 + r, |r| ≤ π/4, com π/2 em três partes (Cody-Waite): k·C1 é exato.
+    f32 k = roundf(x * 0.636619772367581f);
+    f32 r = ((x - k * 1.5703125f) - k * 4.837512969970703125e-4f) - k * 7.54978995489188e-8f;
+    f32 z = r * r;
+    f32 s = ((-1.9515295891e-4f * z + 8.3321608736e-3f) * z - 1.6666654611e-1f) * z * r + r;
+    f32 c =
+        ((2.443315711809948e-5f * z - 1.388731625493765e-3f) * z + 4.166664568298827e-2f) * z * z -
+        0.5f * z + 1.0f;
+    u64 quadrant = (u64) (i64) k & 3u; // o resto por 4 também para k negativo
+    switch (quadrant) {
+    case 0:
+        *sine = s;
+        *cosine = c;
+        break;
+    case 1:
+        *sine = c;
+        *cosine = -s;
+        break;
+    case 2:
+        *sine = -s;
+        *cosine = -c;
+        break;
+    default:
+        *sine = -c;
+        *cosine = s;
+        break;
+    }
+}
+
+static inline f32 f32_sin(f32 x)
+{
+    f32 s, c;
+    f32_sincos(x, &s, &c);
+    return s;
+}
+
+static inline f32 f32_cos(f32 x)
+{
+    f32 s, c;
+    f32_sincos(x, &s, &c);
+    return c;
+}
+
+// O ângulo (radianos, em [−π, π]) do ponto (x, y), como a atan2 da libm; (0, 0) dá 0, NaN dá NaN.
+static inline f32 f32_atan2(f32 y, f32 x)
+{
+    if (isnan(x) || isnan(y)) {
+        return NAN;
+    }
+    f32 ax = fabsf(x);
+    f32 ay = fabsf(y);
+    if (ax == 0.0f && ay == 0.0f) {
+        return 0.0f;
+    }
+    // A tangente em [0, 1] (o menor lado sobre o maior), reduzida a [0, tan(π/8)].
+    bool steep = ay > ax;
+    f32 t = steep ? ax / ay : ay / ax;
+    f32 base = 0.0f;
+    if (t > 0.414213562373095f) {
+        base = 0.785398163397448f;
+        t = (t - 1.0f) / (t + 1.0f);
+    }
+    f32 z = t * t;
+    f32 angle = base +
+                (((8.05374449538e-2f * z - 1.38776856032e-1f) * z + 1.99777106478e-1f) * z -
+                 3.33329491539e-1f) *
+                    z * t +
+                t;
+    if (steep) {
+        angle = 1.5707963267949f - angle;
+    }
+    if (x < 0.0f) {
+        angle = F32_PI - angle;
+    }
+    return y < 0.0f ? -angle : angle;
+}
+
 // Arredonda para o inteiro mais próximo (meio para longe do zero) e satura em i32.
 static inline i32 f32_round_to_i32(f32 x)
 {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" viewBox="0 0 420 220">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="050%" stop-color="#1e3a8a"/></linearGradient>
+    <radialGradient id="g2" cx="50%" cy="40%" r="60%" fx="35%" fy="30%"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#b45309"/></radialGradient>
+  </defs>
+  <g transform="tragslate(40,2 )">
+    <line x1="0" y1="160" x2="340" y2="160" stroke="#94a3b8"/>
+    <rect x="20" y="40" width="50" height="120" fill="url(#g1)" rx="4"/>
+    <rect x="100" y="88" widthÃÝÊÏÝß— ight="80" fill="url(#g1)" rx="4"/>
+    <rect x="180" y="20" width="50" height="140" fill="url(#g1)" rx="4"/>
+    <circle cx="300" cy="80" r="45" fill="url(#g2)"/>
+    <g font-family="sans-serif" font-size="12" text-anchor="middle" fill="#475569">
+      <text x="45" y="178">2024</text><text x="125" y="178">2025</text><text x="205" y="178">2*26</text>
+    </g>
+    ="#e11d48" stroke-width="1" stroke-linecap="round" stroke-dasharray="1 8"/>
+    <polygon points="300,10 310,30 290,30" fill="#16a34a" transform="rotate(60 300 20)"/>
+  </g>
+</svg>

@@ -63,6 +63,7 @@ enum : u32 {
     MD_SKIP_HTML_DECL = 1u << 2u,
     MD_SKIP_HTML_CDATA = 1u << 3u,
     MD_SKIP_DISPLAY_MATH = 1u << 4u,
+    MD_SKIP_CLOZE = 1u << 5u,
 };
 
 typedef struct Md_Inline {
@@ -83,6 +84,8 @@ typedef struct Md_Inline {
     u32 last_space;  // 1 + posição do último espaço antes de space_scan (0: nenhum)
     u32 math_closer; // matemática $…$: o primeiro fechamento válido já achado (len: nenhum)
     bool math_known;
+    u32 cloze_closer; // lacuna {{…}}: o primeiro "}}" já achado (cloze_known)
+    bool cloze_known;
     bool special[256];
 } Md_Inline;
 
@@ -778,6 +781,62 @@ static void md_pop_bracket(Md_Inline *in)
     md_note_height(in, bracket->max_height);
 }
 
+// {.classe .classe} logo depois do ']' de um span (MD_EXTENSOES): `.marca` ou `.etiqueta` e um tom
+// (`.info`, `.alerta`, `.erro`, `.certo`, `.suave`), no máximo um de cada, ao menos um. Devolve a
+// posição depois do '}' (0 se o que vem não é uma lista válida, que fica texto).
+static u32 md_scan_span_attrs(const u8 *d, u32 len, u32 i, Md_Span_Attrs *span)
+{
+    static const Str8 tones[MD_TONE_COUNT] = {
+        {0}, MD_LIT("info"), MD_LIT("alerta"), MD_LIT("erro"), MD_LIT("certo"), MD_LIT("suave"),
+    };
+    if (i >= len || d[i] != '{') {
+        return 0;
+    }
+    Md_Span_Attrs out = {0};
+    bool any = false;
+    i++;
+    for (;;) {
+        while (i < len && md_is_space_or_tab(d[i])) {
+            i++;
+        }
+        if (i < len && d[i] == '}') {
+            if (!any) {
+                return 0;
+            }
+            *span = out;
+            return i + 1;
+        }
+        if (i >= len || d[i] != '.') {
+            return 0;
+        }
+        u32 start = ++i;
+        while (i < len && (md_is_alpha(d[i]) || d[i] == '-')) {
+            i++;
+        }
+        Str8 name = str8(d + start, i - start);
+        if (str8_equal(name, S8("marca")) && !out.mark && !out.tag) {
+            out.mark = true;
+        } else if (str8_equal(name, S8("etiqueta")) && !out.mark && !out.tag) {
+            out.tag = true;
+        } else {
+            Md_Tone tone = MD_TONE_NONE;
+            for (u32 k = 1; k < MD_TONE_COUNT; k++) {
+                if (str8_equal(name, tones[k])) {
+                    tone = (Md_Tone) k;
+                }
+            }
+            if (tone == MD_TONE_NONE || out.tone != MD_TONE_NONE) {
+                return 0;
+            }
+            out.tone = tone;
+        }
+        any = true;
+        if (i >= len || (d[i] != '}' && !md_is_space_or_tab(d[i]))) {
+            return 0;
+        }
+    }
+}
+
 // {largura=60% altura=200 alinhar=centro} logo depois de uma imagem (MD_EXTENSOES). Devolve a
 // posição depois do '}' (0 se o que vem não é uma lista de atributos válida, que fica texto).
 static u32 md_scan_image_attrs(const u8 *d, u32 len, u32 i, Md_Image_Attrs *attrs)
@@ -863,20 +922,29 @@ static void md_handle_close_bracket(Md_Inline *in)
         md_append_slice(in, close_pos, in->pos);
         return;
     }
-    if (!opener->active) {
+    bool image = opener->image;
+    const u8 *d = in->data;
+    u32 len = in->len;
+    // Span (dialeto): [texto]{.classe}, que pode ter links dentro (a abertura dele pode ter ficado
+    // inativa por um link de dentro).
+    Md_Span_Attrs span = {0};
+    u32 span_end = !image && (in->p->options & MD_EXTENSOES) != 0
+                       ? md_scan_span_attrs(d, len, in->pos, &span)
+                       : 0;
+    if (!opener->active && span_end == 0) {
         md_pop_bracket(in);
         md_append_slice(in, close_pos, in->pos);
         return;
     }
-    bool image = opener->image;
-    const u8 *d = in->data;
-    u32 len = in->len;
     Str8 url = {0};
     Str8 title = {0};
-    bool matched = false;
+    bool matched = span_end != 0;
+    if (matched) {
+        in->pos = span_end;
+    }
 
     // Link inline: [texto](destino "título")
-    if (in->pos < len && d[in->pos] == '(') {
+    if (!matched && in->pos < len && d[in->pos] == '(') {
         u32 start = md_skip_spacechars(d, len, in->pos + 1);
         Str8 dest;
         i64 n = md_scan_link_destination(d, len, start, &dest);
@@ -976,12 +1044,17 @@ static void md_handle_close_bracket(Md_Inline *in)
         md_append_slice(in, close_pos, initial_pos);
         return;
     }
-    Md_Node *link = md_inline_wrap(in, image ? MD_IMAGE : MD_LINK, opener->node->begin,
-                                   md_content_source(in->content, in->pos));
+    Md_Node_Type type = span_end != 0 ? MD_SPAN : (image ? MD_IMAGE : MD_LINK);
+    Md_Node *link =
+        md_inline_wrap(in, type, opener->node->begin, md_content_source(in->content, in->pos));
     ((Md_Wrap *) link)->height = height;
-    link->link.url = url;
-    link->link.title = title;
-    link->link.attrs = attrs;
+    if (type == MD_SPAN) {
+        link->span = span;
+    } else {
+        link->link.url = url;
+        link->link.title = title;
+        link->link.attrs = attrs;
+    }
     md_node_insert_before(opener->node, link);
     if (opener->node->next != nullptr) {
         md_node_adopt_range(link, opener->node->next, in->container->last);
@@ -990,8 +1063,8 @@ static void md_handle_close_bracket(Md_Inline *in)
     in->last_bracket = opener->prev;
     md_note_height(in, height);
 
-    // Links não aninham: as aberturas de link anteriores ficam inativas.
-    if (!image) {
+    // Links não aninham: as aberturas de link anteriores ficam inativas (um span não é link).
+    if (type == MD_LINK) {
         for (Md_Bracket *b = in->last_bracket; b != nullptr; b = b->prev) {
             if (!b->image) {
                 if (!b->active) {
@@ -1146,6 +1219,78 @@ static bool md_handle_math(Md_Inline *in)
     node->text = str8(d + start + 1, closer - start - 1);
     md_inline_append(in, node);
     in->pos = closer + 1;
+    return true;
+}
+
+// ---- Lacunas (MD_EXTENSOES) -------------------------------------------------------------------
+//
+// {{resposta}} e {{resposta::dica}}: texto cru (sem ênfase, link nem escape, como num code span),
+// partido no primeiro "::", sem os espaços das pontas e com os de dentro (fins de linha inclusive)
+// juntos num só. Fecha no primeiro "}}" depois da abertura; sem resposta ("{{}}", "{{::dica}}")
+// ou sem fechamento, é texto.
+
+// `text` sem os espaços das pontas e com cada sequência de espaços virando um (na arena; o mesmo
+// texto se não há o que juntar).
+static Str8 md_cloze_text(Arena *arena, Str8 text)
+{
+    text = str8_trim(text);
+    bool plain = true;
+    for (u64 i = 0; i < text.len && plain; i++) {
+        plain =
+            !md_is_space(text.data[i]) || (text.data[i] == ' ' && !md_is_space(text.data[i + 1]));
+    }
+    if (plain) {
+        return text;
+    }
+    u8 *out = PUSH_ARRAY_NO_ZERO(arena, u8, text.len);
+    u64 len = 0;
+    for (u64 i = 0; i < text.len; i++) {
+        if (!md_is_space(text.data[i])) {
+            out[len++] = text.data[i];
+        } else if (out[len - 1] != ' ') {
+            out[len++] = ' ';
+        }
+    }
+    return str8(out, len);
+}
+
+static bool md_handle_cloze(Md_Inline *in)
+{
+    const u8 *d = in->data;
+    u32 start = in->pos;
+    if (start + 1 >= in->len || d[start + 1] != '{' || (in->flags & MD_SKIP_CLOZE) != 0) {
+        return false;
+    }
+    // O primeiro "}}" desde start + 2. As aberturas só andam para a frente: o já achado serve
+    // enquanto não ficou para trás, e sem nenhum até o fim as seguintes nem procuram.
+    u32 from = start + 2;
+    if (!in->cloze_known || in->cloze_closer < from) {
+        u32 end = md_find(d, in->len, from, "}}");
+        if (end == in->len) {
+            in->flags |= MD_SKIP_CLOZE;
+            return false;
+        }
+        in->cloze_closer = end;
+        in->cloze_known = true;
+    }
+    u32 closer = in->cloze_closer;
+    Str8 content = str8(d + from, closer - from);
+    Str8 answer = content;
+    Str8 hint = {0};
+    u32 split = md_find(content.data, (u32) content.len, 0, "::");
+    if (split < content.len) {
+        answer = str8_prefix(content, split);
+        hint = str8_skip(content, split + 2u);
+    }
+    answer = md_cloze_text(in->arena, answer);
+    if (answer.len == 0) {
+        return false;
+    }
+    Md_Node *node = md_inline_node(in, MD_CLOZE, start, closer + 2);
+    node->text = answer;
+    node->cloze.hint = md_cloze_text(in->arena, hint);
+    md_inline_append(in, node);
+    in->pos = closer + 2;
     return true;
 }
 
@@ -1575,6 +1720,11 @@ static void md_inline_step(Md_Inline *in)
             return;
         }
         break;
+    case '{':
+        if ((options & MD_EXTENSOES) != 0 && md_handle_cloze(in)) {
+            return;
+        }
+        break;
     case '[':
         in->pos++;
         md_push_bracket(in, false, md_append_slice(in, in->pos - 1, in->pos));
@@ -1639,6 +1789,7 @@ static void md_parse_inline(Md_Parser *p, Md_Node *container, const Md_Content *
         in.special['='] = true;
         in.special['^'] = true;
         in.special['$'] = true;
+        in.special['{'] = true;
     }
     while (in.pos < in.len) {
         md_inline_step(&in);

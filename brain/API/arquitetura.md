@@ -20,7 +20,7 @@ O app **não decide nada**: registra e mostra. O agente monta o plano, o dono es
 | Build | `build.sh`, uma unidade de compilação por biblioteca e por executável | sem CMake nem Make |
 | Windows | compilação cruzada com mingw-w64 e o SDL3 oficial, conferida no Wine | o mesmo script faz os dois sistemas e compara os pixels; o MSVC não tem C23 |
 
-Nada de framework nem de toolkit: em execução, o programa usa a libc, a libm, o SDL3 e, só a partir da primeira busca na rede, a libcurl (Linux) ou o WinHTTP (Windows); o SQLite vai ligado dentro. Não metas: navegador ou celular, recursos sociais, um modelo de IA dentro do app (o assistente conversa com a CLI do agente que o dono já usa), leitor de PDF próprio (o PDF abre no leitor do sistema), scripts complexos (árabe, CJK) e emoji.
+Nada de framework nem de toolkit: em execução, o programa usa a libc, a libm, o SDL3 e, só a partir da primeira busca na rede, a libcurl (Linux) ou o WinHTTP (Windows); o SQLite vai ligado dentro. Não metas: navegador ou celular, recursos sociais, um modelo de IA dentro do app (o assistente conversa com a CLI do agente que o dono já usa), leitor de PDF próprio (o PDF abre no leitor do sistema), scripts complexos (árabe, CJK: os caracteres saem como o glifo do bloco, sem a composição da escrita).
 
 ## Camadas e módulos
 
@@ -28,6 +28,7 @@ Nada de framework nem de toolkit: em execução, o programa usa a libc, a libm, 
 app ──► ui ──► render ──► base
  │       └───► font ──► raster ──► base
  ├───► raster (as imagens padronizadas de Materiais, as formas dos gráficos das notas)
+ ├───► svg ──► font, raster (os desenhos das notas)
  ├───► db ──► base, markdown (e o SQLite; o markdown confere as imagens das notas)
  ├───► markdown ──► base
  ├───► math ──► font (as fórmulas das notas)
@@ -44,8 +45,9 @@ platform/headless ──► app, import, db, markdown, png, jpeg
 | Módulo | O que faz |
 |---|---|
 | `base` | tipos, `ASSERT`, arenas, strings `Str8` UTF-8, hash e SHA-256, matemática, cores, o vocabulário de entrada (`base_input.h`), o log, os arquivos (`base_file.h`: ler com limite, gravar e copiar de forma atômica, vigiar um arquivo; no Windows pelas APIs largas, `base_file_win32.c`) |
-| `raster` | contorno (retas e curvas quadráticas) → máscara de cobertura A8 com antisserrilhado analítico |
-| `font` | TrueType: tabelas, métricas, cmap, kerning da GPOS, moldagem simples, cache de glifos; a tabela MATH das fórmulas |
+| `raster` | contornos (retas, curvas quadráticas e cúbicas; não-zero e par-ímpar) → máscara de cobertura A8 com antisserrilhado analítico; o traço (junções, pontas, tracejado), as transformações afins, a pintura em RGBA (cor sólida, degradês linear, radial e cônico) e os 28 modos de composição |
+| `font` | TrueType: tabelas, métricas, cmap, kerning da GPOS, ligaduras da GSUB, moldagem simples, cache de glifos; os emoji coloridos (COLR v0 e v1, CPAL) e a apresentação do Unicode; a tabela MATH das fórmulas |
+| `svg` | o SVG dos desenhos das notas: XML, CSS, caminhos, formas, texto, degradês, marcadores → imagem RGBA, com as cores do tema |
 | `render` | comandos de desenho (caixas arredondadas com borda, máscaras, imagens, recortes) → pixels XRGB8888; os resumos por ladrilho que pintam só o que mudou e pulam o quadro igual; faixas paralelas; a reamostragem de imagem |
 | `ui` | UI imediata: ids, layout, interação (hover, clique, foco, rolagem), movimento, texto, listas virtuais, campos de texto (UTF-8, seleção, IME, desfazer), modal e popover |
 | `math` | LaTeX das notas → glifos posicionados e retângulos, pelo TeXbook |
@@ -263,7 +265,7 @@ As fontes ficam em `assets/fonts/` e entram com `#embed` (`src/app/app_fonts.c`)
 
 - `src/markdown/`: o algoritmo do spec, como o cmark (os blocos linha a linha, depois o inline), com CommonMark 0.31.2 (os 652 exemplos idênticos byte a byte), GFM e o dialeto das notas (matemática, chamadas, `<details>`, HTML seguro, rodapés). Cada nó guarda o intervalo na origem, e o tempo é linear também nos casos patológicos.
 - `src/math/`: LaTeX → átomos do TeXbook → a composição do apêndice G com as constantes OpenType MATH da fonte → glifos e retângulos em ems. Poucos µs por fórmula, sem cache.
-- `src/app/app_doc*.c`, o renderizador de documento, fica no `app` porque depende do tema, das fontes, dos ícones e do cache de imagens. Compõe a árvore uma vez em caixas com o desenho já em pixels (vale enquanto a largura, a escala e o tema não mudam); cada quadro só soma as alturas e desenha o que aparece. A face de cada caractere sai de uma cadeia de reserva (a do estilo, a Inter do mesmo peso, a de matemática, a de emoji em preto e branco e as de símbolos), e uma sequência de emoji vira um glifo só. Faz também a seleção e a cópia de texto e os gráficos do bloco `grafico` (`app_chart.c`, que a Evolução também usa).
+- `src/app/app_doc*.c`, o renderizador de documento, fica no `app` porque depende do tema, das fontes, dos ícones e do cache de imagens. Compõe a árvore uma vez em caixas com o desenho já em pixels (vale enquanto a largura, a escala e o tema não mudam); cada quadro só soma as alturas e desenha o que aparece. A face de cada caractere sai de uma cadeia de reserva (a do estilo, a Inter do mesmo peso, a de matemática, as de símbolos, a mono, a de emoji colorido e a do último recurso, que dá a todo caractere um glifo), e uma sequência de emoji vira um glifo só, colorido. Faz também a seleção e a cópia de texto, os gráficos do bloco `grafico` (`app_chart.c`, que a Evolução também usa), os desenhos do bloco `svg` (pelo módulo `svg`) e o estudo ativo (os cartões, os testes e as lacunas, `app_doc_estudo.c`), cujo estado fica na sessão.
 - Para quem escreve notas: o dialeto e as fórmulas em [conteudo/markdown.md](conteudo/markdown.md), o guia em [conteudo/notas.md](conteudo/notas.md).
 
 ### Imagens

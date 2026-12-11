@@ -18,6 +18,7 @@
 #include "raster/raster.c"
 #include "font/font.c"
 #include "math/math.c"
+#include "svg/svg.c"
 #include "render/render.c"
 #include "jpeg/jpeg.c"
 #include "import/import.c" // o pedido de análise (Configurações)
@@ -1756,7 +1757,8 @@ TEST(test_crono_modes)
     CHECK_STR8(test_query(&t, TEST_DONE_SQL("2026-11-18", "ce-lc-90")), S8("(nenhuma linha)"));
     CHECK_EQ_INT(crono_mode(t.app, t.app->crono_day, test_block(&t, "ce-lc-90")), CRONO_MODE_LATE);
 
-    // O agente replaneja (outra conexão): o bloco retomado noutro dia fica só leitura.
+    // O agente replaneja (outra conexão): os blocos retomados noutro dia, sem estudo neles, saem
+    // do dia que passou (o registro fica no banco), e o resto do dia continua.
     Str8 error = {0};
     CHECK(db_import_cronograma(t.db, t.arena, str8(TEST_REPLANO, sizeof(TEST_REPLANO)),
                                S8("2026-11-19 22:15:00"), nullptr, &error));
@@ -1765,10 +1767,115 @@ TEST(test_crono_modes)
     test_frame(&t);
     Db_CronoBlock *moved = test_block(&t, "ce-lc-90");
     CHECK_STR8(moved->moved_to, S8("2026-11-20"));
+    CHECK(moved->superseded && !crono_block_shown(moved));
     CHECK_EQ_INT(crono_mode(t.app, t.app->crono_day, moved), CRONO_MODE_DECIDED);
-    test_crono_focus(&t, APP_CRONO_ROW_HEAD, "ce-lc-90", 0);
-    test_key_frame(&t, KEY_ENTER, MOD_CTRL);
-    CHECK_STR8(test_query(&t, "SELECT count(*) FROM crono_bloco_feito"), S8("0"));
+    CHECK_EQ_INT(test_crono_row(&t, APP_CRONO_ROW_HEAD, "ce-lc-90", 0), 0);
+    CHECK_EQ_INT(test_crono_row(&t, APP_CRONO_ROW_HEAD, "rl-regra-de-tres", 0), 0);
+    CHECK(test_crono_row(&t, APP_CRONO_ROW_HEAD, "lp-regencia", 0) != 0);
+    const Db_CronoDay *day = app_crono_day(t.app, t.app->crono_day);
+    CHECK(!crono_day_replanned(day));
+    CHECK_EQ_INT(crono_day_counts(t.app, day).blocks, 1);
+    test_app_free(&t);
+}
+
+// O recomeço: o agente descarta tudo de segunda (já passou). A segunda vira o dia sem plano, sem
+// nada do plano antigo (nem blocos, nem andamento, nem a contagem na faixa), e o "Próximo plano"
+// pula ela, de dentro da semana e de fora dela (db_load_crono).
+static const char TEST_DESCARTE_SEGUNDA[] =
+    "{\"formato\": \"concurseiro-cronograma\", \"versao\": 1, "
+    "\"plano\": {\"chave\": \"recomeco\", \"autor\": \"claude\", "
+    "\"escrito_em\": \"2026-11-19 22:29:00\"}, "
+    "\"dias\": [{\"data\": \"2026-11-23\", \"apagar\": true}], "
+    "\"descartar\": ["
+    "{\"data\": \"2026-11-16\", \"bloco\": \"ce-licitacao\", "
+    "\"motivo\": \"A licitação volta inteira na semana que vem.\"}, "
+    "{\"data\": \"2026-11-16\", \"bloco\": \"lp-concordancia\", "
+    "\"motivo\": \"A concordância volta com a nominal.\"}, "
+    "{\"data\": \"2026-11-16\", \"bloco\": \"rl-porcentagem\", "
+    "\"motivo\": \"Porcentagem volta na revisão.\"}]}";
+
+// Hoje (quinta), o agente descarta Atualidades.
+static const char TEST_DESCARTE_QUINTA[] =
+    "{\"formato\": \"concurseiro-cronograma\", \"versao\": 1, "
+    "\"plano\": {\"chave\": \"recomeco\", \"autor\": \"claude\", "
+    "\"escrito_em\": \"2026-11-19 22:39:00\"}, "
+    "\"dias\": [{\"data\": \"2026-11-23\", \"apagar\": true}], "
+    "\"descartar\": [{\"data\": \"2026-11-19\", \"bloco\": \"cg-atualidades\", "
+    "\"motivo\": \"Atualidades volta na revisão de Gerais.\"}]}";
+
+// Algum nó do último quadro tem `needle` no nome ou no valor (o texto de um documento, como a nota
+// do dia: UI_ROLE_DOCUMENT); a árvore semântica, com t.semantics.
+static bool test_semantic_contains(TestApp *t, const char *needle)
+{
+    const UI_AccessNode *nodes = nullptr;
+    u32 count = ui_access(t->app->ui, &nodes);
+    Str8 part = str8_cstr(needle);
+    for (u32 i = 0; i < count; i++) {
+        if (str8_find(nodes[i].name, part, 0) < nodes[i].name.len ||
+            str8_find(nodes[i].value, part, 0) < nodes[i].value.len) {
+            return true;
+        }
+    }
+    return false;
+}
+
+TEST(test_crono_superseded)
+{
+    TestApp t;
+    test_crono_init(&t, 1600, 1000);
+    t.semantics = true;
+    Str8 error = {0};
+    CHECK(db_import_cronograma(t.db, t.arena, str8_cstr(TEST_DESCARTE_SEGUNDA),
+                               S8("2026-11-19 22:30:00"), nullptr, &error));
+    app_wrote(t.app, DB_DOMAIN_CRONOGRAMA, -1);
+    test_frame(&t);
+    for (u32 i = 0; i < 3; i++) {
+        test_key_frame(&t, KEY_LEFT, MOD_CTRL);
+    }
+    i64 monday = test_day(2026, 11, 16);
+    CHECK_EQ_INT(t.app->crono_day, monday);
+    const Db_CronoDay *day = app_crono_day(t.app, monday);
+    CHECK(day->planned && crono_day_replanned(day));
+    CHECK_EQ_INT(crono_day_counts(t.app, day).blocks, 0);
+    test_settle(&t, 200);
+    CHECK_EQ_INT(t.app->crono_row_count, 0);
+    CHECK(test_semantic_find(&t, UI_ROLE_HEADING, "Nenhum plano para segunda-feira") != nullptr);
+    CHECK(test_semantic_find(&t, UI_ROLE_TEXT, "Nenhum estudo registrado neste dia.") != nullptr);
+    // O "Próximo plano" da segunda vai à terça.
+    CHECK(t.app->crono_empty_action != 0);
+    test_click_id(&t, t.app->crono_empty_action);
+    CHECK_EQ_INT(t.app->crono_day, test_day(2026, 11, 17));
+    // O domingo é da semana anterior: o próximo plano vem da carga e também pula a segunda.
+    test_key_frame(&t, KEY_LEFT, MOD_CTRL);
+    test_key_frame(&t, KEY_LEFT, MOD_CTRL);
+    CHECK_EQ_INT(t.app->crono_day, test_day(2026, 11, 15));
+    test_settle(&t, 200);
+    CHECK(t.app->crono_empty_action != 0);
+    test_click_id(&t, t.app->crono_empty_action);
+    CHECK_EQ_INT(t.app->crono_day, test_day(2026, 11, 17));
+
+    // Hoje (quinta), o bloco descartado sai já, e a nota do dia continua: hoje o agente a
+    // reescreve. Na sexta, a quinta passou, e a nota, que falava do plano antigo, sai também.
+    CHECK(db_import_cronograma(t.db, t.arena, str8_cstr(TEST_DESCARTE_QUINTA),
+                               S8("2026-11-19 22:40:00"), nullptr, &error));
+    app_wrote(t.app, DB_DOMAIN_CRONOGRAMA, -1);
+    test_key_frame(&t, KEY_ESCAPE, 0);
+    test_settle(&t, 200);
+    CHECK_EQ_INT(t.app->crono_day, test_day(2026, 11, 19));
+    CHECK(test_block(&t, "cg-atualidades")->superseded);
+    CHECK_EQ_INT(test_crono_row(&t, APP_CRONO_ROW_HEAD, "cg-atualidades", 0), 0);
+    CHECK(test_crono_row(&t, APP_CRONO_ROW_HEAD, "lp-crase", 0) != 0);
+    CHECK(test_semantic_contains(&t, "Contratação direta fecha"));
+    t.local.day = 20;
+    t.local.weekday = 5;
+    test_frame(&t);
+    test_key_frame(&t, KEY_ESCAPE, 0);
+    test_key_frame(&t, KEY_LEFT, MOD_CTRL);
+    test_settle(&t, 200);
+    CHECK_EQ_INT(t.app->today, test_day(2026, 11, 20));
+    CHECK_EQ_INT(t.app->crono_day, test_day(2026, 11, 19));
+    CHECK(test_crono_row(&t, APP_CRONO_ROW_HEAD, "lp-crase", 0) != 0);
+    CHECK(!test_semantic_contains(&t, "Contratação direta fecha"));
     test_app_free(&t);
 }
 
@@ -2800,7 +2907,8 @@ TEST(test_cap_heights)
     for (u32 i = 0; i < ARRAY_COUNT(faces); i++) {
         font_cache_begin_frame(cache);
         u32 glyph = font_glyph_index(faces[i].face, 'H');
-        Font_GlyphBitmap mask = font_cache_glyph(cache, faces[i].face, glyph, 200.0f, 0);
+        Font_GlyphBitmap mask =
+            font_cache_glyph(cache, faces[i].face, glyph, 200.0f, 0, 0xFF000000u);
         CHECK(mask.coverage != nullptr);
         CHECK_NEAR((f32) -mask.offset_y, faces[i].cap * 200.0f, 1.5f);
     }
@@ -3951,6 +4059,41 @@ TEST(test_materiais_studied)
     CHECK(app->mat.popup.modal.open && app->mat.popup.editing);
     CHECK_STR8(ui_text_edit_text(&app->mat.popup.name), S8("Crase: as 6 regras mais cobradas"));
     test_app_free(&t);
+}
+
+// O material feito pelo agente abre na versão do tema do app (app_mat_own_file): no escuro, o
+// <nome>.escuro.pdf; no claro, o <nome>.pdf; com só uma das duas, ela; sem nenhuma, a do link.
+TEST(test_materiais_proprio_tema)
+{
+    Arena *arena = arena_create(MB(1));
+    Str8 error = {0};
+    Str8 folder = test_temp_db(arena, "proprio-tema");
+    Str8 shelf =
+        str8_fmt(arena, "%.*s/brain/materiais", (int) folder.len, (const char *) folder.data);
+    CHECK(file_make_dirs(arena, shelf, &error));
+    Str8 light = str8_fmt(arena, "%.*s/x.pdf", (int) shelf.len, (const char *) shelf.data);
+    Str8 dark = str8_fmt(arena, "%.*s/x.escuro.pdf", (int) shelf.len, (const char *) shelf.data);
+    Str8 link = S8("materiais/x.pdf");
+    // Nenhuma: a do link, para o aviso dizer o nome.
+    CHECK_STR8(app_mat_own_file(arena, folder, link, true), light);
+    // Só a clara: ela, nos dois temas.
+    CHECK(file_write_atomic(arena, light, S8("%PDF-"), &error));
+    CHECK_STR8(app_mat_own_file(arena, folder, link, true), light);
+    CHECK_STR8(app_mat_own_file(arena, folder, link, false), light);
+    // As duas: a do tema.
+    CHECK(file_write_atomic(arena, dark, S8("%PDF-"), &error));
+    CHECK_STR8(app_mat_own_file(arena, folder, link, true), dark);
+    CHECK_STR8(app_mat_own_file(arena, folder, link, false), light);
+    // Só a escura: ela, nos dois temas.
+    CHECK(file_delete(arena, light, &error));
+    CHECK_STR8(app_mat_own_file(arena, folder, link, false), dark);
+    CHECK(file_delete(arena, dark, &error));
+    CHECK(file_remove_dir(arena, shelf, &error));
+    CHECK(file_remove_dir(
+        arena, str8_fmt(arena, "%.*s/brain", (int) folder.len, (const char *) folder.data),
+        &error));
+    CHECK(file_remove_dir(arena, folder, &error));
+    arena_destroy(arena);
 }
 
 TEST(test_materiais_popup)
@@ -5704,11 +5847,16 @@ TEST(test_doc_line_breaks)
         {fonts->read, 0x2713u, 1, fonts->regular},           // ✓
         {fonts->read_semibold, 0x2713u, 1, fonts->semibold}, // ✓
         {fonts->read, 0x2234u, 2, fonts->math},              // ∴
-        {fonts->read, 0x2714u, 3, fonts->emoji},             // ✔
-        {fonts->read, 0x2718u, 4, fonts->symbols2},          // ✘
-        {fonts->read, 0x2469u, 5, fonts->symbols},           // ⑩
-        {fonts->regular, 0x2714u, 2, fonts->emoji},          // ✔ na interface
-        {fonts->mono, 0x1F4A1u, 3, fonts->emoji},            // 💡 no código
+        {fonts->read, 0x2714u, 3, fonts->symbols2},          // ✔ (texto por padrão)
+        {fonts->read, 0x2718u, 3, fonts->symbols2},          // ✘
+        {fonts->read, 0x2469u, 4, fonts->symbols},           // ⑩
+        {fonts->read, 0x251Cu, 5, fonts->mono},              // ├ (os desenhos de caixa)
+        {fonts->read, 0x1F4A1u, 6, fonts->emoji},            // 💡
+        {fonts->read, 0x05D0u, 7, fonts->last_resort},       // א: o glifo do bloco hebraico
+        {fonts->regular, 0x2714u, 2, fonts->symbols2},       // ✔ na interface
+        {fonts->regular, 0x2502u, 4, fonts->mono},           // │ na interface
+        {fonts->mono, 0x1F4A1u, 5, fonts->emoji},            // 💡 no código
+        {fonts->mono, 0x2502u, 0, fonts->mono},              // │ no código: a própria mono
     };
     for (u32 i = 0; i < ARRAY_COUNT(chain); i++) {
         u32 glyph = font_glyph_index(chain[i].face, chain[i].codepoint);
@@ -5903,6 +6051,170 @@ TEST(test_doc_folds)
     test_frame(&t);
     CHECK(doc->layout.folds[2].open && doc->layout.folds[2].fraction == 1.0f);
     CHECK(doc->height != before);
+    test_app_free(&t);
+}
+
+// O alvo do tipo `kind` com `index` e `part` que está no quadro (UINT32_MAX = nenhum).
+static u32 test_doc_live(const App_Doc *doc, App_DocTargetKind kind, u32 index, u32 part)
+{
+    for (u32 i = 0; i < doc->layout.target_count; i++) {
+        const App_DocTarget *target = &doc->layout.targets[i];
+        if (target->kind == kind && target->index == index && target->part == part &&
+            app_doc_target_live(&doc->layout, target)) {
+            return i;
+        }
+    }
+    return UINT32_MAX;
+}
+
+static const char TEST_DOC_STUDY[] =
+    "# Estudo\n\n"
+    "O prazo é de {{10 dias::quantos?}} e o órgão é o {{TCU}}.\n\n"
+    "> [!cartao] Frente um\n> Verso um.\n\n"
+    "> [!cartao] Frente dois\n> Verso dois.\n\n"
+    "> [!cartão] Frente três\n> Verso três.\n\n"
+    "> [!teste] Qual é a capital?\n> - [ ] Rio\n> - [x] Brasília\n> - [ ] Salvador\n>\n"
+    "> Brasília desde 1960.\n\n"
+    "> [!teste] Sem alternativa certa\n> - [ ] a\n> - [ ] b\n\n"
+    "> [!cartao]\n> Sem frente.\n";
+
+// Estudo ativo (app_doc_estudo.c, app_doc_cloze): o baralho troca e vira, o teste responde e
+// refaz, a lacuna abre; nada compõe de novo, a sessão lembra, e o texto à vista não entrega a
+// resposta de uma lacuna fechada. Sem a certa ou sem a frente, a chamada comum.
+TEST(test_doc_study)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1280, 900, 1.0f, false);
+    t.semantics = true;
+    App_Doc *doc = test_doc_show(&t, S8("teste-estudo"), TEST_DOC_STUDY, nullptr, 0);
+    App_DocLayout *layout = &doc->layout;
+    CHECK_EQ_INT(layout->deck_count, 1);
+    CHECK_EQ_INT(layout->quiz_count, 1); // o sem certa é uma chamada comum
+    App_DocDeck *deck = &layout->decks[0];
+    CHECK_EQ_INT(deck->count, 3); // o sem frente fica de fora
+    CHECK_EQ_INT(deck->current, 0);
+    u32 compositions = doc->compositions;
+    // Virar e trocar de cartão: as páginas e os versos são recolhíveis com dono.
+    u32 flip = test_doc_live(doc, APP_DOC_TARGET_DECK, 0, APP_DOC_DECK_FLIP);
+    test_doc_click(&t, doc, flip);
+    test_settle(&t, 60);
+    CHECK(layout->folds[deck->fold + 1].open && layout->folds[deck->fold + 1].fraction == 1.0f);
+    CHECK(test_semantic_find(&t, UI_ROLE_BUTTON, "Esconder o verso do cartão 1 de 3") != nullptr);
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_DECK, 0, APP_DOC_DECK_NEXT));
+    test_settle(&t, 60);
+    CHECK_EQ_INT(deck->current, 1);
+    CHECK(!layout->folds[deck->fold + 1].open);                 // o que saiu desvirou
+    CHECK(!layout->folds[deck->fold].open);                     // a página 1 sumiu
+    CHECK(layout->folds[deck->fold + 2].open);                  // a 2 apareceu
+    CHECK(layout->folds[deck->fold].box->first->shown == 0.0f); // o corpo da página 1 não aparece
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_DECK, 0, APP_DOC_DECK_PREVIOUS));
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_DECK, 0, APP_DOC_DECK_PREVIOUS));
+    test_settle(&t, 10);
+    CHECK_EQ_INT(deck->current, 2); // em ciclo: do primeiro para o último
+    // Pelo teclado: → com o foco num botão do baralho (o foco fica: o mesmo id na outra página).
+    flip = test_doc_live(doc, APP_DOC_TARGET_DECK, 0, APP_DOC_DECK_FLIP);
+    UI_Id flip_id = app_doc_target_id(doc, &layout->targets[flip]);
+    ui_focus_set(t.app->ui, flip_id, true);
+    test_frame(&t);
+    test_key_frame(&t, KEY_RIGHT, 0);
+    test_frame(&t);
+    CHECK_EQ_INT(deck->current, 0);
+    CHECK(ui_focus_id(t.app->ui) == flip_id);
+    // O teste: a errada escolhida, a certa e o comentário aparecem; as alternativas saem do quadro
+    // e o Refazer entra.
+    App_DocQuiz *quiz = &layout->quizzes[0];
+    CHECK_EQ_INT(quiz->count, 3);
+    CHECK(!layout->folds[quiz->fold].open);
+    CHECK(test_doc_live(doc, APP_DOC_TARGET_QUIZ, 0, APP_DOC_QUIZ_REDO) == UINT32_MAX);
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_QUIZ, 0, 0));
+    test_settle(&t, 10);
+    CHECK_EQ_INT(quiz->chosen, 1);
+    CHECK(layout->folds[quiz->fold].open && layout->folds[quiz->fold + 1].open);
+    CHECK(!layout->folds[quiz->fold + 2].open);
+    CHECK(test_doc_live(doc, APP_DOC_TARGET_QUIZ, 0, 1) == UINT32_MAX);
+    const UI_AccessNode *redo = test_semantic_find(&t, UI_ROLE_BUTTON, "Refazer o teste 1");
+    CHECK(redo != nullptr && str8_equal(redo->description, S8("Você marcou A; a certa é B.")));
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_QUIZ, 0, APP_DOC_QUIZ_REDO));
+    test_settle(&t, 10);
+    CHECK_EQ_INT(quiz->chosen, 0);
+    CHECK(!layout->folds[quiz->fold].open && !layout->folds[quiz->fold + 1].open);
+    test_doc_click(&t, doc, test_doc_live(doc, APP_DOC_TARGET_QUIZ, 0, 1));
+    test_settle(&t, 10);
+    redo = test_semantic_find(&t, UI_ROLE_BUTTON, "Refazer o teste 1");
+    CHECK(redo != nullptr && str8_equal(redo->description, S8("Você acertou: B.")));
+    // A lacuna: fechada, a resposta não vai no texto à vista; aberta, vai.
+    Str8 text = app_doc_visible_text(t.arena, layout);
+    CHECK(str8_find(text, S8("10 dias"), 0) >= text.len);
+    CHECK(str8_find(text, S8("O prazo é de … e o órgão é o …."), 0) < text.len);
+    u32 cloze = UINT32_MAX;
+    for (u32 i = 0; i < layout->target_count && cloze == UINT32_MAX; i++) {
+        const App_DocTarget *target = &layout->targets[i];
+        if (target->kind == APP_DOC_TARGET_FOLD &&
+            layout->folds[target->index].role == APP_DOC_FOLD_CLOZE) {
+            cloze = i;
+        }
+    }
+    CHECK(test_semantic_find(&t, UI_ROLE_BUTTON, "Mostrar a lacuna") != nullptr);
+    test_doc_click(&t, doc, cloze);
+    test_settle(&t, 10);
+    CHECK(layout->folds[layout->targets[cloze].index].open);
+    CHECK(test_semantic_find(&t, UI_ROLE_BUTTON, "10 dias") != nullptr);
+    text = app_doc_visible_text(t.arena, layout);
+    CHECK(str8_find(text, S8("O prazo é de 10 dias e o órgão é o …."), 0) < text.len);
+    CHECK_EQ_INT(doc->compositions, compositions); // nada compôs de novo
+    // A sessão lembra o cartão à vista, a resposta e a lacuna; o tema novo compõe com eles.
+    app_set_theme(t.app, APP_THEME_DARK);
+    test_frame(&t);
+    layout = &doc->layout;
+    CHECK(doc->compositions > compositions);
+    CHECK_EQ_INT(layout->decks[0].current, 0);
+    CHECK_EQ_INT(layout->quizzes[0].chosen, 2);
+    doc = test_doc_show(&t, S8("teste-estudo"), TEST_DOC_STUDY, nullptr, 0);
+    CHECK_EQ_INT(doc->layout.quizzes[0].chosen, 2);
+    test_app_free(&t);
+}
+
+// Há na árvore uma operação `kind` na cor `color`?
+static bool test_doc_has_op(const App_DocBox *box, App_DocOpKind kind, Color color)
+{
+    for (u32 i = 0; i < box->op_count; i++) {
+        if (box->ops[i].kind == kind && box->ops[i].color == color) {
+            return true;
+        }
+    }
+    for (const App_DocBox *child = box->first; child != nullptr; child = child->next) {
+        if (test_doc_has_op(child, kind, color)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Marcações ([texto]{.tom}, {.marca .tom}, {.etiqueta .tom}): o texto no tom, o marca-texto no tom
+// (o ==destaque== continua amarelo, mesmo dentro de outro) e a etiqueta, a pílula no tom com o
+// texto nele; um span inválido fica texto.
+TEST(test_doc_marks)
+{
+    TestApp t;
+    test_app_init_ex(&t, 1280, 720, 1.0f, false);
+    for (u32 pass = 0; pass < 2; pass++) {
+        app_set_theme(t.app, pass == 0 ? APP_THEME_LIGHT : APP_THEME_DARK);
+        App_Doc *doc = test_doc_show(&t, S8("teste-marcas"),
+                                     "[a]{.erro} [b ==c==]{.marca .certo} [STF]{.etiqueta .alerta} "
+                                     "[d]{.azul}\n",
+                                     nullptr, 0);
+        const App_Theme *theme = t.app->theme;
+        const App_DocBox *root = doc->layout.root;
+        CHECK(test_doc_has_op(root, APP_DOC_OP_GLYPHS, theme->danger));
+        CHECK(test_doc_has_op(root, APP_DOC_OP_BOX,
+                              app_alpha(theme->success_text, theme->dark ? 0.28f : 0.24f)));
+        CHECK(test_doc_has_op(root, APP_DOC_OP_BOX, theme->mark));
+        CHECK(test_doc_has_op(root, APP_DOC_OP_GLYPHS, theme->warn));
+        CHECK(test_doc_has_op(root, APP_DOC_OP_BOX,
+                              app_alpha(theme->warn, theme->dark ? 0.18f : 0.13f)));
+        Str8 text = str8(doc->layout.text, doc->layout.text_len);
+        CHECK(str8_find(text, S8("[d]{.azul}"), 0) < text.len);
+    }
     test_app_free(&t);
 }
 
@@ -6876,6 +7188,7 @@ int main(void)
     RUN_TEST(test_crono_days);
     RUN_TEST(test_crono_edital_back);
     RUN_TEST(test_crono_modes);
+    RUN_TEST(test_crono_superseded);
     RUN_TEST(test_crono_progress);
     RUN_TEST(test_crono_agent_request);
     RUN_TEST(test_crono_reload);
@@ -6922,6 +7235,7 @@ int main(void)
     RUN_TEST(test_materiais_navigation);
     RUN_TEST(test_materiais_semantic);
     RUN_TEST(test_materiais_studied);
+    RUN_TEST(test_materiais_proprio_tema);
     RUN_TEST(test_materiais_popup);
     RUN_TEST(test_materiais_youtube);
     RUN_TEST(test_atualizacao_versoes);
@@ -6954,6 +7268,8 @@ int main(void)
     RUN_TEST(test_doc_image_failed);
     RUN_TEST(test_doc_visible_text);
     RUN_TEST(test_doc_folds);
+    RUN_TEST(test_doc_study);
+    RUN_TEST(test_doc_marks);
     RUN_TEST(test_doc_links_and_notes);
     RUN_TEST(test_doc_many_notes);
     RUN_TEST(test_doc_paint_visible);

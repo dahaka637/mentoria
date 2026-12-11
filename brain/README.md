@@ -21,6 +21,8 @@ Pelo chat do app (o assistente integrado), cada pedido do dono é uma sessão de
 - **[`fichas/`](fichas/README.md)**: as fichas de conferência, uma por trabalho: as perguntas do que uma entrega completa tem, com a seção do método que explica cada ponto e a operação que mostra a resposta no banco, para o agente reconferir o próprio trabalho. Só muda junto com o método e a API.
 - **[`memoria/`](memoria/README.md)**: o que o agente guarda para si entre as sessões: o estudante, o edital, o plano e as razões dele, as decisões e o diário. O agente escreve aqui, no brain da pasta de dados; o programa traz só as regras e os modelos vazios.
 
+No brain da pasta de dados há também **`materiais/`**, a estante dos materiais em PDF que você faz para o aluno: o HTML de cada um em `materiais/<chave>/` e o PDF em `materiais/<chave>.pdf` (e a versão escura em `materiais/<chave>.escuro.pdf`), impresso pela ferramenta a partir do modelo do MentorIA ([`API/modelos/material/README.md`](API/modelos/material/README.md)).
+
 Quando o método e a API divergem, a pedagogia segue o método; o formato e as regras de gravação seguem a API: o método se cumpre dentro dos contratos do app.
 
 **Para achar qualquer assunto** (do método, da API ou da memória), use o [índice](INDICE.md).

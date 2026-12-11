@@ -29,6 +29,48 @@ bool font_is_ignorable(u32 codepoint)
     return false;
 }
 
+// Emoji_Presentation (emoji-data.txt do Unicode 17), em intervalos: os caracteres que são emoji por
+// padrão (✅ 💡 ⭐). Os outros que têm desenho de emoji (✔ ❤ ☺ ™) são texto sem o seletor U+FE0F.
+static const u32 font_emoji_presentation_ranges[][2] = {
+    {0x231Au, 0x231Bu},   {0x23E9u, 0x23ECu},   {0x23F0u, 0x23F0u},   {0x23F3u, 0x23F3u},
+    {0x25FDu, 0x25FEu},   {0x2614u, 0x2615u},   {0x2648u, 0x2653u},   {0x267Fu, 0x267Fu},
+    {0x2693u, 0x2693u},   {0x26A1u, 0x26A1u},   {0x26AAu, 0x26ABu},   {0x26BDu, 0x26BEu},
+    {0x26C4u, 0x26C5u},   {0x26CEu, 0x26CEu},   {0x26D4u, 0x26D4u},   {0x26EAu, 0x26EAu},
+    {0x26F2u, 0x26F3u},   {0x26F5u, 0x26F5u},   {0x26FAu, 0x26FAu},   {0x26FDu, 0x26FDu},
+    {0x2705u, 0x2705u},   {0x270Au, 0x270Bu},   {0x2728u, 0x2728u},   {0x274Cu, 0x274Cu},
+    {0x274Eu, 0x274Eu},   {0x2753u, 0x2755u},   {0x2757u, 0x2757u},   {0x2795u, 0x2797u},
+    {0x27B0u, 0x27B0u},   {0x27BFu, 0x27BFu},   {0x2B1Bu, 0x2B1Cu},   {0x2B50u, 0x2B50u},
+    {0x2B55u, 0x2B55u},   {0x1F004u, 0x1F004u}, {0x1F0CFu, 0x1F0CFu}, {0x1F18Eu, 0x1F18Eu},
+    {0x1F191u, 0x1F19Au}, {0x1F1E6u, 0x1F1FFu}, {0x1F201u, 0x1F201u}, {0x1F21Au, 0x1F21Au},
+    {0x1F22Fu, 0x1F22Fu}, {0x1F232u, 0x1F236u}, {0x1F238u, 0x1F23Au}, {0x1F250u, 0x1F251u},
+    {0x1F300u, 0x1F320u}, {0x1F32Du, 0x1F335u}, {0x1F337u, 0x1F37Cu}, {0x1F37Eu, 0x1F393u},
+    {0x1F3A0u, 0x1F3CAu}, {0x1F3CFu, 0x1F3D3u}, {0x1F3E0u, 0x1F3F0u}, {0x1F3F4u, 0x1F3F4u},
+    {0x1F3F8u, 0x1F43Eu}, {0x1F440u, 0x1F440u}, {0x1F442u, 0x1F4FCu}, {0x1F4FFu, 0x1F53Du},
+    {0x1F54Bu, 0x1F54Eu}, {0x1F550u, 0x1F567u}, {0x1F57Au, 0x1F57Au}, {0x1F595u, 0x1F596u},
+    {0x1F5A4u, 0x1F5A4u}, {0x1F5FBu, 0x1F64Fu}, {0x1F680u, 0x1F6C5u}, {0x1F6CCu, 0x1F6CCu},
+    {0x1F6D0u, 0x1F6D2u}, {0x1F6D5u, 0x1F6D8u}, {0x1F6DCu, 0x1F6DFu}, {0x1F6EBu, 0x1F6ECu},
+    {0x1F6F4u, 0x1F6FCu}, {0x1F7E0u, 0x1F7EBu}, {0x1F7F0u, 0x1F7F0u}, {0x1F90Cu, 0x1F93Au},
+    {0x1F93Cu, 0x1F945u}, {0x1F947u, 0x1F9FFu}, {0x1FA70u, 0x1FA7Cu}, {0x1FA80u, 0x1FA8Au},
+    {0x1FA8Eu, 0x1FAC6u}, {0x1FAC8u, 0x1FAC8u}, {0x1FACDu, 0x1FADCu}, {0x1FADFu, 0x1FAEAu},
+    {0x1FAEFu, 0x1FAF8u},
+};
+
+static bool font_is_emoji_presentation(u32 codepoint)
+{
+    u32 lo = 0;
+    u32 hi = ARRAY_COUNT(font_emoji_presentation_ranges);
+    while (lo < hi) {
+        u32 mid = lo + (hi - lo) / 2;
+        if (font_emoji_presentation_ranges[mid][1] < codepoint) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    return lo < ARRAY_COUNT(font_emoji_presentation_ranges) &&
+           codepoint >= font_emoji_presentation_ranges[lo][0];
+}
+
 // Controles C0, DEL e C1 não geram glifo nem avanço.
 static bool font_is_control(u32 codepoint)
 {
@@ -42,8 +84,12 @@ static bool font_is_control(u32 codepoint)
 enum : u32 {
     FONT_ZWJ = 0x200Du,
     FONT_KEYCAP = 0x20E3u,
+    FONT_TEXT_SELECTOR = 0xFE0Eu,
     FONT_EMOJI_SELECTOR = 0xFE0Fu,
 };
+
+// Regional_Indicator: um par forma uma bandeira (🇧 + 🇷 = 🇧🇷).
+static bool font_is_regional(u32 c) { return c >= 0x1F1E6u && c <= 0x1F1FFu; }
 
 static bool font_is_variation_selector(u32 c)
 {
@@ -58,30 +104,30 @@ static bool font_is_emoji_extension(u32 c)
            (c >= 0xE0020u && c <= 0xE007Fu);
 }
 
-// O glifo da sequência `cps` na primeira face da cadeia com ligaduras: os caracteres, menos os
-// seletores e as tags, na cmap dela, reduzidos pelas ligaduras a um glifo. 0 se ela não tem algum
-// dos caracteres ou se sobra mais de um glifo.
-static u32 font_sequence_glyph(const Font_Face *face, const u32 *cps, u32 count)
+// O glifo colorido da sequência `cps` na primeira face da cadeia que a desenha em cor: os
+// caracteres, menos os seletores de variação (as ligaduras da fonte de emoji não os levam; as tags
+// das bandeiras das regiões, sim), todos na cmap dela, reduzidos pelas ligaduras a um glifo com
+// desenho na COLR. 0 se nenhuma.
+static u32 font_color_glyph(const Font_Face *face, const u32 *cps, u32 count)
 {
     for (u32 slot = 0; slot <= face->fallback_count; slot++) {
         const Font_Face *used = slot == 0 ? face : face->fallbacks[slot - 1];
-        if (used->lig_lookup_count == 0) {
+        if (used->colr_base_count == 0 && used->colr_v0_base_count == 0) {
             continue;
         }
         u32 glyphs[FONT_SEQUENCE_MAX];
         u32 n = 0;
-        for (u32 i = 0; i < count; i++) {
-            if (font_is_variation_selector(cps[i]) || (cps[i] >= 0xE0000u && cps[i] <= 0xE0FFFu)) {
+        bool missing = false;
+        for (u32 i = 0; i < count && !missing; i++) {
+            if (font_is_variation_selector(cps[i])) {
                 continue;
             }
-            u32 glyph = font_glyph_own(used, cps[i]);
-            if (glyph == 0) {
-                return 0;
-            }
-            glyphs[n++] = glyph;
+            glyphs[n] = font_glyph_own(used, cps[i]);
+            missing = glyphs[n++] == 0;
         }
-        if (n == 0 || font_gsub_ligate(used, glyphs, n) != 1) {
-            return 0;
+        if (missing || n == 0 || font_gsub_ligate(used, glyphs, n) != 1 ||
+            !font_colr_has(used, glyphs[0])) {
+            continue;
         }
         return font_glyph_encode(glyphs[0], slot);
     }
@@ -93,13 +139,22 @@ u32 font_glyph_at(const Font_Face *face, Str8 text, u64 *size)
     ASSERT(face != nullptr && size != nullptr && text.len > 0);
     UTF8Decode first = utf8_decode(text.data, text.len);
     *size = first.size;
-    // A sequência: o primeiro caractere, os seletores e as extensões de emoji depois dele e cada
-    // figura unida por ZWJ, com as dela.
+    // A sequência: o primeiro caractere (com o par, se ele é um indicador regional: a bandeira), os
+    // seletores e as extensões de emoji depois dele e cada figura unida por ZWJ, com as dela.
     u32 cps[FONT_SEQUENCE_MAX];
     u32 count = 0;
     cps[count++] = first.codepoint;
-    bool emoji = false;
+    bool emoji = false;      // pede a apresentação de emoji
+    bool text_style = false; // o seletor U+FE0E pede a de texto
     u64 at = first.size;
+    if (font_is_regional(first.codepoint) && at < text.len) {
+        UTF8Decode next = utf8_decode(text.data + at, text.len - at);
+        if (font_is_regional(next.codepoint)) {
+            cps[count++] = next.codepoint;
+            at += next.size;
+            emoji = true;
+        }
+    }
     while (at < text.len && count < FONT_SEQUENCE_MAX) {
         UTF8Decode next = utf8_decode(text.data + at, text.len - at);
         u32 c = next.codepoint;
@@ -126,11 +181,22 @@ u32 font_glyph_at(const Font_Face *face, Str8 text, u64 *size)
         cps[count++] = c;
         at += next.size;
         emoji = emoji || extension;
+        text_style = text_style || c == FONT_TEXT_SELECTOR;
     }
-    if (emoji) {
-        u32 glyph = font_sequence_glyph(face, cps, count);
+    // Em emoji (pedido pela sequência ou pelo caractere, que é emoji por padrão): a sequência
+    // inteira; se ela não forma um glifo colorido, o primeiro caractere colorido, e o resto fica
+    // para as chamadas seguintes (o tom de pele solto aparece como a amostra de cor, como o Unicode
+    // recomenda). Senão, o caractere da primeira face da cadeia que o tem.
+    if (!text_style && (emoji || font_is_emoji_presentation(first.codepoint))) {
+        if (count > 1) {
+            u32 glyph = font_color_glyph(face, cps, count);
+            if (glyph != 0) {
+                *size = at;
+                return glyph;
+            }
+        }
+        u32 glyph = font_color_glyph(face, cps, 1);
         if (glyph != 0) {
-            *size = at;
             return glyph;
         }
     }

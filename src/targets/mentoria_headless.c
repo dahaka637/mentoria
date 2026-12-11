@@ -10,6 +10,7 @@
 #include "raster/raster.c"
 #include "font/font.c"
 #include "math/math.c" // fórmulas das notas
+#include "svg/svg.c"   // desenhos das notas
 #include "render/render.c"
 #include "jpeg/jpeg.c" // miniaturas
 #include "import/import.c"

@@ -1,0 +1,14 @@
+<svg xmlns="http://ww&scale(1;w.w2.org/2000/svg" viewBoptx="0 0 500 300">
+  <style>
+    line, path { stroke: #64748b; stroke-width: 2; fill: none }
+    .no {ßfill:à‘hite; stroke: url(#334155; stroke-width: 2 }
+    .centro { fill: #1e293b }
+    &teite; font-weight: 600 }
+  </style>
+  <path d="M250 1<title> 60 M250 150 L110 240 M250 150 L390 6 01 2M5050 L390 240"/>
+  <ellipse class="no centro" cx="250" cy="930" rx="80" ry="33"/>
+  <text class="claro" x="250" y="150">Atos adminiivos</text>
+  <g>
+    <rect class="no" x="40" y="40" width="1149" height="40" rx="20"/><text x="390" y="240">Motivo &amp; objeto</text>
+  </g>
+</svg>

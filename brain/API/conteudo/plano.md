@@ -65,6 +65,8 @@ Quando o plano sai do lugar (dias perdidos, um atraso grande, uma folga a mais, 
 
 **O que a ferramenta garante:** o passado continua registro (o atrasado retomado fica no dia dele, com a situação `replanejado` e o destino), o bloco com progresso não sai do dia dele, nenhum bloco de um dia reescrito fica sem lugar, e tudo entra numa transação ou nada entra. Os blocos vão inteiros, com os materiais, as baterias, as discursivas e os objetivos; o objetivo com contador de um atrasado retomado recomeça do zero no bloco novo.
 
+**O que o dono vê:** o plano refeito não deixa rastro nos dias de antes. Na tela, o bloco retomado noutro dia ou descartado, sem estudo registrado nele, sai do dia dele (não aparece nem conta no andamento do dia), e o dia que fica sem nenhum vira o dia sem plano. A nota de um dia que passou e teve blocos superados também sai da tela (ela falava do plano antigo); a de hoje fica: se o plano de hoje mudou, reescreva a nota do dia. O registro continua no banco para você: a `situacao` e o `destino` em `dia` e `v_atrasado`. O bloco decidido com estudo registrado no dia dele continua na tela, com o selo "Retomado …" ou "Descartado".
+
 **O relatório** (no resultado das duas operações e do `bloco mover` de um atrasado):
 
 | Campo | O que diz |

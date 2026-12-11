@@ -69,7 +69,7 @@ static Str8 crono_day_description(App *app, i64 day_number)
     Arena *arena = app->frame_arena;
     Str8 date = app_date_format_long(arena, app_date_from_days(day_number), true);
     const Db_CronoDay *day = app_crono_day(app, day_number);
-    if (day == nullptr || !day->planned) {
+    if (day == nullptr || !day->planned || crono_day_replanned(day)) {
         return str8_fmt(arena, "%.*s · sem plano", (int) date.len, (const char *) date.data);
     }
     Crono_DayCounts counts = crono_day_counts(app, day);
@@ -309,7 +309,10 @@ static void crono_day_note(Crono_Build *b)
         crono_empty_rest(b);
         return;
     }
-    if (day->note.len > 0) { // em markdown (cronograma_nota.c), 2 dp para dentro
+    // A nota de um dia que passou e teve blocos superados fala do plano antigo, que não existe
+    // mais, e o passado não se reescreve: a tela não a mostra. Hoje, o agente a reescreve.
+    bool stale = b->day_number < app->today && crono_day_superseded(day);
+    if (day->note.len > 0 && !stale) { // em markdown (cronograma_nota.c), 2 dp para dentro
         UI_NODE(app->ui, 0, 0,
                 &(UI_Style) {
                     .width = ui_fixed(b->width),

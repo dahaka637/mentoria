@@ -2,6 +2,21 @@
 
 Cada versão do MentorIA, da mais nova para a mais velha. A numeração e o que cada parte dela significa estão em [`docs/versoes.md`](docs/versoes.md).
 
+## 0.5.0 — 2026-12-11
+
+- O agente faz apostilas em PDF para você: o conteúdo inteiro de um tópico ou de uma matéria do edital, de dezenas a centenas de páginas, como um livro de estudo, com partes e capítulos, o sumário, o cabeçalho com o capítulo em que você está, os marcadores para navegar, a letra da lei, tabelas, esquemas, gráficos, as questões de cada capítulo com o gabarito comentado, o glossário e o índice remissivo. Também faz materiais curtos, como resumos de lei e cadernos de questões. Eles aparecem em Materiais e no Cronograma como os outros, com uma estrela dourada no canto da prévia e "Feito pelo agente", e abrem no seu leitor de PDF no tema em que o MentorIA está: claro ou escuro. Para imprimir o PDF, o MentorIA usa o Chrome, o Chromium, o Edge ou o Brave do computador, sem abrir janela.
+- Os emoji aparecem coloridos em todo o app (nas notas, nas questões, nas mensagens do agente, nos títulos): o ✅, o 💡, o 📌, os números como 1️⃣, os tons de pele, as figuras unidas e as bandeiras, como a 🇧🇷 (que saía como as duas letras). Os símbolos que são texto, como ✔, ➜ e ™, continuam na cor do texto.
+- Nenhum caractere vira mais um quadrado vazio: setas, desenhos de caixa (├──), Braille, xadrez e os demais saem desenhados, e o de uma escrita que o app não tem (hebraico, árabe, chinês) sai como o símbolo do bloco dele.
+- As notas ganharam desenhos feitos pelo agente: esquemas, fluxos, linhas do tempo e mapas, desenhados pelo próprio app nas cores da leitura, no tema claro e no escuro, com a legenda numerada como as figuras.
+- Cartões de memória nas notas: a frente e, em "Mostrar verso", o verso. Os cartões seguidos formam um baralho, um de cada vez, com as setas para o anterior e o próximo (← e → pelo teclado).
+- Testes nas notas, no formato da banca (Certo/Errado ou A a E): clique na alternativa e veja a certa, a sua e o comentário; "Refazer" volta ao começo.
+- Lacunas no texto das notas: a palavra ou a expressão escondida numa caixa, com uma dica se o agente quiser, que aparece no clique.
+- Mais marcações no texto das notas: palavras em cores com sentido (o vedado em vermelho, o permitido em verde, os prazos em âmbar), o marca-texto em cinco cores além do amarelo e etiquetas como "STF", "Súmula 473" e "Cai muito".
+- O cartão que você deixou à vista, as respostas dos testes e as lacunas abertas ficam como estavam enquanto o app está aberto.
+- Quando o agente refaz o cronograma (um atraso, um recomeço), os dias que já passaram não guardam mais os restos do plano antigo. O bloco que ele levou para outro dia ou descartou sai do dia de antes, junto do tempo previsto e da marca na faixa da semana, e o dia que fica sem nenhum aparece como um dia sem plano. A nota do agente nesse dia, que falava do plano antigo, também sai. Continua no dia o que tem estudo registrado nele, e o histórico completo fica guardado para as análises do agente.
+- O "Próximo plano" de um dia vazio pula os dias que ficaram sem nada depois de um replanejamento.
+- A ferramenta dos agentes ganhou a operação `material pdf`, que imprime o material do agente nas versões clara e escura, e o modelo das apostilas, com o guia de como escrevê-las; o markdown das notas aceita os desenhos (o bloco `svg`), os cartões (`[!cartao]`), os testes (`[!teste]`), as lacunas (`{{resposta::dica}}`) e as marcações (`[texto]{.tom}`).
+
 ## 0.4.0 — 2026-12-09
 
 - O MentorIA se atualiza sozinho. Ao abrir, ele baixa a versão nova, confere que ela é mesmo do MentorIA (os arquivos do release vêm assinados) e a instala; se a versão nova não abrir, ele volta à de antes, com o estudo como estava. Numa conexão lenta, a abertura não espera: o download continua com o app aberto, e a versão entra na abertura seguinte. Depois, uma notificação curta avisa que ele foi atualizado. Desliga em Configurações, em "Procurar atualizações". Esta versão ainda se instala à mão, uma vez; dela em diante, as novas chegam sozinhas.
